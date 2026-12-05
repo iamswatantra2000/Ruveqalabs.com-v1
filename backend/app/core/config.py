@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0-dev"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # Runtime: app role (no BYPASSRLS). Migrations: owner role. Defaults match docker-compose.
+    database_url: str = "postgresql+psycopg://ruveqa_app:app-local@localhost:55432/ruveqalabs"
+    migrations_database_url: str = (
+        "postgresql+psycopg://ruveqa_owner:owner-local@localhost:55432/ruveqalabs"
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

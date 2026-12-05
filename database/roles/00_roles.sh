@@ -1,19 +1,27 @@
 #!/bin/sh
 # Runs once, on first start of an empty Postgres volume (docker-entrypoint-initdb.d).
-# Creates the two roles the app uses and the extensions only a superuser can install.
-#   owner role: owns the database and schema, runs migrations. Subject to RLS (tables use FORCE RLS).
+# Creates the two roles the app uses, the dev and test databases, and the extensions
+# only a superuser can install.
+#   owner role: owns the databases and schema, runs migrations. Subject to RLS (tables use FORCE RLS).
 #   app role:   used at runtime by API and workers. Never superuser, never BYPASSRLS, owns nothing.
+# Databases: $POSTGRES_DB (dev) and ${POSTGRES_DB}_test (integration tests; safe to wipe).
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-  -v db="$POSTGRES_DB" \
   -v owner="$POSTGRES_OWNER_USER" -v owner_pw="$POSTGRES_OWNER_PASSWORD" \
-  -v app="$POSTGRES_APP_USER" -v app_pw="$POSTGRES_APP_PASSWORD" <<'SQL'
+  -v app="$POSTGRES_APP_USER" -v app_pw="$POSTGRES_APP_PASSWORD" \
+  -v test_db="${POSTGRES_DB}_test" <<'SQL'
 CREATE ROLE :"owner" LOGIN PASSWORD :'owner_pw'
   NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;
 CREATE ROLE :"app" LOGIN PASSWORD :'app_pw'
   NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+CREATE DATABASE :"test_db";
+SQL
 
+# Same setup in both databases.
+for db in "$POSTGRES_DB" "${POSTGRES_DB}_test"; do
+  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" \
+    -v db="$db" -v owner="$POSTGRES_OWNER_USER" -v app="$POSTGRES_APP_USER" <<'SQL'
 ALTER DATABASE :"db" OWNER TO :"owner";
 REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
 GRANT CONNECT, TEMPORARY ON DATABASE :"db" TO :"app";
@@ -33,3 +41,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"owner" IN SCHEMA public
 -- Extensions that need a superuser.
 CREATE EXTENSION IF NOT EXISTS vector;
 SQL
+done

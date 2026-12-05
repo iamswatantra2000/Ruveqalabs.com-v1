@@ -1,5 +1,5 @@
 # Developer entry points.
-.PHONY: up down reset logs ps check api api-test lint migrate seed test tokens
+.PHONY: up down reset logs ps check api api-test lint migrate migrate-down migration seed test tokens
 
 # 8010: port 8000 is used by the old Ruveqa containers on this machine. Override: make api API_PORT=8020
 API_PORT ?= 8010
@@ -29,10 +29,16 @@ api-test: ## backend tests
 	cd backend && uv run pytest
 
 lint:    ## backend lint, format check and types
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations
 
-migrate: ## apply Alembic migrations (Slice 0, T0.4)
-	@echo "TODO: cd backend && alembic upgrade head"
+migrate: ## apply all migrations to the dev database (owner role)
+	cd backend && uv run alembic upgrade head
+
+migrate-down: ## roll back the last migration on the dev database
+	cd backend && uv run alembic downgrade -1
+
+migration: ## new migration from model changes: make migration m="add capa tasks"
+	cd backend && uv run alembic revision --autogenerate -m "$(m)"
 
 seed:    ## load the demo tenant (BRK-220 case)
 	@echo "TODO: cd backend && python -m scripts.seed_demo_tenant"
