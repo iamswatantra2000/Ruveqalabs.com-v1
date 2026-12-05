@@ -5,7 +5,7 @@ Source of truth for Signal tokens (colour, type, space, radius, motion) in DTCG 
 ## Layout
 - `tokens/primitives.json` — OKLCH-built ramps: graphite, cobalt, glow, iris, green, amber, red, blue.
 - `tokens/semantic/{light,dark,floor}.json` — semantic roles per mode (bg, border, fg, accent, status, ai).
-- `tokens/brands/` — brand accent overrides (A · Cobalt default; B · Night Globe optional).
+- `tokens/brands/` — brand accent tokens. **Chosen: A · Cobalt** (decided 5 Dec 2026). B · Night Globe is not used.
 - `scripts/build-tokens.mjs` — exports `frontend/src/styles/tokens.css` (CSS variables per `data-theme`) and the Tailwind theme.
 - `icons/` — Lucide-style outline icons (16/20 px, 1.5 stroke) not in the base set.
 - `docs/` — usage notes; the full reference is tab 12 of the spec.
