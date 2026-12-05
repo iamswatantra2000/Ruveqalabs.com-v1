@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.modules.identity.api import router as identity_router
 from app.modules.ncr.api import router as ncr_router
+from app.modules.waitlist.api import router as waitlist_router
 
 
 class Health(BaseModel):
@@ -51,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(identity_router)
     app.include_router(ncr_router)
+    app.include_router(waitlist_router)
     return app
 
 

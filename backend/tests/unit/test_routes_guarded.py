@@ -16,6 +16,7 @@ PUBLIC = {
     ("POST", "/auth/sign-in"),
     ("POST", "/auth/sign-out"),
     ("GET", "/auth/me"),
+    ("POST", "/waitlist"),  # ruveqalabs.com sign-up; rate-limited per IP
 }
 
 

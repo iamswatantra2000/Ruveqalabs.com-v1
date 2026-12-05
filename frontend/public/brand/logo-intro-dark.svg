@@ -1,0 +1,66 @@
+<!-- Ruveqalabs logo intro, dark colourway, plays once (3 s) and holds. Generated from design-system/signal/components/Logo/preview.html (the 5 s loop, cut at its 3 s forward run). Do not hand-edit. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="676" height="150" viewBox="0 0 676 150" fill="none">
+  <defs>
+    <path id="darkrvn1" d="M291.2 46.4 C319.8 46.4 327.6 75 353.6 75"><animate attributeName="d" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="M291.2 46.4 C319.8 46.4 327.6 75 353.6 75;M291.2 46.4 C319.8 46.4 327.6 75 353.6 75;M291.2 46.4 C319.8 46.4 327.6 75 353.6 75;M6 18 C54 18 48 124 88 124;M6 18 C54 18 48 124 88 124"></animate></path>
+    <path id="darkrvn2" d="M291.2 103.6 C319.8 103.6 327.6 75 353.6 75"><animate attributeName="d" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="M291.2 103.6 C319.8 103.6 327.6 75 353.6 75;M291.2 103.6 C319.8 103.6 327.6 75 353.6 75;M291.2 103.6 C319.8 103.6 327.6 75 353.6 75;M6 70 C44 70 54 124 88 124;M6 70 C44 70 54 124 88 124"></animate></path>
+    <path id="darkrvsig" d="M291.2 75 H353.6"><animate attributeName="d" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="M291.2 75 H353.6;M291.2 75 H353.6;M291.2 75 H353.6;M6 124 H636;M6 124 H636"></animate></path>
+    <circle id="darkrvdot" cx="373.1" cy="75" r="13"><animate attributeName="cx" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="373.1;373.1;373.1;655;655"></animate><animate attributeName="cy" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="75;75;75;124;124"></animate><animate attributeName="r" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="0;13;13;13.5;13.5"></animate></circle>
+    <linearGradient id="darkrvnf" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#2851B2" stop-opacity="0.08"></stop><stop offset="1" stop-color="#2851B2"></stop></linearGradient>
+    <linearGradient id="darkrvns" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#0F2968" stop-opacity="0"></stop><stop offset="1" stop-color="#0F2968"></stop></linearGradient>
+    <linearGradient id="darkrvsf" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#79A4FE" stop-opacity="0.2"></stop><stop offset="1" stop-color="#79A4FE"></stop></linearGradient>
+    <linearGradient id="darkrvss" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#2851B2" stop-opacity="0"></stop><stop offset="1" stop-color="#2851B2"></stop></linearGradient>
+    <linearGradient id="darkrvhi" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.5"></stop></linearGradient>
+    <radialGradient id="darkrvdg" cx="0.42" cy="0.4" r="0.68" fx="0.3" fy="0.28"><stop offset="0" stop-color="#F3F7FE"></stop><stop offset="0.5" stop-color="#79A4FE"></stop><stop offset="1" stop-color="#1B3C8C"></stop></radialGradient>
+    <filter id="darkrvblur" x="-10%" y="-300%" width="120%" height="700%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+    <clipPath id="darkrvclip"><rect x="96" y="0" width="0" height="150"><animate attributeName="width" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.55;1" keySplines="0 0 1 1;0.6 0 0.25 1" values="0;0;540"></animate></rect></clipPath>
+  </defs>
+
+  <g>
+    <animate attributeName="opacity" dur="3s" fill="freeze" keyTimes="0;0.0833;1" values="0;1;1"></animate>
+    <ellipse cx="338" cy="112" rx="60" ry="3" fill="#000000" fill-opacity="0.7" filter="url(#darkrvblur)"><animate attributeName="rx" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="60;60;60;326;326"></animate><animate attributeName="cy" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="112;112;112;142;142"></animate></ellipse>
+    
+      <g transform="translate(2.88 3.60)">
+        <use xlink:href="#darkrvn1" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvn2" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvsig" stroke="url(#darkrvss)" stroke-width="10" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvdot" fill="#2851B2"></use>
+      </g>
+    
+      <g transform="translate(2.16 2.70)">
+        <use xlink:href="#darkrvn1" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvn2" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvsig" stroke="url(#darkrvss)" stroke-width="10" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvdot" fill="#2851B2"></use>
+      </g>
+    
+      <g transform="translate(1.44 1.80)">
+        <use xlink:href="#darkrvn1" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvn2" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvsig" stroke="url(#darkrvss)" stroke-width="10" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvdot" fill="#2851B2"></use>
+      </g>
+    
+      <g transform="translate(0.72 0.90)">
+        <use xlink:href="#darkrvn1" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvn2" stroke="url(#darkrvns)" stroke-width="7" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvsig" stroke="url(#darkrvss)" stroke-width="10" stroke-linecap="round"></use>
+        <use xlink:href="#darkrvdot" fill="#2851B2"></use>
+      </g>
+    
+    <use xlink:href="#darkrvn1" stroke="url(#darkrvnf)" stroke-width="7" stroke-linecap="round"></use>
+    <use xlink:href="#darkrvn2" stroke="url(#darkrvnf)" stroke-width="7" stroke-linecap="round"></use>
+    <use xlink:href="#darkrvsig" stroke="url(#darkrvsf)" stroke-width="10" stroke-linecap="round"></use>
+    <g transform="translate(0 2.6)"><use xlink:href="#darkrvsig" stroke="url(#darkrvss)" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"></use></g>
+    <g transform="translate(0.4 -1.5)">
+      <use xlink:href="#darkrvn1" stroke="url(#darkrvhi)" stroke-width="1.6" stroke-linecap="round"></use>
+      <use xlink:href="#darkrvn2" stroke="url(#darkrvhi)" stroke-width="1.6" stroke-linecap="round"></use>
+    </g>
+    <g transform="translate(0 -2.4)"><use xlink:href="#darkrvsig" stroke="url(#darkrvhi)" stroke-width="2.4" stroke-linecap="round"></use></g>
+    <use xlink:href="#darkrvdot" fill="url(#darkrvdg)"></use>
+    <ellipse cx="368.7" cy="70.2" rx="3.8" ry="2.5" fill="#FFFFFF" fill-opacity="0.78"><animate attributeName="cx" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="368.7;368.7;368.7;650.6;650.6"></animate><animate attributeName="cy" dur="3s" fill="freeze" calcMode="spline" keyTimes="0;0.1333;0.5;0.9333;1" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.65 0 0.25 1;0 0 1 1" values="70.2;70.2;70.2;119.2;119.2"></animate></ellipse>
+    <g clip-path="url(#darkrvclip)">
+      <path d="M106.78 88V23.2H140.35Q150.69 23.2 156.58 27.9Q162.46 32.59 162.46 40.83Q162.46 46.02 160.02 49.68Q157.58 53.34 153.2 54.91V55.25Q157.63 55.25 160.05 57.64Q162.46 60.03 162.46 64.75V88H148.9V63.36H120.35V88ZM120.35 51.62H139.42Q144.08 51.62 146.62 49.43Q149.15 47.25 149.15 43.3Q149.15 39.28 146.62 37.13Q144.08 34.98 139.42 34.98H120.35ZM192.03 88.88Q181.98 88.88 176.64 83.6Q171.3 78.32 171.3 69.23V40H184.58V66.61Q184.58 71.87 187.25 74.47Q189.92 77.07 195.25 77.07Q200.83 77.07 203.81 74.26Q206.78 71.44 206.78 66.22V40H220.06V74.88H226.62V88H213.18V80.16H209.82Q206.96 84.4 202.82 86.64Q198.69 88.88 192.03 88.88ZM247.95 88 227.36 40H241.39L254.78 72.64H255.1L268.19 40H281.92L261.33 88ZM307.07 88.96Q299.26 88.96 293.5 85.88Q287.74 82.8 284.62 77.15Q281.5 71.5 281.5 63.84Q281.5 56.18 284.56 50.62Q287.62 45.06 293.26 42.05Q298.91 39.04 306.56 39.04Q314.06 39.04 319.47 41.93Q324.88 44.82 327.77 50.18Q330.66 55.54 330.66 62.99V67.44H294.27Q295.04 72.8 298.31 75.62Q301.58 78.43 306.99 78.43Q311.17 78.43 313.66 76.99Q316.14 75.55 317.18 72.53H330.5Q328.91 80.26 322.73 84.61Q316.54 88.96 307.07 88.96ZM294.54 58.61H317.94Q317.25 54.11 314.37 51.82Q311.49 49.54 306.61 49.54Q301.79 49.54 298.7 51.86Q295.6 54.18 294.54 58.61ZM371.1 107.2V81.44H370.78Q368.74 85.01 364.93 86.98Q361.12 88.96 355.84 88.96Q348.98 88.96 344.06 85.86Q339.14 82.77 336.56 77.14Q333.98 71.5 333.98 64Q333.98 56.5 336.63 50.9Q339.28 45.3 344.42 42.17Q349.57 39.04 356.99 39.04Q363.01 39.04 367.31 41.34Q371.62 43.65 374.14 47.84H377.5V40H390.94V53.12H384.38V107.2ZM359.44 77.44Q364.8 77.44 367.95 74.43Q371.1 71.42 371.1 66.19V61.81Q371.1 56.58 367.95 53.57Q364.8 50.56 359.44 50.56Q353.38 50.56 350.32 54.16Q347.26 57.76 347.26 64Q347.26 70.24 350.32 73.84Q353.38 77.44 359.44 77.44ZM412.03 88.88Q403.52 88.88 398.72 84.78Q393.92 80.67 393.92 73.89Q393.92 66.82 398.89 62.96Q403.86 59.1 413.12 59.1H426.88V57.25Q426.88 49.54 417.58 49.54Q409.55 49.54 407.84 55.14H394.66Q396.22 47.23 402.07 43.14Q407.92 39.04 417.57 39.04Q428.29 39.04 433.94 43.85Q439.58 48.66 439.58 57.84V74.88H445.82V88H432.38V80.16H429.02Q426.54 84.35 422.4 86.62Q418.26 88.88 412.03 88.88ZM414.02 78.8Q417.74 78.8 420.65 77.46Q423.55 76.11 425.22 73.8Q426.88 71.49 426.88 68.66V67.94H413.74Q406.59 67.94 406.59 73.25Q406.59 75.89 408.57 77.34Q410.54 78.8 414.02 78.8Z" fill="#FDFAF6"></path>
+      <path d="M457.44 88V20.8H464.96V88ZM491.12 88.88Q483.12 88.88 478.48 84.84Q473.84 80.8 473.84 74.4Q473.84 67.52 478.36 63.76Q482.88 60 491.44 60H508.72V57.76Q508.72 45.44 495.52 45.44Q484.8 45.44 482.64 53.6H474.96Q476.08 46.72 481.64 42.88Q487.2 39.04 495.76 39.04Q505.52 39.04 510.72 43.72Q515.92 48.4 515.92 57.2V80H519.6V88H511.28V80.8H507.92Q505.44 84.48 501.04 86.68Q496.64 88.88 491.12 88.88ZM492.08 82.64Q496.64 82.64 500.44 80.72Q504.24 78.8 506.48 75.56Q508.72 72.32 508.72 68.4V65.76H492Q480.88 65.76 480.88 74.08Q480.88 78 483.88 80.32Q486.88 82.64 492.08 82.64ZM554.64 88.96Q548.88 88.96 544.8 86.88Q540.72 84.8 538.32 80.8H534.96V88H526.64V80H530.64V20.8H538.16V48.16H538.48Q540.72 43.68 545.08 41.36Q549.44 39.04 555.28 39.04Q562.08 39.04 567 42.04Q571.92 45.04 574.56 50.64Q577.2 56.24 577.2 64Q577.2 71.76 574.52 77.36Q571.84 82.96 566.8 85.96Q561.76 88.96 554.64 88.96ZM553.6 82.56Q561.2 82.56 565.44 77.68Q569.68 72.8 569.68 64Q569.68 55.2 565.44 50.32Q561.2 45.44 553.6 45.44Q546.64 45.44 542.4 49.44Q538.16 53.44 538.16 60.08V67.92Q538.16 74.56 542.4 78.56Q546.64 82.56 553.6 82.56ZM604.16 88.96Q594.4 88.96 588.72 84.92Q583.04 80.88 582.48 73.6H590Q590.56 78.24 594.08 80.48Q597.6 82.72 604.4 82.72Q616.64 82.72 616.64 74.88Q616.64 71.68 614.76 69.96Q612.88 68.24 608.4 67.44L597.92 65.52Q584.88 63.12 584.88 53.04Q584.88 46.56 589.76 42.8Q594.64 39.04 603.12 39.04Q611.84 39.04 617.08 42.88Q622.32 46.72 623.12 53.6H615.76Q614.88 49.36 611.76 47.32Q608.64 45.28 603.04 45.28Q597.68 45.28 594.8 47.16Q591.92 49.04 591.92 52.64Q591.92 55.36 593.8 56.92Q595.68 58.48 599.92 59.28L610.32 61.2Q617.2 62.48 620.4 65.68Q623.6 68.88 623.6 74.32Q623.6 81.28 618.56 85.12Q613.52 88.96 604.16 88.96Z" fill="#FDFAF6"></path>
+    </g>
+  </g>
+</svg>

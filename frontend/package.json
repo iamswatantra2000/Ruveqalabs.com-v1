@@ -2,7 +2,9 @@
   "name": "ruveqalabs-web",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -12,6 +14,7 @@
     "check": "npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
+    "gsap": "3.15.1",
     "lucide-react": "0.460.0",
     "next": "16.5.0",
     "react": "19.3.1",

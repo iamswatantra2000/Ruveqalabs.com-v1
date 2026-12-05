@@ -15,7 +15,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Theme comes from a cookie so the server renders the right one: no flash on load.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" data-theme={theme}>
+    // suppressHydrationWarning: the site's intro gate sets html[data-intro] before React loads.
+    <html lang="en" data-theme={theme} suppressHydrationWarning>
       <body className="min-h-dvh bg-canvas text-fg-primary type-body antialiased">{children}</body>
     </html>
   );

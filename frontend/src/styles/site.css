@@ -1,0 +1,55 @@
+/* ruveqalabs.com only. Motion is driven by GSAP (features/waitlist/site-motion.tsx); this file
+   holds the intro gate, the starting state GSAP animates from, and the cobalt background.
+   Colours come only from Signal tokens (color-mix of var(--accent-*) and transparent). */
+
+/* Intro overlay. The inline script in (site)/layout.tsx sets html[data-intro] before paint:
+   "play" (first visit in this tab), "skip" (seen, or reduced motion). No JS: no attribute, no intro. */
+.rq-intro { display: none; transition: opacity 600ms var(--ease-out); }
+html[data-intro="play"] .rq-intro,
+.rq-intro[data-leaving] { display: flex; }
+html[data-intro="play"] body { overflow: hidden; }
+.rq-intro[data-leaving] { opacity: 0; pointer-events: none; }
+.rq-intro-skip { animation: rq-fade 400ms var(--ease-out) 1200ms both; }
+@keyframes rq-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Starting state for the GSAP entrance (only when JS runs: html[data-intro] exists). */
+html[data-intro] [data-anim] { visibility: hidden; }
+html[data-intro] .rq-trace { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.rq-pulse { stroke-dasharray: 0.08 1; stroke-dashoffset: 0.08; opacity: 0; }
+
+/* Cobalt aurora: two slow-drifting glows, plus a spotlight that follows the pointer. */
+.rq-aurora { position: absolute; inset: 0; z-index: -20; overflow: hidden; pointer-events: none; }
+.rq-blob { position: absolute; border-radius: 9999px; filter: blur(70px); will-change: transform; }
+.rq-blob-a {
+  width: 62vmax; height: 62vmax; left: calc(50% - 31vmax); top: -40vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-bg) 38%, transparent), transparent 68%);
+}
+.rq-blob-b {
+  width: 48vmax; height: 48vmax; right: -16vmax; bottom: -22vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-hover) 26%, transparent), transparent 70%);
+}
+.rq-blob-c {
+  width: 40vmax; height: 40vmax; left: -14vmax; top: 30%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-subtle) 90%, transparent), transparent 70%);
+}
+.rq-spot {
+  position: absolute; inset: 0;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 40%),
+    color-mix(in oklab, var(--accent-bg) 14%, transparent), transparent 65%);
+}
+.rq-fade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, var(--bg-canvas)); }
+
+/* Dot grid, strongest in the middle. */
+.rq-grid { mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, black, transparent); }
+
+/* Headline second line: a quiet cobalt gradient (the brand's evidence line, in type). */
+.rq-grad-text {
+  background: linear-gradient(90deg, var(--fg-secondary), var(--accent-fg) 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* The noise calms while someone fills in the form: signal from noise, as they act. */
+.rq-noisy, .rq-calm { transition: opacity 900ms var(--ease-out); }
+.rq-calm { opacity: 0; }
+.rq-stage:has(form:focus-within) .rq-noisy { opacity: 0.15; }
+.rq-stage:has(form:focus-within) .rq-calm { opacity: 1; }
