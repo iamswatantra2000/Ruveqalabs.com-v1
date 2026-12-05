@@ -15,6 +15,14 @@ CREATE ROLE :"owner" LOGIN PASSWORD :'owner_pw'
   NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;
 CREATE ROLE :"app" LOGIN PASSWORD :'app_pw'
   NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT;
+
+-- Owns the pre-sign-in lookup functions (email -> tenant, workspace slug -> tenant) and nothing
+-- else. It cannot log in; BYPASSRLS applies only inside those SECURITY DEFINER functions.
+-- The owner role may SET ROLE to it (needed to hand it function ownership in migrations) but
+-- does not inherit it.
+CREATE ROLE ruveqa_auth_lookup NOLOGIN BYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+GRANT ruveqa_auth_lookup TO :"owner" WITH INHERIT FALSE, SET TRUE;
+
 CREATE DATABASE :"test_db";
 SQL
 
@@ -30,6 +38,7 @@ GRANT CONNECT, TEMPORARY ON DATABASE :"db" TO :"app";
 ALTER SCHEMA public OWNER TO :"owner";
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO :"app";
+GRANT USAGE ON SCHEMA public TO ruveqa_auth_lookup;
 
 -- Tables the owner creates later are usable by the app role (RLS still filters rows).
 -- Insert-only tables (audit_events) revoke UPDATE/DELETE in their own migration.

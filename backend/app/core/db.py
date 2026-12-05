@@ -1,8 +1,18 @@
 """Database engine, sessions and the tenant-scoped transaction helper."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from sqlalchemy import MetaData
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.orm import DeclarativeBase
+
+from app.core.tenancy import TenantContext, apply_tenant_context
 
 # Stable constraint names, so Alembic migrations can drop/alter them by name.
 NAMING_CONVENTION = {
@@ -20,12 +30,30 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
+Sessions = async_sessionmaker[AsyncSession]
+
+
 def make_engine(url: str) -> AsyncEngine:
     return create_async_engine(url, pool_pre_ping=True)
 
 
-def make_sessionmaker(engine: AsyncEngine) -> async_sessionmaker:  # type: ignore[type-arg]
+def make_sessionmaker(engine: AsyncEngine) -> Sessions:
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-# Tenant-scoped transactions (SET LOCAL app.tenant_id / app.plant_ids) arrive with T0.5.
+@asynccontextmanager
+async def tenant_transaction(sessions: Sessions, ctx: TenantContext) -> AsyncIterator[AsyncSession]:
+    """The only way repositories touch tenant data: one transaction, bound to one tenant.
+
+    Commits on success, rolls back on error; either way the tenant setting ends with it.
+    """
+    async with sessions() as session, session.begin():
+        await apply_tenant_context(session, ctx)
+        yield session
+
+
+@asynccontextmanager
+async def unscoped_transaction(sessions: Sessions) -> AsyncIterator[AsyncSession]:
+    """A transaction with NO tenant: RLS shows zero rows. Only for pre-sign-in lookups."""
+    async with sessions() as session, session.begin():
+        yield session
