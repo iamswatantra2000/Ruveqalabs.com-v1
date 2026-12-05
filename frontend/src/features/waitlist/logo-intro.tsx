@@ -11,7 +11,7 @@ const FADE_MS = 600;
 const MAX_WAIT_MS = 6000; // never hold the page longer than this, even on a slow connection
 
 /** Signal's one logo motion: the mark stretches into the full logo and the name is revealed.
- *  Shown once per visit (html[data-intro="play"], set before paint); click, Esc or Skip cuts it. */
+ *  Shown on every page load (html[data-intro="play"], set before paint); click, Esc or Skip cuts it. */
 export function LogoIntro() {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);

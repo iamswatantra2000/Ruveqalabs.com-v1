@@ -3,7 +3,7 @@
    Colours come only from Signal tokens (color-mix of var(--accent-*) with transparent). */
 
 /* Intro overlay. The inline script in (site)/layout.tsx sets html[data-intro] before paint:
-   "play" (first visit in this tab), "skip" (seen, or reduced motion). No JS: no attribute, no intro. */
+   "play" (every page load), "skip" (reduced motion). No JS: no attribute, no intro. */
 .rq-intro { display: none; transition: opacity 600ms var(--ease-out); }
 html[data-intro="play"] .rq-intro,
 .rq-intro[data-leaving] { display: flex; }
