@@ -1,1 +1,43 @@
 """Public interface of the audit module; the only thing other modules may import."""
+
+import uuid
+from typing import Any, Literal
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.logging import request_id_var
+from app.modules.audit.models import AuditEvent
+
+ActorType = Literal["user", "ai", "system"]
+
+
+async def record(
+    session: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    action: str,
+    entity_type: str,
+    actor_type: ActorType,
+    actor_id: uuid.UUID | None = None,
+    entity_id: uuid.UUID | None = None,
+    plant_id: uuid.UUID | None = None,
+    data: dict[str, Any] | None = None,
+    ip: str | None = None,
+) -> None:
+    """Append one audit event in the caller's (tenant-scoped) transaction: it commits or rolls
+    back together with the change it describes."""
+    session.add(
+        AuditEvent(
+            tenant_id=tenant_id,
+            plant_id=plant_id,
+            actor_type=actor_type,
+            actor_id=actor_id,
+            action=action,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            data=data or {},
+            ip=ip,
+            request_id=request_id_var.get(),
+        )
+    )
+    await session.flush()

@@ -23,6 +23,20 @@ class Settings(BaseSettings):
         "postgresql+psycopg://ruveqa_owner:owner-local@localhost:55432/ruveqalabs"
     )
 
+    # Sessions live in Redis (server-side; "sign out everywhere" takes effect at once).
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Session cookie. Secure stays on everywhere except plain-http tests.
+    session_cookie_name: str = "rq_session"
+    session_cookie_secure: bool = True
+    # Laptop sessions (Auth tab §4): 30 min idle, 12 h hard limit (one shift plus overlap).
+    session_idle_minutes: int = 30
+    session_max_hours: int = 12
+
+    # Lockout (Auth tab §5): 5 wrong attempts in a row -> locked 15 minutes.
+    lockout_attempts: int = 5
+    lockout_minutes: int = 15
+
 
 @lru_cache
 def get_settings() -> Settings:

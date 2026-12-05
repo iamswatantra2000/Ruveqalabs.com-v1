@@ -22,6 +22,20 @@ make lint       # ruff + mypy --strict
 Every request gets an `X-Request-ID` (a caller's safe ID is kept, otherwise one is minted); it is on
 every log line and on 500 responses, so a user's error can be found in the logs.
 
+## Sign in by hand
+
+```bash
+make up && make migrate && make seed
+make api   # set SESSION_COOKIE_SECURE=false in .env to test over plain http
+curl -c jar -H 'content-type: application/json' \
+  -d '{"identifier":"qe@demo.example","password":"<SEED_PASSWORD>"}' localhost:8010/auth/sign-in
+curl -b jar localhost:8010/auth/me
+```
+
+Employee IDs sign in with `{"identifier":"OP29","workspace":"demo",...}`. Sessions live in Redis
+(`sess:<sha256(token)>`, 30 min idle, 12 h max); the cookie `rq_session` holds only a random token.
+Five wrong passwords lock the account for 15 minutes. Every attempt writes an audit event.
+
 ## Rules
 1. A module owns its tables. Other modules import only its `service`, never its `repository` or `models`.
 2. No raw SQL outside `repository.py`; every query runs in a tenant-scoped transaction

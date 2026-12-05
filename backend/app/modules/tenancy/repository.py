@@ -2,8 +2,10 @@
 
 import uuid
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.tenancy.models import Membership, Plant, Tenant
 
 
 async def tenant_for_slug(session: AsyncSession, slug: str) -> uuid.UUID | None:
@@ -12,3 +14,22 @@ async def tenant_for_slug(session: AsyncSession, slug: str) -> uuid.UUID | None:
     result = await session.execute(text("SELECT auth_tenant_by_slug(:slug)"), {"slug": slug})
     tenant_id: uuid.UUID | None = result.scalar_one()
     return tenant_id
+
+
+async def get_tenant(session: AsyncSession) -> Tenant | None:
+    """The tenant of the current context (RLS shows exactly one or none)."""
+    return (await session.execute(select(Tenant))).scalar_one_or_none()
+
+
+async def plant_ids_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+    rows = await session.execute(
+        select(Membership.plant_id)
+        .where(Membership.user_id == user_id)
+        .order_by(Membership.plant_id)
+    )
+    return list(rows.scalars())
+
+
+async def plants_by_id(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Plant]:
+    rows = await session.execute(select(Plant).where(Plant.id.in_(plant_ids)).order_by(Plant.code))
+    return list(rows.scalars())

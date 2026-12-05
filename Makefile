@@ -29,7 +29,7 @@ api-test: ## backend tests
 	cd backend && uv run pytest
 
 lint:    ## backend lint, format check and types
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations scripts
 
 migrate: ## apply all migrations to the dev database (owner role)
 	cd backend && uv run alembic upgrade head
@@ -40,8 +40,8 @@ migrate-down: ## roll back the last migration on the dev database
 migration: ## new migration from model changes: make migration m="add capa tasks"
 	cd backend && uv run alembic revision --autogenerate -m "$(m)"
 
-seed:    ## load the demo tenant (BRK-220 case)
-	@echo "TODO: cd backend && python -m scripts.seed_demo_tenant"
+seed:    ## load the fake demo tenants (demo + other) into the dev database
+	cd backend && uv run python -m scripts.seed_demo_tenant
 
 test:    ## run all test suites
 	@echo "TODO: backend pytest, frontend vitest, playwright"
