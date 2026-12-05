@@ -1,6 +1,6 @@
 # frontend
 
-Next.js (App Router) + TypeScript (strict) + Tailwind, themed from Signal tokens.
+Next.js (App Router) + TypeScript (strict) + Tailwind v4 (CSS-first, no JS config), themed from Signal tokens.
 
 ## Layout
 - `src/app/(auth)` — laptop sign-in screens S01a–S01h, S01m (light + dark).
