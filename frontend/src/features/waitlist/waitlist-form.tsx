@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, CircleCheck, Copy, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CircleCheck, Copy, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 const ROLES = [
@@ -72,11 +72,11 @@ export function WaitlistForm() {
       }
     }
     return (
-      <div ref={stepRef} className="rq-step flex flex-col items-center gap-4">
-        <p id={`${id}-role-q`} className="type-body text-fg-secondary">
-          Last step. Which is closest to your role?
+      <div ref={stepRef} className="rq-step flex flex-col gap-3">
+        <p id={`${id}-role-q`} className="type-body-sm font-semibold text-fg-primary">
+          Last step: which is closest to your role?
         </p>
-        <div role="group" aria-labelledby={`${id}-role-q`} aria-busy={sending ? true : undefined} className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
+        <div role="group" aria-labelledby={`${id}-role-q`} aria-busy={sending ? true : undefined} className="grid w-full grid-cols-2 gap-2">
           {ROLES.map((r) => (
             <button
               key={r.value}
@@ -84,7 +84,7 @@ export function WaitlistForm() {
               data-role={r.value}
               disabled={Boolean(sending)}
               onClick={() => pick(r.value)}
-              className="flex h-control-lg items-center justify-center gap-2 rounded-button border border-default bg-surface px-3 type-body-sm font-medium whitespace-nowrap text-fg-primary duration-fast hover:border-accent-fg hover:bg-accent-subtle disabled:cursor-progress disabled:opacity-45 data-[on=true]:border-accent-fg data-[on=true]:bg-accent-subtle data-[on=true]:opacity-100"
+              className="flex h-11 items-center justify-center gap-2 rounded-button border border-default bg-sunken px-3 type-body-sm font-medium whitespace-nowrap text-fg-primary duration-fast hover:border-accent-fg hover:bg-accent-subtle disabled:cursor-progress disabled:opacity-45 data-[on=true]:border-accent-fg data-[on=true]:bg-accent-subtle data-[on=true]:opacity-100"
               data-on={sending === r.value}
             >
               {sending === r.value && <LoaderCircle aria-hidden size={14} strokeWidth={1.5} className="animate-spin" />}
@@ -100,7 +100,7 @@ export function WaitlistForm() {
             setStep({ kind: "email" });
             window.requestAnimationFrame(() => emailRef.current?.focus());
           }}
-          className="inline-flex h-control-sm items-center gap-1 rounded-button px-2 type-caption text-fg-muted duration-fast hover:text-fg-primary disabled:opacity-45"
+          className="inline-flex h-control-sm w-fit items-center gap-1 rounded-button pr-2 type-caption text-fg-muted duration-fast hover:text-fg-primary disabled:opacity-45"
         >
           <ChevronLeft aria-hidden size={14} strokeWidth={1.5} />
           {email}
@@ -123,12 +123,14 @@ export function WaitlistForm() {
 
   const error = step.error;
   return (
-    <form noValidate onSubmit={next} aria-label="Join the waitlist" className="rq-step flex flex-col items-center gap-3">
+    <form noValidate onSubmit={next} aria-label="Join the waitlist" className="rq-step flex flex-col gap-2.5">
       <label htmlFor={`${id}-email`} className="sr-only">
         Work email
       </label>
+      {/* Phone: field and button stacked, full width. sm and up: one pill with the button inside. */}
       <div
-        className={`flex h-14 w-full items-center gap-2 rounded-card border bg-surface p-1.5 pl-4 duration-fast focus-within:border-accent-fg focus-within:shadow-focus ${error ? "border-danger-solid" : "border-control hover:border-strong"}`}
+        data-error={error ? true : undefined}
+        className="group flex w-full flex-col gap-2 duration-fast sm:h-[52px] sm:flex-row sm:items-center sm:rounded-card sm:border sm:border-default sm:bg-sunken sm:p-1.5 sm:pl-4 sm:hover:border-strong sm:focus-within:border-accent-fg sm:focus-within:bg-surface sm:focus-within:shadow-focus data-error:sm:border-danger-solid"
       >
         <input
           ref={emailRef}
@@ -136,7 +138,7 @@ export function WaitlistForm() {
           type="email"
           inputMode="email"
           autoComplete="email"
-          placeholder="Work email"
+          placeholder="you@yourplant.com"
           value={email}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : `${id}-note`}
@@ -144,14 +146,15 @@ export function WaitlistForm() {
             setEmail(e.target.value);
             if (error) setStep({ kind: "email" });
           }}
-          className="h-full min-w-0 flex-1 bg-transparent type-body text-[16px] text-fg-primary outline-none placeholder:text-fg-muted focus-visible:shadow-none"
+          className="h-12 w-full min-w-0 rounded-card sm:flex-1 border border-default bg-sunken px-4 type-body text-[16px] text-fg-primary outline-none duration-fast placeholder:text-fg-muted focus:border-accent-fg focus:bg-surface group-data-error:border-danger-solid sm:h-full sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:focus:bg-transparent sm:focus-visible:shadow-none"
         />
         <button
           type="submit"
           data-magnetic
-          className="h-full shrink-0 rounded-button bg-accent-bg px-4 type-body font-semibold whitespace-nowrap text-fg-on-accent duration-fast hover:bg-accent-hover"
+          className="rq-shine flex h-12 shrink-0 items-center justify-center gap-1 rounded-button sm:h-full bg-accent-bg pr-3 pl-4 type-body font-semibold whitespace-nowrap text-fg-on-accent duration-fast hover:bg-accent-hover"
         >
-          Join the waitlist
+          Get early access
+          <ChevronRight aria-hidden size={16} strokeWidth={2} />
         </button>
       </div>
       {error ? (
@@ -161,7 +164,7 @@ export function WaitlistForm() {
         </p>
       ) : (
         <p id={`${id}-note`} className="type-caption text-fg-muted">
-          One email when your plant can start. Nothing else.
+          No newsletters. One email when your plant can start.
         </p>
       )}
     </form>
@@ -196,12 +199,12 @@ function Joined({ email, ticket }: { email: string; ticket: Ticket }) {
   }
 
   return (
-    <div role="status" className="flex flex-col items-center gap-5">
+    <div role="status" className="flex flex-col gap-4">
       <div className="flex items-center gap-2 type-body font-semibold text-fg-primary">
         <CircleCheck aria-hidden size={20} strokeWidth={1.5} className="text-success-fg" />
         {again ? "You're already on the list" : "You're on the list"}
       </div>
-      <div className="flex w-full items-center justify-between gap-4 rounded-card border border-default bg-surface px-5 py-4 text-left">
+      <div className="flex w-full items-center justify-between gap-4 rounded-card border border-default bg-sunken px-5 py-4 text-left">
         <div className="flex flex-col gap-1.5">
           <span className="type-label text-fg-muted">Place in line</span>
           <span className="type-signal-numeral text-fg-primary">{ticket.position.toLocaleString("en-US")}</span>
@@ -217,7 +220,7 @@ function Joined({ email, ticket }: { email: string; ticket: Ticket }) {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex h-control-md items-center gap-2 rounded-button border border-strong bg-raised px-3.5 type-body-sm font-semibold whitespace-nowrap text-fg-primary duration-fast hover:bg-sunken"
+        className="inline-flex h-control-md w-fit items-center gap-2 rounded-button border border-strong bg-raised px-3.5 type-body-sm font-semibold whitespace-nowrap text-fg-primary duration-fast hover:bg-sunken"
       >
         {copied ? <Check aria-hidden size={16} strokeWidth={1.5} /> : <Copy aria-hidden size={16} strokeWidth={1.5} />}
         {copied ? "Link copied" : "Copy the link for a colleague"}

@@ -1,6 +1,6 @@
-/* ruveqalabs.com only. Motion is driven by GSAP (features/waitlist/site-motion.tsx); this file
-   holds the intro gate, the starting state GSAP animates from, and the cobalt background.
-   Colours come only from Signal tokens (color-mix of var(--accent-*) and transparent). */
+/* ruveqalabs.com only. Motion is GSAP (features/waitlist/site-motion.tsx); this file holds the
+   intro gate, the state GSAP animates from, and the background washes.
+   Colours come only from Signal tokens (color-mix of var(--accent-*) with transparent). */
 
 /* Intro overlay. The inline script in (site)/layout.tsx sets html[data-intro] before paint:
    "play" (first visit in this tab), "skip" (seen, or reduced motion). No JS: no attribute, no intro. */
@@ -14,42 +14,41 @@ html[data-intro="play"] body { overflow: hidden; }
 
 /* Starting state for the GSAP entrance (only when JS runs: html[data-intro] exists). */
 html[data-intro] [data-anim] { visibility: hidden; }
-html[data-intro] .rq-trace { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.rq-pulse { stroke-dasharray: 0.08 1; stroke-dashoffset: 0.08; opacity: 0; }
 
-/* Cobalt aurora: two slow-drifting glows, plus a spotlight that follows the pointer. */
-.rq-aurora { position: absolute; inset: 0; z-index: -20; overflow: hidden; pointer-events: none; }
-.rq-blob { position: absolute; border-radius: 9999px; filter: blur(70px); will-change: transform; }
-.rq-blob-a {
-  width: 62vmax; height: 62vmax; left: calc(50% - 31vmax); top: -40vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent-bg) 38%, transparent), transparent 68%);
+/* Soft cobalt washes. */
+.rq-wash { position: absolute; border-radius: 9999px; filter: blur(90px); will-change: transform; }
+.rq-wash-a {
+  width: 58vmax; height: 58vmax; left: -18vmax; bottom: -26vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-bg) 34%, transparent), transparent 68%);
 }
-.rq-blob-b {
-  width: 48vmax; height: 48vmax; right: -16vmax; bottom: -22vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent-hover) 26%, transparent), transparent 70%);
+.rq-wash-b {
+  width: 46vmax; height: 46vmax; right: -14vmax; top: -18vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-fg) 20%, transparent), transparent 70%);
 }
-.rq-blob-c {
-  width: 40vmax; height: 40vmax; left: -14vmax; top: 30%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent-subtle) 90%, transparent), transparent 70%);
-}
-.rq-spot {
-  position: absolute; inset: 0;
-  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 40%),
-    color-mix(in oklab, var(--accent-bg) 14%, transparent), transparent 65%);
-}
-.rq-fade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, var(--bg-canvas)); }
+.rq-orbit-glow { opacity: 0.18; }
+.rq-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 55%, transparent 40%, var(--bg-canvas) 100%); }
 
-/* Dot grid, strongest in the middle. */
-.rq-grid { mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, black, transparent); }
-
-/* Headline second line: a quiet cobalt gradient (the brand's evidence line, in type). */
-.rq-grad-text {
-  background: linear-gradient(90deg, var(--fg-secondary), var(--accent-fg) 85%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+/* The card: frosted surface with a highlight that follows the pointer (--cx, --cy). */
+.rq-card {
+  background: color-mix(in oklab, var(--bg-surface) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--shadow-overlay);
+  transform-style: preserve-3d;
 }
+.rq-card-light {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+  background: radial-gradient(360px circle at var(--cx, 50%) var(--cy, 0%),
+    color-mix(in oklab, var(--accent-bg) 12%, transparent), transparent 70%);
+}
+.rq-card:hover .rq-card-light { opacity: 1; }
 
-/* The noise calms while someone fills in the form: signal from noise, as they act. */
-.rq-noisy, .rq-calm { transition: opacity 900ms var(--ease-out); }
-.rq-calm { opacity: 0; }
-.rq-stage:has(form:focus-within) .rq-noisy { opacity: 0.15; }
-.rq-stage:has(form:focus-within) .rq-calm { opacity: 1; }
+/* Primary button: a light sweep on hover. */
+.rq-shine { position: relative; overflow: hidden; isolation: isolate; }
+.rq-shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--fg-on-accent) 22%, transparent) 50%, transparent 70%);
+  transition: transform 700ms var(--ease-out);
+}
+.rq-shine:hover::after { transform: translateX(120%); }
