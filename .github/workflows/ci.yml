@@ -1,0 +1,13 @@
+# CI stub. Filled in during Slice 0 (T0.11):
+# lint -> type check -> unit -> integration (test Postgres) -> RLS suite
+# -> AI eval smoke (on AI changes) -> build images.
+name: ci
+
+on:
+  workflow_dispatch:
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "CI not wired yet (Slice 0)"

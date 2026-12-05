@@ -1,0 +1,13 @@
+# infra
+
+## Layout
+- `docker/` — Dockerfiles: `api`, `worker` (one image, queue chosen by command), `web`.
+- `terraform/modules/` — `network` (VPC, subnets), `data` (RDS Postgres 16 + pgvector, ElastiCache Redis, S3),
+  `compute` (containers for api, workers, web), `edge` (DNS, TLS, load balancer, WAF), `observability` (logs, metrics, alarms).
+- `terraform/envs/{staging,prod}` — compose the modules per environment; region ap-south-1 (Mumbai).
+
+## Rules
+- Local development uses the root `docker-compose.yml`; Terraform is cloud only.
+- Remote state with locking; never commit `*.tfstate` or real `*.tfvars`.
+- Secrets live in the cloud secret manager, never in Terraform variables or images.
+- Prod changes go through staging first and a reviewed plan.

@@ -1,0 +1,11 @@
+# Local development stack. Stub: services are filled in during Slice 0 (T0.2).
+# Planned services:
+#   postgres  - PostgreSQL 16 + pgvector (init: database/roles, extensions)
+#   redis     - queues for imports, investigations, ai_drafts
+#   minio     - S3-compatible storage (+ bucket bootstrap)
+#   api       - backend (FastAPI)            infra/docker/api.Dockerfile
+#   worker-*  - backend workers, one per queue infra/docker/worker.Dockerfile
+#   web       - frontend (Next.js)           infra/docker/web.Dockerfile
+name: ruveqalabs
+
+services: {}
