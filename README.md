@@ -29,8 +29,11 @@ Key tabs: 10 System design · 12 Design system (Signal) · 13 Development phase 
 ## Local development (from Slice 0)
 
 ```bash
-cp .env.example .env
-make up
+cp .env.example .env   # optional: compose has local defaults
+make up                # Postgres 16 + pgvector :55432, Redis :6379, S3 (SeaweedFS) :8333
+make check             # health, pgvector, app role without BYPASSRLS, bucket + S3 auth
 ```
 
-Status: skeleton only (no dependencies installed yet). Next: Slice 0 walking skeleton.
+`make reset` deletes local data volumes (the DB roles are recreated on the next `make up`).
+
+Status: Slice 0 in progress — T0.2 local stack done.

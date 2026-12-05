@@ -1,11 +1,72 @@
-# Local development stack. Stub: services are filled in during Slice 0 (T0.2).
-# Planned services:
-#   postgres  - PostgreSQL 16 + pgvector (init: database/roles, extensions)
-#   redis     - queues for imports, investigations, ai_drafts
-#   minio     - S3-compatible storage (+ bucket bootstrap)
-#   api       - backend (FastAPI)            infra/docker/api.Dockerfile
-#   worker-*  - backend workers, one per queue infra/docker/worker.Dockerfile
-#   web       - frontend (Next.js)           infra/docker/web.Dockerfile
+# Local development stack (Slice 0, T0.2): Postgres 16 + pgvector, Redis, S3 (SeaweedFS).
+# App services (api, workers, web) are added in later Slice 0 tasks.
+# Values come from .env when present; the defaults below are for local use only.
+# Ports bind to 127.0.0.1 so nothing is exposed on the network.
 name: ruveqalabs
 
-services: {}
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      # Bootstrap superuser: used only by the init script and admin tasks, never by the app.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres-local}
+      POSTGRES_DB: ${POSTGRES_DB:-ruveqalabs}
+      POSTGRES_OWNER_USER: ${POSTGRES_OWNER_USER:-ruveqa_owner}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:-owner-local}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-ruveqa_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-app-local}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/roles:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible storage for local dev (AWS S3 in staging/prod). SeaweedFS replaces MinIO,
+  # whose community images are no longer published. `weed mini` = master + volume + filer + S3
+  # in one process. The S3 key file is written from env at start; the bucket is created on boot.
+  s3:
+    image: chrislusf/seaweedfs:4.56
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-ruveqa-local}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-ruveqa-local-secret}
+      S3_BUCKET: ${S3_BUCKET:-ruveqalabs-local}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        printf '{"identities":[{"name":"ruveqa-local","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","List","Tagging","Write"]}]}'
+        "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" > /tmp/s3.json &&
+        exec weed mini -dir=/data -s3.port=8333 -s3.config=/tmp/s3.json
+        -bucket="$$S3_BUCKET" -admin.ui=false
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:

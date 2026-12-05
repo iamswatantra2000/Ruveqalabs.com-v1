@@ -1,16 +1,25 @@
-# Developer entry points. Targets are stubs until Slice 0.
-.PHONY: up down logs migrate seed test tokens
+# Developer entry points.
+.PHONY: up down reset logs ps check migrate seed test tokens
 
-up:      ## start the local stack
-	docker compose up -d
+up:      ## start the local stack and wait until every service is healthy
+	docker compose up -d --wait
 
-down:    ## stop the local stack
+down:    ## stop the local stack (data kept)
 	docker compose down
+
+reset:   ## stop the stack AND delete local data volumes (re-runs DB init on next up)
+	docker compose down -v
 
 logs:
 	docker compose logs -f
 
-migrate: ## apply Alembic migrations (Slice 0)
+ps:
+	docker compose ps
+
+check:   ## T0.2 done-when: health, pgvector, app role without BYPASSRLS, Redis, bucket
+	sh infra/scripts/check-local.sh
+
+migrate: ## apply Alembic migrations (Slice 0, T0.4)
 	@echo "TODO: cd backend && alembic upgrade head"
 
 seed:    ## load the demo tenant (BRK-220 case)
