@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 
-from app.core.permissions import Access, Action
+from app.core.permissions import Action
 from app.main import create_app
 from app.modules.identity.service import Actor, require
 
@@ -19,7 +19,7 @@ PUBLIC = {
 }
 
 
-def _declared(dep: Dependant) -> list[tuple[Action, Access]]:
+def _declared(dep: Dependant) -> list[object]:
     found = []
     marker = getattr(dep.call, "required_action", None)
     if marker is not None:

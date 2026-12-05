@@ -224,12 +224,10 @@ def roles_in(session: Session, plant_id: uuid.UUID) -> frozenset[Role]:
 
 @dataclass(frozen=True, slots=True)
 class Actor:
-    """A signed-in user cleared for one action. `plant_ids` are the plants where their roles
-    allow it; an endpoint that acts on a specific plant must call `check_plant`."""
+    """A signed-in user cleared by a guard. `plant_ids` are the plants where their roles give
+    the required right; an endpoint that acts on a specific plant must call `check_plant`."""
 
     session: Session
-    action: Action
-    need: Access
     plant_ids: tuple[uuid.UUID, ...]
 
     @property
@@ -246,6 +244,28 @@ class Actor:
 
 
 Guard = Callable[[Session], Awaitable[Actor]]
+Right = tuple[Action, Access]
+
+
+def require_any(*rights: Right) -> Guard:
+    """Guard passing in each plant where at least one of `rights` is allowed. For rules the
+    spec matrix has no row of their own, such as viewing NCRs (core/permissions.VIEW_NCRS)."""
+    if not rights:
+        raise ValueError("require_any needs at least one right")
+
+    async def guard(session: CurrentSession) -> Actor:
+        plants = tuple(
+            p
+            for p in session.plant_uuids
+            if any(allows(roles_in(session, p), action, need) for action, need in rights)
+        )
+        if not plants:
+            log.info("forbidden", extra={"rights": [f"{a.value}:{n.name}" for a, n in rights]})
+            raise FORBIDDEN
+        return Actor(session, plants)
+
+    guard.required_action = rights  # type: ignore[attr-defined]
+    return guard
 
 
 def require(action: Action, need: Access = Access.DO) -> Guard:
@@ -255,13 +275,4 @@ def require(action: Action, need: Access = Access.DO) -> Guard:
     action. Rights are per plant: a role held in plant A grants nothing in plant B.
     Every route outside /health and /auth must declare one (tests/unit/test_routes_guarded.py).
     """
-
-    async def guard(session: CurrentSession) -> Actor:
-        plants = tuple(p for p in session.plant_uuids if allows(roles_in(session, p), action, need))
-        if not plants:
-            log.info("forbidden", extra={"action": action.value, "need": need.name})
-            raise FORBIDDEN
-        return Actor(session, action, need, plants)
-
-    guard.required_action = (action, need)  # type: ignore[attr-defined]
-    return guard
+    return require_any((action, need))

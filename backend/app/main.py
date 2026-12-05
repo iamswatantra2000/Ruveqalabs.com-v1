@@ -14,6 +14,7 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.modules.identity.api import router as identity_router
+from app.modules.ncr.api import router as ncr_router
 
 
 class Health(BaseModel):
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health(status="ok", version=settings.app_version, env=settings.app_env)
 
     app.include_router(identity_router)
+    app.include_router(ncr_router)
     return app
 
 

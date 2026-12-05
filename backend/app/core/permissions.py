@@ -81,6 +81,16 @@ MATRIX: dict[Action, dict[Role, Access]] = {
     A.EXPORT_REPORTS: {role: Y for role in Role if role is not R.PRODUCTION_SUPERVISOR},
 }
 
+# Derived rules for things the spec matrix has no row for. Each lists (action, access) pairs;
+# a user passes in a plant if any pair is allowed there.
+
+# Who sees NCRs (decided 2026-12-05): anyone who can raise NCRs or at least view 8Ds there.
+# Covers all 8 roles: admins raise but have no 8D rights; auditors view 8Ds but don't raise.
+VIEW_NCRS: tuple[tuple[Action, Access], ...] = (
+    (Action.RAISE_NCR, Access.DO),
+    (Action.INVESTIGATE_8D, Access.VIEW),
+)
+
 
 def parse_roles(names: Iterable[str]) -> frozenset[Role]:
     """Known roles only. The database constraint already rejects unknown names; this keeps a
