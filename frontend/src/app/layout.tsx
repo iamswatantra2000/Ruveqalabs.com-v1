@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
-import favicon from "../../../design-system/signal/assets/Logos/favicon.svg";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Ruveqalabs", template: "%s · Ruveqalabs" },
   description: "Manufacturing quality: NCRs, 8Ds and CAPA from your MES data.",
-  icons: { icon: favicon.src },
+  // Signal's favicon.svg (the flat cut for tab size) relies on outside CSS for its colours, so a
+  // browser tab shows it blank. public/brand/favicon.svg is the same cut with the mark's Cobalt
+  // colours inside it (light and dark tab bars); the PNGs cover Safari and home screens.
+  icons: {
+    icon: [
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
