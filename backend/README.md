@@ -11,6 +11,17 @@ FastAPI on Python 3.12 — a modular monolith with 16 modules plus queue workers
 - `tests/` — cross-module suites: `unit`, `integration` (real Postgres), `rls` (tenant isolation).
 - `scripts/` — `seed_demo_tenant.py` (BRK-220 / NCR-MNS-2026-014 demo).
 
+## Run
+
+```bash
+make api        # http://127.0.0.1:8010/health  (uv-managed Python 3.12, JSON logs)
+make api-test   # pytest
+make lint       # ruff + mypy --strict
+```
+
+Every request gets an `X-Request-ID` (a caller's safe ID is kept, otherwise one is minted); it is on
+every log line and on 500 responses, so a user's error can be found in the logs.
+
 ## Rules
 1. A module owns its tables. Other modules import only its `service`, never its `repository` or `models`.
 2. No raw SQL outside `repository.py`; every query runs in a tenant-scoped transaction
