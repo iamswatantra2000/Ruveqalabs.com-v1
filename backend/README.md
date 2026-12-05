@@ -36,6 +36,26 @@ Employee IDs sign in with `{"identifier":"OP29","workspace":"demo",...}`. Sessio
 (`sess:<sha256(token)>`, 30 min idle, 12 h max); the cookie `rq_session` holds only a random token.
 Five wrong passwords lock the account for 15 minutes. Every attempt writes an audit event.
 
+## Permissions
+
+`app/core/permissions.py` is the fixed role map: 8 roles × 12 actions, copied from the spec's
+permissions matrix (Application workflow §13); `tests/unit/test_permissions.py` pins every cell.
+Roles are held per plant (memberships) and copied into the session at sign-in.
+
+```python
+from app.modules.identity.service import Actor, require
+
+
+@router.post("/ncrs")
+async def create(body: NcrIn, actor: Annotated[Actor, Depends(require(Action.RAISE_NCR))]):
+    actor.check_plant(body.plant_id)  # rights are per plant
+```
+
+No session → 401 `not_signed_in`; no right → 403 `forbidden`. Every route outside `/health` and
+`/auth/*` must declare an action, or `tests/unit/test_routes_guarded.py` fails. `/auth/me` lists
+each plant's roles and actions so the UI can hide buttons; the API still checks every request.
+A role or plant change must end the user's sessions so the next sign-in picks it up.
+
 ## Rules
 1. A module owns its tables. Other modules import only its `service`, never its `repository` or `models`.
 2. No raw SQL outside `repository.py`; every query runs in a tenant-scoped transaction

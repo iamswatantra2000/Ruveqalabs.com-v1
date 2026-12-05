@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.core.db import tenant_transaction
 from app.core.deps import ClientIpDep, SessionsDep, SettingsDep
+from app.core.permissions import Access, permissions
 from app.modules.identity import repository
 from app.modules.identity.schemas import Me, PlantOut, SessionOut, SignInRequest, TenantOut, UserOut
 from app.modules.identity.service import (
@@ -13,10 +14,12 @@ from app.modules.identity.service import (
     CurrentSession,
     SessionStoreDep,
     context_of,
+    roles_in,
     sign_in,
     sign_out,
 )
 from app.modules.tenancy import service as tenancy
+from app.modules.tenancy.service import PlantInfo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -92,10 +95,23 @@ async def _me(sessions: SessionsDep, session: CurrentSession) -> Me:
             employee_id=user.employee_id,
         ),
         tenant=TenantOut(id=tenant.id, slug=tenant.slug, name=tenant.name),
-        plants=[PlantOut(id=p.id, code=p.code, name=p.name) for p in plants],
+        plants=[_plant_out(session, p) for p in plants],
         session=SessionOut(
             device_type=session.device_type,
             signed_with=session.signed_with,
             created_at=datetime.fromisoformat(session.created_at),
         ),
+    )
+
+
+def _plant_out(session: CurrentSession, plant: PlantInfo) -> PlantOut:
+    roles = roles_in(session, plant.id)
+    return PlantOut(
+        id=plant.id,
+        code=plant.code,
+        name=plant.name,
+        roles=sorted(roles),
+        permissions={
+            a.value: "do" if got is Access.DO else "view" for a, got in permissions(roles).items()
+        },
     )

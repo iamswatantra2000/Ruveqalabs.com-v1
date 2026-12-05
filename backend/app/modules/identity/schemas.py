@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -32,6 +33,10 @@ class PlantOut(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    roles: list[str]
+    # action -> "do" | "view", only the actions the user's roles reach in this plant.
+    # For showing or hiding buttons; the API checks again on every request.
+    permissions: dict[str, Literal["do", "view"]]
 
 
 class SessionOut(BaseModel):

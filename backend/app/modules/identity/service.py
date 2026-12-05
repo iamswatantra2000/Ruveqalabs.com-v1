@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
@@ -12,6 +13,7 @@ from app.core.config import Settings
 from app.core.db import Sessions, tenant_transaction, unscoped_transaction
 from app.core.deps import RedisDep, SettingsDep
 from app.core.errors import AppError
+from app.core.permissions import Access, Action, Role, allows, parse_roles
 from app.core.tenancy import TenantContext
 from app.modules.audit import service as audit
 from app.modules.identity import repository
@@ -31,6 +33,9 @@ WORKSPACE_REQUIRED = AppError(
 ACCESS_PAUSED = AppError(403, "access_paused", "Your access is paused. Contact your admin.")
 NO_PLANT = AppError(403, "no_plant", "You don't have a plant yet. Your admin can add you to one.")
 NOT_SIGNED_IN = AppError(401, "not_signed_in", "Your session has ended. Sign in again.")
+FORBIDDEN = AppError(
+    403, "forbidden", "Your role doesn't allow this here. Ask your admin if you need it."
+)
 
 
 def session_store(redis: RedisDep, settings: SettingsDep) -> SessionStore:
@@ -88,7 +93,7 @@ async def sign_in(
     # 2. Check the password inside that tenant. Outcomes are written first, raised after commit,
     #    so failed attempts, lockouts and their audit rows are never rolled back.
     outcome: AppError | None = None
-    plant_ids: list[uuid.UUID] = []
+    roles: dict[uuid.UUID, list[str]] = {}
     user_id: uuid.UUID | None = None
     now = datetime.now(UTC)
     async with tenant_transaction(sessions, TenantContext.of(tenant_id)) as s:
@@ -143,8 +148,8 @@ async def sign_in(
             else:
                 await fail("wrong_password", INVALID, user.id)
         else:
-            plant_ids = await tenancy.plant_ids_for_user(s, user.id)
-            if not plant_ids:
+            roles = await tenancy.roles_by_plant(s, user.id)
+            if not roles:
                 await fail("no_plant", NO_PLANT, user.id)
             else:
                 user_id = user.id
@@ -167,7 +172,7 @@ async def sign_in(
     if outcome is not None:
         raise outcome
     assert user_id is not None
-    token = await store.create(user_id=user_id, tenant_id=tenant_id, plant_ids=plant_ids)
+    token = await store.create(user_id=user_id, tenant_id=tenant_id, roles=roles)
     session = await store.get(token)
     assert session is not None
     return SignedIn(token, session)
@@ -210,3 +215,53 @@ CurrentSession = Annotated[Session, Depends(require_session)]
 def context_of(session: Session) -> TenantContext:
     """The RLS context for a signed-in request: the session's tenant and plants."""
     return TenantContext.of(session.tenant_uuid, session.plant_uuids)
+
+
+def roles_in(session: Session, plant_id: uuid.UUID) -> frozenset[Role]:
+    """The roles a signed-in user holds in one plant (none if they are not assigned there)."""
+    return parse_roles(session.roles.get(str(plant_id), ()))
+
+
+@dataclass(frozen=True, slots=True)
+class Actor:
+    """A signed-in user cleared for one action. `plant_ids` are the plants where their roles
+    allow it; an endpoint that acts on a specific plant must call `check_plant`."""
+
+    session: Session
+    action: Action
+    need: Access
+    plant_ids: tuple[uuid.UUID, ...]
+
+    @property
+    def user_id(self) -> uuid.UUID:
+        return self.session.user_uuid
+
+    @property
+    def tenant_id(self) -> uuid.UUID:
+        return self.session.tenant_uuid
+
+    def check_plant(self, plant_id: uuid.UUID) -> None:
+        if plant_id not in self.plant_ids:
+            raise FORBIDDEN
+
+
+Guard = Callable[[Session], Awaitable[Actor]]
+
+
+def require(action: Action, need: Access = Access.DO) -> Guard:
+    """Endpoint guard: `actor: Annotated[Actor, Depends(require(Action.RAISE_NCR))]`.
+
+    401 without a session; 403 unless a role in at least one of the user's plants allows the
+    action. Rights are per plant: a role held in plant A grants nothing in plant B.
+    Every route outside /health and /auth must declare one (tests/unit/test_routes_guarded.py).
+    """
+
+    async def guard(session: CurrentSession) -> Actor:
+        plants = tuple(p for p in session.plant_uuids if allows(roles_in(session, p), action, need))
+        if not plants:
+            log.info("forbidden", extra={"action": action.value, "need": need.name})
+            raise FORBIDDEN
+        return Actor(session, action, need, plants)
+
+    guard.required_action = (action, need)  # type: ignore[attr-defined]
+    return guard

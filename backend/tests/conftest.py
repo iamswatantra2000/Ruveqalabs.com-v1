@@ -5,9 +5,10 @@ from collections.abc import Iterator
 
 import psycopg
 import pytest
+import redis
 from alembic import command
 
-from tests.helpers import APP_URL, OWNER_URL, alembic_config, libpq
+from tests.helpers import APP_URL, OWNER_URL, TEST_REDIS, alembic_config, libpq
 
 
 @pytest.fixture(scope="session")
@@ -32,3 +33,13 @@ def owner(migrated_db: None) -> Iterator[psycopg.Connection]:
 def app_conn(migrated_db: None) -> Iterator[psycopg.Connection]:
     with psycopg.connect(libpq(APP_URL), autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture
+def r() -> Iterator[redis.Redis]:
+    """Redis db 15, emptied before and after each test."""
+    client = redis.Redis.from_url(TEST_REDIS, decode_responses=True)
+    client.flushdb()
+    yield client
+    client.flushdb()
+    client.close()

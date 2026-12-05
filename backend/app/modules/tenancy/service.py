@@ -32,9 +32,10 @@ async def current_tenant(session: AsyncSession) -> TenantInfo | None:
     return TenantInfo(t.id, t.slug, t.name, t.status) if t else None
 
 
-async def plant_ids_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
-    """The plants a user may see = their memberships. Feeds app.plant_ids for RLS."""
-    return await repository.plant_ids_for_user(session, user_id)
+async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid.UUID, list[str]]:
+    """The user's memberships: plant id -> role names held there. The keys are the plants the
+    user may see (app.plant_ids for RLS); the roles feed the permission guard."""
+    return await repository.roles_by_plant(session, user_id)
 
 
 async def plants(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[PlantInfo]:

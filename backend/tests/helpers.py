@@ -9,7 +9,7 @@ import psycopg
 from alembic.config import Config
 from sqlalchemy.engine import make_url
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -94,3 +94,18 @@ def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS"
             for code, pid in plants.items()
         }
     return Seeded(tid, slug, plants, user_id, email, ncrs)
+
+
+TEST_REDIS = "redis://localhost:6379/15"
+PASSWORD = "correct horse battery staple"  # noqa: S105 - test-only value
+
+
+def api_settings(**overrides: object) -> Settings:
+    """App settings for API tests: test DB as the app role, Redis db 15, plain-http cookies."""
+    base: dict[str, object] = {
+        "app_env": "test",
+        "database_url": APP_URL,
+        "redis_url": TEST_REDIS,
+        "session_cookie_secure": False,  # TestClient talks plain http
+    }
+    return Settings(**{**base, **overrides})  # type: ignore[arg-type]

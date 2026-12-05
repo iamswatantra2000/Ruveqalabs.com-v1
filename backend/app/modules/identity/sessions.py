@@ -10,7 +10,7 @@ import hashlib
 import json
 import secrets
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from redis.asyncio import Redis
@@ -25,6 +25,9 @@ class Session:
     signed_with: str  # password | pin | sso
     created_at: str  # ISO 8601, UTC
     last_active: str
+    # plant id -> role names held there (memberships at sign-in). Role or plant changes must end
+    # the user's sessions (delete_all_for_user) so the next sign-in picks them up.
+    roles: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def user_uuid(self) -> uuid.UUID:
@@ -62,7 +65,7 @@ class SessionStore:
         *,
         user_id: uuid.UUID,
         tenant_id: uuid.UUID,
-        plant_ids: list[uuid.UUID],
+        roles: dict[uuid.UUID, list[str]],
         device_type: str = "laptop",
         signed_with: str = "password",
     ) -> str:
@@ -71,11 +74,12 @@ class SessionStore:
         session = Session(
             user_id=str(user_id),
             tenant_id=str(tenant_id),
-            plant_ids=[str(p) for p in plant_ids],
+            plant_ids=sorted(str(p) for p in roles),
             device_type=device_type,
             signed_with=signed_with,
             created_at=now.isoformat(),
             last_active=now.isoformat(),
+            roles={str(p): list(r) for p, r in roles.items()},
         )
         key = _key(token)
         async with self.redis.pipeline(transaction=True) as pipe:

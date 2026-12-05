@@ -21,13 +21,13 @@ async def get_tenant(session: AsyncSession) -> Tenant | None:
     return (await session.execute(select(Tenant))).scalar_one_or_none()
 
 
-async def plant_ids_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
+async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid.UUID, list[str]]:
     rows = await session.execute(
-        select(Membership.plant_id)
+        select(Membership.plant_id, Membership.roles)
         .where(Membership.user_id == user_id)
         .order_by(Membership.plant_id)
     )
-    return list(rows.scalars())
+    return {plant_id: list(roles) for plant_id, roles in rows.tuples()}
 
 
 async def plants_by_id(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Plant]:

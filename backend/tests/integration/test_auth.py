@@ -10,32 +10,10 @@ import pytest
 import redis
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
 from app.main import create_app
 from app.modules.identity.passwords import hash_password
-from tests.helpers import APP_URL, Seeded, seed_tenant, set_context
-
-PASSWORD = "correct horse battery staple"  # noqa: S105 - test-only value
-TEST_REDIS = "redis://localhost:6379/15"
-
-
-def _settings(**overrides: object) -> Settings:
-    base: dict[str, object] = {
-        "app_env": "test",
-        "database_url": APP_URL,
-        "redis_url": TEST_REDIS,
-        "session_cookie_secure": False,  # TestClient talks plain http
-    }
-    return Settings(**{**base, **overrides})  # type: ignore[arg-type]
-
-
-@pytest.fixture
-def r() -> Iterator[redis.Redis]:
-    client = redis.Redis.from_url(TEST_REDIS, decode_responses=True)
-    client.flushdb()
-    yield client
-    client.flushdb()
-    client.close()
+from tests.helpers import PASSWORD, Seeded, seed_tenant, set_context
+from tests.helpers import api_settings as _settings
 
 
 @pytest.fixture

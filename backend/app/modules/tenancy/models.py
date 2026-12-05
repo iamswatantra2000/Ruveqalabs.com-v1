@@ -15,6 +15,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 from app.core.model_types import created_at_col, tenant_id_col, updated_at_col, uuid_pk
+from app.core.permissions import Role
+
+_KNOWN_ROLES = ", ".join(f"'{r.value}'" for r in Role)
 
 
 class Tenant(Base):
@@ -60,8 +63,9 @@ class Membership(Base):
         UniqueConstraint("user_id", "plant_id"),
         ForeignKeyConstraint(["tenant_id", "user_id"], ["users.tenant_id", "users.id"]),
         ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
-        # Role names are validated against the fixed role map in core/permissions.py (T0.7).
         CheckConstraint("cardinality(roles) >= 1", name="roles_not_empty"),
+        # Only the 8 fixed roles (core/permissions.py; migration 0003).
+        CheckConstraint(f"roles <@ ARRAY[{_KNOWN_ROLES}]::text[]", name="roles_known"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
