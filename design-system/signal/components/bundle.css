@@ -1,0 +1,11 @@
+/* Signal · base layer for previews and apps. Values come only from tokens.css. */
+html, body { margin: 0; }
+body { font-family: var(--font-sans); font-feature-settings: 'tnum' 1, 'cv11' 1; font-size: 14px; line-height: 20px; background: var(--bg-canvas); color: var(--fg-primary); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.sg-label { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--fg-muted); }
+.sg-id { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.sg-tnum { font-feature-settings: 'tnum' 1, 'cv11' 1; }
+.sg-wordmark { font-family: var(--font-brand); white-space: nowrap; letter-spacing: -0.02em; color: var(--fg-primary); }
+.sg-wordmark b { font-weight: 700; }
+.sg-wordmark span { font-weight: 300; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity !important; } }

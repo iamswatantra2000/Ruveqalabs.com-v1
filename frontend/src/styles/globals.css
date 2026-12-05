@@ -1,1 +1,44 @@
-/* Global styles: imports tokens.css, Tailwind, Inter with tnum + cv11 — stub. */
+/* Global styles. Everything visual comes from Signal (design-system/signal), imported in the
+   order its README sets: Tailwind, runtime tokens, then the Tailwind theme. Never edit Signal
+   files here; update the package in design-system/signal instead. */
+@import "tailwindcss";
+@import "../../../design-system/signal/tokens.css";
+@import "../../../design-system/signal/exports/tailwind.css";
+
+/* Self-hosted Signal fonts (SIL OFL 1.1): no requests to Google at runtime. */
+@font-face {
+  font-family: "Inter";
+  src: url("../../../design-system/signal/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Funnel Display";
+  src: url("../../../design-system/signal/fonts/FunnelDisplay-Variable.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bitcount Grid Double";
+  src: url("../../../design-system/signal/fonts/BitcountGridDouble-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../../../design-system/signal/fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../../../design-system/signal/fonts/IBMPlexMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../../../design-system/signal/fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}

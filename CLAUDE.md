@@ -5,5 +5,5 @@
 - Backend modules never import another module's `repository` or `models`; only its `service`.
 - Any new tenant table needs `tenant_id`, forced RLS and a policy in its migration; `backend/tests/rls` checks this automatically.
 - Repositories touch tenant data only inside `tenant_transaction(...)`; `unscoped_transaction` is for pre-sign-in lookups only.
-- UI: Signal semantic tokens only (see `design-system/`); never hard-code hex in components.
+- UI: Signal is `design-system/signal` (copied in unchanged; never edit it). Semantic tokens only; never hard-code a colour (`make web-check` fails on one).
 - Never touch `~/Desktop/Ruveqa` or `~/Desktop/Ruveqalabs.tar.gz`.

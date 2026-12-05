@@ -1,0 +1,17 @@
+<!-- @dsCard group="Foundations" height=220 subtitle="Live-type fallback · Funnel Display Bold + Light" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Wordmark</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;700&amp;display=swap">
+<style>
+ .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+ .cell{padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);background:var(--bg-surface);border-right:1px solid var(--border-subtle);}
+ .cell:last-child{border-right:0}
+ .xl{font-size:48px;line-height:52px}.md{font-size:28px;line-height:32px}.sm{font-size:18px;line-height:24px}
+</style></head>
+<body>
+<div class="grid">
+ <div class="cell" data-theme="dark"><div class="sg-label">Dark</div><div class="sg-wordmark xl"><b>Ruveqa</b><span>labs</span></div><div class="sg-wordmark sm"><b>Ruveqa</b><span>labs</span></div></div>
+ <div class="cell" data-theme="light"><div class="sg-label">Light</div><div class="sg-wordmark xl"><b>Ruveqa</b><span>labs</span></div><div class="sg-wordmark sm"><b>Ruveqa</b><span>labs</span></div></div>
+ <div class="cell" data-theme="floor"><div class="sg-label">Floor</div><div class="sg-wordmark xl"><b>Ruveqa</b><span>labs</span></div><div class="sg-wordmark sm"><b>Ruveqa</b><span>labs</span></div></div>
+</div>
+</body></html>

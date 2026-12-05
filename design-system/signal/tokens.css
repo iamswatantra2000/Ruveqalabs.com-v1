@@ -1,0 +1,506 @@
+/* Signal — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --bg-canvas: var(--graphite-975); /* Page background behind everything; the app shell's ground. */
+  --bg-surface: var(--graphite-950); /* Cards, panels, table body, side rail. Default ground for text. */
+  --bg-raised: var(--graphite-925); /* Overlays (dialog, drawer, popover, toast) and secondary buttons. Separates by tone in Dark; by border in Light/Floor. */
+  --bg-sunken: var(--graphite-975); /* Sticky table headers, citation chips, code/query blocks, input wells. */
+  --border-subtle: var(--graphite-900); /* Hairline row dividers and card outlines. Decorative in Dark/Light; meets 3:1 in Floor where it separates surfaces. */
+  --border-default: var(--graphite-850); /* Chip outlines, section dividers, citation chip border. */
+  --border-strong: var(--graphite-800); /* Secondary button outline, emphasised dividers. */
+  --border-control: var(--graphite-600); /* Boundary of every input, select, checkbox, radio and switch track. Holds 3:1 on bg-surface and bg-sunken in every theme (WCAG 1.4.11). */
+  --fg-primary: var(--graphite-25); /* Body text, titles, table values. On bg-canvas, bg-surface, bg-raised, bg-sunken. */
+  --fg-secondary: var(--graphite-300); /* Supporting text, descriptions, hypothesis reasons. Same grounds as fg-primary. */
+  --fg-muted: var(--graphite-400); /* Meta, timestamps, helper text, Label style. Same grounds as fg-primary. In Floor it equals fg-secondary (no faint text on the floor). */
+  --fg-on-accent: var(--graphite-950); /* Text and icons on accent-bg, accent-hover and danger-solid fills. Dark text in Dark (light accent), white in Light/Floor. Never hard-code white. */
+  --accent-bg: var(--cobalt-400); /* Primary button fill, active stepper dot, selected checkbox/radio/switch, chart measured series. One primary action per view. */
+  --accent-hover: var(--cobalt-300); /* Hover/pressed fill of primary buttons. */
+  --accent-fg: var(--cobalt-300); /* Links, active tab text, citation chip marker, selected nav text. On bg-surface and accent-subtle. */
+  --accent-subtle: var(--cobalt-950); /* Selected row, active nav/stepper row, highlighted command-bar result. */
+  --success-fg: var(--green-300); /* Quality status only: closed, verified, within limit, step done. Text/icon on success-bg and bg-surface. */
+  --success-bg: var(--green-950); /* Success chip, banner and row tint background. */
+  --success-border: var(--green-800); /* Success chip and banner outline. */
+  --success-solid: var(--green-400); /* Success dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface. */
+  --warning-fg: var(--amber-300); /* Quality status only: investigating, needs input, near limit, due soon. Text/icon on warning-bg and bg-surface. */
+  --warning-bg: var(--amber-950); /* Warning chip, banner and row tint background. */
+  --warning-border: var(--amber-800); /* Warning chip and banner outline. */
+  --warning-solid: var(--amber-400); /* Warning dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface. */
+  --danger-fg: var(--red-300); /* Quality status only: above USL / below LSL, overdue, blocked, failed, import error. Text/icon on danger-bg and bg-surface. */
+  --danger-bg: var(--red-950); /* Danger chip, banner and row tint background. */
+  --danger-border: var(--red-800); /* Danger chip and banner outline. */
+  --danger-solid: var(--red-400); /* Danger dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface. */
+  --info-fg: var(--blue-300); /* Quality status only: in review, verifying, informational system notice. Text/icon on info-bg and bg-surface. */
+  --info-bg: var(--blue-950); /* Info chip, banner and row tint background. */
+  --info-border: var(--blue-800); /* Info chip and banner outline. */
+  --info-solid: var(--blue-400); /* Info dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface. */
+  --ai-fg: var(--iris-300); /* AI ONLY. AI chip text, confidence word, AI draft meta. On ai-bg and bg-surface. */
+  --ai-bg: var(--iris-950); /* AI ONLY. AI draft block tint, AI chip and AI button background. */
+  --ai-border: var(--iris-800); /* AI ONLY. AI draft block and AI chip outline; dashed for low confidence. */
+  --ai-solid: var(--iris-400); /* AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface. */
+  --focus-ring: var(--cobalt-400); /* Keyboard focus: 2px bg-canvas gap then 2px focus-ring. 3:1 on every surface. Floor uses ink-black for glare. */
+  --overlay-scrim: #0a0806b8; /* Backdrop behind dialogs and drawers. */
+  --graphite-0: #fefdfc; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-25: #fdfaf6; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-50: #f7f5f1; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-100: #edebe7; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-200: #dfdcd8; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-300: #cac7c3; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-400: #a4a19d; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-500: #82807c; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-600: #6b6865; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-700: #54524f; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-800: #3a3835; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-850: #282623; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-900: #1b1916; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-925: #141210; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-950: #0f0d0a; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --graphite-975: #0a0806; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-50: #f3f7fe; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-100: #e5edfe; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-200: #ccddff; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-300: #a7c4fe; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-400: #79a4fe; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-500: #4b81fb; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-600: #3667da; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-700: #2851b2; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-800: #1b3c8c; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-900: #0f2968; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --cobalt-950: #06184b; /* Primitive · Brand (A · Cobalt) ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-50: #f7f5fe; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-100: #edeaff; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-200: #dcd7fe; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-300: #c5b9ff; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-400: #a992fe; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-500: #8f6cf1; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-600: #7653d0; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-700: #5e40aa; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-800: #482f86; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-900: #331e63; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --iris-950: #210f47; /* Primitive · AI-only violet ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-50: #e5ffe9; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-100: #c6fdd0; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-200: #b0eebc; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-300: #8fd89e; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-400: #63bd79; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-500: #2ea254; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-600: #09873e; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-700: #026c2f; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-800: #015222; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-900: #013a16; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --green-950: #01260c; /* Primitive · Status · success ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-50: #fef5eb; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-100: #ffe9cf; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-200: #fed4a1; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-300: #f0b871; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-400: #d9973a; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-500: #ba7a07; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-600: #996304; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-700: #7b4f00; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-800: #5e3b02; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-900: #432900; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --amber-950: #2c1a01; /* Primitive · Status · warning ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-50: #fef4f3; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-100: #ffe6e4; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-200: #ffcfca; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-300: #ffaba3; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-400: #f97a73; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-500: #e2504d; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-600: #c13737; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-700: #9d2829; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-800: #7b1a1c; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-900: #5a0b0f; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --red-950: #3f0205; /* Primitive · Status · danger ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-50: #f0f8fe; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-100: #ddf0fe; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-200: #bce2fe; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-300: #89cdfd; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-400: #5bafe7; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-500: #2192d1; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-600: #0678b0; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-700: #03608e; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-800: #02496d; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-900: #00334e; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --blue-950: #002135; /* Primitive · Status · info ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
+  --shadow-toast: 0 12px 30px -10px rgba(0,0,0,0.4); /* Toasts, popovers, tooltips. */
+  --shadow-overlay: 0 20px 50px -12px rgba(0,0,0,0.45); /* Dialogs, drawers, command bar. */
+  --shadow-focus: 0 0 0 2px #0a0806, 0 0 0 4px #79a4fe; /* Focus ring on every interactive element: 2 px bg-canvas gap + 2 px focus-ring. Mirrors focus-ring per theme. */
+}
+[data-theme="light"] {
+  --bg-canvas: var(--graphite-25);
+  --bg-surface: var(--graphite-0);
+  --bg-raised: var(--graphite-0);
+  --bg-sunken: var(--graphite-50);
+  --border-subtle: var(--graphite-100);
+  --border-default: var(--graphite-200);
+  --border-strong: var(--graphite-300);
+  --border-control: var(--graphite-500);
+  --fg-primary: var(--graphite-950);
+  --fg-secondary: var(--graphite-700);
+  --fg-muted: var(--graphite-600);
+  --fg-on-accent: var(--graphite-0);
+  --accent-bg: var(--cobalt-600);
+  --accent-hover: var(--cobalt-700);
+  --accent-fg: var(--cobalt-700);
+  --accent-subtle: var(--cobalt-50);
+  --success-fg: var(--green-700);
+  --success-bg: var(--green-50);
+  --success-border: var(--green-200);
+  --success-solid: var(--green-600);
+  --warning-fg: var(--amber-700);
+  --warning-bg: var(--amber-50);
+  --warning-border: var(--amber-200);
+  --warning-solid: var(--amber-600);
+  --danger-fg: var(--red-700);
+  --danger-bg: var(--red-50);
+  --danger-border: var(--red-200);
+  --danger-solid: var(--red-600);
+  --info-fg: var(--blue-700);
+  --info-bg: var(--blue-50);
+  --info-border: var(--blue-200);
+  --info-solid: var(--blue-600);
+  --ai-fg: var(--iris-700);
+  --ai-bg: var(--iris-50);
+  --ai-border: var(--iris-200);
+  --ai-solid: var(--iris-600);
+  --focus-ring: var(--cobalt-600);
+  --overlay-scrim: #0f0d0a66;
+  --shadow-toast: 0 12px 30px -10px rgba(15,13,10,0.18);
+  --shadow-overlay: 0 20px 50px -12px rgba(15,13,10,0.22);
+  --shadow-focus: 0 0 0 2px #fdfaf6, 0 0 0 4px #3667da;
+}
+[data-theme="floor"] {
+  --bg-canvas: var(--graphite-50);
+  --bg-surface: var(--graphite-0);
+  --bg-raised: var(--graphite-0);
+  --bg-sunken: var(--graphite-100);
+  --border-subtle: var(--graphite-500);
+  --border-default: var(--graphite-600);
+  --border-strong: var(--graphite-800);
+  --border-control: var(--graphite-800);
+  --fg-primary: var(--graphite-975);
+  --fg-secondary: var(--graphite-800);
+  --fg-muted: var(--graphite-800);
+  --fg-on-accent: var(--graphite-0);
+  --accent-bg: var(--cobalt-800);
+  --accent-hover: var(--cobalt-900);
+  --accent-fg: var(--cobalt-800);
+  --accent-subtle: var(--cobalt-50);
+  --success-fg: var(--green-800);
+  --success-bg: var(--green-50);
+  --success-border: var(--green-600);
+  --success-solid: var(--green-700);
+  --warning-fg: var(--amber-800);
+  --warning-bg: var(--amber-50);
+  --warning-border: var(--amber-600);
+  --warning-solid: var(--amber-700);
+  --danger-fg: var(--red-800);
+  --danger-bg: var(--red-50);
+  --danger-border: var(--red-600);
+  --danger-solid: var(--red-700);
+  --info-fg: var(--blue-800);
+  --info-bg: var(--blue-50);
+  --info-border: var(--blue-600);
+  --info-solid: var(--blue-700);
+  --ai-fg: var(--iris-800);
+  --ai-bg: var(--iris-50);
+  --ai-border: var(--iris-600);
+  --ai-solid: var(--iris-700);
+  --focus-ring: var(--graphite-975);
+  --overlay-scrim: #0a080699;
+  --shadow-toast: 0 8px 20px -8px rgba(10,8,6,0.35);
+  --shadow-overlay: 0 16px 40px -12px rgba(10,8,6,0.4);
+  --shadow-focus: 0 0 0 2px #f7f5f1, 0 0 0 4px #0a0806;
+}
+:root {
+  --space-1: 4px; /* Half-step: icon-to-label gap, chip padding. Inside components only. */
+  --space-2: 8px; /* Gap between related controls; chip row gap. */
+  --space-3: 12px; /* Compact card padding; button horizontal padding is 14 (space-3 + 2 border). */
+  --space-4: 16px; /* Card padding; form field vertical rhythm. */
+  --space-5: 20px; /* 8D canvas top padding. */
+  --space-6: 24px; /* Grid gutter; canvas side padding; section gap. */
+  --space-8: 32px; /* Between major sections. */
+  --space-12: 48px; /* Page-level breathing room; empty-state padding. */
+  --space-16: 64px; /* Marketing/report cover spacing only. */
+  --radius-input: 6px; /* Inputs, selects, citation chips, checkboxes. */
+  --radius-button: 8px; /* Buttons, icon buttons, segmented tabs. */
+  --radius-card: 12px; /* Cards, AI draft block, KPI tile, toasts. */
+  --radius-overlay: 14px; /* Dialogs, drawers' inner edge, command bar, popovers. */
+  --radius-full: 9999px; /* Status pills, AI chip, avatars, switch track. */
+  --control-sm: 32px; /* Compact buttons/inputs in dense tables. Desktop minimum target. */
+  --control-md: 36px; /* Default button and input height (desktop). */
+  --control-lg: 44px; /* Tablet minimum touch target (WCAG 2.5.5 / Apple HIG). */
+  --control-floor: 48px; /* Floor mode buttons, inputs, rows — gloved hands. */
+  --topbar-h: 52px; /* App top bar height. */
+  --rail-w: 232px; /* Left navigation rail width. */
+  --evidence-w: 404px; /* Evidence panel / drawer width. */
+  --icon-sm: 16px; /* Icons in dense UI. 1.5 stroke. */
+  --icon-md: 20px; /* Icons in nav and Floor mode. */
+  --border-hairline: 1px; /* All dividers and outlines in Dark/Light. */
+  --border-thick: 2px; /* Floor mode control outlines; focus ring stroke; selected card. */
+  --duration-fast: 120ms; /* Hover, press, checkbox, switch. Reduced-motion fade. */
+  --duration-base: 180ms; /* Popover, tooltip, tab indicator, toast in. */
+  --duration-slow: 240ms; /* Drawer, dialog, evidence panel. */
+  --duration-stream: 30ms; /* AI text streaming per word (cap whole block at 1.2 s). */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); /* Everything entering or responding. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* Elements leaving (toast dismiss, drawer close). */
+  --opacity-disabled: 0.45; /* Disabled controls (never the only cue: also cursor and aria-disabled). */
+  --z-sticky: 10; /* Sticky table headers, top bar. */
+  --z-drawer: 40; /* Drawers, evidence panel overlay. */
+  --z-dialog: 50; /* Dialogs, command bar. */
+  --z-toast: 60; /* Toasts, above everything. */
+  --font-sans: Inter, "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Funnel Display", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-signal: "Bitcount Grid Double", "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-brand: "Funnel Display", "Helvetica Neue", Arial, sans-serif;
+  --text-display: 650 32px/40px var(--font-display); /* Report covers and empty-state heroes. Never in dense views. Funnel Display. */
+  --text-title-1: 650 24px/32px var(--font-display); /* Page title, one per view. Funnel Display. */
+  --text-title-2: 600 20px/28px var(--font-display); /* Section title (8D step heading). Funnel Display. */
+  --text-title-3: 600 16px/24px var(--font-display); /* Card, dialog and drawer titles. Funnel Display. */
+  --text-body: 400 14px/20px var(--font-sans); /* Default UI and paragraph text. */
+  --text-body-sm: 400 13px/18px var(--font-sans); /* Dense panels, hypothesis reasons, secondary rows. */
+  --text-caption: 500 12px/16px var(--font-sans); /* Meta, helper text, timestamps. */
+  --text-label: 600 11px/14px var(--font-sans); /* Section labels. Set UPPERCASE in fg-muted. */
+  --text-data: 400 13px/18px var(--font-sans); /* Table cells. tnum on, numbers right-aligned. */
+  --text-data-kpi: 500 22px/28px var(--font-signal); /* KPI tile value on desktop and tablet, in Bitcount Grid Double (monospaced, so figures line up). Numbers only. */
+  --text-signal-numeral: 500 48px/48px var(--font-signal); /* Live counters on line displays and report covers (suspect parts, parts above USL), Bitcount Grid Double. Numbers and short codes only, 32 px and up, never in sentences, tables or Floor mode. */
+  --text-floor-display: 650 34px/42px var(--font-display); /* Report covers and empty-state heroes. Never in dense views. Floor mode (+2 px). Funnel Display. */
+  --text-floor-title-1: 650 26px/34px var(--font-display); /* Page title, one per view. Floor mode (+2 px). Funnel Display. */
+  --text-floor-title-2: 600 22px/30px var(--font-display); /* Section title (8D step heading). Floor mode (+2 px). Funnel Display. */
+  --text-floor-title-3: 600 18px/26px var(--font-display); /* Card, dialog and drawer titles. Floor mode (+2 px). Funnel Display. */
+  --text-floor-body: 500 16px/22px var(--font-sans); /* Default UI and paragraph text. Floor mode (+2 px). */
+  --text-floor-body-sm: 500 15px/20px var(--font-sans); /* Dense panels, hypothesis reasons, secondary rows. Floor mode (+2 px). */
+  --text-floor-caption: 500 14px/18px var(--font-sans); /* Meta, helper text, timestamps. Floor mode (+2 px). */
+  --text-floor-label: 600 13px/16px var(--font-sans); /* Section labels. Set UPPERCASE in fg-muted. Floor mode (+2 px). */
+  --text-floor-data: 500 15px/20px var(--font-sans); /* Table cells. tnum on, numbers right-aligned. Floor mode (+2 px). */
+  --text-floor-data-kpi: 650 24px/30px var(--font-display); /* KPI value in Floor mode (+2 px). Funnel Display, not Bitcount: solid strokes read better in glare. */
+  --text-id: 500 12px/16px var(--font-mono); /* Identifiers: NCR, complaint, serial, lot, die, station codes. IBM Plex Mono. */
+  --text-code: 400 12px/18px var(--font-mono); /* Generated MES queries and code blocks (read-only). IBM Plex Mono. */
+  --text-floor-id: 500 14px/18px var(--font-mono); /* Identifiers in Floor mode (+2 px). IBM Plex Mono. */
+  --text-wordmark-ruveqa: 700 20px/24px var(--font-brand); /* Live-type wordmark only: 'Ruveqa' in Funnel Display Bold. Prefer the outlined logo files (Logos group). Never in UI text. */
+  --text-wordmark-labs: 300 20px/24px var(--font-brand); /* Live-type wordmark only: 'labs' in Funnel Display Light, set directly after 'Ruveqa' with no space. */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.title-1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+.title-2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.title-3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.data {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.data-kpi {
+  font-family: var(--font-signal);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.signal-numeral {
+  font-family: var(--font-signal);
+  font-size: 48px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.floor-display {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.floor-title-1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+.floor-title-2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.floor-title-3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.floor-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.floor-body-sm {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.floor-caption {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.floor-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.floor-data {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.floor-data-kpi {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.floor-id {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.wordmark-ruveqa {
+  font-family: var(--font-brand);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.wordmark-labs {
+  font-family: var(--font-brand);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 300;
+  letter-spacing: -0.2px;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+@font-face {
+  font-family: "Funnel Display";
+  src: url("fonts/FunnelDisplay-Variable.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bitcount Grid Double";
+  src: url("fonts/BitcountGridDouble-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

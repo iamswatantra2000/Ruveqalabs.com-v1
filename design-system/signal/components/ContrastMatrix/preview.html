@@ -1,0 +1,54 @@
+<!-- @dsCard group="Foundations" height=1400 page subtitle="Live WCAG 2.2 ratios for every text, status, AI and control pair, in all three themes" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Contrast</title>
+<style>
+ body{background:var(--bg-canvas)}
+ .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);padding:var(--space-4)}
+ .col{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-4);color:var(--fg-primary)}
+ .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-3)}
+ .hd h3{margin:0;font-size:16px;line-height:24px;font-weight:600}
+ .rule{font-size:12px;color:var(--fg-muted)}
+ table{width:100%;border-collapse:collapse;font-size:12px;line-height:16px}
+ td{padding:5px 0;white-space:nowrap;border-top:1px solid var(--border-subtle);vertical-align:middle}
+ td.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+ .pair{font-family:var(--font-mono);font-size:10.5px;white-space:nowrap;color:var(--fg-secondary)}
+ .sw{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:20px;border-radius:var(--radius-input);font-weight:600;margin-right:var(--space-2);font-size:12px}
+ .ui{width:34px;height:20px;border-radius:var(--radius-input);display:inline-block;margin-right:var(--space-2);position:relative}
+ .ok{color:var(--success-fg)} .no{color:var(--danger-fg)}
+ .sum{margin-top:var(--space-3);font-size:12px;color:var(--fg-secondary)}
+</style></head>
+<body>
+<div class="grid" id="g"></div>
+<script>
+var T=[['dark','Dark','AA: text 4.5 · UI 3'],['light','Light','AA: text 4.5 · UI 3'],['floor','Floor','AAA: text 7 · UI 3']];
+var P=[];
+['fg-primary','fg-secondary','fg-muted'].forEach(function(f){['bg-canvas','bg-surface','bg-raised','bg-sunken'].forEach(function(b){P.push([f,b,'t'])})});
+['accent-bg','accent-hover','danger-solid'].forEach(function(b){P.push(['fg-on-accent',b,'t'])});
+P.push(['accent-fg','bg-surface','t'],['accent-fg','accent-subtle','t'],['fg-primary','accent-subtle','t']);
+['success','warning','danger','info','ai'].forEach(function(s){P.push([s+'-fg',s+'-bg','t'],[s+'-fg','bg-surface','t'],[s+'-solid','bg-surface','u'])});
+['bg-canvas','bg-surface','bg-sunken'].forEach(function(b){P.push(['border-control',b,'u'])});
+['bg-canvas','bg-surface','bg-raised'].forEach(function(b){P.push(['focus-ring',b,'u'])});
+function rgb(el,prop){var m=getComputedStyle(el)[prop].match(/[\d.]+/g);return m.slice(0,3).map(Number)}
+function L(c){c=c.map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+var g=document.getElementById('g');
+T.forEach(function(t){
+ var col=document.createElement('div');col.className='col';col.setAttribute('data-theme',t[0]);
+ col.innerHTML='<div class="hd"><h3>'+t[1]+'</h3><span class="rule">'+t[2]+'</span></div>';
+ var tb=document.createElement('table');col.appendChild(tb);g.appendChild(col);
+ var probe=document.createElement('span');col.appendChild(probe);
+ var pass=0;
+ P.forEach(function(p){
+  probe.style.color='var(--'+p[0]+')';var f=rgb(probe,'color');
+  probe.style.color='var(--'+p[1]+')';var b=rgb(probe,'color');
+  var r=cr(f,b),need=p[2]==='t'?(t[0]==='floor'?7:4.5):3,ok=r>=need;if(ok)pass++;
+  var tr=document.createElement('tr');
+  var sw=p[2]==='t'?'<span class="sw" style="background:var(--'+p[1]+');color:var(--'+p[0]+')">Aa</span>':'<span class="ui" style="background:var(--'+p[1]+');box-shadow:inset 0 0 0 2px var(--'+p[0]+')"></span>';
+  tr.innerHTML='<td>'+sw+'<span class="pair">'+p[0]+' / '+p[1]+'</span></td><td class="r '+(ok?'ok':'no')+'">'+r.toFixed(2)+(ok?' ✓':' ✗ <'+need)+'</td>';
+  tb.appendChild(tr);
+ });
+ probe.remove();
+ var s=document.createElement('div');s.className='sum';s.textContent=pass+' of '+P.length+' pairs pass';col.appendChild(s);
+});
+</script>
+</body></html>

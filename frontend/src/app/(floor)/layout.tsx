@@ -1,4 +1,8 @@
-// Layout for floor mode shell (48 px targets, +2 px type) — stub.
+/** Shared floor tablets: Signal's floor theme (light polarity, AAA text, 48 px targets). */
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <div data-theme="floor" className="min-h-dvh bg-canvas text-fg-primary type-floor-body">
+      {children}
+    </div>
+  );
 }

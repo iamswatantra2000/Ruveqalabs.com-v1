@@ -1,0 +1,20 @@
+<!-- @dsCard group="Foundations" height=300 subtitle="Tone first, shadow only on overlays" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Elevation</title>
+<style>
+ .grid{display:grid;grid-template-columns:repeat(3,1fr)}
+ .th{padding:var(--space-6);background:var(--bg-canvas);display:flex;flex-direction:column;gap:var(--space-3)}
+ .stack{position:relative;height:200px}
+ .lv{position:absolute;border-radius:var(--radius-card);padding:var(--space-3);font-size:12px;line-height:16px;color:var(--fg-secondary)}
+ .lv b{display:block;color:var(--fg-primary);font-weight:600;font-family:var(--font-mono);font-size:12px}
+ .surface{inset:0 60px 40px 0;background:var(--bg-surface);border:1px solid var(--border-subtle)}
+ .sunken{left:var(--space-3);top:56px;width:120px;height:52px;background:var(--bg-sunken);border:1px solid var(--border-default);border-radius:var(--radius-input)}
+ .raised{right:0;bottom:0;width:150px;height:88px;background:var(--bg-raised);border:1px solid var(--border-default);box-shadow:var(--shadow-overlay);border-radius:var(--radius-overlay)}
+</style></head>
+<body>
+<div class="grid">
+ <script>
+ ['dark','light','floor'].forEach(function(t){document.write('<div class="th" data-theme="'+t+'"><div class="sg-label">'+t+'</div><div class="stack"><div class="lv surface"><b>bg-surface</b>card · border-subtle</div><div class="lv sunken"><b>bg-sunken</b>header, chip</div><div class="lv raised"><b>bg-raised</b>dialog · shadow-overlay</div></div></div>')});
+ </script>
+</div>
+</body></html>

@@ -1,5 +1,5 @@
 # Developer entry points.
-.PHONY: up down reset logs ps check api api-test lint migrate migrate-down migration seed test tokens
+.PHONY: up down reset logs ps check api api-test lint migrate migrate-down migration seed test web web-install web-check
 
 # 8010: port 8000 is used by the old Ruveqa containers on this machine. Override: make api API_PORT=8020
 API_PORT ?= 8010
@@ -46,5 +46,11 @@ seed:    ## load the fake demo tenants (demo + other) into the dev database
 test:    ## run all test suites
 	@echo "TODO: backend pytest, frontend vitest, playwright"
 
-tokens:  ## build Signal tokens -> frontend/src/styles/tokens.css
-	@echo "TODO: node design-system/scripts/build-tokens.mjs"
+web-install: ## install frontend dependencies (exact versions from package-lock.json)
+	cd frontend && npm ci
+
+web:     ## run the web app with hot reload on http://localhost:3000
+	cd frontend && npm run dev
+
+web-check: ## frontend types, lint, no raw colours, production build
+	cd frontend && npm run check

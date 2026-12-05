@@ -1,0 +1,1266 @@
+{
+  "manifestVersion": 3,
+  "name": "Signal",
+  "namespace": "Signal",
+  "files": [
+    "assets/Icons/LICENSE.txt",
+    "assets/Icons/README.md",
+    "components/ContrastMatrix/README.md",
+    "components/Elevation/README.md",
+    "components/Icons/README.md",
+    "components/Logo/README.md",
+    "components/Motion/README.md",
+    "components/Typefaces/README.md",
+    "components/Wordmark/README.md",
+    "components/bundle.css",
+    "exports/signal.tokens.json",
+    "exports/tailwind.css",
+    "exports/tailwind.preset.js",
+    "fonts/BitcountGridDouble-Variable.woff2",
+    "fonts/FunnelDisplay-Variable.woff2",
+    "fonts/IBMPlexMono-400.woff2",
+    "fonts/IBMPlexMono-500.woff2",
+    "fonts/IBMPlexMono-600.woff2",
+    "fonts/Inter-Variable.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "ContrastMatrix",
+      "group": "Foundations",
+      "summary": "Live WCAG 2.2 contrast ratios for every pair Signal relies on, computed in the browser from the current token values in Dark, Light and Floor.",
+      "page": true
+    },
+    {
+      "name": "Elevation",
+      "group": "Foundations",
+      "summary": "Surfaces separate by tone, in this order: bg-canvas → bg-surface → bg-raised; bg-sunken sits below the surface it is in (table headers, citation chips, query b…"
+    },
+    {
+      "name": "Icons",
+      "group": "Foundations",
+      "summary": "The Signal icon set: 87 Lucide outline icons at 1.5 stroke, grouped by role (navigation, status, actions, quality & MES, AI & evidence)."
+    },
+    {
+      "name": "Logo",
+      "group": "Foundations",
+      "summary": "The Ruveqalabs brand logo, v1.0: two noise traces settle into one evidence line that underlines the name and ends in the root-cause sphere."
+    },
+    {
+      "name": "Motion",
+      "group": "Foundations",
+      "summary": "Motion explains a change; it never decorates."
+    },
+    {
+      "name": "Typefaces",
+      "group": "Foundations",
+      "summary": "Signal uses four faces, each with one job."
+    },
+    {
+      "name": "Wordmark",
+      "group": "Foundations",
+      "summary": "The live-type fallback of the Ruveqalabs logo, for places where an image can't go (a text email, a plain-text header, a screen reader label): Ruveqa in Funnel…"
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "ruveqalabs-horizontal-light.svg",
+        "ruveqalabs-horizontal-dark.svg",
+        "ruveqalabs-horizontal-cobalt.svg",
+        "ruveqalabs-horizontal-black.svg",
+        "ruveqalabs-horizontal-white.svg",
+        "ruveqalabs-stacked-light.svg",
+        "ruveqalabs-stacked-dark.svg",
+        "ruveqalabs-stacked-cobalt.svg",
+        "ruveqalabs-stacked-black.svg",
+        "ruveqalabs-stacked-white.svg",
+        "ruveqalabs-mark-light.svg",
+        "ruveqalabs-mark-dark.svg",
+        "ruveqalabs-mark-cobalt.svg",
+        "ruveqalabs-mark-black.svg",
+        "ruveqalabs-mark-white.svg",
+        "ruveqalabs-wordmark-light.svg",
+        "ruveqalabs-wordmark-dark.svg",
+        "ruveqalabs-wordmark-black.svg",
+        "ruveqalabs-wordmark-white.svg",
+        "favicon.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/ruveqalabs-horizontal-light.svg",
+          "id": "d485fcae752f45d1f2602422f03d1a59"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-horizontal-dark.svg",
+          "id": "e0c4241c60950fc49258d22f4ca5cf8d"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-horizontal-cobalt.svg",
+          "id": "d5f0761b1e471b7effd7e3fb8bfeb515"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-horizontal-black.svg",
+          "id": "c60fe8d29ad09408c18d2266948b5c30"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-horizontal-white.svg",
+          "id": "b3acaf1ffc6505d55b7a2a1738adbce9"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-stacked-light.svg",
+          "id": "7eee20c5e7fbfcfb35cc6c3a2e29247b"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-stacked-dark.svg",
+          "id": "a884eb55f51aefff8260b66febfcede6"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-stacked-cobalt.svg",
+          "id": "dcd15020a15e708c57845b5884476be1"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-stacked-black.svg",
+          "id": "0c2cfe019f2f03dd18dffe983c51a631"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-stacked-white.svg",
+          "id": "9088af5ae6e37d85c856fa7be747752f"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-mark-light.svg",
+          "id": "9758966ec8b220703b5cd50955ca7f4c"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-mark-dark.svg",
+          "id": "ede19a69b1becfeee6143c5295984848"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-mark-cobalt.svg",
+          "id": "800bd48e5ae9430cfcbd71112661dfcf"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-mark-black.svg",
+          "id": "7c58b4eb52abff916c1101de5153ab44"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-mark-white.svg",
+          "id": "366f12b732901929200d82d9eaafe1c1"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-wordmark-light.svg",
+          "id": "212f20b338c86e5285726649cb664ff8"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-wordmark-dark.svg",
+          "id": "9e5234cb5780e58cb84f5afc84a7f2d7"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-wordmark-black.svg",
+          "id": "73b1d1150f7815cd2c75493925d00536"
+        },
+        {
+          "path": "assets/Logos/ruveqalabs-wordmark-white.svg",
+          "id": "ecfe1d0a057566760efebc5129715764"
+        },
+        {
+          "path": "assets/Logos/favicon.svg",
+          "id": "eaa314baff8466bdcdf776c5fb136e43"
+        }
+      ]
+    },
+    {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "house.svg",
+        "clipboard-list.svg",
+        "package-x.svg",
+        "factory.svg",
+        "file-text.svg",
+        "database.svg",
+        "history.svg",
+        "settings.svg",
+        "bell.svg",
+        "search.svg",
+        "command.svg",
+        "building-2.svg",
+        "chevrons-up-down.svg",
+        "circle-user.svg",
+        "panel-left-close.svg",
+        "panel-left-open.svg",
+        "log-out.svg",
+        "circle-check.svg",
+        "triangle-alert.svg",
+        "octagon-x.svg",
+        "info.svg",
+        "circle-dashed.svg",
+        "scan-search.svg",
+        "shield-check.svg",
+        "eye.svg",
+        "list-todo.svg",
+        "circle-dot-dashed.svg",
+        "clock-alert.svg",
+        "lock.svg",
+        "plus.svg",
+        "pencil.svg",
+        "trash-2.svg",
+        "check.svg",
+        "x.svg",
+        "undo-2.svg",
+        "redo-2.svg",
+        "refresh-cw.svg",
+        "copy.svg",
+        "download.svg",
+        "upload.svg",
+        "file-up.svg",
+        "filter.svg",
+        "arrow-up-down.svg",
+        "arrow-up.svg",
+        "arrow-down.svg",
+        "chevron-down.svg",
+        "chevron-up.svg",
+        "chevron-left.svg",
+        "chevron-right.svg",
+        "ellipsis.svg",
+        "external-link.svg",
+        "link.svg",
+        "send.svg",
+        "paperclip.svg",
+        "printer.svg",
+        "panel-right-open.svg",
+        "calendar.svg",
+        "clock.svg",
+        "eye-off.svg",
+        "wrench.svg",
+        "cog.svg",
+        "gauge.svg",
+        "ruler.svg",
+        "scan-barcode.svg",
+        "package.svg",
+        "boxes.svg",
+        "truck.svg",
+        "badge-check.svg",
+        "badge-alert.svg",
+        "users.svg",
+        "target.svg",
+        "workflow.svg",
+        "flask-conical.svg",
+        "activity.svg",
+        "chart-line.svg",
+        "chart-column.svg",
+        "chart-column-decreasing.svg",
+        "thermometer.svg",
+        "timer.svg",
+        "loader-circle.svg",
+        "square-terminal.svg",
+        "database-zap.svg",
+        "file-search.svg",
+        "git-compare.svg",
+        "list-checks.svg",
+        "message-square-text.svg",
+        "cloud-off.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Icons/house.svg",
+          "id": "0e130de1eb710adeb0b7ddcdc799c4f7"
+        },
+        {
+          "path": "assets/Icons/clipboard-list.svg",
+          "id": "9484c5de57e6d490cd2ae43ff1361624"
+        },
+        {
+          "path": "assets/Icons/package-x.svg",
+          "id": "194e2addcd300f2d7787c9c624d75484"
+        },
+        {
+          "path": "assets/Icons/factory.svg",
+          "id": "0a065bfa020cff788efea690cadacbbe"
+        },
+        {
+          "path": "assets/Icons/file-text.svg",
+          "id": "5b3fcac2bbebbbaa5c6ba77c6897f851"
+        },
+        {
+          "path": "assets/Icons/database.svg",
+          "id": "5f84a300fdab832fa69108716dd57642"
+        },
+        {
+          "path": "assets/Icons/history.svg",
+          "id": "6666139b32d5ac3749bad794d4376e67"
+        },
+        {
+          "path": "assets/Icons/settings.svg",
+          "id": "a4af50ff3d39c7f08f82aad360ad6464"
+        },
+        {
+          "path": "assets/Icons/bell.svg",
+          "id": "a9c7d21e1393d5d219aa7bd3a7d21a5e"
+        },
+        {
+          "path": "assets/Icons/search.svg",
+          "id": "e29637ed9dfe1296ba7621bae2f457d3"
+        },
+        {
+          "path": "assets/Icons/command.svg",
+          "id": "290da910374b9f8ebd77aaac5d3634c5"
+        },
+        {
+          "path": "assets/Icons/building-2.svg",
+          "id": "b1e28b2ecf521f540a587189801a9fcb"
+        },
+        {
+          "path": "assets/Icons/chevrons-up-down.svg",
+          "id": "446a88cb1e2b7507267cf19e487edca8"
+        },
+        {
+          "path": "assets/Icons/circle-user.svg",
+          "id": "5c2ff3b7e4016715f3c8e0c575b232c7"
+        },
+        {
+          "path": "assets/Icons/panel-left-close.svg",
+          "id": "966121bef22cf6c075249d49fffda46a"
+        },
+        {
+          "path": "assets/Icons/panel-left-open.svg",
+          "id": "3773ac130540c4977a240023fd987b7d"
+        },
+        {
+          "path": "assets/Icons/log-out.svg",
+          "id": "d2a1f38aaa6d1647c7530e4604098ccd"
+        },
+        {
+          "path": "assets/Icons/circle-check.svg",
+          "id": "f41a6c57a9d3f229b746157feeb84d21"
+        },
+        {
+          "path": "assets/Icons/triangle-alert.svg",
+          "id": "0fec5dbdbf5d90485f4cd7e0d651e52f"
+        },
+        {
+          "path": "assets/Icons/octagon-x.svg",
+          "id": "2b96dc36a5f03375de73ef90f95e3377"
+        },
+        {
+          "path": "assets/Icons/info.svg",
+          "id": "82d9b4b7a5bd728ed3f931954d546a5d"
+        },
+        {
+          "path": "assets/Icons/circle-dashed.svg",
+          "id": "0f267632d8ee37782b7021f9d132b32e"
+        },
+        {
+          "path": "assets/Icons/scan-search.svg",
+          "id": "0feebb2e97200d5bf02b2b283f773e71"
+        },
+        {
+          "path": "assets/Icons/shield-check.svg",
+          "id": "a00d819321cba66207e139ef1e8aaad1"
+        },
+        {
+          "path": "assets/Icons/eye.svg",
+          "id": "5cbae87bc6d4014516445a391d460bcf"
+        },
+        {
+          "path": "assets/Icons/list-todo.svg",
+          "id": "05df3d72586b0ee6975587f90b6e5dc5"
+        },
+        {
+          "path": "assets/Icons/circle-dot-dashed.svg",
+          "id": "9c16d8a18ef0b008043c5d2fc0814a59"
+        },
+        {
+          "path": "assets/Icons/clock-alert.svg",
+          "id": "8d4cfefcd644f2773e9e7ed55b5bdf10"
+        },
+        {
+          "path": "assets/Icons/lock.svg",
+          "id": "b8336e0dabb9e44b25799f3cf504f28b"
+        },
+        {
+          "path": "assets/Icons/plus.svg",
+          "id": "3a6bc4cc4d093e2731cdff0d8525478f"
+        },
+        {
+          "path": "assets/Icons/pencil.svg",
+          "id": "9abe476e52caeedda3de263220bd4f6a"
+        },
+        {
+          "path": "assets/Icons/trash-2.svg",
+          "id": "721b315fea8656da6410a260c356708f"
+        },
+        {
+          "path": "assets/Icons/check.svg",
+          "id": "b34af6d6f8706556d29d45986a70d2fd"
+        },
+        {
+          "path": "assets/Icons/x.svg",
+          "id": "73910ba4b88c6e7ff3df3225637e252b"
+        },
+        {
+          "path": "assets/Icons/undo-2.svg",
+          "id": "e2e398edb9ff083b2bae829668234f53"
+        },
+        {
+          "path": "assets/Icons/redo-2.svg",
+          "id": "b4363182d8f6981b265a3611a2ebbae7"
+        },
+        {
+          "path": "assets/Icons/refresh-cw.svg",
+          "id": "fd7ea4fee3e63b0e6de49e0a1efca4c6"
+        },
+        {
+          "path": "assets/Icons/copy.svg",
+          "id": "3d9abc4dcd38eec4030f5a9daf5e4314"
+        },
+        {
+          "path": "assets/Icons/download.svg",
+          "id": "ae50a8f32ee8004f78c103f44d02c710"
+        },
+        {
+          "path": "assets/Icons/upload.svg",
+          "id": "bf3a60897104a4eea32dbdfb1afb8128"
+        },
+        {
+          "path": "assets/Icons/file-up.svg",
+          "id": "f2139d499d2534587e694f475eb02fed"
+        },
+        {
+          "path": "assets/Icons/filter.svg",
+          "id": "a1a4b0278e30fc502d2ac50758742004"
+        },
+        {
+          "path": "assets/Icons/arrow-up-down.svg",
+          "id": "9b11aba3b23b0b8518e2f7fc0a5b9735"
+        },
+        {
+          "path": "assets/Icons/arrow-up.svg",
+          "id": "b247b012a1122c7971774a7dd904187e"
+        },
+        {
+          "path": "assets/Icons/arrow-down.svg",
+          "id": "2e96f85ab02cf707fa54e8caafeef062"
+        },
+        {
+          "path": "assets/Icons/chevron-down.svg",
+          "id": "fbd211d8adc9ef2e1da58bf0d728d263"
+        },
+        {
+          "path": "assets/Icons/chevron-up.svg",
+          "id": "a25cadf9369a65af0f69fd1fc26722c2"
+        },
+        {
+          "path": "assets/Icons/chevron-left.svg",
+          "id": "ae56de24cc96c3208789dc6c437ee82a"
+        },
+        {
+          "path": "assets/Icons/chevron-right.svg",
+          "id": "e0dff267e5662a0756aa67d7742b47a8"
+        },
+        {
+          "path": "assets/Icons/ellipsis.svg",
+          "id": "f48ccce73288f6f94760e64ebbc7df36"
+        },
+        {
+          "path": "assets/Icons/external-link.svg",
+          "id": "f37a79ea7434eb0252862dfca5d6e65e"
+        },
+        {
+          "path": "assets/Icons/link.svg",
+          "id": "89170fc5687062e8bf2491d819ff864c"
+        },
+        {
+          "path": "assets/Icons/send.svg",
+          "id": "8c08ec7842624cee3c11878b560ad332"
+        },
+        {
+          "path": "assets/Icons/paperclip.svg",
+          "id": "a785e9feb1eb81a68f91a9d1d5be4859"
+        },
+        {
+          "path": "assets/Icons/printer.svg",
+          "id": "8a9fc5baa22cb87515d1c9fe12281a7b"
+        },
+        {
+          "path": "assets/Icons/panel-right-open.svg",
+          "id": "d98a7bc48a220b0adda8742ee57a39f3"
+        },
+        {
+          "path": "assets/Icons/calendar.svg",
+          "id": "9f7d0978a2b0311e5e685e4e4baebf4e"
+        },
+        {
+          "path": "assets/Icons/clock.svg",
+          "id": "d5d5538548872ef3fbf0599df1fdab41"
+        },
+        {
+          "path": "assets/Icons/eye-off.svg",
+          "id": "5da7b901f0f192f79ea34fd5b13382e9"
+        },
+        {
+          "path": "assets/Icons/wrench.svg",
+          "id": "fc699eeff3cc4c3a2d66af352f6eb258"
+        },
+        {
+          "path": "assets/Icons/cog.svg",
+          "id": "44e30242aaff92c783e5295661a676aa"
+        },
+        {
+          "path": "assets/Icons/gauge.svg",
+          "id": "eaf91323503b2575a92fe2514a01b6d4"
+        },
+        {
+          "path": "assets/Icons/ruler.svg",
+          "id": "07ca08cb45247503399a4c5d1fa4e43f"
+        },
+        {
+          "path": "assets/Icons/scan-barcode.svg",
+          "id": "dfbb5f0bf241947720fca09680f3ef88"
+        },
+        {
+          "path": "assets/Icons/package.svg",
+          "id": "59c22cd3735549c6756f52dbacea0fe1"
+        },
+        {
+          "path": "assets/Icons/boxes.svg",
+          "id": "e97e9262f4daa570f7656324d566c254"
+        },
+        {
+          "path": "assets/Icons/truck.svg",
+          "id": "7069056f3ab2ff7aa7db9676a084469c"
+        },
+        {
+          "path": "assets/Icons/badge-check.svg",
+          "id": "7b8fd9d37602953334c520dfa74cb5e9"
+        },
+        {
+          "path": "assets/Icons/badge-alert.svg",
+          "id": "f7ca150f6eef7af6149aa4efdd094b3a"
+        },
+        {
+          "path": "assets/Icons/users.svg",
+          "id": "cc328d2be406b06fd3f9603f51c12df4"
+        },
+        {
+          "path": "assets/Icons/target.svg",
+          "id": "1d49b361487b2e510ee8b0399cae44e7"
+        },
+        {
+          "path": "assets/Icons/workflow.svg",
+          "id": "a61e93e4dcd6b0fac533e42f13a22d6f"
+        },
+        {
+          "path": "assets/Icons/flask-conical.svg",
+          "id": "575eb9807eedab709727f672e7c4175f"
+        },
+        {
+          "path": "assets/Icons/activity.svg",
+          "id": "2bc89ed4e22710fc7970a1e5e0b65479"
+        },
+        {
+          "path": "assets/Icons/chart-line.svg",
+          "id": "e6c77e78079fdacc93959f043d81aff4"
+        },
+        {
+          "path": "assets/Icons/chart-column.svg",
+          "id": "92d0200432b23ad36b2c19f782358449"
+        },
+        {
+          "path": "assets/Icons/chart-column-decreasing.svg",
+          "id": "a164957372eb88a220f5fcf6c6fa944e"
+        },
+        {
+          "path": "assets/Icons/thermometer.svg",
+          "id": "9570f4a890f07ee4c0cac8c17d06a83f"
+        },
+        {
+          "path": "assets/Icons/timer.svg",
+          "id": "d895ee6ddc700e450510b6984bdc6e64"
+        },
+        {
+          "path": "assets/Icons/loader-circle.svg",
+          "id": "c469c07d936aad0eece3b30a5455190c"
+        },
+        {
+          "path": "assets/Icons/square-terminal.svg",
+          "id": "dfe70405ac7a739284137308cff9b975"
+        },
+        {
+          "path": "assets/Icons/database-zap.svg",
+          "id": "c498f4f476fd15eed936c126c818691b"
+        },
+        {
+          "path": "assets/Icons/file-search.svg",
+          "id": "45427226e2c228ef83114fb36ac2cb80"
+        },
+        {
+          "path": "assets/Icons/git-compare.svg",
+          "id": "47e806245e0b2f47b394a62791759ca8"
+        },
+        {
+          "path": "assets/Icons/list-checks.svg",
+          "id": "3b34b86e8f429a785b2e7578d533fdaf"
+        },
+        {
+          "path": "assets/Icons/message-square-text.svg",
+          "id": "9862df9e67dee5c04c997f87afbe7042"
+        },
+        {
+          "path": "assets/Icons/cloud-off.svg",
+          "id": "2f62e33f1243e9d4c1082d7310f484a9"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Icons/activity.svg": {
+        "store": "blob",
+        "id": "2bc89ed4e22710fc7970a1e5e0b65479",
+        "bytes": 364,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/arrow-down.svg": {
+        "store": "blob",
+        "id": "2e96f85ab02cf707fa54e8caafeef062",
+        "bytes": 287,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/arrow-up-down.svg": {
+        "store": "blob",
+        "id": "9b11aba3b23b0b8518e2f7fc0a5b9735",
+        "bytes": 351,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/arrow-up.svg": {
+        "store": "blob",
+        "id": "b247b012a1122c7971774a7dd904187e",
+        "bytes": 284,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/badge-alert.svg": {
+        "store": "blob",
+        "id": "f7ca150f6eef7af6149aa4efdd094b3a",
+        "bytes": 502,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/badge-check.svg": {
+        "store": "blob",
+        "id": "7b8fd9d37602953334c520dfa74cb5e9",
+        "bytes": 438,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/bell.svg": {
+        "store": "blob",
+        "id": "a9c7d21e1393d5d219aa7bd3a7d21a5e",
+        "bytes": 330,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/boxes.svg": {
+        "store": "blob",
+        "id": "e97e9262f4daa570f7656324d566c254",
+        "bytes": 894,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/building-2.svg": {
+        "store": "blob",
+        "id": "b1e28b2ecf521f540a587189801a9fcb",
+        "bytes": 521,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/calendar.svg": {
+        "store": "blob",
+        "id": "9f7d0978a2b0311e5e685e4e4baebf4e",
+        "bytes": 363,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chart-column-decreasing.svg": {
+        "store": "blob",
+        "id": "a164957372eb88a220f5fcf6c6fa944e",
+        "bytes": 368,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chart-column.svg": {
+        "store": "blob",
+        "id": "92d0200432b23ad36b2c19f782358449",
+        "bytes": 357,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chart-line.svg": {
+        "store": "blob",
+        "id": "e6c77e78079fdacc93959f043d81aff4",
+        "bytes": 306,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/check.svg": {
+        "store": "blob",
+        "id": "b34af6d6f8706556d29d45986a70d2fd",
+        "bytes": 254,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-down.svg": {
+        "store": "blob",
+        "id": "fbd211d8adc9ef2e1da58bf0d728d263",
+        "bytes": 258,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-left.svg": {
+        "store": "blob",
+        "id": "ae56de24cc96c3208789dc6c437ee82a",
+        "bytes": 260,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-right.svg": {
+        "store": "blob",
+        "id": "e0dff267e5662a0756aa67d7742b47a8",
+        "bytes": 260,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-up.svg": {
+        "store": "blob",
+        "id": "a25cadf9369a65af0f69fd1fc26722c2",
+        "bytes": 258,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevrons-up-down.svg": {
+        "store": "blob",
+        "id": "446a88cb1e2b7507267cf19e487edca8",
+        "bytes": 296,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/circle-check.svg": {
+        "store": "blob",
+        "id": "f41a6c57a9d3f229b746157feeb84d21",
+        "bytes": 302,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/circle-dashed.svg": {
+        "store": "blob",
+        "id": "0f267632d8ee37782b7021f9d132b32e",
+        "bytes": 648,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/circle-dot-dashed.svg": {
+        "store": "blob",
+        "id": "9c16d8a18ef0b008043c5d2fc0814a59",
+        "bytes": 710,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/circle-user.svg": {
+        "store": "blob",
+        "id": "5c2ff3b7e4016715f3c8e0c575b232c7",
+        "bytes": 378,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/clipboard-list.svg": {
+        "store": "blob",
+        "id": "9484c5de57e6d490cd2ae43ff1361624",
+        "bytes": 501,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/clock-alert.svg": {
+        "store": "blob",
+        "id": "8d4cfefcd644f2773e9e7ed55b5bdf10",
+        "bytes": 371,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/clock.svg": {
+        "store": "blob",
+        "id": "d5d5538548872ef3fbf0599df1fdab41",
+        "bytes": 311,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/cloud-off.svg": {
+        "store": "blob",
+        "id": "2f62e33f1243e9d4c1082d7310f484a9",
+        "bytes": 417,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/cog.svg": {
+        "store": "blob",
+        "id": "44e30242aaff92c783e5295661a676aa",
+        "bytes": 736,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/command.svg": {
+        "store": "blob",
+        "id": "290da910374b9f8ebd77aaac5d3634c5",
+        "bytes": 312,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/copy.svg": {
+        "store": "blob",
+        "id": "3d9abc4dcd38eec4030f5a9daf5e4314",
+        "bytes": 358,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/database-zap.svg": {
+        "store": "blob",
+        "id": "c498f4f476fd15eed936c126c818691b",
+        "bytes": 441,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/database.svg": {
+        "store": "blob",
+        "id": "5f84a300fdab832fa69108716dd57642",
+        "bytes": 360,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/download.svg": {
+        "store": "blob",
+        "id": "ae50a8f32ee8004f78c103f44d02c710",
+        "bytes": 380,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/ellipsis.svg": {
+        "store": "blob",
+        "id": "f48ccce73288f6f94760e64ebbc7df36",
+        "bytes": 346,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/external-link.svg": {
+        "store": "blob",
+        "id": "f37a79ea7434eb0252862dfca5d6e65e",
+        "bytes": 365,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/eye-off.svg": {
+        "store": "blob",
+        "id": "5da7b901f0f192f79ea34fd5b13382e9",
+        "bytes": 536,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/eye.svg": {
+        "store": "blob",
+        "id": "5cbae87bc6d4014516445a391d460bcf",
+        "bytes": 380,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/factory.svg": {
+        "store": "blob",
+        "id": "0a065bfa020cff788efea690cadacbbe",
+        "bytes": 410,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/file-search.svg": {
+        "store": "blob",
+        "id": "45427226e2c228ef83114fb36ac2cb80",
+        "bytes": 433,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/file-text.svg": {
+        "store": "blob",
+        "id": "5b3fcac2bbebbbaa5c6ba77c6897f851",
+        "bytes": 431,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/file-up.svg": {
+        "store": "blob",
+        "id": "f2139d499d2534587e694f475eb02fed",
+        "bytes": 407,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/filter.svg": {
+        "store": "blob",
+        "id": "a1a4b0278e30fc502d2ac50758742004",
+        "bytes": 294,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/flask-conical.svg": {
+        "store": "blob",
+        "id": "575eb9807eedab709727f672e7c4175f",
+        "bytes": 423,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/gauge.svg": {
+        "store": "blob",
+        "id": "eaf91323503b2575a92fe2514a01b6d4",
+        "bytes": 298,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/git-compare.svg": {
+        "store": "blob",
+        "id": "47e806245e0b2f47b394a62791759ca8",
+        "bytes": 395,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/history.svg": {
+        "store": "blob",
+        "id": "6666139b32d5ac3749bad794d4376e67",
+        "bytes": 351,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/house.svg": {
+        "store": "blob",
+        "id": "0e130de1eb710adeb0b7ddcdc799c4f7",
+        "bytes": 411,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/info.svg": {
+        "store": "blob",
+        "id": "82d9b4b7a5bd728ed3f931954d546a5d",
+        "bytes": 320,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/link.svg": {
+        "store": "blob",
+        "id": "89170fc5687062e8bf2491d819ff864c",
+        "bytes": 378,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/list-checks.svg": {
+        "store": "blob",
+        "id": "3b34b86e8f429a785b2e7578d533fdaf",
+        "bytes": 377,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/list-todo.svg": {
+        "store": "blob",
+        "id": "05df3d72586b0ee6975587f90b6e5dc5",
+        "bytes": 398,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/loader-circle.svg": {
+        "store": "blob",
+        "id": "c469c07d936aad0eece3b30a5455190c",
+        "bytes": 274,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/lock.svg": {
+        "store": "blob",
+        "id": "b8336e0dabb9e44b25799f3cf504f28b",
+        "bytes": 328,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/log-out.svg": {
+        "store": "blob",
+        "id": "d2a1f38aaa6d1647c7530e4604098ccd",
+        "bytes": 377,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/message-square-text.svg": {
+        "store": "blob",
+        "id": "9862df9e67dee5c04c997f87afbe7042",
+        "bytes": 371,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/octagon-x.svg": {
+        "store": "blob",
+        "id": "2b96dc36a5f03375de73ef90f95e3377",
+        "bytes": 536,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/package-x.svg": {
+        "store": "blob",
+        "id": "194e2addcd300f2d7787c9c624d75484",
+        "bytes": 529,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/package.svg": {
+        "store": "blob",
+        "id": "59c22cd3735549c6756f52dbacea0fe1",
+        "bytes": 492,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/panel-left-close.svg": {
+        "store": "blob",
+        "id": "966121bef22cf6c075249d49fffda46a",
+        "bytes": 350,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/panel-left-open.svg": {
+        "store": "blob",
+        "id": "3773ac130540c4977a240023fd987b7d",
+        "bytes": 348,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/panel-right-open.svg": {
+        "store": "blob",
+        "id": "d98a7bc48a220b0adda8742ee57a39f3",
+        "bytes": 351,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/paperclip.svg": {
+        "store": "blob",
+        "id": "a785e9feb1eb81a68f91a9d1d5be4859",
+        "bytes": 354,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/pencil.svg": {
+        "store": "blob",
+        "id": "9abe476e52caeedda3de263220bd4f6a",
+        "bytes": 398,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/plus.svg": {
+        "store": "blob",
+        "id": "3a6bc4cc4d093e2731cdff0d8525478f",
+        "bytes": 275,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/printer.svg": {
+        "store": "blob",
+        "id": "8a9fc5baa22cb87515d1c9fe12281a7b",
+        "bytes": 433,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/redo-2.svg": {
+        "store": "blob",
+        "id": "b4363182d8f6981b265a3611a2ebbae7",
+        "bytes": 329,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/refresh-cw.svg": {
+        "store": "blob",
+        "id": "fd7ea4fee3e63b0e6de49e0a1efca4c6",
+        "bytes": 427,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/ruler.svg": {
+        "store": "blob",
+        "id": "07ca08cb45247503399a4c5d1fa4e43f",
+        "bytes": 496,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/scan-barcode.svg": {
+        "store": "blob",
+        "id": "dfbb5f0bf241947720fca09680f3ef88",
+        "bytes": 489,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/scan-search.svg": {
+        "store": "blob",
+        "id": "0feebb2e97200d5bf02b2b283f773e71",
+        "bytes": 479,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/search.svg": {
+        "store": "blob",
+        "id": "e29637ed9dfe1296ba7621bae2f457d3",
+        "bytes": 296,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/send.svg": {
+        "store": "blob",
+        "id": "8c08ec7842624cee3c11878b560ad332",
+        "bytes": 412,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/settings.svg": {
+        "store": "blob",
+        "id": "a4af50ff3d39c7f08f82aad360ad6464",
+        "bytes": 849,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/shield-check.svg": {
+        "store": "blob",
+        "id": "a00d819321cba66207e139ef1e8aaad1",
+        "bytes": 442,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/square-terminal.svg": {
+        "store": "blob",
+        "id": "dfe70405ac7a739284137308cff9b975",
+        "bytes": 356,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/target.svg": {
+        "store": "blob",
+        "id": "1d49b361487b2e510ee8b0399cae44e7",
+        "bytes": 346,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/thermometer.svg": {
+        "store": "blob",
+        "id": "9570f4a890f07ee4c0cac8c17d06a83f",
+        "bytes": 287,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/timer.svg": {
+        "store": "blob",
+        "id": "d895ee6ddc700e450510b6984bdc6e64",
+        "bytes": 354,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/trash-2.svg": {
+        "store": "blob",
+        "id": "721b315fea8656da6410a260c356708f",
+        "bytes": 457,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/triangle-alert.svg": {
+        "store": "blob",
+        "id": "0fec5dbdbf5d90485f4cd7e0d651e52f",
+        "bytes": 379,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/truck.svg": {
+        "store": "blob",
+        "id": "7069056f3ab2ff7aa7db9676a084469c",
+        "bytes": 508,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/undo-2.svg": {
+        "store": "blob",
+        "id": "e2e398edb9ff083b2bae829668234f53",
+        "bytes": 330,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/upload.svg": {
+        "store": "blob",
+        "id": "bf3a60897104a4eea32dbdfb1afb8128",
+        "bytes": 375,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/users.svg": {
+        "store": "blob",
+        "id": "cc328d2be406b06fd3f9603f51c12df4",
+        "bytes": 413,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/workflow.svg": {
+        "store": "blob",
+        "id": "a61e93e4dcd6b0fac533e42f13a22d6f",
+        "bytes": 379,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/wrench.svg": {
+        "store": "blob",
+        "id": "fc699eeff3cc4c3a2d66af352f6eb258",
+        "bytes": 392,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/x.svg": {
+        "store": "blob",
+        "id": "73910ba4b88c6e7ff3df3225637e252b",
+        "bytes": 276,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/favicon.svg": {
+        "store": "blob",
+        "id": "eaa314baff8466bdcdf776c5fb136e43",
+        "bytes": 371,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-horizontal-black.svg": {
+        "store": "blob",
+        "id": "c60fe8d29ad09408c18d2266948b5c30",
+        "bytes": 4655,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-horizontal-cobalt.svg": {
+        "store": "blob",
+        "id": "d5f0761b1e471b7effd7e3fb8bfeb515",
+        "bytes": 8308,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-horizontal-dark.svg": {
+        "store": "blob",
+        "id": "e0c4241c60950fc49258d22f4ca5cf8d",
+        "bytes": 8307,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-horizontal-light.svg": {
+        "store": "blob",
+        "id": "d485fcae752f45d1f2602422f03d1a59",
+        "bytes": 8308,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-horizontal-white.svg": {
+        "store": "blob",
+        "id": "b3acaf1ffc6505d55b7a2a1738adbce9",
+        "bytes": 4655,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-mark-black.svg": {
+        "store": "blob",
+        "id": "7c58b4eb52abff916c1101de5153ab44",
+        "bytes": 569,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-mark-cobalt.svg": {
+        "store": "blob",
+        "id": "800bd48e5ae9430cfcbd71112661dfcf",
+        "bytes": 3147,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-mark-dark.svg": {
+        "store": "blob",
+        "id": "ede19a69b1becfeee6143c5295984848",
+        "bytes": 3145,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-mark-light.svg": {
+        "store": "blob",
+        "id": "9758966ec8b220703b5cd50955ca7f4c",
+        "bytes": 3146,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-mark-white.svg": {
+        "store": "blob",
+        "id": "366f12b732901929200d82d9eaafe1c1",
+        "bytes": 569,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-stacked-black.svg": {
+        "store": "blob",
+        "id": "0c2cfe019f2f03dd18dffe983c51a631",
+        "bytes": 4667,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-stacked-cobalt.svg": {
+        "store": "blob",
+        "id": "dcd15020a15e708c57845b5884476be1",
+        "bytes": 8330,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-stacked-dark.svg": {
+        "store": "blob",
+        "id": "a884eb55f51aefff8260b66febfcede6",
+        "bytes": 8329,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-stacked-light.svg": {
+        "store": "blob",
+        "id": "7eee20c5e7fbfcfb35cc6c3a2e29247b",
+        "bytes": 8330,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-stacked-white.svg": {
+        "store": "blob",
+        "id": "9088af5ae6e37d85c856fa7be747752f",
+        "bytes": 4667,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-wordmark-black.svg": {
+        "store": "blob",
+        "id": "73b1d1150f7815cd2c75493925d00536",
+        "bytes": 4258,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-wordmark-dark.svg": {
+        "store": "blob",
+        "id": "9e5234cb5780e58cb84f5afc84a7f2d7",
+        "bytes": 4258,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-wordmark-light.svg": {
+        "store": "blob",
+        "id": "212f20b338c86e5285726649cb664ff8",
+        "bytes": 4258,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/ruveqalabs-wordmark-white.svg": {
+        "store": "blob",
+        "id": "ecfe1d0a057566760efebc5129715764",
+        "bytes": 4258,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 131151
+  }
+}

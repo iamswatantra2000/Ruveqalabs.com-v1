@@ -1,0 +1,217 @@
+/* Ruveqalabs Signal · Tailwind CSS v4 theme
+   In app/globals.css import, in this order: tailwindcss, then signal/tokens.css (runtime vars;
+   switch themes with <html data-theme=dark|light|floor>), then this file.
+   Colour classes: bg-surface, bg-canvas, bg-sunken, border-subtle, border-control, text-fg-primary,
+   text-fg-muted, bg-accent-bg, text-fg-on-accent, bg-danger-bg, text-danger-fg, bg-ai-bg, ring-focus-ring …
+   The default Tailwind palette is removed on purpose: no stray hex in components. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant floor (&:where([data-theme="floor"], [data-theme="floor"] *));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-sunken: var(--bg-sunken);
+  --color-subtle: var(--border-subtle);
+  --color-default: var(--border-default);
+  --color-strong: var(--border-strong);
+  --color-control: var(--border-control);
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-on-accent: var(--fg-on-accent);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success-fg: var(--success-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-solid: var(--success-solid);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+  --color-info-fg: var(--info-fg);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info-solid: var(--info-solid);
+  --color-ai-fg: var(--ai-fg);
+  --color-ai-bg: var(--ai-bg);
+  --color-ai-border: var(--ai-border);
+  --color-ai-solid: var(--ai-solid);
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay-scrim: var(--overlay-scrim);
+
+  --spacing: 4px;
+  --radius-input: 6px;
+  --radius-button: 8px;
+  --radius-card: 12px;
+  --radius-overlay: 14px;
+  --radius-full: 9999px;
+  --font-sans: Inter, "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Funnel Display", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-signal: "Bitcount Grid Double", "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-brand: "Funnel Display", "Helvetica Neue", Arial, sans-serif;
+  --text-display: 32px;
+  --text-display--line-height: 40px;
+  --text-display--font-weight: 650;
+  --text-display--letter-spacing: -0.6px;
+  --text-title-1: 24px;
+  --text-title-1--line-height: 32px;
+  --text-title-1--font-weight: 650;
+  --text-title-1--letter-spacing: -0.4px;
+  --text-title-2: 20px;
+  --text-title-2--line-height: 28px;
+  --text-title-2--font-weight: 600;
+  --text-title-2--letter-spacing: -0.3px;
+  --text-title-3: 16px;
+  --text-title-3--line-height: 24px;
+  --text-title-3--font-weight: 600;
+  --text-title-3--letter-spacing: -0.1px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-body-sm--letter-spacing: 0px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.1px;
+  --text-label: 11px;
+  --text-label--line-height: 14px;
+  --text-label--font-weight: 600;
+  --text-label--letter-spacing: 0.6px;
+  --text-data: 13px;
+  --text-data--line-height: 18px;
+  --text-data--font-weight: 400;
+  --text-data--letter-spacing: 0px;
+  --text-data-kpi: 22px;
+  --text-data-kpi--line-height: 28px;
+  --text-data-kpi--font-weight: 500;
+  --text-data-kpi--letter-spacing: 0px;
+  --text-signal-numeral: 48px;
+  --text-signal-numeral--line-height: 48px;
+  --text-signal-numeral--font-weight: 500;
+  --text-signal-numeral--letter-spacing: 0px;
+  --text-floor-display: 34px;
+  --text-floor-display--line-height: 42px;
+  --text-floor-display--font-weight: 650;
+  --text-floor-display--letter-spacing: -0.6px;
+  --text-floor-title-1: 26px;
+  --text-floor-title-1--line-height: 34px;
+  --text-floor-title-1--font-weight: 650;
+  --text-floor-title-1--letter-spacing: -0.4px;
+  --text-floor-title-2: 22px;
+  --text-floor-title-2--line-height: 30px;
+  --text-floor-title-2--font-weight: 600;
+  --text-floor-title-2--letter-spacing: -0.3px;
+  --text-floor-title-3: 18px;
+  --text-floor-title-3--line-height: 26px;
+  --text-floor-title-3--font-weight: 600;
+  --text-floor-title-3--letter-spacing: -0.1px;
+  --text-floor-body: 16px;
+  --text-floor-body--line-height: 22px;
+  --text-floor-body--font-weight: 500;
+  --text-floor-body--letter-spacing: 0px;
+  --text-floor-body-sm: 15px;
+  --text-floor-body-sm--line-height: 20px;
+  --text-floor-body-sm--font-weight: 500;
+  --text-floor-body-sm--letter-spacing: 0px;
+  --text-floor-caption: 14px;
+  --text-floor-caption--line-height: 18px;
+  --text-floor-caption--font-weight: 500;
+  --text-floor-caption--letter-spacing: 0.1px;
+  --text-floor-label: 13px;
+  --text-floor-label--line-height: 16px;
+  --text-floor-label--font-weight: 600;
+  --text-floor-label--letter-spacing: 0.6px;
+  --text-floor-data: 15px;
+  --text-floor-data--line-height: 20px;
+  --text-floor-data--font-weight: 500;
+  --text-floor-data--letter-spacing: 0px;
+  --text-floor-data-kpi: 24px;
+  --text-floor-data-kpi--line-height: 30px;
+  --text-floor-data-kpi--font-weight: 650;
+  --text-floor-data-kpi--letter-spacing: -0.3px;
+  --text-id: 12px;
+  --text-id--line-height: 16px;
+  --text-id--font-weight: 500;
+  --text-id--letter-spacing: 0px;
+  --text-code: 12px;
+  --text-code--line-height: 18px;
+  --text-code--font-weight: 400;
+  --text-code--letter-spacing: 0px;
+  --text-floor-id: 14px;
+  --text-floor-id--line-height: 18px;
+  --text-floor-id--font-weight: 500;
+  --text-floor-id--letter-spacing: 0px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Complete type styles: family + size + line height + weight + tracking in one class (type-title-1, type-data-kpi, type-id …) */
+@utility type-display { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 650; letter-spacing: -0.6px; }
+@utility type-title-1 { font-family: var(--font-display); font-size: 24px; line-height: 32px; font-weight: 650; letter-spacing: -0.4px; }
+@utility type-title-2 { font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.3px; }
+@utility type-title-3 { font-family: var(--font-display); font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.1px; }
+@utility type-body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0px; }
+@utility type-body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0px; }
+@utility type-caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; }
+@utility type-label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+@utility type-data { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0px; }
+@utility type-data-kpi { font-family: var(--font-signal); font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: 0px; }
+@utility type-signal-numeral { font-family: var(--font-signal); font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: 0px; }
+@utility type-floor-display { font-family: var(--font-display); font-size: 34px; line-height: 42px; font-weight: 650; letter-spacing: -0.6px; }
+@utility type-floor-title-1 { font-family: var(--font-display); font-size: 26px; line-height: 34px; font-weight: 650; letter-spacing: -0.4px; }
+@utility type-floor-title-2 { font-family: var(--font-display); font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.3px; }
+@utility type-floor-title-3 { font-family: var(--font-display); font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -0.1px; }
+@utility type-floor-body { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0px; }
+@utility type-floor-body-sm { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0px; }
+@utility type-floor-caption { font-family: var(--font-sans); font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: 0.1px; }
+@utility type-floor-label { font-family: var(--font-sans); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+@utility type-floor-data { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0px; }
+@utility type-floor-data-kpi { font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 650; letter-spacing: -0.3px; }
+@utility type-id { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0px; }
+@utility type-code { font-family: var(--font-mono); font-size: 12px; line-height: 18px; font-weight: 400; letter-spacing: 0px; }
+@utility type-floor-id { font-family: var(--font-mono); font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: 0px; }
+@utility type-wordmark-ruveqa { font-family: var(--font-brand); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.4px; }
+@utility type-wordmark-labs { font-family: var(--font-brand); font-size: 20px; line-height: 24px; font-weight: 300; letter-spacing: -0.2px; }
+
+/* Theme-dependent and motion utilities (values live in tokens.css) */
+@utility shadow-toast { box-shadow: var(--shadow-toast); }
+@utility shadow-overlay { box-shadow: var(--shadow-overlay); }
+@utility shadow-focus { box-shadow: var(--shadow-focus); }
+@utility duration-fast { transition-duration: var(--duration-fast); }
+@utility duration-base { transition-duration: var(--duration-base); }
+@utility duration-slow { transition-duration: var(--duration-slow); }
+@utility duration-stream { transition-duration: var(--duration-stream); }
+@utility h-control-sm { height: var(--control-sm); }
+@utility h-control-md { height: var(--control-md); }
+@utility h-control-lg { height: var(--control-lg); }
+@utility h-control-floor { height: var(--control-floor); }
+@utility h-topbar-h { height: var(--topbar-h); }
+@utility h-rail-w { height: var(--rail-w); }
+@utility h-evidence-w { height: var(--evidence-w); }
+@utility h-icon-sm { height: var(--icon-sm); }
+@utility h-icon-md { height: var(--icon-md); }
+@utility focus-ring { outline: none; box-shadow: var(--shadow-focus); }
+@utility tnum { font-feature-settings: 'tnum' 1, 'cv11' 1; }
+
+@layer base {
+  html { font-family: var(--font-sans); font-feature-settings: 'tnum' 1, 'cv11' 1; background: var(--bg-canvas); color: var(--fg-primary); }
+  :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-property: opacity !important; animation: none !important; } }
+}

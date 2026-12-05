@@ -10,7 +10,18 @@ Next.js (App Router) + TypeScript (strict) + Tailwind v4 (CSS-first, no JS confi
 - `src/components/patterns` — AI patterns (citation chip, AI draft block, confidence, evidence drawer, agent progress).
 - `src/features/<area>` — feature logic and hooks that compose components (auth, ncr, eightd…).
 - `src/lib` — `api-client` (generated from the backend OpenAPI spec), `auth` (session, guards).
-- `src/styles/tokens.css` — **generated** by `design-system/`; do not edit by hand.
+- `src/styles/globals.css` — imports Signal from `design-system/signal` (tokens, Tailwind theme, fonts); add nothing visual here.
+- `src/components/shell` — top bar (52 px, logo home link, theme switch) and left rail (232 px).
+
+## Run
+
+```bash
+make web-install   # npm ci (Node >= 20.9)
+make web           # http://localhost:3000 (API on :8010)
+make web-check     # tsc, eslint, no raw colours, next build
+```
+
+Next.js 16 + React 19, TypeScript 6 (strict), Tailwind 4, `lucide-react@0.460.0`; all pinned.
 
 ## Rules
 - Semantic tokens only; no hex in components. Iris is AI-only; status colours mean status.

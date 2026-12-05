@@ -1,0 +1,2708 @@
+{
+ "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+ "$description": "Ruveqalabs Signal design system \u00b7 DTCG 2025.10 \u00b7 brand A Cobalt \u00b7 generated from project/tokens.json",
+ "color": {
+  "primitive": {
+   "graphite": {
+    "$type": "color",
+    "$description": "Warm neutral",
+    "0": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9961,
+       0.9922,
+       0.9882
+      ],
+      "hex": "#fefdfc"
+     }
+    },
+    "25": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9922,
+       0.9804,
+       0.9647
+      ],
+      "hex": "#fdfaf6"
+     }
+    },
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9686,
+       0.9608,
+       0.9451
+      ],
+      "hex": "#f7f5f1"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9294,
+       0.9216,
+       0.9059
+      ],
+      "hex": "#edebe7"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8745,
+       0.8627,
+       0.8471
+      ],
+      "hex": "#dfdcd8"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7922,
+       0.7804,
+       0.7647
+      ],
+      "hex": "#cac7c3"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6431,
+       0.6314,
+       0.6157
+      ],
+      "hex": "#a4a19d"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.5098,
+       0.502,
+       0.4863
+      ],
+      "hex": "#82807c"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4196,
+       0.4078,
+       0.3961
+      ],
+      "hex": "#6b6865"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3294,
+       0.3216,
+       0.3098
+      ],
+      "hex": "#54524f"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2275,
+       0.2196,
+       0.2078
+      ],
+      "hex": "#3a3835"
+     }
+    },
+    "850": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1569,
+       0.149,
+       0.1373
+      ],
+      "hex": "#282623"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1059,
+       0.098,
+       0.0863
+      ],
+      "hex": "#1b1916"
+     }
+    },
+    "925": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0784,
+       0.0706,
+       0.0627
+      ],
+      "hex": "#141210"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0588,
+       0.051,
+       0.0392
+      ],
+      "hex": "#0f0d0a"
+     }
+    },
+    "975": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0392,
+       0.0314,
+       0.0235
+      ],
+      "hex": "#0a0806"
+     }
+    }
+   },
+   "cobalt": {
+    "$type": "color",
+    "$description": "Brand (A \u00b7 Cobalt)",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9529,
+       0.9686,
+       0.9961
+      ],
+      "hex": "#f3f7fe"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.898,
+       0.9294,
+       0.9961
+      ],
+      "hex": "#e5edfe"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8,
+       0.8667,
+       1.0
+      ],
+      "hex": "#ccddff"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6549,
+       0.7686,
+       0.9961
+      ],
+      "hex": "#a7c4fe"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4745,
+       0.6431,
+       0.9961
+      ],
+      "hex": "#79a4fe"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2941,
+       0.5059,
+       0.9843
+      ],
+      "hex": "#4b81fb"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2118,
+       0.4039,
+       0.8549
+      ],
+      "hex": "#3667da"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1569,
+       0.3176,
+       0.698
+      ],
+      "hex": "#2851b2"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1059,
+       0.2353,
+       0.549
+      ],
+      "hex": "#1b3c8c"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0588,
+       0.1608,
+       0.4078
+      ],
+      "hex": "#0f2968"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0235,
+       0.0941,
+       0.2941
+      ],
+      "hex": "#06184b"
+     }
+    }
+   },
+   "iris": {
+    "$type": "color",
+    "$description": "AI-only violet",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9686,
+       0.9608,
+       0.9961
+      ],
+      "hex": "#f7f5fe"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9294,
+       0.9176,
+       1.0
+      ],
+      "hex": "#edeaff"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8627,
+       0.8431,
+       0.9961
+      ],
+      "hex": "#dcd7fe"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7725,
+       0.7255,
+       1.0
+      ],
+      "hex": "#c5b9ff"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6627,
+       0.5725,
+       0.9961
+      ],
+      "hex": "#a992fe"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.5608,
+       0.4235,
+       0.9451
+      ],
+      "hex": "#8f6cf1"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4627,
+       0.3255,
+       0.8157
+      ],
+      "hex": "#7653d0"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3686,
+       0.251,
+       0.6667
+      ],
+      "hex": "#5e40aa"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2824,
+       0.1843,
+       0.5255
+      ],
+      "hex": "#482f86"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2,
+       0.1176,
+       0.3882
+      ],
+      "hex": "#331e63"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1294,
+       0.0588,
+       0.2784
+      ],
+      "hex": "#210f47"
+     }
+    }
+   },
+   "green": {
+    "$type": "color",
+    "$description": "Status \u00b7 success",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.898,
+       1.0,
+       0.9137
+      ],
+      "hex": "#e5ffe9"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7765,
+       0.9922,
+       0.8157
+      ],
+      "hex": "#c6fdd0"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6902,
+       0.9333,
+       0.7373
+      ],
+      "hex": "#b0eebc"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.5608,
+       0.8471,
+       0.6196
+      ],
+      "hex": "#8fd89e"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3882,
+       0.7412,
+       0.4745
+      ],
+      "hex": "#63bd79"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1804,
+       0.6353,
+       0.3294
+      ],
+      "hex": "#2ea254"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0353,
+       0.5294,
+       0.2431
+      ],
+      "hex": "#09873e"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0078,
+       0.4235,
+       0.1843
+      ],
+      "hex": "#026c2f"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0039,
+       0.3216,
+       0.1333
+      ],
+      "hex": "#015222"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0039,
+       0.2275,
+       0.0863
+      ],
+      "hex": "#013a16"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0039,
+       0.149,
+       0.0471
+      ],
+      "hex": "#01260c"
+     }
+    }
+   },
+   "amber": {
+    "$type": "color",
+    "$description": "Status \u00b7 warning",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9961,
+       0.9608,
+       0.9216
+      ],
+      "hex": "#fef5eb"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       0.9137,
+       0.8118
+      ],
+      "hex": "#ffe9cf"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9961,
+       0.8314,
+       0.6314
+      ],
+      "hex": "#fed4a1"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9412,
+       0.7216,
+       0.4431
+      ],
+      "hex": "#f0b871"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.851,
+       0.5922,
+       0.2275
+      ],
+      "hex": "#d9973a"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7294,
+       0.4784,
+       0.0275
+      ],
+      "hex": "#ba7a07"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6,
+       0.3882,
+       0.0157
+      ],
+      "hex": "#996304"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4824,
+       0.3098,
+       0.0
+      ],
+      "hex": "#7b4f00"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3686,
+       0.2314,
+       0.0078
+      ],
+      "hex": "#5e3b02"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2627,
+       0.1608,
+       0.0
+      ],
+      "hex": "#432900"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1725,
+       0.102,
+       0.0039
+      ],
+      "hex": "#2c1a01"
+     }
+    }
+   },
+   "red": {
+    "$type": "color",
+    "$description": "Status \u00b7 danger",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9961,
+       0.9569,
+       0.9529
+      ],
+      "hex": "#fef4f3"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       0.902,
+       0.8941
+      ],
+      "hex": "#ffe6e4"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       0.8118,
+       0.7922
+      ],
+      "hex": "#ffcfca"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       0.6706,
+       0.6392
+      ],
+      "hex": "#ffaba3"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9765,
+       0.4784,
+       0.451
+      ],
+      "hex": "#f97a73"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8863,
+       0.3137,
+       0.302
+      ],
+      "hex": "#e2504d"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7569,
+       0.2157,
+       0.2157
+      ],
+      "hex": "#c13737"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6157,
+       0.1569,
+       0.1608
+      ],
+      "hex": "#9d2829"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4824,
+       0.102,
+       0.1098
+      ],
+      "hex": "#7b1a1c"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3529,
+       0.0431,
+       0.0588
+      ],
+      "hex": "#5a0b0f"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.2471,
+       0.0078,
+       0.0196
+      ],
+      "hex": "#3f0205"
+     }
+    }
+   },
+   "blue": {
+    "$type": "color",
+    "$description": "Status \u00b7 info",
+    "50": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9412,
+       0.9725,
+       0.9961
+      ],
+      "hex": "#f0f8fe"
+     }
+    },
+    "100": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8667,
+       0.9412,
+       0.9961
+      ],
+      "hex": "#ddf0fe"
+     }
+    },
+    "200": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.7373,
+       0.8863,
+       0.9961
+      ],
+      "hex": "#bce2fe"
+     }
+    },
+    "300": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.5373,
+       0.8039,
+       0.9922
+      ],
+      "hex": "#89cdfd"
+     }
+    },
+    "400": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.3569,
+       0.6863,
+       0.9059
+      ],
+      "hex": "#5bafe7"
+     }
+    },
+    "500": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1294,
+       0.5725,
+       0.8196
+      ],
+      "hex": "#2192d1"
+     }
+    },
+    "600": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0235,
+       0.4706,
+       0.6902
+      ],
+      "hex": "#0678b0"
+     }
+    },
+    "700": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0118,
+       0.3765,
+       0.5569
+      ],
+      "hex": "#03608e"
+     }
+    },
+    "800": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0078,
+       0.2863,
+       0.4275
+      ],
+      "hex": "#02496d"
+     }
+    },
+    "900": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.2,
+       0.3059
+      ],
+      "hex": "#00334e"
+     }
+    },
+    "950": {
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.1294,
+       0.2078
+      ],
+      "hex": "#002135"
+     }
+    }
+   }
+  }
+ },
+ "theme": {
+  "cobalt-dark": {
+   "bg": {
+    "canvas": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.975}",
+     "$description": "Page background behind everything; the app shell's ground."
+    },
+    "surface": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.950}",
+     "$description": "Cards, panels, table body, side rail. Default ground for text."
+    },
+    "raised": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.925}",
+     "$description": "Overlays (dialog, drawer, popover, toast) and secondary buttons. Separates by tone in Dark; by border in Light/Floor."
+    },
+    "sunken": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.975}",
+     "$description": "Sticky table headers, citation chips, code/query blocks, input wells."
+    }
+   },
+   "border": {
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.900}",
+     "$description": "Hairline row dividers and card outlines. Decorative in Dark/Light; meets 3:1 in Floor where it separates surfaces."
+    },
+    "default": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.850}",
+     "$description": "Chip outlines, section dividers, citation chip border."
+    },
+    "strong": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.800}",
+     "$description": "Secondary button outline, emphasised dividers."
+    },
+    "control": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.600}",
+     "$description": "Boundary of every input, select, checkbox, radio and switch track. Holds 3:1 on bg-surface and bg-sunken in every theme (WCAG 1.4.11)."
+    }
+   },
+   "fg": {
+    "primary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.25}",
+     "$description": "Body text, titles, table values. On bg-canvas, bg-surface, bg-raised, bg-sunken."
+    },
+    "secondary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.300}",
+     "$description": "Supporting text, descriptions, hypothesis reasons. Same grounds as fg-primary."
+    },
+    "muted": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.400}",
+     "$description": "Meta, timestamps, helper text, Label style. Same grounds as fg-primary. In Floor it equals fg-secondary (no faint text on the floor)."
+    },
+    "on-accent": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.950}",
+     "$description": "Text and icons on accent-bg, accent-hover and danger-solid fills. Dark text in Dark (light accent), white in Light/Floor. Never hard-code white."
+    }
+   },
+   "accent": {
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.400}",
+     "$description": "Primary button fill, active stepper dot, selected checkbox/radio/switch, chart measured series. One primary action per view."
+    },
+    "hover": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.300}",
+     "$description": "Hover/pressed fill of primary buttons."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.300}",
+     "$description": "Links, active tab text, citation chip marker, selected nav text. On bg-surface and accent-subtle."
+    },
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.950}",
+     "$description": "Selected row, active nav/stepper row, highlighted command-bar result."
+    }
+   },
+   "success": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.300}",
+     "$description": "Quality status only: closed, verified, within limit, step done. Text/icon on success-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.950}",
+     "$description": "Success chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.green.800}",
+     "$description": "Success chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.green.400}",
+     "$description": "Success dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "warning": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.300}",
+     "$description": "Quality status only: investigating, needs input, near limit, due soon. Text/icon on warning-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.950}",
+     "$description": "Warning chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.800}",
+     "$description": "Warning chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.400}",
+     "$description": "Warning dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "danger": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.300}",
+     "$description": "Quality status only: above USL / below LSL, overdue, blocked, failed, import error. Text/icon on danger-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.950}",
+     "$description": "Danger chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.red.800}",
+     "$description": "Danger chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.red.400}",
+     "$description": "Danger dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "info": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.300}",
+     "$description": "Quality status only: in review, verifying, informational system notice. Text/icon on info-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.950}",
+     "$description": "Info chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.800}",
+     "$description": "Info chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.400}",
+     "$description": "Info dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "ai": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.300}",
+     "$description": "AI ONLY. AI chip text, confidence word, AI draft meta. On ai-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.950}",
+     "$description": "AI ONLY. AI draft block tint, AI chip and AI button background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.800}",
+     "$description": "AI ONLY. AI draft block and AI chip outline; dashed for low confidence."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.400}",
+     "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
+    }
+   },
+   "focus": {
+    "ring": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.400}",
+     "$description": "Keyboard focus: 2px bg-canvas gap then 2px focus-ring. 3:1 on every surface. Floor uses ink-black for glare."
+    }
+   },
+   "overlay": {
+    "scrim": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0392,
+       0.0314,
+       0.0235
+      ],
+      "hex": "#0a0806",
+      "alpha": 0.722
+     },
+     "$description": "Backdrop behind dialogs and drawers."
+    }
+   },
+   "shadow": {
+    "toast": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "alpha": 0.4
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 12,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 30,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -10,
+       "unit": "px"
+      }
+     }
+    },
+    "overlay": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "alpha": 0.45
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 20,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 50,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -12,
+       "unit": "px"
+      }
+     }
+    },
+    "focus": {
+     "$type": "shadow",
+     "$value": [
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.0392,
+         0.0314,
+         0.0235
+        ],
+        "hex": "#0a0806"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 2,
+        "unit": "px"
+       }
+      },
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.4745,
+         0.6431,
+         0.9961
+        ],
+        "hex": "#79a4fe"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 4,
+        "unit": "px"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "cobalt-light": {
+   "bg": {
+    "canvas": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.25}",
+     "$description": "Page background behind everything; the app shell's ground."
+    },
+    "surface": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Cards, panels, table body, side rail. Default ground for text."
+    },
+    "raised": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Overlays (dialog, drawer, popover, toast) and secondary buttons. Separates by tone in Dark; by border in Light/Floor."
+    },
+    "sunken": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.50}",
+     "$description": "Sticky table headers, citation chips, code/query blocks, input wells."
+    }
+   },
+   "border": {
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.100}",
+     "$description": "Hairline row dividers and card outlines. Decorative in Dark/Light; meets 3:1 in Floor where it separates surfaces."
+    },
+    "default": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.200}",
+     "$description": "Chip outlines, section dividers, citation chip border."
+    },
+    "strong": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.300}",
+     "$description": "Secondary button outline, emphasised dividers."
+    },
+    "control": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.500}",
+     "$description": "Boundary of every input, select, checkbox, radio and switch track. Holds 3:1 on bg-surface and bg-sunken in every theme (WCAG 1.4.11)."
+    }
+   },
+   "fg": {
+    "primary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.950}",
+     "$description": "Body text, titles, table values. On bg-canvas, bg-surface, bg-raised, bg-sunken."
+    },
+    "secondary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.700}",
+     "$description": "Supporting text, descriptions, hypothesis reasons. Same grounds as fg-primary."
+    },
+    "muted": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.600}",
+     "$description": "Meta, timestamps, helper text, Label style. Same grounds as fg-primary. In Floor it equals fg-secondary (no faint text on the floor)."
+    },
+    "on-accent": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Text and icons on accent-bg, accent-hover and danger-solid fills. Dark text in Dark (light accent), white in Light/Floor. Never hard-code white."
+    }
+   },
+   "accent": {
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.600}",
+     "$description": "Primary button fill, active stepper dot, selected checkbox/radio/switch, chart measured series. One primary action per view."
+    },
+    "hover": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.700}",
+     "$description": "Hover/pressed fill of primary buttons."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.700}",
+     "$description": "Links, active tab text, citation chip marker, selected nav text. On bg-surface and accent-subtle."
+    },
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.50}",
+     "$description": "Selected row, active nav/stepper row, highlighted command-bar result."
+    }
+   },
+   "success": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.700}",
+     "$description": "Quality status only: closed, verified, within limit, step done. Text/icon on success-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.50}",
+     "$description": "Success chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.green.200}",
+     "$description": "Success chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.green.600}",
+     "$description": "Success dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "warning": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.700}",
+     "$description": "Quality status only: investigating, needs input, near limit, due soon. Text/icon on warning-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.50}",
+     "$description": "Warning chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.200}",
+     "$description": "Warning chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.600}",
+     "$description": "Warning dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "danger": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.700}",
+     "$description": "Quality status only: above USL / below LSL, overdue, blocked, failed, import error. Text/icon on danger-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.50}",
+     "$description": "Danger chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.red.200}",
+     "$description": "Danger chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.red.600}",
+     "$description": "Danger dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "info": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.700}",
+     "$description": "Quality status only: in review, verifying, informational system notice. Text/icon on info-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.50}",
+     "$description": "Info chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.200}",
+     "$description": "Info chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.600}",
+     "$description": "Info dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "ai": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.700}",
+     "$description": "AI ONLY. AI chip text, confidence word, AI draft meta. On ai-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.50}",
+     "$description": "AI ONLY. AI draft block tint, AI chip and AI button background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.200}",
+     "$description": "AI ONLY. AI draft block and AI chip outline; dashed for low confidence."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.600}",
+     "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
+    }
+   },
+   "focus": {
+    "ring": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.600}",
+     "$description": "Keyboard focus: 2px bg-canvas gap then 2px focus-ring. 3:1 on every surface. Floor uses ink-black for glare."
+    }
+   },
+   "overlay": {
+    "scrim": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0588,
+       0.051,
+       0.0392
+      ],
+      "hex": "#0f0d0a",
+      "alpha": 0.4
+     },
+     "$description": "Backdrop behind dialogs and drawers."
+    }
+   },
+   "shadow": {
+    "toast": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0588,
+        0.051,
+        0.0392
+       ],
+       "alpha": 0.18
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 12,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 30,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -10,
+       "unit": "px"
+      }
+     }
+    },
+    "overlay": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0588,
+        0.051,
+        0.0392
+       ],
+       "alpha": 0.22
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 20,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 50,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -12,
+       "unit": "px"
+      }
+     }
+    },
+    "focus": {
+     "$type": "shadow",
+     "$value": [
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.9922,
+         0.9804,
+         0.9647
+        ],
+        "hex": "#fdfaf6"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 2,
+        "unit": "px"
+       }
+      },
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.2118,
+         0.4039,
+         0.8549
+        ],
+        "hex": "#3667da"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 4,
+        "unit": "px"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "cobalt-floor": {
+   "bg": {
+    "canvas": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.50}",
+     "$description": "Page background behind everything; the app shell's ground."
+    },
+    "surface": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Cards, panels, table body, side rail. Default ground for text."
+    },
+    "raised": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Overlays (dialog, drawer, popover, toast) and secondary buttons. Separates by tone in Dark; by border in Light/Floor."
+    },
+    "sunken": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.100}",
+     "$description": "Sticky table headers, citation chips, code/query blocks, input wells."
+    }
+   },
+   "border": {
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.500}",
+     "$description": "Hairline row dividers and card outlines. Decorative in Dark/Light; meets 3:1 in Floor where it separates surfaces."
+    },
+    "default": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.600}",
+     "$description": "Chip outlines, section dividers, citation chip border."
+    },
+    "strong": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.800}",
+     "$description": "Secondary button outline, emphasised dividers."
+    },
+    "control": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.800}",
+     "$description": "Boundary of every input, select, checkbox, radio and switch track. Holds 3:1 on bg-surface and bg-sunken in every theme (WCAG 1.4.11)."
+    }
+   },
+   "fg": {
+    "primary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.975}",
+     "$description": "Body text, titles, table values. On bg-canvas, bg-surface, bg-raised, bg-sunken."
+    },
+    "secondary": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.800}",
+     "$description": "Supporting text, descriptions, hypothesis reasons. Same grounds as fg-primary."
+    },
+    "muted": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.800}",
+     "$description": "Meta, timestamps, helper text, Label style. Same grounds as fg-primary. In Floor it equals fg-secondary (no faint text on the floor)."
+    },
+    "on-accent": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "Text and icons on accent-bg, accent-hover and danger-solid fills. Dark text in Dark (light accent), white in Light/Floor. Never hard-code white."
+    }
+   },
+   "accent": {
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.800}",
+     "$description": "Primary button fill, active stepper dot, selected checkbox/radio/switch, chart measured series. One primary action per view."
+    },
+    "hover": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.900}",
+     "$description": "Hover/pressed fill of primary buttons."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.800}",
+     "$description": "Links, active tab text, citation chip marker, selected nav text. On bg-surface and accent-subtle."
+    },
+    "subtle": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.50}",
+     "$description": "Selected row, active nav/stepper row, highlighted command-bar result."
+    }
+   },
+   "success": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.800}",
+     "$description": "Quality status only: closed, verified, within limit, step done. Text/icon on success-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.green.50}",
+     "$description": "Success chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.green.600}",
+     "$description": "Success chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.green.700}",
+     "$description": "Success dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "warning": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.800}",
+     "$description": "Quality status only: investigating, needs input, near limit, due soon. Text/icon on warning-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.50}",
+     "$description": "Warning chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.600}",
+     "$description": "Warning chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.amber.700}",
+     "$description": "Warning dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "danger": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.800}",
+     "$description": "Quality status only: above USL / below LSL, overdue, blocked, failed, import error. Text/icon on danger-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.red.50}",
+     "$description": "Danger chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.red.600}",
+     "$description": "Danger chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.red.700}",
+     "$description": "Danger dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "info": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.800}",
+     "$description": "Quality status only: in review, verifying, informational system notice. Text/icon on info-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.50}",
+     "$description": "Info chip, banner and row tint background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.600}",
+     "$description": "Info chip and banner outline."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.blue.700}",
+     "$description": "Info dots, icons, chart marks and solid fills (danger button). 3:1 on bg-surface."
+    }
+   },
+   "ai": {
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.800}",
+     "$description": "AI ONLY. AI chip text, confidence word, AI draft meta. On ai-bg and bg-surface."
+    },
+    "bg": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.50}",
+     "$description": "AI ONLY. AI draft block tint, AI chip and AI button background."
+    },
+    "border": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.600}",
+     "$description": "AI ONLY. AI draft block and AI chip outline; dashed for low confidence."
+    },
+    "solid": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.700}",
+     "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
+    }
+   },
+   "focus": {
+    "ring": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.975}",
+     "$description": "Keyboard focus: 2px bg-canvas gap then 2px focus-ring. 3:1 on every surface. Floor uses ink-black for glare."
+    }
+   },
+   "overlay": {
+    "scrim": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0392,
+       0.0314,
+       0.0235
+      ],
+      "hex": "#0a0806",
+      "alpha": 0.6
+     },
+     "$description": "Backdrop behind dialogs and drawers."
+    }
+   },
+   "shadow": {
+    "toast": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0392,
+        0.0314,
+        0.0235
+       ],
+       "alpha": 0.35
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 8,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 20,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -8,
+       "unit": "px"
+      }
+     }
+    },
+    "overlay": {
+     "$type": "shadow",
+     "$value": {
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0392,
+        0.0314,
+        0.0235
+       ],
+       "alpha": 0.4
+      },
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 16,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 40,
+       "unit": "px"
+      },
+      "spread": {
+       "value": -12,
+       "unit": "px"
+      }
+     }
+    },
+    "focus": {
+     "$type": "shadow",
+     "$value": [
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.9686,
+         0.9608,
+         0.9451
+        ],
+        "hex": "#f7f5f1"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 2,
+        "unit": "px"
+       }
+      },
+      {
+       "color": {
+        "colorSpace": "srgb",
+        "components": [
+         0.0392,
+         0.0314,
+         0.0235
+        ],
+        "hex": "#0a0806"
+       },
+       "offsetX": {
+        "value": 0,
+        "unit": "px"
+       },
+       "offsetY": {
+        "value": 0,
+        "unit": "px"
+       },
+       "blur": {
+        "value": 0,
+        "unit": "px"
+       },
+       "spread": {
+        "value": 4,
+        "unit": "px"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "space": {
+  "$type": "dimension",
+  "1": {
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   },
+   "$description": "Half-step: icon-to-label gap, chip padding. Inside components only."
+  },
+  "2": {
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Gap between related controls; chip row gap."
+  },
+  "3": {
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Compact card padding; button horizontal padding is 14 (space-3 + 2 border)."
+  },
+  "4": {
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   },
+   "$description": "Card padding; form field vertical rhythm."
+  },
+  "5": {
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   },
+   "$description": "8D canvas top padding."
+  },
+  "6": {
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   },
+   "$description": "Grid gutter; canvas side padding; section gap."
+  },
+  "8": {
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   },
+   "$description": "Between major sections."
+  },
+  "12": {
+   "$value": {
+    "value": 48,
+    "unit": "px"
+   },
+   "$description": "Page-level breathing room; empty-state padding."
+  },
+  "16": {
+   "$value": {
+    "value": 64,
+    "unit": "px"
+   },
+   "$description": "Marketing/report cover spacing only."
+  }
+ },
+ "radius": {
+  "$type": "dimension",
+  "input": {
+   "$value": {
+    "value": 6,
+    "unit": "px"
+   },
+   "$description": "Inputs, selects, citation chips, checkboxes."
+  },
+  "button": {
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "Buttons, icon buttons, segmented tabs."
+  },
+  "card": {
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "Cards, AI draft block, KPI tile, toasts."
+  },
+  "overlay": {
+   "$value": {
+    "value": 14,
+    "unit": "px"
+   },
+   "$description": "Dialogs, drawers' inner edge, command bar, popovers."
+  },
+  "full": {
+   "$value": {
+    "value": 9999,
+    "unit": "px"
+   },
+   "$description": "Status pills, AI chip, avatars, switch track."
+  }
+ },
+ "size": {
+  "$type": "dimension",
+  "control-sm": {
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   },
+   "$description": "Compact buttons/inputs in dense tables. Desktop minimum target."
+  },
+  "control-md": {
+   "$value": {
+    "value": 36,
+    "unit": "px"
+   },
+   "$description": "Default button and input height (desktop)."
+  },
+  "control-lg": {
+   "$value": {
+    "value": 44,
+    "unit": "px"
+   },
+   "$description": "Tablet minimum touch target (WCAG 2.5.5 / Apple HIG)."
+  },
+  "control-floor": {
+   "$value": {
+    "value": 48,
+    "unit": "px"
+   },
+   "$description": "Floor mode buttons, inputs, rows \u2014 gloved hands."
+  },
+  "topbar-h": {
+   "$value": {
+    "value": 52,
+    "unit": "px"
+   },
+   "$description": "App top bar height."
+  },
+  "rail-w": {
+   "$value": {
+    "value": 232,
+    "unit": "px"
+   },
+   "$description": "Left navigation rail width."
+  },
+  "evidence-w": {
+   "$value": {
+    "value": 404,
+    "unit": "px"
+   },
+   "$description": "Evidence panel / drawer width."
+  },
+  "icon-sm": {
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   },
+   "$description": "Icons in dense UI. 1.5 stroke."
+  },
+  "icon-md": {
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   },
+   "$description": "Icons in nav and Floor mode."
+  }
+ },
+ "border-width": {
+  "$type": "dimension",
+  "hairline": {
+   "$value": {
+    "value": 1,
+    "unit": "px"
+   }
+  },
+  "thick": {
+   "$value": {
+    "value": 2,
+    "unit": "px"
+   }
+  }
+ },
+ "duration": {
+  "$type": "duration",
+  "fast": {
+   "$value": {
+    "value": 120,
+    "unit": "ms"
+   },
+   "$description": "Hover, press, checkbox, switch. Reduced-motion fade."
+  },
+  "base": {
+   "$value": {
+    "value": 180,
+    "unit": "ms"
+   },
+   "$description": "Popover, tooltip, tab indicator, toast in."
+  },
+  "slow": {
+   "$value": {
+    "value": 240,
+    "unit": "ms"
+   },
+   "$description": "Drawer, dialog, evidence panel."
+  },
+  "stream": {
+   "$value": {
+    "value": 30,
+    "unit": "ms"
+   },
+   "$description": "AI text streaming per word (cap whole block at 1.2 s)."
+  }
+ },
+ "easing": {
+  "$type": "cubicBezier",
+  "out": {
+   "$value": [
+    0.2,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "in": {
+   "$value": [
+    0.4,
+    0.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "opacity": {
+  "disabled": {
+   "$type": "number",
+   "$value": 0.45
+  }
+ },
+ "font": {
+  "family": {
+   "$type": "fontFamily",
+   "sans": {
+    "$value": [
+     "Inter",
+     "Inter Variable",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "sans-serif"
+    ]
+   },
+   "display": {
+    "$value": [
+     "Funnel Display",
+     "Inter",
+     "ui-sans-serif",
+     "system-ui",
+     "sans-serif"
+    ]
+   },
+   "signal": {
+    "$value": [
+     "Bitcount Grid Double",
+     "IBM Plex Mono",
+     "ui-monospace",
+     "monospace"
+    ]
+   },
+   "mono": {
+    "$value": [
+     "IBM Plex Mono",
+     "ui-monospace",
+     "SF Mono",
+     "Menlo",
+     "Consolas",
+     "monospace"
+    ]
+   },
+   "brand": {
+    "$value": [
+     "Funnel Display",
+     "Helvetica Neue",
+     "Arial",
+     "sans-serif"
+    ]
+   }
+  }
+ },
+ "typography": {
+  "display": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 32,
+     "unit": "px"
+    },
+    "fontWeight": 650,
+    "letterSpacing": {
+     "value": -0.6,
+     "unit": "px"
+    },
+    "lineHeight": 1.25
+   },
+   "$description": "Report covers and empty-state heroes. Never in dense views. Funnel Display."
+  },
+  "title-1": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 24,
+     "unit": "px"
+    },
+    "fontWeight": 650,
+    "letterSpacing": {
+     "value": -0.4,
+     "unit": "px"
+    },
+    "lineHeight": 1.3333
+   },
+   "$description": "Page title, one per view. Funnel Display."
+  },
+  "title-2": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 20,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": -0.3,
+     "unit": "px"
+    },
+    "lineHeight": 1.4
+   },
+   "$description": "Section title (8D step heading). Funnel Display."
+  },
+  "title-3": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 16,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": -0.1,
+     "unit": "px"
+    },
+    "lineHeight": 1.5
+   },
+   "$description": "Card, dialog and drawer titles. Funnel Display."
+  },
+  "body": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 14,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.4286
+   },
+   "$description": "Default UI and paragraph text."
+  },
+  "body-sm": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 13,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3846
+   },
+   "$description": "Dense panels, hypothesis reasons, secondary rows."
+  },
+  "caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0.1,
+     "unit": "px"
+    },
+    "lineHeight": 1.3333
+   },
+   "$description": "Meta, helper text, timestamps."
+  },
+  "label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 11,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": 0.6,
+     "unit": "px"
+    },
+    "lineHeight": 1.2727
+   },
+   "$description": "Section labels. Set UPPERCASE in fg-muted."
+  },
+  "data": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 13,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3846
+   },
+   "$description": "Table cells. tnum on, numbers right-aligned."
+  },
+  "data-kpi": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.signal}",
+    "fontSize": {
+     "value": 22,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.2727
+   },
+   "$description": "KPI tile value on desktop and tablet, in Bitcount Grid Double (monospaced, so figures line up). Numbers only."
+  },
+  "signal-numeral": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.signal}",
+    "fontSize": {
+     "value": 48,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.0
+   },
+   "$description": "Live counters on line displays and report covers (suspect parts, parts above USL), Bitcount Grid Double. Numbers and short codes only, 32 px and up, never in sentences, tables or Floor mode."
+  },
+  "floor-display": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 34,
+     "unit": "px"
+    },
+    "fontWeight": 650,
+    "letterSpacing": {
+     "value": -0.6,
+     "unit": "px"
+    },
+    "lineHeight": 1.2353
+   },
+   "$description": "Report covers and empty-state heroes. Never in dense views. Floor mode (+2 px). Funnel Display."
+  },
+  "floor-title-1": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 26,
+     "unit": "px"
+    },
+    "fontWeight": 650,
+    "letterSpacing": {
+     "value": -0.4,
+     "unit": "px"
+    },
+    "lineHeight": 1.3077
+   },
+   "$description": "Page title, one per view. Floor mode (+2 px). Funnel Display."
+  },
+  "floor-title-2": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 22,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": -0.3,
+     "unit": "px"
+    },
+    "lineHeight": 1.3636
+   },
+   "$description": "Section title (8D step heading). Floor mode (+2 px). Funnel Display."
+  },
+  "floor-title-3": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 18,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": -0.1,
+     "unit": "px"
+    },
+    "lineHeight": 1.4444
+   },
+   "$description": "Card, dialog and drawer titles. Floor mode (+2 px). Funnel Display."
+  },
+  "floor-body": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 16,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.375
+   },
+   "$description": "Default UI and paragraph text. Floor mode (+2 px)."
+  },
+  "floor-body-sm": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 15,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3333
+   },
+   "$description": "Dense panels, hypothesis reasons, secondary rows. Floor mode (+2 px)."
+  },
+  "floor-caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 14,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0.1,
+     "unit": "px"
+    },
+    "lineHeight": 1.2857
+   },
+   "$description": "Meta, helper text, timestamps. Floor mode (+2 px)."
+  },
+  "floor-label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 13,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": 0.6,
+     "unit": "px"
+    },
+    "lineHeight": 1.2308
+   },
+   "$description": "Section labels. Set UPPERCASE in fg-muted. Floor mode (+2 px)."
+  },
+  "floor-data": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.sans}",
+    "fontSize": {
+     "value": 15,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3333
+   },
+   "$description": "Table cells. tnum on, numbers right-aligned. Floor mode (+2 px)."
+  },
+  "floor-data-kpi": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.display}",
+    "fontSize": {
+     "value": 24,
+     "unit": "px"
+    },
+    "fontWeight": 650,
+    "letterSpacing": {
+     "value": -0.3,
+     "unit": "px"
+    },
+    "lineHeight": 1.25
+   },
+   "$description": "KPI value in Floor mode (+2 px). Funnel Display, not Bitcount: solid strokes read better in glare."
+  },
+  "id": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.mono}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3333
+   },
+   "$description": "Identifiers: NCR, complaint, serial, lot, die, station codes. IBM Plex Mono."
+  },
+  "code": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.mono}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.5
+   },
+   "$description": "Generated MES queries and code blocks (read-only). IBM Plex Mono."
+  },
+  "floor-id": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.mono}",
+    "fontSize": {
+     "value": 14,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.2857
+   },
+   "$description": "Identifiers in Floor mode (+2 px). IBM Plex Mono."
+  },
+  "wordmark-ruveqa": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.brand}",
+    "fontSize": {
+     "value": 20,
+     "unit": "px"
+    },
+    "fontWeight": 700,
+    "letterSpacing": {
+     "value": -0.4,
+     "unit": "px"
+    },
+    "lineHeight": 1.2
+   },
+   "$description": "Live-type wordmark only: 'Ruveqa' in Funnel Display Bold. Prefer the outlined logo files (Logos group). Never in UI text."
+  },
+  "wordmark-labs": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "{font.family.brand}",
+    "fontSize": {
+     "value": 20,
+     "unit": "px"
+    },
+    "fontWeight": 300,
+    "letterSpacing": {
+     "value": -0.2,
+     "unit": "px"
+    },
+    "lineHeight": 1.2
+   },
+   "$description": "Live-type wordmark only: 'labs' in Funnel Display Light, set directly after 'Ruveqa' with no space."
+  }
+ }
+}

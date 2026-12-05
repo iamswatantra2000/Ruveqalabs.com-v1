@@ -1,0 +1,32 @@
+<!-- @dsCard group="Foundations" height=260 subtitle="Durations, easing, reduced-motion" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Motion</title>
+<style>
+ .wrap{padding:var(--space-6);background:var(--bg-surface);display:flex;flex-direction:column;gap:var(--space-4)}
+ .row{display:grid;grid-template-columns:150px 1fr 220px;align-items:center;gap:var(--space-4)}
+ .tok{font-family:var(--font-mono);font-size:12px;color:var(--fg-primary)}
+ .use{font-size:12px;color:var(--fg-muted)}
+ .track{height:28px;border-radius:var(--radius-input);background:var(--bg-sunken);position:relative;overflow:hidden;border:1px solid var(--border-subtle)}
+ .dot{position:absolute;top:5px;left:6px;width:16px;height:16px;border-radius:var(--radius-full);background:var(--accent-bg);transition-property:transform,opacity;transition-timing-function:var(--ease-out)}
+ .go .dot{transform:translateX(calc(100% * 0 + 260px))}
+ .reduced .dot{transition-property:opacity!important;transform:none!important;opacity:1}
+ .reduced.go .dot{opacity:.25}
+ .bar{display:flex;gap:var(--space-2);align-items:center}
+ button{font:inherit;font-size:13px;font-weight:600;height:var(--control-sm);padding:0 14px;border-radius:var(--radius-button);border:1px solid var(--border-strong);background:var(--bg-raised);color:var(--fg-primary);cursor:pointer}
+ label{font-size:13px;color:var(--fg-secondary);display:flex;gap:6px;align-items:center}
+</style></head>
+<body>
+<div class="wrap" id="w">
+ <div class="bar"><button id="play">Play</button><label><input type="checkbox" id="rm"> Simulate prefers-reduced-motion (fade only)</label></div>
+ <div class="row"><span class="tok">duration-fast · 120ms</span><div class="track"><div class="dot" style="transition-duration:var(--duration-fast)"></div></div><span class="use">hover, press, checkbox, switch</span></div>
+ <div class="row"><span class="tok">duration-base · 180ms</span><div class="track"><div class="dot" style="transition-duration:var(--duration-base)"></div></div><span class="use">popover, tooltip, toast in</span></div>
+ <div class="row"><span class="tok">duration-slow · 240ms</span><div class="track"><div class="dot" style="transition-duration:var(--duration-slow)"></div></div><span class="use">drawer, dialog, evidence panel</span></div>
+ <div class="use">All entering motion uses <span class="tok">ease-out</span>; leaving uses <span class="tok">ease-in</span>. AI text streams at <span class="tok">duration-stream</span> (30 ms/word, whole block ≤ 1.2 s); with reduced motion it appears whole.</div>
+</div>
+<script>
+ var w=document.getElementById('w');
+ document.getElementById('play').onclick=function(){w.classList.toggle('go')};
+ document.getElementById('rm').onchange=function(e){w.classList.toggle('reduced',e.target.checked)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){document.getElementById('rm').checked=true;w.classList.add('reduced')}
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!-- @dsCard group="Foundations" height=620 subtitle="Four faces, four jobs" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Typefaces</title>
+<style>
+ body{background:var(--bg-canvas)}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding:var(--space-4)}
+ .face{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
+ .meta{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+ .fam{font-size:13px;line-height:18px;font-weight:600;color:var(--fg-primary)}
+ .job{font-size:12px;line-height:16px;color:var(--fg-muted)}
+ .glyphs{font-size:13px;line-height:18px;color:var(--fg-secondary);overflow-wrap:anywhere}
+ .s-display{font-family:var(--font-display);font-size:32px;line-height:40px;font-weight:650;letter-spacing:-0.6px;color:var(--fg-primary)}
+ .s-display small{display:block;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.3px;color:var(--fg-secondary);margin-top:var(--space-1)}
+ .s-sans{font-family:var(--font-sans);font-size:14px;line-height:20px;color:var(--fg-primary)}
+ .s-sans .r{display:flex;justify-content:space-between;border-top:1px solid var(--border-subtle);padding:6px 0;font-size:13px;line-height:18px}
+ .s-sans .r b{font-weight:600}
+ .over{color:var(--danger-fg);font-weight:600}
+ .s-signal{font-family:var(--font-signal);font-weight:500;color:var(--fg-primary);display:flex;gap:var(--space-8);align-items:flex-end}
+ .s-signal div{display:flex;flex-direction:column;gap:var(--space-1)}
+ .s-signal .big{font-size:48px;line-height:48px}
+ .s-signal .big.danger{color:var(--danger-fg)}
+ .s-signal .cap{font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:500;color:var(--fg-muted)}
+ .s-mono{font-family:var(--font-mono);font-size:12px;line-height:18px;color:var(--fg-primary)}
+ .s-mono .chip{display:inline-block;font-weight:500;background:var(--bg-sunken);border:1px solid var(--border-default);border-radius:var(--radius-input);padding:1px 6px;margin:0 6px 6px 0}
+ .s-mono pre{margin:0;background:var(--bg-sunken);border:1px solid var(--border-subtle);border-radius:var(--radius-input);padding:var(--space-3);white-space:pre-wrap;color:var(--fg-secondary)}
+</style></head>
+<body>
+<div class="grid">
+ <div class="face">
+  <div class="meta"><span class="fam">Funnel Display</span><span class="job">--font-display · display, titles, wordmark</span></div>
+  <div class="s-display">Press force above USL<small>D3 · Containment</small></div>
+  <div class="glyphs" style="font-family:var(--font-display)">Aa Bb Cc Gg Rr 0123456789 · 300–800</div>
+ </div>
+ <div class="face">
+  <div class="meta"><span class="fam">Inter</span><span class="job">--font-sans · UI, body, tables (tnum)</span></div>
+  <div class="s-sans">529 of 1,246 parts on press ST20 exceed the 195 kN upper limit.
+   <div class="r" style="margin-top:8px"><span>BRK-220 · serial 0458</span><b class="over">198.4 kN</b></div>
+   <div class="r"><span>BRK-220 · serial 0459</span><b>194.1 kN</b></div>
+  </div>
+  <div class="glyphs">Aa Bb Cc Gg Rr 0123456789 · 100–900 · tnum, cv11</div>
+ </div>
+ <div class="face">
+  <div class="meta"><span class="fam">Bitcount Grid Double</span><span class="job">--font-signal · live counters, KPI values</span></div>
+  <div class="s-signal"><div><span class="big">1,246</span><span class="cap">Suspect parts</span></div><div><span class="big danger">529</span><span class="cap">Above 195 kN USL</span></div></div>
+  <div class="glyphs" style="font-family:var(--font-signal);font-size:22px;line-height:28px;font-weight:500;color:var(--fg-primary)">0123456789 · 98.7%</div>
+ </div>
+ <div class="face">
+  <div class="meta"><span class="fam">IBM Plex Mono</span><span class="job">--font-mono · IDs, generated queries</span></div>
+  <div class="s-mono"><span class="chip">CC-2026-118</span><span class="chip">NCR-MNS-2026-014</span><span class="chip">T-42</span><span class="chip">ST20</span>
+   <pre>SELECT serial, force_kN FROM press_log
+WHERE part = 'BRK-220' AND station = 'ST20'
+  AND force_kN &gt; 195</pre></div>
+  <div class="glyphs" style="font-family:var(--font-mono)">0O 1lI 5S 8B · 400 500 600</div>
+ </div>
+</div>
+</body></html>
