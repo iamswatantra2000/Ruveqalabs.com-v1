@@ -33,7 +33,9 @@ export function SiteMotion() {
 
       const build = () => {
         if (cancelled) return;
-        const title = q("[data-anim=title]")[0];
+        // Only the first part splits into words; the gradient accent line moves as one inline piece
+        // (splitting inside a background-clip gradient hides the text).
+        const title = q("[data-anim=title] [data-anim-words]")[0];
         const split = title ? SplitText.create(title, { type: "words", wordsClass: "rq-word" }) : undefined;
         const shown = { autoAlpha: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
 
@@ -50,6 +52,7 @@ export function SiteMotion() {
             { ...shown, duration: 1, stagger: 0.045 },
             0.28,
           )
+          .fromTo(q("[data-anim-line]"), { autoAlpha: 0, filter: "blur(10px)" }, { autoAlpha: 1, filter: "blur(0px)", duration: 1 }, 0.46)
           .fromTo(q("[data-anim=lede]"), { y: 16, autoAlpha: 0, filter: "blur(6px)" }, shown, 0.6)
           .fromTo(
             q("[data-anim=card]"),

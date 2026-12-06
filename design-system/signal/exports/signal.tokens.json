@@ -1135,6 +1135,33 @@
      "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
     }
    },
+   "brand": {
+    "from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.600}",
+     "$description": "MARKETING ONLY. Start of the cobalt\u2192iris brand gradient: small brand tiles and pills, glows, launch art. Never on status, data, AI drafts or primary button fills."
+    },
+    "to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.600}",
+     "$description": "MARKETING ONLY. End of the cobalt\u2192iris brand gradient. Pair with brand-from; icons and text on it use fg-on-brand."
+    },
+    "text-from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.300}",
+     "$description": "MARKETING ONLY. Start of the gradient on a display headline accent (\u2265 32 px). 4.5:1 on bg-canvas."
+    },
+    "text-to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.400}",
+     "$description": "MARKETING ONLY. End of the headline accent gradient. 4.5:1 on bg-canvas."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.25}",
+     "$description": "MARKETING ONLY. Icon or short label on a brand-from\u2192brand-to fill. 4.5:1 on both stops. (CSS: --fg-on-brand)"
+    }
+   },
    "focus": {
     "ring": {
      "$type": "color",
@@ -1479,6 +1506,33 @@
      "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
     }
    },
+   "brand": {
+    "from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.600}",
+     "$description": "MARKETING ONLY. Start of the cobalt\u2192iris brand gradient: small brand tiles and pills, glows, launch art. Never on status, data, AI drafts or primary button fills."
+    },
+    "to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.600}",
+     "$description": "MARKETING ONLY. End of the cobalt\u2192iris brand gradient. Pair with brand-from; icons and text on it use fg-on-brand."
+    },
+    "text-from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.700}",
+     "$description": "MARKETING ONLY. Start of the gradient on a display headline accent (\u2265 32 px). 4.5:1 on bg-canvas."
+    },
+    "text-to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.600}",
+     "$description": "MARKETING ONLY. End of the headline accent gradient. 4.5:1 on bg-canvas."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "MARKETING ONLY. Icon or short label on a brand-from\u2192brand-to fill. 4.5:1 on both stops. (CSS: --fg-on-brand)"
+    }
+   },
    "focus": {
     "ring": {
      "$type": "color",
@@ -1821,6 +1875,33 @@
      "$type": "color",
      "$value": "{color.primitive.iris.700}",
      "$description": "AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface."
+    }
+   },
+   "brand": {
+    "from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.700}",
+     "$description": "MARKETING ONLY. Start of the cobalt\u2192iris brand gradient: small brand tiles and pills, glows, launch art. Never on status, data, AI drafts or primary button fills."
+    },
+    "to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.700}",
+     "$description": "MARKETING ONLY. End of the cobalt\u2192iris brand gradient. Pair with brand-from; icons and text on it use fg-on-brand."
+    },
+    "text-from": {
+     "$type": "color",
+     "$value": "{color.primitive.cobalt.800}",
+     "$description": "MARKETING ONLY. Start of the gradient on a display headline accent (\u2265 32 px). 4.5:1 on bg-canvas."
+    },
+    "text-to": {
+     "$type": "color",
+     "$value": "{color.primitive.iris.700}",
+     "$description": "MARKETING ONLY. End of the headline accent gradient. 4.5:1 on bg-canvas."
+    },
+    "fg": {
+     "$type": "color",
+     "$value": "{color.primitive.graphite.0}",
+     "$description": "MARKETING ONLY. Icon or short label on a brand-from\u2192brand-to fill. 4.5:1 on both stops. (CSS: --fg-on-brand)"
     }
    },
    "focus": {

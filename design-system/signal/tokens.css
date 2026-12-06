@@ -36,6 +36,11 @@
   --ai-bg: var(--iris-950); /* AI ONLY. AI draft block tint, AI chip and AI button background. */
   --ai-border: var(--iris-800); /* AI ONLY. AI draft block and AI chip outline; dashed for low confidence. */
   --ai-solid: var(--iris-400); /* AI ONLY. Confidence bars, AI-thinking spinner. 3:1 on bg-surface. */
+  --brand-from: var(--cobalt-600); /* MARKETING ONLY. Start of the cobalt→iris brand gradient: small brand tiles and pills, glows, launch art. Never on status, data, AI drafts or primary button fills. */
+  --brand-to: var(--iris-600); /* MARKETING ONLY. End of the cobalt→iris brand gradient. Pair with brand-from; icons and text on it use fg-on-brand. */
+  --brand-text-from: var(--cobalt-300); /* MARKETING ONLY. Start of the gradient on a display headline accent (≥ 32 px). 4.5:1 on bg-canvas. */
+  --brand-text-to: var(--iris-400); /* MARKETING ONLY. End of the headline accent gradient. 4.5:1 on bg-canvas. */
+  --fg-on-brand: var(--graphite-25); /* MARKETING ONLY. Icon or short label on a brand-from→brand-to fill. 4.5:1 on both stops. */
   --focus-ring: var(--cobalt-400); /* Keyboard focus: 2px bg-canvas gap then 2px focus-ring. 3:1 on every surface. Floor uses ink-black for glare. */
   --overlay-scrim: #0a0806b8; /* Backdrop behind dialogs and drawers. */
   --graphite-0: #fefdfc; /* Primitive · Warm neutral ramp (OKLCH-built). Never use directly in components; semantic tokens reference it. */
@@ -161,6 +166,11 @@
   --ai-bg: var(--iris-50);
   --ai-border: var(--iris-200);
   --ai-solid: var(--iris-600);
+  --brand-from: var(--cobalt-600);
+  --brand-to: var(--iris-600);
+  --brand-text-from: var(--cobalt-700);
+  --brand-text-to: var(--iris-600);
+  --fg-on-brand: var(--graphite-0);
   --focus-ring: var(--cobalt-600);
   --overlay-scrim: #0f0d0a66;
   --shadow-toast: 0 12px 30px -10px rgba(15,13,10,0.18);
@@ -204,6 +214,11 @@
   --ai-bg: var(--iris-50);
   --ai-border: var(--iris-600);
   --ai-solid: var(--iris-700);
+  --brand-from: var(--cobalt-700);
+  --brand-to: var(--iris-700);
+  --brand-text-from: var(--cobalt-800);
+  --brand-text-to: var(--iris-700);
+  --fg-on-brand: var(--graphite-0);
   --focus-ring: var(--graphite-975);
   --overlay-scrim: #0a080699;
   --shadow-toast: 0 8px 20px -8px rgba(10,8,6,0.35);

@@ -50,7 +50,7 @@ export default async function WaitlistPage() {
             data-anim="pill"
             className="inline-flex h-8 items-center gap-2 rounded-full border border-subtle bg-surface/80 py-1 pr-3.5 pl-1 type-caption text-fg-secondary shadow-toast backdrop-blur"
           >
-            <span className="flex h-6 items-center rounded-full bg-accent-subtle px-2 type-caption font-semibold text-accent-fg">Beta</span>
+            <span className="flex h-6 items-center rounded-full bg-linear-135 from-brand-from to-brand-to px-2 type-caption font-semibold text-fg-on-brand">Beta</span>
             Ruveqalabs is opening to its first plants
           </span>
 
@@ -58,7 +58,8 @@ export default async function WaitlistPage() {
             data-anim="title"
             className="mt-6 max-w-[760px] font-display text-[clamp(38px,6vw,64px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance"
           >
-            Find the root cause before the next shift starts.
+            <span data-anim-words>Find the root cause</span>{" "}
+            <span data-anim-line className="rq-brand-text">before the next shift starts.</span>
           </h1>
 
           <p data-anim="lede" className="mt-5 max-w-[500px] text-[16px] leading-[25px] text-balance text-fg-secondary md:text-[17px] md:leading-[27px]">
@@ -75,7 +76,7 @@ export default async function WaitlistPage() {
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-2" aria-hidden>
                   {PILLARS.map(({ Icon, label }) => (
-                    <span key={label} className="flex size-8 items-center justify-center rounded-full border-2 border-surface bg-accent-subtle text-accent-fg">
+                    <span key={label} className="flex size-8 items-center justify-center rounded-full border-2 border-surface bg-linear-135 from-brand-from to-brand-to text-fg-on-brand">
                       <Icon size={15} strokeWidth={1.5} />
                     </span>
                   ))}

@@ -9,9 +9,9 @@ Build every Ruveqalabs screen from these tokens and components only. Never hard-
 3. **Calm density.** Quality engineers want data. Build hierarchy with type weight and `fg-*` levels and hairline `border-subtle` dividers, not boxes inside boxes.
 4. **One primary action per view.** Exactly one `accent-bg` button per screen.
 5. **Status is sacred.** `success-*`, `warning-*`, `danger-*`, `info-*` mean quality status only. Never decoration, never brand. Always colour + icon + word.
-6. **Iris is AI only.** `ai-fg`, `ai-bg`, `ai-border`, `ai-solid` appear on AI drafts, suggestions, confidence and AI badges, and nowhere else.
+6. **Iris is AI only in the product.** `ai-fg`, `ai-bg`, `ai-border`, `ai-solid` appear on AI drafts, suggestions, confidence and AI badges, and nowhere else. The one exception is the marketing brand gradient (cobalt → iris, `brand-*` tokens), see rule 8.
 7. **Floor-proof.** On the line-side tablet use the `floor` theme: 48 px targets (`control-floor`), +2 px type (`floor-*` styles), borders that carry 3:1.
-8. **Premium is restraint.** Few colours, crisp type, subtle motion, no decorative gradients, no sparkle icons.
+8. **Premium is restraint.** Few colours, crisp type, subtle motion, no sparkle icons. No decorative gradients in the product. On marketing surfaces only (website, decks, launch art) the cobalt → iris brand gradient is allowed through `brand-from`/`brand-to` (small brand tiles and pills, glows, rendered art) and `brand-text-from`/`brand-text-to` (one accent line of a display headline). Never on status, data, AI drafts, body text or the primary button.
 
 ## Content
 
@@ -45,6 +45,7 @@ Roles:
 - Brand: `accent-bg` + `fg-on-accent` for the primary button; `accent-fg` for links and active tabs; `accent-subtle` for selected rows and the active nav item. In `dark` the primary button is light cobalt `#79A4FE` with dark text `#0F0D0A` (7.9:1). Never put white text on it.
 - Status: `{success|warning|danger|info}-fg` text on `-bg` chip with `-border`; `-solid` for dots, icons and chart marks.
 - AI: `ai-fg` on `ai-bg` with `ai-border`; `ai-solid` for confidence bars and the AI-working indicator.
+- Brand gradient (marketing only): `linear-gradient(135deg, brand-from, brand-to)` with `fg-on-brand` icons for brand tiles and pills; `linear-gradient(90deg, brand-text-from, brand-text-to)` clipped to text for one display-headline accent line. All pairs pass 4.5:1 in every theme (dark: on-brand 4.9 / 5.2, headline 11.4 / 7.8 on bg-canvas).
 - Focus: `shadow-focus` (2 px `bg-canvas` gap + 2 px `focus-ring`) on every interactive element.
 
 Contrast for every pair is computed live in **Contrast matrix** (Foundations). All 39 pairs pass in all three themes.

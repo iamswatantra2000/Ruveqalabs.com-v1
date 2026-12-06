@@ -1,6 +1,7 @@
 /* ruveqalabs.com only. Motion is GSAP (features/waitlist/site-motion.tsx); this file holds the
    intro gate, the state GSAP animates from, and the background washes.
-   Colours come only from Signal tokens (color-mix of var(--accent-*) with transparent). */
+   Colours come only from Signal tokens (color-mix of var(--accent-*) / var(--brand-*) with transparent).
+   Brand gradient (cobalt → iris) is marketing-only: glows, the Beta pill, pillar tiles, the H1 accent line. */
 
 /* Intro overlay. The inline script in (site)/layout.tsx sets html[data-intro] before paint:
    "play" (every page load), "skip" (reduced motion). No JS: no attribute, no intro. */
@@ -15,17 +16,24 @@ html[data-intro="play"] body { overflow: hidden; }
 /* Starting state for the GSAP entrance (only when JS runs: html[data-intro] exists). */
 html[data-intro] [data-anim] { visibility: hidden; }
 
-/* Soft cobalt washes. */
+/* Soft brand washes: cobalt (brand-from) bottom left, iris (brand-to) top right. */
 .rq-wash { position: absolute; border-radius: 9999px; filter: blur(90px); will-change: transform; }
 .rq-wash-a {
   width: 58vmax; height: 58vmax; left: -18vmax; bottom: -26vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent-bg) 34%, transparent), transparent 68%);
+  background: radial-gradient(circle, color-mix(in oklab, var(--brand-from) 30%, transparent), transparent 68%);
 }
 .rq-wash-b {
   width: 46vmax; height: 46vmax; right: -14vmax; top: -18vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--accent-fg) 20%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in oklab, var(--brand-to) 22%, transparent), transparent 70%);
 }
 .rq-orbit-glow { opacity: 0.18; }
+
+/* H1 accent line: Signal brand-text gradient (README rule 8). Stays inline so it wraps. */
+.rq-brand-text {
+  background: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (forced-colors: active) { .rq-brand-text { background: none; color: CanvasText; } }
 .rq-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 55%, transparent 40%, var(--bg-canvas) 100%); }
 
 /* The card: frosted surface with a highlight that follows the pointer (--cx, --cy). */

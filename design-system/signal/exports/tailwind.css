@@ -48,6 +48,11 @@
   --color-ai-bg: var(--ai-bg);
   --color-ai-border: var(--ai-border);
   --color-ai-solid: var(--ai-solid);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-brand-text-from: var(--brand-text-from);
+  --color-brand-text-to: var(--brand-text-to);
+  --color-fg-on-brand: var(--fg-on-brand);
   --color-focus-ring: var(--focus-ring);
   --color-overlay-scrim: var(--overlay-scrim);
 
