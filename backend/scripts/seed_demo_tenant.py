@@ -89,6 +89,7 @@ def seed(conn: psycopg.Connection, password: str) -> None:
                     "INSERT INTO users (id, tenant_id, email, employee_id, display_name, "
                     "password_hash, state) VALUES (%s, %s, %s, %s, %s, %s, 'active') "
                     "ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash, "
+                    "employee_id = EXCLUDED.employee_id, display_name = EXCLUDED.display_name, "
                     "state = 'active', failed_attempts = 0, locked_until = NULL",
                     (uid, tid, u.email, u.employee_id, u.display_name, pw_hash),
                 )

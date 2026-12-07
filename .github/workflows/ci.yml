@@ -1,13 +1,110 @@
-# CI stub. Filled in during Slice 0 (T0.11):
-# lint -> type check -> unit -> integration (test Postgres) -> RLS suite
-# -> AI eval smoke (on AI changes) -> build images.
+# CI (Slice 0, T0.11). Every push and pull request:
+#   backend:  ruff (lint + format) -> mypy -> pytest (unit + integration + RLS suite) on a real
+#             Postgres 16 + pgvector with the same roles as local (owner / app, no BYPASSRLS).
+#   frontend: typecheck -> eslint + no-raw-colours -> next build.
+# AI eval smoke and image builds join in Slice 4 / T0.12.
+# Secrets: none. The Postgres passwords below are throwaway values for the CI container only.
 name: ci
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  placeholder:
+  backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.0-pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres-ci
+          POSTGRES_DB: ruveqalabs
+        # Same host port as local, so the app's default URLs work unchanged.
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ruveqalabs"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://ruveqa_app:app-ci@localhost:55432/ruveqalabs
+      MIGRATIONS_DATABASE_URL: postgresql+psycopg://ruveqa_owner:owner-ci@localhost:55432/ruveqalabs
+      REDIS_URL: redis://localhost:6379/0
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - run: echo "CI not wired yet (Slice 0)"
+      - uses: actions/checkout@v4
+
+      - name: Create roles and test database (same script as docker-compose)
+        working-directory: .
+        env:
+          PGHOST: localhost
+          PGPORT: "55432"
+          PGPASSWORD: postgres-ci
+          POSTGRES_USER: postgres
+          POSTGRES_DB: ruveqalabs
+          POSTGRES_OWNER_USER: ruveqa_owner
+          POSTGRES_OWNER_PASSWORD: owner-ci
+          POSTGRES_APP_USER: ruveqa_app
+          POSTGRES_APP_PASSWORD: app-ci
+        run: sh database/roles/00_roles.sh
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint and format
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Types
+        run: uv run mypy app tests migrations scripts
+
+      - name: Tests (unit, integration, RLS)
+        run: uv run pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Lint and no raw colours
+        run: npm run lint
+
+      - name: Build
+        run: npm run build

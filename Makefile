@@ -43,8 +43,8 @@ migration: ## new migration from model changes: make migration m="add capa tasks
 seed:    ## load the fake demo tenants (demo + other) into the dev database
 	cd backend && uv run python -m scripts.seed_demo_tenant
 
-test:    ## run all test suites
-	@echo "TODO: backend pytest, frontend vitest, playwright"
+test:    ## what CI runs: backend lint + types + tests (needs `make up`), frontend checks + build
+	$(MAKE) lint api-test web-check
 
 web-install: ## install frontend dependencies (exact versions from package-lock.json)
 	cd frontend && npm ci
