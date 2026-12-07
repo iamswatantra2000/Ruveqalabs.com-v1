@@ -1,0 +1,6 @@
+# Council learnings
+
+- 2026-12-07 · Four of five members independently raised the employment-contract check as the top risk. Treat it as a gate before any outreach that names a price.
+- 2026-12-07 · The v1 spec was written for a team pace (~37 h/week). Plans for a part-time founder need a scope check against hours, not only against features.
+- 2026-12-07 · Data residency must be stated precisely: client production data stays in India; the waitlist lives in Neon US East.
+- 2026-12-07 · Time saved alone barely pays for the product in the ROI example; repeat defects avoided is the real value and must be measured in pilots.
