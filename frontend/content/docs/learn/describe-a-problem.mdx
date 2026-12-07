@@ -1,0 +1,126 @@
+---
+title: "Describing a problem with 5W2H and is / is not"
+description: Turn a vague complaint into a sharp, measurable problem description for D2 of an 8D, using 5W2H and an is / is not table.
+type: lesson
+audience: [everyone]
+section: learn
+order: 5
+time: 10 min
+updated: 2026-12-06
+status: published
+---
+
+# Describing a problem with 5W2H and is / is not
+
+**Goal:** You'll be able to turn a vague complaint into a clear, measurable problem description, and use an is / is not table to see where the cause might be hiding.  ·  **Time:** 10 min
+
+## Why the description matters
+
+Most complaints arrive vague: "brackets are cracking", "quality is down". You can't solve a vague problem, because you can't tell when it's fixed. D2 of an <Term id="8d">8D</Term> turns the complaint into facts and numbers that everyone on the team agrees on.
+
+A good description does two jobs. It tells you exactly which parts are bad, so containment catches all of them. And it narrows down where to look for the cause, so the root-cause work in D4 starts in the right place.
+
+> [!TIP] Describe the problem, don't explain it. If your description already names a cause ("operator error") or a fix ("retrain the inspector"), take it out. Causes are proved in D4, not assumed in D2.
+
+## Tool 1: 5W2H
+
+<Term id="5w2h">5W2H</Term> is a checklist of seven questions. Answer each one with facts, and with a number wherever you can. Here it is for the running example: cracked brackets from Line 3.
+
+| Question | Asks | Bracket example |
+| --- | --- | --- |
+| **What** | What is wrong, on which part? | Cracks on bracket `BRK-220` |
+| **Where** | Where was it found, and where was it made? | Found at the customer; made on Line 3, press station ST20 |
+| **When** | When did it start, and at what point in the process? | Parts pressed after the die change at 21:55 on 20 November |
+| **Who** | Who found it, and who is affected? | Found by the customer's incoming inspection; the customer is affected |
+| **Why** | Why is it a problem? (the impact, not the cause) | A cracked bracket can break in use, so every suspect part must be found |
+| **How** | How does it show up? | A visible crack; parts passed the plant's visual crack check |
+| **How many** | How many parts, and is it growing? | 37 parts rejected so far, out of 480 pressed after the die change |
+
+> [!NOTE] Some templates write the last question as **How much** (cost, or size of the problem). Use whichever your customer's 8D template asks for, or answer both.
+
+> [!TODO] Confirm: the date, the counts (37 and 480) and "found at incoming inspection" against the demo data in `database/seeds/demo_brk220`. They are placeholders for teaching until the demo data exists.
+
+### Put it together
+
+Join the answers into one or two sentences that anyone could check:
+
+> Since the die change at 21:55 on 20 November, bracket `BRK-220` from Line 3, press station ST20, has shown visible cracks. 37 of 480 parts pressed since then have been rejected by the customer. Earlier parts are not affected.
+
+<Playground name="problem-statement" />
+
+## Tool 2: is / is not
+
+5W2H says what the problem *is*. An <Term id="is-is-not">is / is not</Term> table adds what the problem *is not*, even though it could be. The differences between the two columns are clues: something special about the "is" side is often close to the cause.
+
+Fill it in for four dimensions: what, where, when and extent (how big).
+
+| Dimension | Is | Is not, but could be | What's different about the "is"? |
+| --- | --- | --- | --- |
+| **What** | Cracks on `BRK-220` | Other defects on `BRK-220`; cracks on other parts from Line 3 | Only this part, only cracking |
+| **Where** | Parts pressed on ST20 | Parts pressed on the other press stations | Only ST20 |
+| **When** | After the die change at 21:55 | Before the die change | Starts at the die change |
+| **Extent** | 37 of 480 parts, and rising | Every part pressed since then | Some parts, not all |
+
+The last column points straight at the die change on ST20. That isn't proof yet. In D4, you test it: does every "is" and "is not" fit if the die change is the cause?
+
+> [!TODO] Confirm: the "is not" entries (other parts on Line 3, other press stations) match the demo data.
+
+### Four mistakes to avoid
+
+- **A thin "is not" column.** If you only fill in "is", there's nothing to compare, and no clues appear. Spend as long on "is not" as on "is".
+- **"Is not" as the opposite of "is".** "Not cracked" tells you nothing. Write what could reasonably have happened but didn't: the other part numbers, the other stations, the other shifts.
+- **"When" as only a date.** Also ask when *in the process or life of the part* it happens: during pressing, after a tool change, before inspection.
+- **Vague differences.** "It's different" is not a clue. Name the quality that only the "is" side has: "only parts pressed on ST20".
+
+## How Ruveqalabs uses this
+
+<RoleTabs>
+  <Role name="Quality engineer">
+    The genealogy trace answers **Where**, **When** and **How many** from your MES data: which serials are affected, where they were made, and where they are now. The 8D draft writes D2 as 5W2H, with a citation chip on each answer. You check each one and add what the data can't know, such as how the customer found the defect.
+  </Role>
+  <Role name="Evaluator">
+    The **Good vs bad** panel does the job of an is / is not table with data. It compares affected parts with good parts on process settings, material lots, tool, operator and shift, and ranks the differences.
+  </Role>
+</RoleTabs>
+
+> [!AI] The AI drafts D2 and the comparison from records, with a source for every line. It describes; it doesn't decide the cause. You confirm the description before the 8D moves on.
+
+## Check yourself
+
+<Quiz id="describe-a-problem-check">
+  <Question prompt="Which of these is a good D2 problem description?" why="It is specific and measurable, and it describes the problem without naming a cause or a fix.">
+    <Option>Brackets are cracking because the operator set the press wrong.</Option>
+    <Option>Quality on Line 3 has gone down recently.</Option>
+    <Option correct>Since the die change on 20 November, 37 of 480 BRK-220 brackets from ST20 have cracked.</Option>
+  </Question>
+  <Question prompt="In 5W2H, what does the Why question ask in D2?" why="In D2, Why describes the impact: why this is a problem worth solving. The cause comes later, in D4.">
+    <Option>Why the defect happened</Option>
+    <Option correct>Why it is a problem, such as the impact on the customer</Option>
+    <Option>Why the inspection missed it</Option>
+  </Question>
+  <Question prompt="Your is column says: cracks on parts from ST20. Which is the most useful is not entry?" why="A useful is not names something that could have had the problem but didn't. Other press stations are a real comparison; not cracked is only the opposite.">
+    <Option>Parts that are not cracked</Option>
+    <Option correct>Parts pressed on the other press stations</Option>
+    <Option>Not a supplier problem</Option>
+  </Question>
+  <Question prompt="Your is / is not table points at the die change on ST20. What do you do next?" why="An is / is not table gives clues, not proof. In D4 you test whether the die change explains every is and is not, then verify it with data or a trial.">
+    <Option>Write the die change into D2 as the root cause</Option>
+    <Option correct>Test it as a possible cause in D4</Option>
+    <Option>Skip D3 containment, since the cause is known</Option>
+  </Question>
+</Quiz>
+
+## Recap
+
+- D2 turns a vague complaint into facts and numbers: describe the problem, don't explain it.
+- 5W2H makes sure you've covered what, where, when, who, why, how and how many.
+- An is / is not table compares where the problem is with where it could be but isn't; the differences are clues to test in D4.
+
+<Next href="/docs/learn/5-why-and-fishbone">5-Why and the fishbone diagram</Next>
+
+## Further reading
+
+- Eight Disciplines (8D), ASQ World Quality Month sheet (D2 and 5W2H): https://asq.org/-/media/public/wqm/ASQ-WQM26-01_EightDisciplines-8D.pdf
+- 5W2H, AHRQ Digital Healthcare Research: https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/all-workflow-tools/5w2h
+- 8D – IS or IS NOT – that is the question, Kepner-Tregoe: https://kepner-tregoe.com/blogs/8d-is-or-is-not-that-is-the-question/
+- The Eight Disciplines Problem Solving (8D)—D2 and D3, AllAboutLean: https://www.allaboutlean.com/8d-d2-and-d3/

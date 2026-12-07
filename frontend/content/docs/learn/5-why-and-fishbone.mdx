@@ -1,0 +1,173 @@
+---
+title: "5-Why and the fishbone diagram"
+description: Use a fishbone diagram to list every possible cause, then 5-Why to dig down to the root cause, for both why a defect happened and why it escaped.
+type: lesson
+audience: [everyone]
+section: learn
+order: 6
+time: 10 min
+updated: 2026-12-06
+status: published
+---
+
+# 5-Why and the fishbone diagram
+
+**Goal:** You'll be able to list possible causes with a fishbone diagram, dig down to a root cause with 5-Why, and do both for why a defect happened and why it escaped.  ·  **Time:** 10 min
+
+## Two tools, two directions
+
+Finding a <Term id="root-cause">root cause</Term> is D4 of an <Term id="8d">8D</Term>. Two tools do most of the work, and they work in different directions:
+
+- **The fishbone diagram goes wide.** It helps the team list every possible cause, sorted into categories, so nothing obvious is missed.
+- **5-Why goes deep.** It takes one cause and keeps asking "why?" until you reach something in the process you can fix.
+
+Use them in that order. Start wide with the fishbone, cross out what the facts rule out, then dig deep with 5-Why on what's left.
+
+## The fishbone diagram
+
+The <Term id="fishbone">fishbone diagram</Term> was made popular by Kaoru Ishikawa, a Japanese quality pioneer, in the 1960s. That's why it's also called an Ishikawa diagram, or a cause-and-effect diagram. The problem sits at the head of the fish. The possible causes hang off the bones, grouped into categories.
+
+In manufacturing, the usual categories are the six Ms, or 6M. Many teams use plainer names, shown first here. Select each bone to see possible causes for the cracked brackets.
+
+<Diagram name="fishbone">
+
+<Part id="head" title="Head · The problem">
+
+Cracks on bracket `BRK-220` from press station ST20, Line 3, since the die change at 21:55. Use your D2 problem description here, word for word.
+
+</Part>
+
+<Part id="people" title="People (Manpower)">
+
+The skills, training and certification of the people in the process. *Possible causes:* the inspector on the crack check isn't certified for that station; the press operator is new to ST20.
+
+</Part>
+
+<Part id="machine" title="Machine (Machinery)">
+
+Machines, tools and their maintenance. *Possible causes:* the new die was set up differently; press force rose after the die change.
+
+</Part>
+
+<Part id="material" title="Material">
+
+Raw materials and components. *Possible causes:* a different steel lot, such as `ML-8815`, is harder or thinner than usual.
+
+</Part>
+
+<Part id="method" title="Method">
+
+The process steps and work instructions. *Possible causes:* there's no first-off check after a tool change; the die setup instruction is unclear.
+
+</Part>
+
+<Part id="measurement" title="Measurement">
+
+Inspection, gauges and data. *Possible causes:* a visual check misses fine cracks; the press force limits are too wide to flag a rise.
+
+</Part>
+
+<Part id="environment" title="Environment (Mother Nature)">
+
+Conditions around the process. *Possible causes:* the press area is colder during the night shift.
+
+</Part>
+
+</Diagram>
+
+At this stage, every idea is only *possible*. Now use what you already know to cross ideas out. Your <Term id="is-is-not">is / is not</Term> table from D2 is the fastest filter. If steel lot `ML-8815` was also used before the die change, when no parts cracked, material is unlikely to be the cause. If the night shift has run in the cold for months without cracks, environment is unlikely too.
+
+> [!WARNING] A fishbone is a list of ideas, not a list of causes. Never copy a bone straight into the 8D as "the root cause". 8D asks you to prove each cause with data or a test.
+
+## 5-Why
+
+<Term id="5-why">5-Why</Term> comes from Toyota, and Taiichi Ohno made it widely known as part of the Toyota Production System. You state the problem, ask why it happened, then ask why about the answer, and so on. Five is a guide, not a rule. Stop when you reach a cause in the process that you can fix and that, once fixed, would stop the problem.
+
+Every 8D needs two chains. One explains why the defect was made (the occurrence). The other explains why it wasn't caught (the escape, at the <Term id="escape-point">escape point</Term>).
+
+### Why did the brackets crack? (occurrence)
+
+1. **Why did the brackets crack?** They were pressed with too much force.
+2. **Why was the force too high?** Press force on ST20 rose after the die change at 21:55.
+3. **Why did it rise?** The new die was set up differently from the old one.
+4. **Why wasn't the rise noticed?** Nobody checks the first parts after a tool change, and the force limits were too wide to raise an alarm.
+5. **Why is there no first-off check?** The work instruction for a die change doesn't require one.
+
+**Root cause (occurrence):** the die-change process has no first-off check and no tight force limit, so a setup difference reached production.
+
+### Why did cracked brackets reach the customer? (escape)
+
+1. **Why did cracked parts pass inspection?** The visual crack check missed them.
+2. **Why did the check miss them?** The inspector wasn't certified for that station.
+3. **Why was an uncertified inspector there?** Nothing checks certification when people are assigned to a station for a shift.
+
+**Root cause (escape):** shift assignment doesn't check inspector certification, so the crack check can be run by someone not trained for it.
+
+> [!TODO] Confirm: "the new die was set up differently" and "force limits too wide" against the demo data and the spec's sample case. The die change, the force rise and the uncertified inspector are in the spec; the setup detail is a teaching example.
+
+### Good habits
+
+- **Back every answer with a fact.** Each "because" should point to a record, a measurement or something you saw on the line. If it's a guess, mark it and go and check.
+- **Don't stop at a person.** "Operator error" is never a root cause. Ask why again: why was the mistake possible, and why wasn't it caught?
+- **Branch when there's more than one answer.** If a "why" has two true answers, follow both. A real problem often has more than one cause.
+- **Read it backwards.** Read the chain from the bottom up with "therefore" between the lines. If it doesn't make sense, a step is missing.
+
+<Playground name="five-why" />
+
+## Where 5-Why goes wrong
+
+5-Why is simple, which is both its strength and its risk. Common problems are:
+
+- Teams stop at a symptom because it feels like an answer.
+- A team can only find causes it already knows about.
+- Two teams can ask the same questions and reach different causes.
+- It tends to point at one cause when there are several.
+
+That's why 8D pairs it with a fishbone diagram, an is / is not table and data. The fishbone widens the search, and the data proves which chain is real.
+
+## How Ruveqalabs uses this
+
+When you select **Draft 8D**, Ruveqalabs proposes both root causes for D4, occurrence and escape, written as a 5-Why chain and a fishbone. Each step in the chain has a citation chip linking to the records it's based on: the **What changed** timeline, the **Good vs bad** comparison, and **Similar past cases**.
+
+> [!AI] The AI proposes causes from the data; it can't see what happened on the line. You check every step, add what only people know, and decide which causes are verified.
+
+> [!TODO] Confirm: how the 8D editor (S11) shows the fishbone and the 5-Why chain in D4.
+
+## Check yourself
+
+<Quiz id="5-why-and-fishbone-check">
+  <Question prompt="You need to list every possible cause of a new defect. Which tool do you start with?" why="The fishbone goes wide and makes sure no category is missed. 5-Why goes deep on one cause, so it comes after.">
+    <Option correct>A fishbone diagram</Option>
+    <Option>A 5-Why chain</Option>
+  </Question>
+  <Question prompt="A 5-Why chain ends with: the operator made a mistake. What should you do?" why="A person is never the root cause. Ask why the mistake was possible and why it wasn't caught; the answer is usually in the process.">
+    <Option>Accept it and plan retraining</Option>
+    <Option correct>Ask why again: why was the mistake possible, and why wasn't it caught?</Option>
+    <Option>Stop, because you have reached five whys</Option>
+  </Question>
+  <Question prompt="The same steel lot was used before the die change, and no parts cracked then. What does that tell you about the Material bone?" why="The problem only appears after the die change, while the lot stayed the same. That makes material an unlikely cause.">
+    <Option>Material is the most likely cause</Option>
+    <Option correct>Material is an unlikely cause</Option>
+    <Option>It tells you nothing</Option>
+  </Question>
+  <Question prompt="Why does an 8D need two 5-Why chains?" why="One chain explains why the defect was made (occurrence). The other explains why it got past your checks (escape). Fixing only one leaves the other open.">
+    <Option>To check the first chain is right</Option>
+    <Option correct>One for why it happened, one for why it wasn't caught</Option>
+    <Option>Because customers ask for two</Option>
+  </Question>
+</Quiz>
+
+## Recap
+
+- Go wide with a fishbone (six categories), cross out what the facts rule out, then go deep with 5-Why.
+- Stop a 5-Why chain at a cause in the process you can fix, never at a person.
+- Build two chains, occurrence and escape, and back every step with a fact.
+
+<Next href="/docs/learn/linked-is-not-caused">Linked to is not caused by</Next>
+
+## Further reading
+
+- Five whys, Wikipedia (origin and criticisms): https://en.wikipedia.org/wiki/Five_whys
+- 5 Whys: Finding the Root Cause, Institute for Healthcare Improvement: https://www.ihi.org/library/tools/5-whys-finding-root-cause
+- Ishikawa diagram, Wikipedia: https://en.wikipedia.org/wiki/Ishikawa_diagram
+- Understanding the 6Ms, iSixSigma: https://isixsigma.com/dictionary/6-ms

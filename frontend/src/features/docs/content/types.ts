@@ -1,0 +1,26 @@
+/** Frontmatter, as documented in content/docs/README.md. */
+export type DocType = "tutorial" | "how-to" | "reference" | "explanation" | "lesson" | "release-note";
+export type DocStatus = "draft" | "review" | "published";
+
+export type Frontmatter = {
+  title: string;
+  description: string;
+  type: DocType;
+  audience: string[];
+  section: string;
+  order: number;
+  time?: string;
+  updated?: string;
+  status: DocStatus;
+};
+
+/** One .mdx file, without its compiled body (cheap: used for nav, lists and search). */
+export type DocMeta = Frontmatter & {
+  slug: string;
+  /** /docs/<section>/<slug> */
+  href: string;
+};
+
+export type Heading = { depth: 2 | 3; text: string; id: string };
+
+export type CalloutType = "note" | "tip" | "warning" | "ai" | "todo";

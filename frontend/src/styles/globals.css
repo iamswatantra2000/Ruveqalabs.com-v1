@@ -4,6 +4,8 @@
 @import "tailwindcss";
 @import "../../../design-system/signal/tokens.css";
 @import "../../../design-system/signal/exports/tailwind.css";
+/* Docs tab additions (type ramp, layout, floor density). Not Signal; Signal stays untouched. */
+@import "./docs.css";
 
 /* Self-hosted Signal fonts (SIL OFL 1.1): no requests to Google at runtime. */
 @font-face {

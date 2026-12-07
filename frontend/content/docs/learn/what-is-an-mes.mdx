@@ -1,0 +1,151 @@
+---
+title: "What an MES is, and where it sits"
+description: Learn what a manufacturing execution system records, where it sits between machines and ERP in the ISA-95 levels, and which of its data Ruveqalabs reads.
+type: lesson
+audience: [everyone]
+section: learn
+order: 8
+time: 8 min
+updated: 2026-12-06
+status: published
+---
+
+# What an MES is, and where it sits
+
+**Goal:** You'll be able to explain what an MES records, place machines, PLCs, the MES and ERP on the ISA-95 levels, and name the data that moves between them.  ·  **Time:** 8 min
+
+## What an MES does
+
+An <Term id="mes">MES</Term> (manufacturing execution system) is the software that follows production as it happens. It records how raw material becomes a finished part: which part was made, at which station, when, by whom, from which material, with which machine settings, and what the inspection found.
+
+Put together, that record is the part's life story, sometimes called the **as-built record**. When a customer complaint arrives, this is the record a quality engineer needs.
+
+A typical MES also:
+
+- sends production orders to the line and tracks them,
+- collects production data from machines,
+- traces parts and lots through the process,
+- measures performance, such as output and <Term id="oee">OEE</Term>.
+
+## Where it sits: the ISA-95 levels
+
+Plant systems are usually described in five levels, from the physical process at the bottom to the business at the top. The levels come from <Term id="isa-95">ISA-95</Term>, an international standard for connecting plant systems with business systems. Select each level to see what it does on Line 3.
+
+<Diagram name="isa95-levels">
+
+<Part id="l4" title="Level 4 · Business (ERP)">
+
+Runs the business side of manufacturing: customer orders, planning, purchasing, stock and shipping. The usual system is an **ERP** (enterprise resource planning).
+
+**On Line 3:** the customer's order for bracket `BRK-220`, the purchase of steel, and the shipment to the customer.
+
+</Part>
+
+<Part id="l3" title="Level 3 · Manufacturing operations (MES)">
+
+Runs the workflow that turns orders into finished parts, and records what happened. This is where the **MES** sits.
+
+**On Line 3:** a record for each bracket at each station: serial number, time, operator, steel lot, press force and the result of the crack check.
+
+</Part>
+
+<Part id="l2" title="Level 2 · Monitoring and control">
+
+Watches and controls the process. Typical systems are **PLCs** (programmable logic controllers), process control systems, and the supervisory screens operators watch.
+
+**On Line 3:** the PLC that runs the press on ST20 and raises an alarm when something goes wrong.
+
+</Part>
+
+<Part id="l1" title="Level 1 · Sensing and manipulating">
+
+Measures and acts on the process: sensors, actuators and other devices on the machine.
+
+**On Line 3:** the force sensor on the ST20 press.
+
+</Part>
+
+<Part id="l0" title="Level 0 · The physical process">
+
+The real production process itself.
+
+**On Line 3:** steel being pressed into a bracket.
+
+</Part>
+
+</Diagram>
+
+> [!TODO] Confirm: the Line 3 examples at each level match how the demo plant is described (a force sensor and PLC on ST20).
+
+### What moves between the levels
+
+Data flows both ways:
+
+- **Down from ERP to the MES:** what to make and when: production plans and orders.
+- **Up from the MES to ERP:** what was made: production results, and the material used and produced.
+- **Up from machines to the MES:** what happened on the line: counts, measured values such as press force, and alarms.
+
+## Not every plant has an MES
+
+Many plants, especially smaller suppliers, have no full MES. They track production in spreadsheets, logbooks and the machines' own data. That's fine for learning and for Ruveqalabs: what matters is the data, not the brand of system it lives in.
+
+## How Ruveqalabs uses this
+
+Ruveqalabs is not an MES, and it doesn't replace one. It sits beside your systems and **reads** level 3 data, the as-built record, to investigate defects. It never writes to your MES, PLCs or machines.
+
+You give Ruveqalabs the data as Excel or CSV exports. It organises them into seven kinds of record:
+
+| Record | One row is | Where it usually comes from |
+| --- | --- | --- |
+| Production events | One part at one station | MES |
+| Material consumption | One material lot used in one part | MES |
+| Process parameters | One measured value, such as press force, with its limits | MES or the machines |
+| Quality results | One inspection result | MES or inspection records |
+| Equipment events | One machine event: alarm, downtime, tool change | MES or the machines |
+| Change log | One change to process, tool, software or staff | Often a spreadsheet or logbook |
+| Operator certification | One operator qualified for one station | Often a training spreadsheet |
+
+The records are joined by the part's serial number. Where parts aren't serialised, they're joined by lot number and time instead.
+
+> [!NOTE] Ruveqalabs needs good parts in the data too, not only bad ones. The investigation compares the two, so an export of defects alone isn't enough.
+
+> [!TODO] Confirm: "where it usually comes from" against real customer data during the pilot. The record names and keys come from the spec's common data model.
+
+## Check yourself
+
+<Quiz id="what-is-an-mes-check">
+  <Question prompt="A customer complaint arrives. Which system holds the record of which operator, steel lot and press force each bracket had?" why="The MES records the as-built history of each part at level 3. ERP knows the order and the shipment, not what happened at each station.">
+    <Option>ERP</Option>
+    <Option correct>MES</Option>
+    <Option>The PLC</Option>
+  </Question>
+  <Question prompt="On which ISA-95 level does a PLC sit?" why="Level 2 monitors and controls the process. PLCs, process control systems and supervisory screens live there.">
+    <Option>Level 1</Option>
+    <Option correct>Level 2</Option>
+    <Option>Level 3</Option>
+  </Question>
+  <Question prompt="What usually flows from the MES up to ERP?" why="ERP sends down plans and orders; the MES sends up what was produced and which material was used.">
+    <Option>Production plans and customer orders</Option>
+    <Option correct>Production results and material used</Option>
+    <Option>Machine alarms, second by second</Option>
+  </Question>
+  <Question prompt="What does Ruveqalabs do with your MES data?" why="Ruveqalabs reads exports of level 3 data to investigate defects. It never writes to the MES, PLCs or machines.">
+    <Option>Replaces the MES</Option>
+    <Option correct>Reads it, to investigate defects</Option>
+    <Option>Writes corrected settings back to the machines</Option>
+  </Question>
+</Quiz>
+
+## Recap
+
+- An MES records the as-built history of every part: what, where, when, who, which material, which settings, which result.
+- ISA-95 places systems on five levels: the process (0), sensors (1), PLCs and control (2), MES (3), ERP (4).
+- Ruveqalabs reads level 3 data, as exports, in seven kinds of record, and never writes back.
+
+<Next href="/docs/learn/genealogy-and-traceability">Genealogy and traceability</Next>
+
+## Further reading
+
+- Manufacturing execution system, Wikipedia: https://en.wikipedia.org/wiki/Manufacturing_execution_system
+- ISA-95 Standard: Enterprise-Control System Integration, ISA: https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard
+- ISA-95 framework and layers, Siemens: https://www.siemens.com/en-us/technology/isa-95-framework-layers/

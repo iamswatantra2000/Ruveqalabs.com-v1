@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, History, House, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardList, History, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,6 +10,7 @@ type NavItem = { href: string; label: string; Icon: LucideIcon };
 const NAV: NavItem[] = [
   { href: "/home", label: "Home", Icon: House },
   { href: "/ncrs", label: "NCRs & 8Ds", Icon: ClipboardList },
+  { href: "/docs", label: "Docs", Icon: BookOpen },
 ];
 
 /** Left rail, 232 px: labelled navigation, then the "Audit trail on" card. */

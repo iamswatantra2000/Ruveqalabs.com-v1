@@ -1,0 +1,126 @@
+---
+title: What is Ruveqalabs
+description: Ruveqalabs takes a plant from defect to root cause to prevention, with AI doing the searching and drafting and engineers making the decisions.
+type: explanation
+audience: [everyone]
+section: get-started
+order: 1
+time: 4 min
+updated: 2026-12-06
+status: published
+---
+
+# What is Ruveqalabs
+
+Ruveqalabs helps your plant find out why a defect happened and stop it happening again. It reads the data your plant already has, does the searching and joining for you, and drafts the paperwork. You check the evidence and make every decision.
+
+## The short version
+
+- **One place for quality work.** Defects, investigations, <Term id="8d">8D</Term> reports and corrective actions live together, linked to the production data behind them.
+- **AI does the digging.** It traces affected parts, compares good parts with bad ones, and drafts your 8D with a source for every sentence.
+- **People decide.** The AI never closes an 8D, blocks stock or changes a process. A person approves each of those.
+
+## The problem it solves
+
+When a customer complains about a defect, a quality engineer usually spends days hunting for data. They pull exports from the <Term id="mes">MES</Term>, search spreadsheets and email, and ask around the shop floor. The root cause is often guessed ("operator mistake") because there was no time to prove it.
+
+Ruveqalabs cuts that hunt down to minutes. It already has your production data, so it can answer the questions an engineer would ask:
+
+- Which parts are affected, and where are they now?
+- What was different about the bad parts?
+- What changed shortly before the problem started?
+- Have we seen this before, and what fixed it?
+
+## How it works
+
+Ruveqalabs works in three layers.
+
+1. **Your data comes in once.** You upload exports from your MES (manufacturing execution system, the software that records what happens on the line) as Excel or CSV files. Ruveqalabs checks them and maps your column names to its own model.
+2. **Numbers come from analytics, words come from AI.** Statistics, traceability and comparisons are calculated by tested code, not by the AI. The AI writes the explanation and the draft, and links each sentence to the records it used.
+3. **You work in one app.** Each job, such as investigating a defect, has its own screens. They all share the same data, sign-in and roles.
+
+Every defect moves through the same statuses. Select one to see what happens there.
+
+<Diagram name="ncr-lifecycle">
+<Part id="draft" title="Draft">Someone raises an NCR with the defect, the part and the affected serials or lots.</Part>
+<Part id="investigating" title="Investigating">Ruveqalabs traces the affected parts, compares good and bad ones, and lists what changed.</Part>
+<Part id="contained" title="Contained">The quality engineer confirms the suspect range and blocks the stock.</Part>
+<Part id="review" title="8D in review">The 8D is drafted and checked, then the quality head reviews it. A weak 8D goes back to investigation.</Part>
+<Part id="actions" title="Actions open">Corrective actions are tracked as tasks with owners and due dates.</Part>
+<Part id="verifying" title="Verifying">Data shows whether the actions worked. If they didn't, the 8D goes back to Actions open.</Part>
+<Part id="closed" title="Closed">The quality head closes the 8D and it becomes a past case Ruveqalabs can learn from.</Part>
+</Diagram>
+
+### An example
+
+A customer finds cracked brackets from Line 3. The quality engineer raises an <Term id="ncr">NCR</Term> (nonconformance report) with the affected serial numbers. Within minutes Ruveqalabs shows:
+
+- the range of suspect parts and where they are now,
+- that the cracked parts were pressed with higher force,
+- that a die change happened shortly before the cracks started,
+- and the past 8Ds most like this one, with what fixed them.
+
+The engineer checks each finding, blocks the suspect stock, and asks Ruveqalabs to draft the 8D. The quality head reviews the evidence and approves it.
+
+<TryIt href="/demo/ncrs/NCR-MNS-2026-014/investigation">See this investigation in the demo plant</TryIt>
+
+> [!AI] The AI suggests and drafts. Every AI sentence shows an **AI draft** badge and a <Term id="citation">citation</Term> you can open. Nothing the AI writes counts until a person accepts or edits it, and the audit trail records who changed what.
+
+## What you can use today
+
+The first part of Ruveqalabs is the **8D / CAPA Copilot**: raise an NCR, investigate it, contain it, draft the 8D, approve it and track the corrective actions (<Term id="capa">CAPA</Term>). Six more parts are planned and share the same data:
+
+| Part | What it does | Status |
+| --- | --- | --- |
+| 8D / CAPA Copilot | Investigates a defect and drafts the 8D | Available first |
+| Ask the MES | Answers questions like "where did this lot go?" | Planned |
+| SPC Drift Early Warning | Warns before a process goes out of spec | Planned |
+| PFMEA Gap Finder | Keeps the PFMEA in step with real defects | Planned |
+| Supplier Quality Scorecard | Links defects to supplier lots | Planned |
+| Downtime and OEE Analyzer | Explains where line time was lost | Planned |
+| AI Shift Handover | Drafts the end-of-shift note | Planned |
+
+> [!TODO] Confirm: which parts are live at the first pilot, and whether Ask the MES ships with the 8D Copilot.
+
+## Is my data safe?
+
+- Each company's data is kept apart from every other company's at the database level.
+- Ruveqalabs only reads your MES data. It never writes to your MES, PLCs or machines.
+- Your data is not used to train shared AI models.
+
+> [!TODO] Confirm: these three promises match the customer contract wording before publishing.
+
+## What it means for you
+
+<RoleTabs>
+  <Role name="Quality engineer">
+    You spend your time checking evidence instead of collecting it. Start with the [quick start](/docs/get-started/quick-start).
+  </Role>
+  <Role name="Quality head">
+    You approve 8Ds with the evidence one click away, and every approval is signed and recorded.
+  </Role>
+  <Role name="Admin">
+    You set up plants and users once, then upload data without help from IT.
+  </Role>
+  <Role name="Evaluator">
+    You can try the whole flow on fake data in the demo plant before talking to us.
+  </Role>
+</RoleTabs>
+
+## Check yourself
+
+<Quiz id="what-is-ruveqalabs-check">
+  <Question prompt="Who calculates the numbers in an investigation, such as which factor separates good parts from bad?" why="Statistics and traceability come from tested analytics code. The AI only writes words, and cites the numbers it uses.">
+    <Option>The AI model</Option>
+    <Option correct>Tested analytics code</Option>
+    <Option>The quality engineer, by hand</Option>
+  </Question>
+  <Question prompt="Can the AI close an 8D on its own?" why="The AI suggests and drafts. A person approves closures, containment and anything sent outside the plant.">
+    <Option>Yes, when its confidence is high</Option>
+    <Option correct>No, a person always approves it</Option>
+  </Question>
+</Quiz>
+
+<Next href="/docs/get-started/quick-start">Quick start: your first 8D with the demo plant</Next>
+
+New to 8D or MES? Start with [The 8D method, D0 to D8](/docs/learn/8d-method).

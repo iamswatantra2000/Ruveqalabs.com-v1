@@ -1,0 +1,139 @@
+---
+title: "Quick start: your first 8D with the demo plant"
+description: Walk a real-looking defect from NCR to a submitted 8D in the demo plant, using fake data. Takes about 15 minutes.
+type: tutorial
+audience: [quality-engineer, evaluator]
+section: get-started
+order: 2
+time: 15 min
+updated: 2026-12-06
+status: published
+---
+
+# Quick start: your first 8D with the demo plant
+
+In 15 minutes you'll take a customer complaint from an <Term id="ncr">NCR</Term> to an <Term id="8d">8D</Term> report that's ready for approval. You'll work in the demo plant, so nothing you do touches real data.
+
+**You'll learn:** how Ruveqalabs investigates a defect, how to check what the AI found, and how to turn its draft into your own 8D.  ·  **Time:** 15 min  ·  **You need:** a laptop and a browser. No account is needed for the demo plant.
+
+## What you'll do
+
+A customer has found cracked brackets (part `BRK-220`) from Plant 1, Line 3. The complaint is already logged as `NCR-MNS-2026-014` in the demo plant. You'll follow it through investigation, <Term id="containment">containment</Term> and the 8D draft, and submit it to the quality head.
+
+> [!NOTE] The demo plant, "Demo Brackets (fake)", uses made-up data. It resets when you close it, so you can run this tutorial as often as you like.
+
+<TryIt href="/demo/ncrs/NCR-MNS-2026-014">Open the demo plant</TryIt>
+
+<Steps id="quick-start">
+
+<Step title="Open the NCR">
+
+Every investigation starts from an NCR, the record of what went wrong.
+
+1. In the left menu, select **NCRs & 8Ds**.
+2. Open `NCR-MNS-2026-014`.
+
+You see the complaint: the part, the defect code, the customer's description and the affected serial numbers.
+
+</Step>
+
+<Step title="Read the investigation">
+
+Ruveqalabs started investigating as soon as the NCR was raised. Your job now is to read what it found and decide what you believe.
+
+1. Select the **Investigation** tab.
+2. Read the five panels from top to bottom:
+   - **Affected range**: which serial numbers are suspect, and where those parts are now.
+   - **Good vs bad**: the factors that separate cracked parts from good ones, ranked.
+   - **What changed**: a timeline of changes, tool changes and alarms around the start of the defect.
+   - **Similar past cases**: the closest past 8Ds, with their root causes and fixes.
+   - **PFMEA link**: matching rows in the <Term id="pfmea">PFMEA</Term>, or "not in PFMEA".
+
+In the demo you should see higher press force on the cracked parts, a die change on station ST20 shortly before the cracks started, and an inspector who wasn't certified for that station.
+
+> [!AI] The rankings and numbers come from tested analytics code, not from the AI. "Linked to" means the data moves together. It doesn't prove the cause, so read each finding as a lead to check.
+
+</Step>
+
+<Step title="Contain the suspect parts">
+
+Containment protects the customer while you look for the root cause. In 8D terms, this is D3.
+
+1. Open the **Containment** panel.
+2. Check the suspect serial range Ruveqalabs suggests. Change it if you know better.
+3. Select **Block**.
+
+Ruveqalabs creates a containment task list: sort the parts in the plant, in the warehouse and at the customer. The NCR's status changes to **Contained**.
+
+</Step>
+
+<Step title="Draft the 8D">
+
+Now let Ruveqalabs write the first draft, so you can spend your time checking instead of typing.
+
+1. Select **Draft 8D**.
+2. Wait for sections D2 to D7 to appear. Each one carries an **AI draft** badge.
+
+Every sentence has a <Term id="citation">citation</Term> chip. Select a chip to see the record, chart or document behind that sentence.
+
+</Step>
+
+<Step title="Make the draft yours">
+
+The draft isn't your 8D until you've checked it. Nothing the AI wrote counts until you accept or change it.
+
+1. For each sentence, choose **Accept**, edit it, or delete it.
+2. In D1, add the team members.
+3. Add anything the data can't know, such as what the operators told you.
+
+As you accept or edit a sentence, its **AI draft** badge goes away. The History tab records what the AI wrote and what you changed.
+
+> [!TIP] Check D4 carefully. A good 8D names two root causes: why the defect happened (occurrence) and why it wasn't caught (escape). In the demo, those are the die change and the uncertified inspector.
+
+</Step>
+
+<Step title="Submit for approval">
+
+1. Select **Submit for approval**.
+
+The status changes to **8D in review**, and the quality head is notified. In a real plant, they'd now read your 8D with the evidence beside it and approve it or return it with comments.
+
+</Step>
+
+</Steps>
+
+> [!TODO] Confirm: every bold label above (**Investigation**, **Containment**, **Block**, **Draft 8D**, **Accept**, **Submit for approval**) and the status names against the built screens S08–S11. They come from the spec; the screens are not built yet.
+
+> [!TODO] Confirm: the demo data shows the press force rise, the die change on ST20 and the uncertified inspector, as described in step 2.
+
+## What you did
+
+- You read an investigation that Ruveqalabs built from MES data, and treated each finding as a lead to check.
+- You contained the suspect parts before looking for the cause.
+- You turned an AI draft into your own 8D by checking every sentence against its source.
+
+## Check yourself
+
+<Quiz id="quick-start-check">
+  <Question prompt="What does the AI draft badge on a sentence mean?" why="The badge stays until a person accepts or edits the sentence. Only then does it count as part of your 8D.">
+    <Option>The sentence has been approved by the quality head</Option>
+    <Option correct>The AI wrote it and no person has accepted or edited it yet</Option>
+    <Option>The sentence has no source</Option>
+  </Question>
+  <Question prompt="Why do you block the suspect parts before the root cause is known?" why="Containment (D3) protects the customer now. Finding and fixing the root cause takes longer.">
+    <Option correct>To stop more bad parts reaching the customer while you investigate</Option>
+    <Option>Because Ruveqalabs can't draft the 8D until stock is blocked</Option>
+    <Option>To find the root cause faster</Option>
+  </Question>
+  <Question prompt="The Good vs bad panel shows cracked parts had higher press force. What does that tell you?" why="It shows the two are linked. You still need to check it, for example with the change timeline and on the line, before calling it the cause.">
+    <Option>High press force is proven to be the root cause</Option>
+    <Option correct>Press force is linked to the cracks and is a strong lead to check</Option>
+    <Option>Press force can be ignored because the AI found it</Option>
+  </Question>
+</Quiz>
+
+## Next
+
+<Next href="/docs/learn/8d-method">The 8D method, D0 to D8</Next>
+
+Or go straight to the task pages: [Raise an NCR](/docs/ncrs-and-8ds/raise-an-ncr) · [Draft the 8D and check every citation](/docs/ncrs-and-8ds/draft-the-8d).

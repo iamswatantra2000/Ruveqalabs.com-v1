@@ -1,0 +1,118 @@
+---
+title: "Linked to is not caused by"
+description: Learn why a factor that moves with a defect isn't always its cause, the three ways a link can mislead, and how to prove a real cause.
+type: lesson
+audience: [everyone]
+section: learn
+order: 7
+time: 8 min
+updated: 2026-12-06
+status: published
+---
+
+# Linked to is not caused by
+
+**Goal:** You'll be able to tell a link from a cause, spot the three ways a link can mislead you, and say what it takes to prove a cause.  ·  **Time:** 8 min
+
+## Two different claims
+
+When two things go up and down together, they are **linked**. Statisticians call this a <Term id="correlation">correlation</Term>. When one thing makes the other happen, it is a **cause**.
+
+The difference matters. Sunscreen sales and ice cream sales rise together every summer, but buying sunscreen doesn't make anyone buy ice cream. Hot weather drives both.
+
+In a plant, data shows links all the time: cracked parts were pressed with higher force, or came from one shift, or used one steel lot. Each link is a useful lead. None of them is a <Term id="root-cause">root cause</Term> until you've proved it.
+
+> [!WARNING] Writing a linked factor into D4 as "the root cause" is one of the most common 8D mistakes. If you're wrong, the fix won't work and the defect comes back.
+
+## Three ways a link can mislead you
+
+### 1. Something else causes both
+
+A third factor drives the defect and the factor you're looking at. This is called a <Term id="confounding">common cause</Term> (or confounding).
+
+*In the plant:* imagine a version of the bracket case where the die change on ST20 and a new steel lot arrived in the same shift. Cracked parts would be linked to the new die *and* to the new lot, because both changed at the same time. Only one of them may be the cause, and the data alone can't tell you which.
+
+### 2. It's a coincidence
+
+With small numbers, patterns appear by chance. If only 4 parts have cracked and 3 came from the same operator, that may mean nothing at all.
+
+*In the plant:* be most careful when the defect count is small, or when you've looked at many factors. Check more factors and the more likely it is that one looks guilty by chance.
+
+### 3. The arrow points the other way
+
+Sometimes the defect causes the factor, not the other way round.
+
+*In the plant:* parts that were inspected twice show more cracks than parts inspected once. Extra inspection doesn't crack parts. Suspect parts get sent for a second inspection, so the defect causes the extra inspection.
+
+## From linked to caused
+
+To call something a cause, check four things. The more of them you can show, the stronger your case.
+
+| Check | Ask | Bracket example |
+| --- | --- | --- |
+| **Timing** | Did the factor change before the defect started? | Press force rose after the die change; cracks started after it too |
+| **Mechanism** | Is there a physical reason it would cause this defect? | Too much force can overstress the bracket and crack it |
+| **Other causes ruled out** | Have you checked the other factors that changed at the same time? | The steel lot was also used before the die change, without cracks |
+| **Test** | Does the defect come and go when you change only this factor? | A trial run with corrected force produces no cracks |
+
+The last check, the test, is the strongest. If you can switch the defect on and off by changing one factor, and nothing else, you've found a cause. A planned trial that changes one or more factors on purpose and measures the result is called a designed experiment.
+
+> [!TODO] Confirm: the bracket examples in this table (steel lot used before the die change; trial run with corrected force) against the demo data. They are teaching examples until the demo data exists.
+
+## Choose your words
+
+The words you write in an 8D tell the reader how sure you are. Use the weaker words until a cause is proved.
+
+| Before it's proved | After it's proved |
+| --- | --- |
+| "Cracked parts are **linked to** higher press force." | "Higher press force **caused** the cracks." |
+| "Cracks **appeared after** the die change." | "The die setup **caused** the force rise." |
+| "Most cracked parts **came from** shift B." | (Only if a test shows the shift matters.) |
+
+## How Ruveqalabs uses this
+
+The **Good vs bad** panel ranks the factors that separate bad parts from good ones: process settings, material lots, tool, operator and shift. The ranking is calculated by tested analytics code. A factor near the top is a strong lead, not a proven cause.
+
+The **What changed** timeline helps with the timing and "other causes" checks. It shows every change, tool change and alarm around the start of the defect, so you can see what else changed at the same time.
+
+> [!AI] Ruveqalabs words its findings as links ("linked to", "differs from good parts") and proposes D4 causes for you to verify. Only a person can mark a cause as verified.
+
+> [!TODO] Confirm: the wording the investigation panels and the 8D draft actually use for findings, and whether the 8D editor has a "verified" mark for each cause.
+
+## Check yourself
+
+<Quiz id="linked-is-not-caused-check">
+  <Question prompt="The Good vs bad panel ranks higher press force first. What is the right conclusion?" why="A high rank means a strong link. It is the best lead to test, but it isn't proved until you check timing, mechanism, other causes and, ideally, run a test.">
+    <Option>Press force is the root cause</Option>
+    <Option correct>Press force is the strongest lead to test</Option>
+    <Option>Press force can be ignored, because data can mislead</Option>
+  </Question>
+  <Question prompt="A new die and a new steel lot both arrived at the start of the same shift, shortly before cracks began. Which trap is this?" why="Both changed together, so both are linked to the cracks. Only one may be the cause; you need a test that changes one and not the other.">
+    <Option correct>Something else causes both (common cause)</Option>
+    <Option>Coincidence</Option>
+    <Option>The arrow points the other way</Option>
+  </Question>
+  <Question prompt="Parts that went to the rework area have more defects than parts that didn't. Does the rework area cause defects?" why="Defective parts are sent to rework, so the defect causes the visit, not the other way round.">
+    <Option>Yes, the rework area damages parts</Option>
+    <Option correct>No, the arrow points the other way</Option>
+  </Question>
+  <Question prompt="Which check gives the strongest proof that a factor is a cause?" why="If changing only that factor switches the defect on and off, nothing else can explain it. Timing and mechanism support a cause but don't prove it alone.">
+    <Option>It changed before the defect started</Option>
+    <Option>The whole team agrees it makes sense</Option>
+    <Option correct>A test where changing only that factor switches the defect on and off</Option>
+  </Question>
+</Quiz>
+
+## Recap
+
+- Linked means two things move together; caused means one makes the other happen.
+- A link can mislead three ways: something else causes both, it's a coincidence, or the arrow points the other way.
+- Prove a cause with timing, a mechanism, other causes ruled out and, best of all, a test. Until then, write "linked to".
+
+<Next href="/docs/learn/what-is-an-mes">What an MES is, and where it sits</Next>
+
+## Further reading
+
+- Correlation and causation, Australian Bureau of Statistics: https://www.abs.gov.au/statistics/understanding-statistics/statistical-terms-and-concepts/correlation-and-causation
+- Correlation does not imply causation, Wikipedia: https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation
+- What is experimental design?, NIST/SEMATECH e-Handbook of Statistical Methods: https://www.itl.nist.gov/div898/handbook/pri/section1/pri11.htm

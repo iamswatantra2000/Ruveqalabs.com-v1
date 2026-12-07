@@ -1,0 +1,189 @@
+---
+title: "The 8D method, D0 to D8"
+description: Learn the eight disciplines of 8D problem solving, what each one asks of the team, and what done looks like, using one real-looking defect.
+type: lesson
+audience: [everyone]
+section: learn
+order: 4
+time: 10 min
+updated: 2026-12-06
+status: published
+---
+
+# The 8D method, D0 to D8
+
+**Goal:** You'll be able to explain each step of an 8D, say what "done" looks like for it, and tell which step a piece of work belongs to.  ·  **Time:** 10 min
+
+## What 8D is
+
+<Term id="8d">8D</Term> is a way for a team to solve a problem so it stays solved. Instead of fixing the defect you can see and moving on, the team works through eight steps, or *disciplines*. They describe the problem, protect the customer, prove the root cause, fix it, and change the system so it can't happen again.
+
+8D started at Ford, where the first manual, Team Oriented Problem Solving, was published in 1987. It is common in the automotive industry, and is also used in healthcare, retail, finance and government. The steps are named D1 to D8. Many companies add a planning step, D0, at the start.
+
+> [!NOTE] Different companies word the steps a little differently. This lesson uses the names from ASQ (the American Society for Quality). Your customer may have their own 8D template, but the ideas are the same.
+
+## The running example
+
+A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow this one complaint through every step. Select each step in the diagram to read about it.
+
+## The eight disciplines
+
+<Diagram name="8d-steps">
+
+<Part id="d0" title="D0 · Plan">
+
+**What you do:** Decide whether this problem needs a full 8D, and get ready. Write down the symptoms, and any emergency action already taken.
+
+**Done when:** You know the problem is serious enough for an 8D, and you have what you need to start: data, people and time.
+
+**In the example:** A customer complaint about cracked parts always gets a full 8D. The complaint and the affected serial numbers are logged as an <Term id="ncr">NCR</Term>.
+
+</Part>
+
+<Part id="d1" title="D1 · Establish a team">
+
+**What you do:** Pick a small team with real knowledge of the product and the process. Name a leader.
+
+**Done when:** Every area that could hold the cause, or the fix, has someone on the team.
+
+**In the example:** The quality engineer leads, with the Line 3 supervisor, a process engineer for the press, and the person who runs final inspection.
+
+</Part>
+
+<Part id="d2" title="D2 · Define and describe the problem">
+
+**What you do:** Describe the problem in facts and numbers, not opinions. A common checklist is <Term id="5w2h">5W2H</Term>: who, what, where, when, why, how and how many. An <Term id="is-is-not">is / is not</Term> table helps too: where does the problem appear, and where could it appear but doesn't?
+
+**Done when:** Someone who wasn't there could read the description and know exactly which parts are bad.
+
+**In the example:** Cracks on bracket BRK-220, found at the customer. Made on Line 3, press station ST20. Started after a certain date and time; parts made earlier are fine. The genealogy trace gives the exact count of suspect serials.
+
+</Part>
+
+<Part id="d3" title="D3 · Develop and execute an interim containment plan">
+
+**What you do:** Protect the customer now, before you know the cause. Find every suspect part, wherever it is, and stop it moving: in the plant, in the warehouse, and at the customer.
+
+**Done when:** No more bad parts can reach the customer, and you can show it.
+
+**In the example:** The suspect serial range is blocked, and parts are sorted in all three places. This is <Term id="containment">containment</Term>, not a fix: the press can still make cracked parts.
+
+</Part>
+
+<Part id="d4" title="D4 · Determine, identify and verify root causes">
+
+**What you do:** Find why the problem happened, and also why it wasn't caught. Use tools like the 5-Why and the fishbone diagram to list every possible cause, then prove which ones are real with data or a test. Guessing is not enough.
+
+**Done when:** You have two verified root causes. The occurrence cause explains why the defect was made. The escape cause explains why it got past your checks. The step where it should have been caught is called the <Term id="escape-point">escape point</Term>.
+
+**In the example:** Occurrence: press force on ST20 rose after a die change, and higher force cracked the brackets. Escape: the inspector on the crack check wasn't certified for that station, so cracked parts passed.
+
+</Part>
+
+<Part id="d5" title="D5 · Choose and verify permanent corrections">
+
+**What you do:** Choose a fix for each root cause, the occurrence and the escape. Prove it works before you roll it out, for example with a trial run.
+
+**Done when:** You have evidence, ideally numbers, that each fix removes its root cause.
+
+**In the example:** For occurrence: correct the die setup so press force goes back inside its limits, and confirm it on a trial run. For escape: only certified inspectors may work the crack check.
+
+</Part>
+
+<Part id="d6" title="D6 · Implement and validate corrective actions">
+
+**What you do:** Put the fixes in place in normal production. Then check over time that they really work, and remove the containment once they do.
+
+**Done when:** Production data shows the problem is gone, and containment has ended.
+
+**In the example:** Press force stays inside its limits on every shift, and no new cracks appear. The sorting stops.
+
+</Part>
+
+<Part id="d7" title="D7 · Take preventive measures">
+
+**What you do:** Change the system, not only this line, so this problem and similar ones can't happen again. Update procedures, the <Term id="pfmea">PFMEA</Term>, the control plan and training.
+
+**Done when:** The lesson is built into how the plant works, and other lines and similar parts are covered too.
+
+**In the example:** A first-off check after every tool change, tighter limits on press force, and a new PFMEA row for "excess force after tool change". Inspector certification is checked before anyone is assigned to a station.
+
+</Part>
+
+<Part id="d8" title="D8 · Congratulate your team">
+
+**What you do:** Formally thank the team, and close the 8D.
+
+**Done when:** The team's work is recognised, and the 8D is closed and filed where future teams can find it.
+
+**In the example:** The quality head closes the 8D and thanks the team. The report goes into the history of past cases, ready for the next similar problem.
+
+</Part>
+
+</Diagram>
+
+## Two mistakes 8D is built to stop
+
+- **Stopping at containment.** Sorting parts feels like progress, but the problem is still being made. D4 to D6 are where it actually gets solved.
+- **Finding only one root cause.** If you fix why the defect happened but not why it escaped, the next different defect will escape the same way. That's why D4 asks for both.
+
+## How Ruveqalabs uses this
+
+Ruveqalabs follows the same steps, and helps most with the data-heavy ones.
+
+| Step | In Ruveqalabs |
+| --- | --- |
+| D0 | You raise an NCR with the complaint and the affected serials or lots. |
+| D1 | You add the team members to the 8D. |
+| D2 | The genealogy trace finds the affected range; the 8D draft writes the 5W2H from the data. |
+| D3 | The containment panel suggests the suspect range and where the parts are now. You confirm and select **Block**. |
+| D4 | The investigation compares good and bad parts and lists what changed; the draft proposes occurrence and escape causes with 5-Why and fishbone, each line cited. You verify them. |
+| D5–D6 | Your corrective actions become tracked CAPA tasks with owners and due dates, then you attach the verification data. |
+| D7 | The draft suggests preventive actions. PFMEA and control-plan changes are sent to the PFMEA Gap Finder (planned). |
+| D8 | The quality head approves and closes the 8D, which becomes a searchable past case. |
+
+> [!AI] The AI drafts D2 to D7 and cites a source for every sentence. It never verifies a root cause, approves a fix or closes an 8D. Those decisions are yours.
+
+> [!TODO] Confirm: the step-to-screen mapping against the built 8D editor (S11) and CAPA board (S13), and that the CAPA board shows the before and after chart for D6.
+
+## Check yourself
+
+<Quiz id="8d-method-check">
+  <Question prompt="Which step protects the customer while you are still looking for the root cause?" why="D3 contains the problem: suspect parts are found and stopped. The root cause comes in D4.">
+    <Option>D2 Define and describe the problem</Option>
+    <Option correct>D3 Develop and execute an interim containment plan</Option>
+    <Option>D5 Choose and verify permanent corrections</Option>
+  </Question>
+  <Question prompt="In the bracket case, the inspector on the crack check was not certified for that station. Which kind of root cause is this?" why="It explains why the cracked parts got past the check, not why they cracked. That makes it the escape cause.">
+    <Option>Occurrence cause</Option>
+    <Option correct>Escape cause</Option>
+    <Option>Not a root cause, only a symptom</Option>
+  </Question>
+  <Question prompt="Your team sorted all suspect parts and the customer has stopped complaining. Is the 8D finished?" why="Sorting is containment. Until the root causes are fixed (D5, D6) and prevented elsewhere (D7), the press can still make cracked parts.">
+    <Option>Yes, the customer is protected</Option>
+    <Option correct>No, the root causes are not fixed yet</Option>
+  </Question>
+  <Question prompt="Adding a first-off check after every tool change, for all presses, belongs to which step?" why="It changes the system so this and similar problems can't happen again, on every press. That is prevention, D7.">
+    <Option>D3 Containment</Option>
+    <Option>D6 Implement corrective actions</Option>
+    <Option correct>D7 Take preventive measures</Option>
+  </Question>
+  <Question prompt="What makes a root cause verified in D4?" why="8D asks you to prove causes with data or a test, not to pick the most likely idea from a brainstorm.">
+    <Option>The whole team agrees on it</Option>
+    <Option correct>Data or a test shows it causes the problem</Option>
+    <Option>It appears first in the fishbone diagram</Option>
+  </Question>
+</Quiz>
+
+## Recap
+
+- 8D moves a team from describing a problem to containing it, proving its causes, fixing them and preventing them elsewhere.
+- Containment (D3) protects the customer but doesn't solve anything; the solving happens in D4 to D6.
+- Every 8D needs two verified root causes: why it happened, and why it escaped.
+
+<Next href="/docs/learn/describe-a-problem">Describing a problem with 5W2H and is / is not</Next>
+
+## Further reading
+
+- Eight Disciplines (8D), ASQ World Quality Month sheet: https://asq.org/-/media/public/wqm/ASQ-WQM26-01_EightDisciplines-8D.pdf
+- Eight disciplines problem solving, Wikipedia (history, Global 8D, escape point): https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving

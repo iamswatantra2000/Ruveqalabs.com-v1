@@ -1,0 +1,38 @@
+# Docs decisions
+
+Why the Docs tab content is shaped the way it is. Newest first. A changed decision gets a
+new entry; old entries are not rewritten.
+
+## 2026-12-06
+
+| Decision | Why |
+| --- | --- |
+| The genealogy lesson is built around start and stop points | IATF 16949 clause 8.5.2.1 states the purpose of traceability as clear start and stop points for suspect product. It also ties the lesson to D3 containment and to the product's Affected range panel. |
+| The lesson teaches backward tracing first, then forward | A real complaint runs in that order: find what the bad parts share, then find every other part it touched. |
+| The suspect-range playground lets visitors drag the range themselves | Seeing a defective serial fall outside a range teaches "range too tight" better than text. Counting blocked parts teaches "range too wide". |
+| The trace examples use `BR8001` and `ML-8815`, marked `[!TODO] Confirm` | Both come from the spec's example questions. The demo data must include them before publishing. |
+| The MES lesson gives no time frame per ISA-95 level | Common training material says "seconds at level 2, shifts at level 3", but none of the sources read (ISA, Siemens, Wikipedia) state it. Unsourced facts stay out. |
+| The MES lesson lists Ruveqalabs's seven record types with where each usually comes from | Ties the general MES lesson to the product's data model, and warns admins early that the change log and certifications often live outside the MES. |
+| The MES lesson says plainly that Ruveqalabs is not an MES and never writes back | Evaluators often assume a quality tool replaces or controls plant systems; the spec's read-only rule is a selling point. |
+| "Linked to is not caused by" teaches three traps (common cause, coincidence, reverse direction), not four | Bidirectional causation is rare on a production line and would lengthen the lesson without helping a quality engineer. |
+| Proof of a cause is taught as four checks: timing, mechanism, other causes ruled out, test | Wikipedia's causal-analysis elements, with the test (ABS: controlled study; NIST: designed experiment) as the strongest. |
+| The lesson gives an explicit wording table ("linked to" before proof, "caused" after) | The product's AI must word findings as links; teaching the same words to engineers keeps 8D reports and the product consistent. |
+| The fishbone uses plain category names first (People, Machine, Material, Method, Measurement, Environment), with the 6M names beside them | Many readers use English as a second language; "Mother Nature" and "Manpower" are idioms. iSixSigma notes the plain names are common. |
+| The 5-Why examples end at a process gap, never at a person | Matches 8D's aim (fix the system) and the product's D7 actions in the spec (first-off check, certification check). |
+| The 5-Why lesson states its known weaknesses | Wikipedia documents them; telling learners why 8D pairs 5-Why with fishbone and data makes the method more trustworthy, not less. |
+| The 5W2H lesson uses teaching numbers (37 of 480 parts, 20 November), marked `[!TODO] Confirm` | A D2 lesson without numbers can't teach "make it measurable"; the demo data doesn't exist yet, so the numbers must be aligned before publishing. |
+| The 5W2H lesson teaches "How many" and notes "How much" as a variant | ASQ uses how many; AHRQ uses how much; customer templates differ. |
+| The is / is not table uses four dimensions (what, where, when, extent) | Kepner-Tregoe's problem specification; extent covers "how many / how big" without repeating 5W2H. |
+| The 8D lesson uses ASQ's step names (D0 Plan … D8 Congratulate your team) | ASQ is the most authoritative source we could read; customers' templates vary in wording, and the lesson says so. |
+| D4 always teaches two root causes, occurrence and escape | Both ASQ (why it went unnoticed) and Global 8D (escape point) require it, and the product drafts both. |
+| Diagram step text lives in the page as `<Part>` children, not in the diagram code | One copy of the words, editable by writers, and readable as a plain list without JavaScript. |
+| The 8D lesson is order 4 in Learn, after the three Quality basics lessons | Matches the module order in the content plan; it links forward to the 5W2H lesson. |
+| Pages are MDX in `frontend/content/docs/<section>/<slug>.mdx` | Approved by Swatantra. Lives next to the app that renders it; reviewable in pull requests. |
+| One section per sub-application, plus Learn, Academy, Reference, What's new, Help | Swatantra asked for sub-sections per sub-application; Learn and Academy kept apart so how-tos stay short and the method can be learned without the product. |
+| Only the 8D / CAPA Copilot gets full docs now; planned parts get one overview page each, marked Planned | It is the only part being built; we never document screens that don't exist. |
+| Every page has something to do (quiz, tick-off steps, Try it, hover terms, feedback), and none of it needs sign-in | Swatantra asked for docs that are interactive with visitors; evaluators decide before they have an account. |
+| Interactive parts are MDX components with plain-text content inside | Pages still read, print and index correctly if JavaScript fails; authors write content, not code. |
+| `[!TODO] Confirm` callouts are hidden in production and must be gone before `status: published` | Unverified facts can sit in drafts without ever reaching a visitor. |
+| Docs say laptop or floor tablet, never phone | The Auth system tab rules out phones on site; it overrides the older Application workflow tab. |
+| All examples use the demo plant's bracket case (BRK-220, NCR-MNS-2026-014, Line 3) | One story across product pages and Learn lessons; matches the seeded demo tenant. |
+| UI labels come from the spec until screens are built, each marked `[!TODO] Confirm` | Screens S08–S11 are still stubs; the spec is the best current source. |

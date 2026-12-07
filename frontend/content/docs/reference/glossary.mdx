@@ -1,0 +1,112 @@
+---
+title: Glossary
+description: Plain-language definitions of the quality, MES and Ruveqalabs terms used in these docs.
+type: reference
+audience: [everyone]
+section: reference
+order: 1
+updated: 2026-12-06
+status: published
+---
+
+# Glossary
+
+Quick definitions of the words you'll meet in Ruveqalabs and in these docs. Hover over a dotted term on any page to see its definition without leaving the page.
+
+<Entry id="5-why" term="5-Why">
+A way to find a root cause by asking "why?" about a problem, then about each answer, until you reach a cause in the process you can fix. Five is a guide, not a rule. Used in D4 of an 8D.
+</Entry>
+
+<Entry id="5w2h" term="5W2H">
+A checklist for describing a problem with facts: who, what, where, when, why, how and how many. Used in D2 of an 8D.
+</Entry>
+
+<Entry id="8d" term="8D (Eight Disciplines)">
+A team method for solving a problem so it doesn't come back. It runs in steps D1 to D8, often with a planning step D0. The team describes and contains the problem, then finds the root cause. It chooses, verifies and puts in place a fix, prevents the problem coming back, and ends by recognising the team. Widely used in the automotive industry. See [The 8D method, D0 to D8](/docs/learn/8d-method).
+</Entry>
+
+<Entry id="capa" term="CAPA (corrective and preventive action)">
+The actions that fix a problem's root cause (corrective) and stop it happening elsewhere or again (preventive). In Ruveqalabs, CAPA actions from D5 and D6 of an 8D become tasks with an owner and a due date.
+</Entry>
+
+<Entry id="citation" term="Citation">
+In Ruveqalabs, the chip next to an AI-written sentence. Select it to see the record, chart or document the sentence is based on. Every AI sentence has one.
+</Entry>
+
+<Entry id="containment" term="Containment">
+Quick action that protects the customer while the root cause is still unknown, such as blocking and sorting suspect parts. It is D3 in an 8D. Containment is not a fix: the problem can still happen.
+</Entry>
+
+<Entry id="confounding" term="Common cause (confounding)">
+A third factor that drives two things at once, so they look linked even though neither causes the other. Hot weather drives both ice cream and sunscreen sales.
+</Entry>
+
+<Entry id="correlation" term="Correlation (linked)">
+Two things that move together: when one changes, the other tends to change too. A correlation is a lead to check, not proof that one causes the other.
+</Entry>
+
+<Entry id="erp" term="ERP (enterprise resource planning)">
+The business system that handles orders, planning, purchasing, stock and shipping. Level 4 in ISA-95, above the MES.
+</Entry>
+
+<Entry id="escape-point" term="Escape point">
+The first check after the root cause that should have caught the problem but didn't. Finding it explains why a defect reached the customer, and is part of D4 in an 8D.
+</Entry>
+
+<Entry id="fishbone" term="Fishbone diagram (Ishikawa, cause-and-effect)">
+A diagram that lists the possible causes of a problem, grouped into categories such as people, machine, material, method, measurement and environment (the 6M). The problem is the head; the causes are the bones.
+</Entry>
+
+<Entry id="genealogy" term="Genealogy">
+A part's family tree: which components and material lots went into it, and which stations, machines and people worked on it. The MES builds it as parts move down the line.
+</Entry>
+
+<Entry id="iatf-16949" term="IATF 16949">
+The quality management standard for the automotive industry, used together with ISO 9001. Many automotive customers require their suppliers to meet it. It sets rules for problem solving, traceability and FMEA, among others.
+</Entry>
+
+<Entry id="is-is-not" term="Is / is not">
+A table that compares where, when and on what a problem appears with where, when and on what it could appear but doesn't. The differences point towards the cause. Used in D2 of an 8D.
+</Entry>
+
+<Entry id="isa-95" term="ISA-95">
+An international standard (also IEC 62264) for connecting plant systems with business systems. It describes the plant in five levels: the physical process (0), sensing (1), monitoring and control (2), manufacturing operations such as the MES (3), and business systems such as ERP (4).
+</Entry>
+
+<Entry id="mes" term="MES (manufacturing execution system)">
+The software that records what happens on the production line: which part was made at which station, by whom, with which material and settings, and what the inspection found. Ruveqalabs reads data exported from it.
+</Entry>
+
+<Entry id="ncr" term="NCR (nonconformance report)">
+The record of a part or process that didn't meet its requirement, such as a defect found in the plant or a customer complaint. In Ruveqalabs, every investigation and 8D starts from an NCR.
+</Entry>
+
+<Entry id="root-cause" term="Root cause">
+The cause in the process that, once fixed, stops the problem from happening again. An 8D looks for two: the occurrence cause (why the defect was made) and the escape cause (why it wasn't caught). A person's mistake is never a root cause on its own.
+</Entry>
+
+<Entry id="oee" term="OEE (overall equipment effectiveness)">
+A measure of how well a line uses its time: availability × performance × quality. 100% means making only good parts, as fast as possible, with no stops.
+</Entry>
+
+<Entry id="plc" term="PLC (programmable logic controller)">
+A small industrial computer that controls a machine, such as a press, and reports its signals and alarms. Level 2 in ISA-95.
+</Entry>
+
+<Entry id="suspect-range" term="Suspect range (start and stop points)">
+Every part made between the start point (the first part after the problem began) and the stop point (the last part before it was fixed or stopped). All parts in the range are blocked and sorted during containment.
+</Entry>
+
+<Entry id="traceability" term="Traceability">
+Being able to say, for any part, where it came from and where it went. Backward tracing goes from a part to its history; forward tracing goes from a suspect cause, such as a material lot, to every part it touched.
+</Entry>
+
+<Entry id="pfmea" term="PFMEA (process failure mode and effects analysis)">
+A document that lists, for each process step, what can go wrong, how bad it would be, how often it may happen, and how it would be detected. It is the plant's plan for preventing defects before they happen.
+</Entry>
+
+> [!TODO] Confirm: add the remaining P1 terms (serial and lot, occurrence and escape cause, quality head, tenant, workspace address, floor tablet, PIN) as their pages are written.
+
+## Further reading
+
+- Eight Disciplines (8D), ASQ: https://asq.org/quality-resources/eight-disciplines-8d
