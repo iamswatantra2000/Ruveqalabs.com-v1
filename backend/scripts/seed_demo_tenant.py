@@ -50,7 +50,7 @@ TENANTS = [
         "demo",
         "Demo Brackets (fake)",
         [("MNS", "Plant 1 · Line 3")],
-        [DemoUser("qe@demo.example", "OP29", "Quality engineer", QE)],
+        [DemoUser("qe@demo.example", "QE07", "Quality engineer", QE)],
     ),
     DemoTenant(
         "other",

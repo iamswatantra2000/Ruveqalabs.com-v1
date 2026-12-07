@@ -32,7 +32,7 @@ curl -c jar -H 'content-type: application/json' \
 curl -b jar localhost:8010/auth/me
 ```
 
-Employee IDs sign in with `{"identifier":"OP29","workspace":"demo",...}`. Sessions live in Redis
+Employee IDs sign in with `{"identifier":"QE07","workspace":"demo",...}`. Sessions live in Redis
 (`sess:<sha256(token)>`, 30 min idle, 12 h max); the cookie `rq_session` holds only a random token.
 Five wrong passwords lock the account for 15 minutes. Every attempt writes an audit event.
 

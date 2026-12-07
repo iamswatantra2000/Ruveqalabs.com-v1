@@ -1,0 +1,5 @@
+- [Tanvi] The design screens were drawn before the data existed and disagree on serial format, ML-8815's dates and the number of causes; write the dataset spec before mock data spreads further (landing, Docs and Figma already carry three serial styles).
+- [Tanvi] Ingestion, mesdata and investigation are empty stubs, and spec tab 10 has DDL only for process_parameters; the other six MES tables' columns need a backend decision before slice 1.
+- [Tanvi] Pinning one number on a screen (first serial 0047812) fixes how much history can exist; check what the pinned IDs imply about the serial counter before promising months of history.
+- [Tanvi] A planted escape cause (an inspector who catches few cracks) also biases every other comparison made on detected defects; known-answer checks must compare within a shift or inspector, and the AI analysis will need the same care.
+- [Tanvi] xlsxwriter with fixed `created` properties gives byte-identical workbooks across runs (37 files verified), so checksums can gate the fixtures.

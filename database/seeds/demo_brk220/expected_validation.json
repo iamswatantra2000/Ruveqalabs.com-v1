@@ -1,0 +1,2003 @@
+{
+  "file": "line3_mes_week47.xlsx",
+  "rows_checked": 78798,
+  "ready": 78612,
+  "warnings": 164,
+  "errors": 22,
+  "by_sheet": {
+    "Serials": {
+      "rows": 9840,
+      "errors": 0,
+      "warnings": 0
+    },
+    "PressLog": {
+      "rows": 39360,
+      "errors": 21,
+      "warnings": 0
+    },
+    "Genealogy": {
+      "rows": 19680,
+      "errors": 1,
+      "warnings": 0
+    },
+    "ToolChanges": {
+      "rows": 6,
+      "errors": 0,
+      "warnings": 0
+    },
+    "QC": {
+      "rows": 9912,
+      "errors": 0,
+      "warnings": 164
+    }
+  },
+  "issues": [
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4118,
+      "column": "TS",
+      "value": "31-11-2026 02:10",
+      "code": "not_a_real_date",
+      "message": "Not a real date. November has 30 days. Use DD-MM-YYYY."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4119,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4120,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4121,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4122,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4123,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4124,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4125,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4126,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4127,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4128,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4129,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4130,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4131,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4132,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4133,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4134,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4135,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4136,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4137,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "PressLog",
+      "row": 4138,
+      "column": "Force_kN",
+      "value": null,
+      "code": "missing_value",
+      "message": "Press force missing. Fill in the force or delete the row."
+    },
+    {
+      "level": "error",
+      "sheet": "Genealogy",
+      "row": 812,
+      "column": "SerialNo",
+      "value": "BRK220-L3-003962",
+      "code": "serial_length",
+      "message": "Serial has 16 characters, expected 17. Check the last digit against the part label."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 1336,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 4177,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 6705,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8688,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8769,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8801,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8833,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8863,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 8946,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9018,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9068,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9074,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9084,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9085,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9088,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9099,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9106,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9113,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9123,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9126,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9127,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9131,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9150,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9158,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9163,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9166,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9168,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9173,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9174,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9179,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9180,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9187,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9194,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9199,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9212,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9224,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9236,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9237,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9242,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9259,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9261,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9262,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9267,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9288,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9291,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9294,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9303,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9304,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9308,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9315,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9318,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9319,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9323,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9326,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9327,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9328,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9329,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9341,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9349,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9353,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9367,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9369,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9378,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9380,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9381,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9388,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9393,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9398,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9401,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9409,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9416,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9427,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9429,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9435,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9436,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9439,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9441,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9442,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9448,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9449,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9450,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9451,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9457,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9459,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9469,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9470,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9481,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9482,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9488,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9493,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9498,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9507,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9512,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9519,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9522,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9528,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9541,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9544,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9555,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9557,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9568,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9574,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9577,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9584,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9590,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9594,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9597,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9601,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9620,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9639,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9648,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9650,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9651,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9662,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9665,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9670,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9671,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9672,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9674,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9680,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9684,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9695,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9697,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9700,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9705,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9744,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9745,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9747,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9754,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9768,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9773,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9778,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9780,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9784,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9787,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9793,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9795,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9808,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9816,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9822,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9825,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9828,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9829,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9830,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9838,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9839,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9844,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9852,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9854,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9855,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9856,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9863,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9868,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9869,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9871,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9877,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9880,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9886,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9890,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9891,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9895,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9905,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9908,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9911,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    }
+  ],
+  "sheet_rows": {
+    "Serials": 9840,
+    "PressLog": 39360,
+    "Genealogy": 19680,
+    "ToolChanges": 6,
+    "QC": 9912
+  },
+  "variants": {
+    "mini_clean.xlsx": {
+      "result": "valid",
+      "issues": []
+    },
+    "b02_dates.xlsx": {
+      "issues": [
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 12,
+          "column": "TS",
+          "code": "not_a_real_date",
+          "message": "Not a real date. 2026 is not a leap year."
+        },
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 13,
+          "column": "TS",
+          "code": "not_a_real_time",
+          "message": "Not a real time (25:10)."
+        },
+        {
+          "level": "warning",
+          "sheet": "PressLog",
+          "row": 14,
+          "column": "TS",
+          "code": "date_order",
+          "message": "Read as 20 Nov 2026 (month first)."
+        },
+        {
+          "level": "warning",
+          "sheet": "PressLog",
+          "row": 15,
+          "column": "TS",
+          "code": "date_ambiguous",
+          "message": "Ambiguous: 5 Nov or 11 May? Using DD-MM."
+        },
+        {
+          "level": "ok",
+          "sheet": "PressLog",
+          "row": 16,
+          "column": "TS",
+          "code": "excel_serial_date",
+          "message": "Excel date number accepted."
+        },
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 17,
+          "column": "TS",
+          "code": "future_date",
+          "message": "Date is in the future."
+        }
+      ]
+    },
+    "b03_missing.xlsx": {
+      "issues": [
+        {
+          "level": "error",
+          "sheet": "Serials",
+          "row": 20,
+          "column": "SerialNo",
+          "code": "missing_value",
+          "message": "Serial missing."
+        },
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 30,
+          "column": "Station",
+          "code": "missing_value",
+          "message": "Station missing."
+        },
+        {
+          "level": "warning",
+          "sheet": "QC",
+          "row": 40,
+          "column": "Inspector",
+          "code": "missing_inspector",
+          "message": "No inspector; the certification check can't use this row."
+        }
+      ]
+    },
+    "b04_serials.xlsx": {
+      "issues": [
+        {
+          "level": "warning",
+          "sheet": "Serials",
+          "row": 10,
+          "column": "SerialNo",
+          "code": "serial_case",
+          "message": "Serial upper-cased."
+        },
+        {
+          "level": "error",
+          "sheet": "Serials",
+          "row": 11,
+          "column": "SerialNo",
+          "code": "serial_letter_o",
+          "message": "Letter O in a number; check the label."
+        },
+        {
+          "level": "ok",
+          "sheet": "Serials",
+          "row": 12,
+          "column": "SerialNo",
+          "code": "trimmed",
+          "message": "Trailing space removed (silent)."
+        },
+        {
+          "level": "error",
+          "sheet": "Serials",
+          "row": 13,
+          "column": "SerialNo",
+          "code": "serial_pattern",
+          "message": "Doesn't match BRK220-L3-#######."
+        }
+      ]
+    },
+    "b05_defect_codes.xlsx": {
+      "issues": [
+        {
+          "level": "error",
+          "sheet": "QC",
+          "row": 50,
+          "column": "Result",
+          "code": "unknown_defect_code",
+          "message": "Unknown defect code CRK-09."
+        },
+        {
+          "level": "warning",
+          "sheet": "QC",
+          "row": 51,
+          "column": "Result",
+          "code": "defect_text_matched",
+          "message": "Matched to CRK-01 Crack."
+        },
+        {
+          "level": "warning",
+          "sheet": "QC",
+          "row": 52,
+          "column": "Result",
+          "code": "defect_text_matched",
+          "message": "Matched to CRK-01 Crack."
+        },
+        {
+          "level": "error",
+          "sheet": "QC",
+          "row": 53,
+          "column": "Result",
+          "code": "ng_without_code",
+          "message": "NG needs a defect code."
+        }
+      ]
+    },
+    "b06_duplicates.xlsx": {
+      "issues": [
+        {
+          "level": "warning",
+          "sheet": "PressLog",
+          "row": 101,
+          "column": null,
+          "code": "exact_duplicate",
+          "message": "Exact duplicate of row 100; will be skipped."
+        },
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 103,
+          "column": "Force_kN",
+          "code": "conflicting_duplicate",
+          "message": "Two different forces for one part at one station (row 102)."
+        }
+      ]
+    },
+    "b07_timezones.csv": {
+      "issues": [
+        {
+          "level": "warning",
+          "sheet": null,
+          "row": null,
+          "column": "TS",
+          "code": "no_time_zone",
+          "message": "No time zone: Asia/Kolkata applied (one file-level warning, not per row). Rows 2-21 carry a zone and are normalised to UTC."
+        }
+      ]
+    },
+    "b08_twice.xlsx": {
+      "issues": [
+        {
+          "level": "block",
+          "code": "duplicate_file",
+          "message": "This file was already imported as IMP-<n> on <date>. Roll that import back first, or upload a new export.",
+          "note": "byte-identical to mini_clean.xlsx: upload mini_clean.xlsx first"
+        }
+      ]
+    },
+    "b09_orphans.xlsx": {
+      "issues": [
+        {
+          "level": "warning",
+          "sheet": "QC",
+          "row": 60,
+          "column": "SerialNo",
+          "code": "unknown_serial",
+          "message": "Serial not in this file or earlier imports."
+        },
+        {
+          "level": "warning",
+          "sheet": "Genealogy",
+          "row": 70,
+          "column": "LotNo",
+          "code": "unknown_lot",
+          "message": "Lot unknown in master data."
+        }
+      ]
+    },
+    "b10_layout.xlsx": {
+      "issues": [
+        {
+          "level": "info",
+          "sheet": "PressLog",
+          "row": 3,
+          "code": "header_found",
+          "message": "Header found on row 3; rows 1-2 skipped."
+        },
+        {
+          "level": "info",
+          "sheet": "Pivot",
+          "code": "hidden_sheet_ignored",
+          "message": "Hidden sheet ignored."
+        },
+        {
+          "level": "info",
+          "sheet": "PressLog",
+          "row": 3,
+          "column": "Force (kN)",
+          "code": "header_alias",
+          "message": "Force (kN) maps to Force_kN."
+        },
+        {
+          "level": "error",
+          "sheet": "PressLog",
+          "row": 304,
+          "code": "not_a_part_row",
+          "message": "Totals row is not a part row (or ignored if the template says so)."
+        }
+      ]
+    },
+    "b11_units.xlsx": {
+      "issues": [
+        {
+          "level": "warning",
+          "sheet": "PressLog",
+          "column": "Force_t",
+          "code": "unit_converted",
+          "message": "Converted t to kN (x9.807)."
+        }
+      ]
+    },
+    "b12_csv_locale.csv": {
+      "result": "valid",
+      "issues": [],
+      "note": "UTF-8 BOM, ';' delimiter, decimal comma"
+    },
+    "b13_not_a_workbook.xlsx": {
+      "issues": [
+        {
+          "level": "block",
+          "code": "not_excel_or_csv",
+          "message": "This isn't an Excel or CSV file."
+        }
+      ]
+    },
+    "b13_empty.xlsx": {
+      "issues": [
+        {
+          "level": "block",
+          "code": "no_rows",
+          "message": "No rows found."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "template": "Line 3 export v2",
+  "plant": "MNS",
+  "line": "L3",
+  "time_zone": "Asia/Kolkata",
+  "date_format": "DD-MM-YYYY",
+  "sheets": {
+    "Serials": {
+      "tables": [
+        "production_events"
+      ],
+      "rows": "one per serial: event 'completed' at station 'L3'; plus event 'dispatched' at station 'SHIP' when DispNo is set",
+      "columns": {
+        "SerialNo": "serial_no",
+        "PartNo": "part_no",
+        "PartRev": "part_rev",
+        "WO": "work_order (text)",
+        "EndTS": "ts (completed)",
+        "Status": "result",
+        "DispNo": "ref (dispatched)",
+        "DispDate": "ts (dispatched, date only)",
+        "Loc": "location",
+        "StartTS": null
+      }
+    },
+    "PressLog": {
+      "tables": [
+        "production_events",
+        "process_parameters"
+      ],
+      "columns": {
+        "SerialNo": "serial_no",
+        "Station": "station",
+        "TS": "ts",
+        "DieID": "production_events.tool_id",
+        "Opr": "production_events.operator_id",
+        "Force_kN": "process_parameters: parameter from master Limits by station (press_force or marking_force), unit kN, lsl/usl from Limits",
+        "Shift": null
+      }
+    },
+    "Genealogy": {
+      "tables": [
+        "material_consumption"
+      ],
+      "columns": {
+        "SerialNo": "serial_no",
+        "CompType": "material_type",
+        "LotNo": "lot_no",
+        "Supplier": "supplier_code (trim)",
+        "Qty": "qty",
+        "UoM": "uom",
+        "TS": "ts"
+      }
+    },
+    "ToolChanges": {
+      "tables": [
+        "equipment_events"
+      ],
+      "columns": {
+        "Station": "station",
+        "DieOut": "tool_out",
+        "DieIn": "tool_in",
+        "Start": "ts_start",
+        "End": "ts_end",
+        "By": "operator_id",
+        "Reason": "text",
+        "Strokes": "counter"
+      },
+      "constants": {
+        "event_type": "tool_change"
+      }
+    },
+    "QC": {
+      "tables": [
+        "quality_results"
+      ],
+      "columns": {
+        "SerialNo": "serial_no",
+        "ChkPt": "station",
+        "Result": "result + defect_code (OK = pass)",
+        "Inspector": "inspector_id",
+        "TS": "ts",
+        "Remarks": "remarks"
+      },
+      "check_code": {
+        "ST30": "VIS-CRK",
+        "QLAB": "DIM-AUDIT"
+      },
+      "value_map": {
+        "cracked": "CRK-01"
+      }
+    }
+  },
+  "loose_files": {
+    "L3_ST20_press_monitor_wk47.csv": {
+      "tables": [
+        "process_parameters"
+      ],
+      "columns": {
+        "Serial": "serial_no",
+        "Param": "parameter",
+        "Value": "value",
+        "Unit": "unit",
+        "LSL": "lsl",
+        "USL": "usl",
+        "Timestamp": "ts (has zone)"
+      },
+      "constants": {
+        "station": "ST20"
+      }
+    },
+    "L3_downtime_alarms_wk47.csv": {
+      "tables": [
+        "equipment_events"
+      ],
+      "delimiter": ";",
+      "decimal": ",",
+      "columns": {
+        "EventNo": "ref",
+        "Station": "station",
+        "Machine": "equipment_id",
+        "Type": "event_type",
+        "Code": "code",
+        "Text": "text",
+        "Start": "ts_start",
+        "End": "ts_end",
+        "DurMin": null
+      }
+    },
+    "L3_change_register_2026.xlsx": {
+      "tables": [
+        "change_log"
+      ],
+      "columns": {
+        "ChgNo": "ref",
+        "Date": "ts",
+        "Line": "line",
+        "Station": "station",
+        "Type": "change_type",
+        "Description": "text",
+        "From": "from_value",
+        "To": "to_value",
+        "Reason": "reason",
+        "RaisedBy": "raised_by",
+        "ApprovedBy": "approved_by",
+        "FirstOffOK": "first_off_ok"
+      }
+    },
+    "training_matrix_L3.xlsx": {
+      "tables": [
+        "operator_certification"
+      ],
+      "columns": {
+        "EmpID": "operator_id",
+        "Station": "station",
+        "Skill": "skill",
+        "Level": "level",
+        "CertDate": "valid_from",
+        "ValidTill": "valid_to",
+        "Trainer": null
+      }
+    },
+    "master_L3.xlsx": {
+      "tables": [
+        "masterdata"
+      ],
+      "sheets": [
+        "Lines",
+        "Stations",
+        "Parts",
+        "DefectCodes",
+        "Shifts",
+        "Tools",
+        "Materials",
+        "Limits"
+      ]
+    }
+  }
+}

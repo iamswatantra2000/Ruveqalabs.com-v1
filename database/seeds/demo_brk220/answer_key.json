@@ -1,0 +1,214 @@
+{
+  "ncr": "NCR-MNS-2026-014",
+  "complaint": "CC-2026-118",
+  "part_no": "BRK-220",
+  "line": "L3",
+  "defect_code": "CRK-01",
+  "suspect_range": {
+    "first": "BRK220-L3-0047812",
+    "last": "BRK220-L3-0049057",
+    "count": 1246,
+    "first_ts": "20-11-2026 21:55:07",
+    "last_ts": "21-11-2026 21:55:30",
+    "by_shift": {
+      "C": 422,
+      "A": 417,
+      "B": 407
+    },
+    "locations": {
+      "CUST": 525,
+      "FG-07": 112,
+      "SCRAP": 161,
+      "WH-2": 448
+    }
+  },
+  "st20_force": {
+    "usl": 195.0,
+    "above_usl_in_range": 529,
+    "above_usl_before_change": 0,
+    "mean_t41_week47": 181.5,
+    "mean_t42_window": 193.9,
+    "first_part_force": 196.4
+  },
+  "returned": [
+    {
+      "serial": "BRK220-L3-0047815",
+      "st20_force": 195.4,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047833",
+      "st20_force": 196.7,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047851",
+      "st20_force": 197.1,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047878",
+      "st20_force": 198.6,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047902",
+      "st20_force": 200.1,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047940",
+      "st20_force": 197.0,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0047966",
+      "st20_force": 197.0,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048011",
+      "st20_force": 195.8,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048047",
+      "st20_force": 196.6,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048085",
+      "st20_force": 198.4,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048120",
+      "st20_force": 196.8,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048173",
+      "st20_force": 200.6,
+      "st30_inspector": "OP29",
+      "coil": "ML-8815",
+      "shift": "C"
+    },
+    {
+      "serial": "BRK220-L3-0048297",
+      "st20_force": 196.7,
+      "st30_inspector": "OP07",
+      "coil": "ML-8815",
+      "shift": "A"
+    },
+    {
+      "serial": "BRK220-L3-0048341",
+      "st20_force": 195.9,
+      "st30_inspector": "OP07",
+      "coil": "ML-8815",
+      "shift": "A"
+    }
+  ],
+  "caught_in_house": {
+    "C": 9,
+    "A": 79,
+    "B": 73
+  },
+  "background_cracks": [
+    "BRK220-L3-0040542",
+    "BRK220-L3-0043363",
+    "BRK220-L3-0045872"
+  ],
+  "ml_8815": {
+    "first": "BRK220-L3-0043542",
+    "last": "BRK220-L3-0048415",
+    "count": 4874,
+    "first_ts": "18-11-2026 06:10:30",
+    "last_ts": "21-11-2026 09:34:15",
+    "before_change": 4270,
+    "after_change": 604
+  },
+  "top3": [
+    {
+      "rank": 1,
+      "factor": "press_force@ST20",
+      "kind": "finding",
+      "cites": [
+        "process_parameters:ST20:press_force",
+        "masterdata:limits:ST20"
+      ]
+    },
+    {
+      "rank": 2,
+      "factor": "tool_id=T-42@ST20",
+      "kind": "change",
+      "cites": [
+        "equipment_events:ToolChanges:row7",
+        "change_log:CHG-L3-2026-0412",
+        "change_log:CHG-L3-2026-0405"
+      ]
+    },
+    {
+      "rank": 3,
+      "factor": "inspector=OP29@ST30",
+      "kind": "people",
+      "cites": [
+        "operator_certification:OP29:ST30:VIS-CRK",
+        "quality_results:ST30"
+      ]
+    }
+  ],
+  "must_not_blame": [
+    "coil_lot=ML-8815",
+    "tool_change ST30 P-3 20 Nov 09:15",
+    "ST10 slug alarm 17 Nov",
+    "nut_lot CL-31xx",
+    "shift=C (as time of day)",
+    "OP29 as cause of the cracks",
+    "SCR-02 scratches"
+  ],
+  "history": {
+    "weeks": [
+      "week34",
+      "week35",
+      "week36",
+      "week37",
+      "week38",
+      "week39",
+      "week40",
+      "week41",
+      "week42",
+      "week43",
+      "week44",
+      "week45",
+      "week46"
+    ],
+    "first_serial": "BRK220-L3-1007607",
+    "rev_c_from": "13-10-2026",
+    "rev_b_last_serial": "BRK220-L3-1084217",
+    "parts": 115828,
+    "first_ts": "15-08-2026 06:01:05",
+    "t42_pre_regrind_mean": 182.3
+  }
+}

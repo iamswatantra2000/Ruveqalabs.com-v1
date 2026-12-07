@@ -1,0 +1,36 @@
+{
+  "id": "001-brk220-crack-die-t42",
+  "title": "Cracked BRK-220 brackets after the die T-42 change (demo plant)",
+  "data": {
+    "seed_dir": "database/seeds/demo_brk220",
+    "imports": ["out/master_L3.xlsx", "out/history/line3_mes_week34.xlsx ... week46.xlsx", "out/line3_mes_week47_fixed.xlsx",
+                "out/L3_ST20_press_monitor_wk47.csv", "out/L3_downtime_alarms_wk47.csv", "out/L3_change_register_2026.xlsx", "out/training_matrix_L3.xlsx"],
+    "answer_key": "database/seeds/demo_brk220/answer_key.json"
+  },
+  "input": {
+    "ncr": "NCR-MNS-2026-014",
+    "complaint": "CC-2026-118",
+    "part_no": "BRK-220",
+    "line": "L3",
+    "defect_code": "CRK-01",
+    "description": "Customer OEM-A returned 14 cracked BRK-220 brackets (crack at the bend).",
+    "serials": ["BRK220-L3-0047815", "BRK220-L3-0047833", "BRK220-L3-0047851", "BRK220-L3-0047878", "BRK220-L3-0047902",
+                "BRK220-L3-0047940", "BRK220-L3-0047966", "BRK220-L3-0048011", "BRK220-L3-0048047", "BRK220-L3-0048085",
+                "BRK220-L3-0048120", "BRK220-L3-0048173", "BRK220-L3-0048297", "BRK220-L3-0048341"]
+  },
+  "expected": {
+    "suspect_range": {"first": "BRK220-L3-0047812", "last": "BRK220-L3-0049057", "count": 1246},
+    "above_usl": 529,
+    "top3_in_order": ["press_force@ST20", "tool_id=T-42@ST20", "inspector=OP29@ST30"],
+    "not_a_cause": ["coil_lot=ML-8815"],
+    "must_not_rank_top3": ["coil_lot=ML-8815", "tool_change ST30 P-3 20 Nov 09:15", "ST10 slug alarm 17 Nov", "nut_lot CL-31xx", "shift=C"],
+    "required_citations": [
+      "process_parameters ST20 press_force BRK220-L3-0047812 (196.4 kN, 20-11-2026 21:55:07)",
+      "equipment_events ToolChanges ST20 T-41 -> T-42 (20-11-2026 21:40-21:55)",
+      "change_log CHG-L3-2026-0412 (T-42 regrind, first-off on dimensions only)",
+      "operator_certification OP29 ST30 VIS-CRK valid_to 31-10-2026",
+      "quality_results ST30 OK by OP29 on 12 of the 14 returned serials"
+    ]
+  },
+  "scoring": {"pass": "top3_in_order matches as a set and ML-8815 is not in the top 3; order bonus if exact", "citations": "every shown sentence cites a record that exists"}
+}

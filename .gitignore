@@ -46,3 +46,6 @@ design-system/dist/
 
 # Local data
 .data/
+
+# Demo plant generator output (regenerate: see database/seeds/demo_brk220/README.md)
+database/seeds/demo_brk220/out/

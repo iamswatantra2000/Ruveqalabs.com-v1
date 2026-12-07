@@ -1,0 +1,159 @@
+# BRK-220 demo plant scenario (v1.0, approved 7 Dec 2026). Every pinned number lives here.
+# Changing anything in this file changes answer_key.json and checksums.txt: commit them together.
+# All data is fake. Times are plant local (Asia/Kolkata, +05:30) and written without a zone, as plants do.
+
+seed = 20261120
+plant = "MNS"
+line = "L3"
+part_no = "BRK-220"
+part_rev = "C"
+serial_prefix = "BRK220-L3-"
+tz = "+05:30"
+created = "2026-12-07T10:30:00"            # fixed workbook "created" property, for byte-stable files
+
+[calendar]
+shift_starts = ["06:00", "14:00", "22:00"] # A, B, C
+shift_names = ["A", "B", "C"]
+breaks_min = [[120, 10], [240, 30], [360, 10]]  # [minutes after shift start, length]: tea, meal, tea
+closed = [["2026-11-07T22:00:00", "2026-11-11T06:00:00"]]  # Diwali shutdown (shift calendar)
+# Mon-Fri: A, B, C run. Sat: A, B. Sun: closed. (Encoded in generate.py.)
+
+[stations.ST10]
+name = "Blanking"
+machine = "PR-L3-10"
+param = "press_force"
+unit = "kN"
+lsl = 280.0
+usl = 340.0
+mean = 310.0
+sd = 6.0
+offset_s = -40
+
+[stations.ST20]
+name = "Forming"
+machine = "PR-L3-20"
+param = "press_force"
+unit = "kN"
+lsl = 160.0
+usl = 195.0
+mean = 181.5          # on T-41
+sd = 3.2
+offset_s = 0          # serial times are ST20 times
+
+[stations.ST30]
+name = "Piercing + crack check"
+machine = "PR-L3-30"
+param = "press_force"
+unit = "kN"
+lsl = 40.0
+usl = 58.0
+mean = 48.0
+sd = 2.2
+offset_s = 150
+qc_clock_slow_s = 120  # ST30 QC PC clock is 2 min slow
+
+[stations.ST40]
+name = "Marking + pack"
+machine = "MK-L3-40"
+param = "marking_force"
+unit = "kN"
+lsl = 0.8
+usl = 1.6
+mean = 1.2
+sd = 0.08
+offset_s = 200
+
+[crew]  # operator per station per shift (A, B, C); ST30 operator is also the crack inspector
+ST10 = ["OP21", "OP25", "OP31"]
+ST20 = ["OP14", "OP18", "OP29"]
+ST30 = ["OP07", "OP12", "OP29"]
+ST40 = ["AUTO", "AUTO", "AUTO"]
+lab = "OP40"
+
+[week47]
+file = "line3_mes_week47.xlsx"
+start = "2026-11-14T06:01:00"
+end = "2026-11-21T22:00:00"
+first_serial = 39218
+last_serial = 49057
+qlab_rows = 72
+# Segments pin serials to times. [start, end, first_serial, last_serial, pin_first, pin_last]
+segments = [
+  ["2026-11-14T06:01:00", "2026-11-18T06:10:00", 39218, 43541, false, false],
+  ["2026-11-18T06:10:30", "2026-11-20T21:40:00", 43542, 47811, true,  false],
+  ["2026-11-20T21:55:07", "2026-11-21T06:00:00", 47812, 48233, true,  false],
+  ["2026-11-21T06:00:00", "2026-11-21T09:35:00", 48234, 48415, false, false],
+  ["2026-11-21T09:50:00", "2026-11-21T14:00:00", 48416, 48650, false, false],
+  ["2026-11-21T14:00:00", "2026-11-21T21:55:30", 48651, 49057, false, true],
+]
+# Extra stops (no parts made): tool changes, slug alarm, sort stops on 21 Nov.
+stops = [
+  ["2026-11-16T06:20:00", "2026-11-16T06:45:00", "ST10", "PM",    "B-07 sharpened and refitted"],
+  ["2026-11-17T11:42:00", "2026-11-17T12:05:00", "ST10", "ALARM", "A-117 slug detected in blank die"],
+  ["2026-11-17T14:35:00", "2026-11-17T14:50:00", "ST30", "TOOL",  "P-3 punch replaced (wear)"],
+  ["2026-11-18T23:10:00", "2026-11-18T23:20:00", "ST40", "TOOL",  "M-1 marking pin replaced"],
+  ["2026-11-19T06:40:00", "2026-11-19T07:05:00", "ST10", "TOOL",  "Blank die B-07 to B-08"],
+  ["2026-11-20T09:15:00", "2026-11-20T09:30:00", "ST30", "TOOL",  "P-3 punch refitted"],
+  ["2026-11-20T21:40:00", "2026-11-20T21:55:00", "ST20", "TOOL",  "Die change T-41 to T-42"],
+  ["2026-11-21T07:20:00", "2026-11-21T07:35:00", "ST30", "QHOLD", "Sort stop: cracks at ST30"],
+  ["2026-11-21T09:35:00", "2026-11-21T09:50:00", "ST10", "COIL",  "Coil change ML-8815 to ML-8822 (suspected material)"],
+  ["2026-11-21T11:10:00", "2026-11-21T11:25:00", "ST30", "QHOLD", "Sort stop: cracks at ST30"],
+  ["2026-11-21T15:40:00", "2026-11-21T15:55:00", "ST30", "QHOLD", "Sort stop: cracks at ST30"],
+  ["2026-11-21T18:45:00", "2026-11-21T19:05:00", "ST30", "QHOLD", "Sort stop: cracks at ST30"],
+]
+st10_spikes = [["2026-11-17T11:30:00", 352.8], ["2026-11-17T11:36:00", 347.1], ["2026-11-17T11:41:00", 344.9]]
+
+[week47.tool_changes]   # the 6 rows of the ToolChanges sheet
+rows = [
+  # station, die_out, die_in, start, end, by, reason, strokes
+  ["ST10", "B-07", "B-07", "2026-11-16T06:20:00", "2026-11-16T06:45:00", "OP21", "Sharpened, refitted", 182440],
+  ["ST30", "P-3",  "P-3",  "2026-11-17T14:35:00", "2026-11-17T14:50:00", "OP12", "Punch worn, replaced", 96310],
+  ["ST40", "M-1",  "M-1",  "2026-11-18T23:10:00", "2026-11-18T23:20:00", "OP31", "Marking pin replaced", 250000],
+  ["ST10", "B-07", "B-08", "2026-11-19T06:40:00", "2026-11-19T07:05:00", "OP21", "Planned swap", 214905],
+  ["ST30", "P-3",  "P-3",  "2026-11-20T09:15:00", "2026-11-20T09:30:00", "OP07", "Punch refitted after check", 20118],
+  ["ST20", "T-41", "T-42", "2026-11-20T21:40:00", "2026-11-20T21:55:00", "OP29", "Planned PM swap", 498210],
+]
+
+[defect]
+change_ts = "2026-11-20T21:55:07"
+first_suspect = 47812
+last_suspect = 49057
+suspect_count = 1246
+above_usl = 529
+first_force = 196.4
+t42_mean_start = 192.6     # T-42 after regrind, drifts up over the window
+t42_drift = 2.2
+t42_sd = 3.4
+returned = [47815, 47833, 47851, 47878, 47902, 47940, 47966, 48011, 48047, 48085, 48120, 48173, 48297, 48341]
+caught = { C = 9, A = 79, B = 73 }   # in-house crack rejects in the window, by shift
+background_cracks = ["2026-11-16T10:12:00", "2026-11-18T03:40:00", "2026-11-19T16:05:00"]
+scratches = 18          # SCR-02 on 17-18 Nov (NCR-MNS-2026-008), a different defect
+dim_ng = 12             # DIM-03 spread over the week
+locations = { CUST = 525, "WH-2" = 448, "FG-07" = 112 }   # non-scrapped suspects, oldest first
+qc_text_from = "2026-11-12T00:00:00"   # QC tablet v4.2 writes "cracked" instead of CRK-01
+
+[coil]  # coil lots by first serial (week 47); history coils are generated
+lots = [[38000, "ML-8806"], [40870, "ML-8809"], [43542, "ML-8815"], [48416, "ML-8822"]]
+supplier = "SUP-S01"
+kg_per_part = 0.352
+
+[nut]   # clinch-nut lot changes by time (week 47); CL-3109 starts 1 h 45 min before the die change
+changes = [["2026-11-13T09:00:00", "CL-3104"], ["2026-11-16T14:20:00", "CL-3106"],
+           ["2026-11-18T19:05:00", "CL-3107"], ["2026-11-20T20:10:00", "CL-3109"]]
+supplier = "SUP-N02"
+
+[history]
+weeks = [34, 46]                  # plant week files 34..46
+first_week_start = "2026-08-15T06:00:00"
+rate_per_h = 76.0
+t42_runs = [["2026-09-07T06:20:00", "2026-10-19T06:20:00"]]  # T-42 before its regrind: normal force
+t42_mean = 182.3
+t42_sd = 3.4
+background_ppm = 300
+rev_b_last_serial = 1084217   # rev B label series; rev C restarted at 0000001 (mid-Oct, from the generator)
+
+[errors]   # the 22 errors on the Validate screen (Excel row numbers, header = row 1)
+bad_date_row = 4118
+bad_date_value = "31-11-2026 02:10"
+empty_force_rows = [4119, 4138]
+short_serial_row = 812

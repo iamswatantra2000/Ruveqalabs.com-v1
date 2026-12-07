@@ -36,7 +36,7 @@ def tenant(owner: psycopg.Connection) -> Seeded:
     _update_user(
         owner,
         t,
-        "UPDATE users SET password_hash = %s, employee_id = 'OP29' WHERE id = %s",
+        "UPDATE users SET password_hash = %s, employee_id = 'QE07' WHERE id = %s",
         (hash_password(PASSWORD), t.user_id),
     )
     return t
@@ -104,11 +104,11 @@ def test_wrong_password_and_unknown_email_get_the_same_answer(
 
 
 def test_employee_id_needs_the_workspace_address(client: TestClient, tenant: Seeded) -> None:
-    no_ws = _sign_in(client, "OP29")
+    no_ws = _sign_in(client, "QE07")
     assert no_ws.status_code == 400 and no_ws.json()["error"]["code"] == "workspace_required"
-    ok = _sign_in(client, "OP29", workspace=tenant.slug)
-    assert ok.status_code == 200 and ok.json()["user"]["employee_id"] == "OP29"
-    wrong_ws = _sign_in(client, "OP29", workspace="no-such-workspace")
+    ok = _sign_in(client, "QE07", workspace=tenant.slug)
+    assert ok.status_code == 200 and ok.json()["user"]["employee_id"] == "QE07"
+    wrong_ws = _sign_in(client, "QE07", workspace="no-such-workspace")
     assert wrong_ws.status_code == 401
 
 
