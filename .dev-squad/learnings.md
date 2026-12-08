@@ -10,3 +10,14 @@
 - The React compiler lint rule rejects reading a `{ a: useRef() }` object during render; keep refs as separate variables.
 - The browser pane's launcher couldn't run `make` (getcwd not permitted); the API runs from the shell with `make api`.
 - CI rehearsal: a fresh pgvector container + `00_roles.sh` + full pytest passed 78/78 before the workflow was pushed.
+- Postgres: "COPY FROM not supported with row-level security". Stage into a temp table created `AS SELECT … WITH NO DATA`, then INSERT … SELECT.
+- The demo generator's `--no-history` rewrites committed `broken/*`, `answer_key.json` and `checksums.txt`; CI must run the full generation + `git diff --exit-code`. Bug for Tanvi: `--no-history` should not touch committed fixtures.
+- Header detection by "first all-text row" picked b10's "exported by…" banner; "the all-text row with the most filled cells in the first 10 rows" is right for every variant.
+- SQLAlchemy 2.1 deprecates `.distinct(col)` for DISTINCT ON; use `.ext(postgresql.distinct_on(col))`.
+- Uploads through the Next `/api` rewrite work for the 2.6 MB demo file; the proxy body limit for 50 MB files is still unverified.
+- Browser pane: a click right after navigation can land before hydration and do nothing; re-find the button and click again.
+- A bulk COPY into fresh tables leaves no planner statistics: the first trace after loading ran 112 s, the same query 0.4 s once stats existed. Tests always start empty, so they showed it (118 s); ANALYZE after load fixed both.
+- `alembic downgrade -1` on the dev DB to "roundtrip" a migration that failed mid-upgrade dropped the previous revision (the DB was still at 0005): check `alembic current` first.
+- Autogenerate orders new tables before the ALTERs on existing ones; a new composite FK to `ncrs(tenant_id, id)` needs the unique constraint added first, and the downgrade must drop the tables first.
+- Ruff's `noqa` for a multi-line string goes on the string's last line, not inside it (a `#` inside SQL text is not a comment).
+- After a reboot: Docker Desktop must be started, `make up` brings back Postgres/Redis/SeaweedFS, and psql isn't on PATH, so use `docker exec ruveqalabs-postgres-1 psql`. The old Ruveqa containers restart on their own (restart policy) and hold :8000.

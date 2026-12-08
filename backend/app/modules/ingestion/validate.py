@@ -1,0 +1,614 @@
+"""Check a read workbook against its template; turn good rows into MES records.
+
+Pure and deterministic (no I/O, `now` passed in), so the report can be rebuilt at load time
+from the stored file and unit-tested on Tanvi's fixtures. Messages say what is wrong and what
+to do, in the plant's own row numbers.
+
+Counting (matches the Validate screen): every data row is checked; a row is "ready" when it has
+no error and no warning. Load needs zero errors; rows with warnings load, except exact
+duplicates, which are skipped.
+"""
+
+import calendar
+import re
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from app.modules.ingestion.issues import Issue, Level
+from app.modules.ingestion.reader import Sheet
+from app.modules.ingestion.template import SheetSpec, Template, detect, norm
+from app.modules.mesdata.service import TABLES
+
+Record = dict[str, Any]
+
+DT_RE = re.compile(r"^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$")
+EXCEL_EPOCH = datetime(1899, 12, 30)
+MONTH_ABBR = calendar.month_abbr
+MONTH_NAME = calendar.month_name
+FORCE_MISSING = "Press force missing. Fill in the force or delete the row."
+
+
+@dataclass
+class Report:
+    template: str
+    sheets: list[dict[str, Any]]
+    issues: list[Issue]
+    by_sheet: dict[str, dict[str, int]]
+    records: dict[str, list[Record]] = field(default_factory=lambda: {t: [] for t in TABLES})
+
+    @property
+    def errors(self) -> int:
+        return sum(1 for i in self.issues if i.level == "error")
+
+    @property
+    def warnings(self) -> int:
+        return sum(1 for i in self.issues if i.level == "warning")
+
+    def summary(self) -> dict[str, Any]:
+        rows = sum(s["rows"] for s in self.by_sheet.values())
+        not_ready = sum(s["not_ready"] for s in self.by_sheet.values())
+        return {
+            "rows_checked": rows,
+            "ready": rows - not_ready,
+            "warnings": self.warnings,
+            "errors": self.errors,
+            "by_sheet": {
+                n: {k: v for k, v in s.items() if k != "not_ready"}
+                for n, s in self.by_sheet.items()
+            },
+        }
+
+
+class UnknownLayout(Exception):
+    pass
+
+
+def check(sheets: list[Sheet], notes: list[Issue], *, now: datetime) -> Report:
+    tpl = detect([s.name for s in sheets])
+    if tpl is None:
+        raise UnknownLayout
+    report = Report(tpl.name, [], list(notes), {})
+    parts: dict[str, str] = {}  # serial -> part number, from Serials, for limits
+    order = {spec.name: i for i, spec in enumerate(tpl.sheets)}
+
+    def position(s: Sheet) -> int:  # Serials first: it gives each serial its part for limits
+        spec = tpl.sheet(s.name)
+        return order[spec.name] if spec else len(order)
+
+    for sheet in sorted(sheets, key=position):
+        spec = tpl.sheet(sheet.name)
+        if spec is None:
+            report.issues.append(
+                Issue(
+                    "info",
+                    "sheet_ignored",
+                    f"Not part of template {tpl.name}; ignored.",
+                    sheet=sheet.name,
+                )
+            )
+            continue
+        _SheetCheck(tpl, spec, sheet, report, parts, now).run()
+    return report
+
+
+class _SheetCheck:
+    def __init__(
+        self,
+        tpl: Template,
+        spec: SheetSpec,
+        sheet: Sheet,
+        report: Report,
+        parts: dict[str, str],
+        now: datetime,
+    ) -> None:
+        self.tpl, self.spec, self.sheet, self.report, self.parts = tpl, spec, sheet, report, parts
+        self.tz = ZoneInfo(tpl.time_zone)
+        self.now = now
+        self.bad_rows: set[int] = set()
+        self.idx: dict[str, int] = {}
+        self.factor: dict[str, float] = {}
+        self.row = 0
+        self.forces: dict[tuple[str, str], tuple[float, int]] = {}
+
+    # ---- reporting ---------------------------------------------------------------------------
+    def issue(
+        self, level: Level, code: str, message: str, column: str | None = None, value: Any = None
+    ) -> None:
+        self.report.issues.append(
+            Issue(
+                level,
+                code,
+                message,
+                sheet=self.sheet.name,
+                row=self.row or None,
+                column=column,
+                value=value,
+            )
+        )
+        if self.row and level in ("error", "warning"):
+            self.bad_rows.add(self.row)
+
+    def errors_in_row(self, before: int) -> bool:
+        return any(i.level == "error" for i in self.report.issues[before:])
+
+    # ---- columns -----------------------------------------------------------------------------
+    def map_columns(self) -> bool:
+        keys = {norm(h): i for i, h in enumerate(self.sheet.headers) if h}
+        ok = True
+        for col in self.spec.cols:
+            i = keys.get(norm(col.name))
+            if i is not None:
+                header = self.sheet.headers[i]
+                if header != col.name:
+                    self.report.issues.append(
+                        Issue(
+                            "info",
+                            "header_alias",
+                            f"{header} maps to {col.name}.",
+                            sheet=self.sheet.name,
+                            row=self.sheet.header_row,
+                            column=header,
+                        )
+                    )
+                self.idx[col.name] = i
+                continue
+            alt = next(((h, u, f) for h, (u, f) in col.alt_units.items() if norm(h) in keys), None)
+            if alt:
+                header, unit, factor = alt
+                self.idx[col.name], self.factor[col.name] = keys[norm(header)], factor
+                self.report.issues.append(
+                    Issue(
+                        "warning",
+                        "unit_converted",
+                        f"Converted {unit} to kN (x{factor:g}).",
+                        sheet=self.sheet.name,
+                        column=header,
+                    )
+                )
+            elif col.required:
+                ok = False
+                self.report.issues.append(
+                    Issue(
+                        "error",
+                        "missing_column",
+                        f"Column {col.name} ({col.label}) not found.",
+                        sheet=self.sheet.name,
+                        row=self.sheet.header_row,
+                        column=col.name,
+                    )
+                )
+        return ok
+
+    # ---- cell readers ------------------------------------------------------------------------
+    def raw(self, values: list[Any], name: str) -> Any:
+        i = self.idx.get(name)
+        return None if i is None or i >= len(values) else values[i]
+
+    def text(self, values: list[Any], name: str, *, required: bool = False) -> str | None:
+        v = self.raw(values, name)
+        if isinstance(v, float) and v.is_integer():
+            v = int(v)
+        s = None if v is None else str(v).strip() or None
+        if s is None and required:
+            self.missing(name)
+        return s
+
+    def missing(self, name: str) -> None:
+        msg = FORCE_MISSING if name == "Force_kN" else f"{self.spec.col(name).label} missing."
+        self.issue("error", "missing_value", msg, column=name)
+
+    def number(self, values: list[Any], name: str, *, required: bool = False) -> float | None:
+        v = self.raw(values, name)
+        if v is None or (isinstance(v, str) and not v.strip()):
+            if required:
+                self.missing(name)
+            return None
+        try:
+            n = float(v) if not isinstance(v, str) else float(v.strip().replace(",", "."))
+        except ValueError:
+            self.issue(
+                "error",
+                "not_a_number",
+                f"{self.spec.col(name).label}: '{v}' is not a number.",
+                column=name,
+                value=v,
+            )
+            return None
+        return n * self.factor.get(name, 1.0)
+
+    def serial(self, values: list[Any], name: str = "SerialNo") -> str | None:
+        s = self.text(values, name, required=True)
+        if s is None:
+            return None
+        tpl = self.tpl
+        if s != s.upper():
+            s = s.upper()
+            self.issue("warning", "serial_case", "Serial upper-cased.", column=name, value=s)
+        prefix, digits = tpl.serial_prefix, s[len(tpl.serial_prefix) :]
+        if s.startswith(prefix) and digits.isdigit() and len(digits) == tpl.serial_digits:
+            return s
+        if s.startswith(prefix) and "O" in digits and digits.replace("O", "0").isdigit():
+            self.issue(
+                "error",
+                "serial_letter_o",
+                "Letter O in a number; check the label.",
+                column=name,
+                value=s,
+            )
+        elif s.startswith(prefix) and digits.isdigit():
+            self.issue(
+                "error",
+                "serial_length",
+                f"Serial has {len(s)} characters, expected {tpl.serial_length}. "
+                "Check the last digit against the part label.",
+                column=name,
+                value=s,
+            )
+        else:
+            self.issue(
+                "error",
+                "serial_pattern",
+                f"Doesn't match {tpl.serial_example}.",
+                column=name,
+                value=s,
+            )
+        return None
+
+    def ts(self, values: list[Any], name: str, *, required: bool = False) -> datetime | None:
+        v = self.raw(values, name)
+        if v is None or (isinstance(v, str) and not v.strip()):
+            if required:
+                self.missing(name)
+            return None
+        local: datetime | None
+        if isinstance(v, datetime):
+            local = v
+        elif isinstance(v, date):
+            local = datetime(v.year, v.month, v.day)
+        elif isinstance(v, int | float):
+            local = EXCEL_EPOCH + timedelta(days=float(v))
+        else:
+            local = self.parse_text_ts(str(v).strip(), name)
+        if local is None:
+            return None
+        at = (local if local.tzinfo else local.replace(tzinfo=self.tz)).astimezone(UTC)
+        if at > self.now + timedelta(days=1):
+            self.issue("error", "future_date", "Date is in the future.", column=name, value=v)
+            return None
+        return at
+
+    def parse_text_ts(self, s: str, name: str) -> datetime | None:
+        m = DT_RE.match(s)
+        if not m:
+            self.issue(
+                "error",
+                "not_a_date",
+                "Not a date we can read. Use DD-MM-YYYY HH:MM.",
+                column=name,
+                value=s,
+            )
+            return None
+        a, sep, b, year = int(m[1]), m[2], int(m[3]), int(m[4])
+        hh, mm, ss = int(m[5] or 0), int(m[6] or 0), int(m[7] or 0)
+        day, month = a, b
+        if sep == "/":
+            if b > 12 >= a:  # 11/20/2026: month first
+                day, month = b, a
+                self.issue(
+                    "warning",
+                    "date_order",
+                    f"Read as {day} {MONTH_ABBR[month]} {year} (month first).",
+                    column=name,
+                    value=s,
+                )
+            elif a <= 12 and b <= 12 and a != b:
+                self.issue(
+                    "warning",
+                    "date_ambiguous",
+                    f"Ambiguous: {a} {MONTH_ABBR[b]} or {b} {MONTH_ABBR[a]}? Using DD-MM.",
+                    column=name,
+                    value=s,
+                )
+        if not 1 <= month <= 12:
+            self.issue(
+                "error",
+                "not_a_real_date",
+                f"Not a real date. There is no month {month}. Use DD-MM-YYYY.",
+                column=name,
+                value=s,
+            )
+            return None
+        dim = calendar.monthrange(year, month)[1]
+        if not 1 <= day <= dim:
+            msg = (
+                f"Not a real date. {year} is not a leap year."
+                if month == 2 and day == 29
+                else f"Not a real date. {MONTH_NAME[month]} has {dim} days. Use DD-MM-YYYY."
+            )
+            self.issue("error", "not_a_real_date", msg, column=name, value=s)
+            return None
+        if hh > 23 or mm > 59 or ss > 59:
+            self.issue(
+                "error",
+                "not_a_real_time",
+                f"Not a real time ({m[5]}:{m[6]}).",
+                column=name,
+                value=s,
+            )
+            return None
+        return datetime(year, month, day, hh, mm, ss)
+
+    # ---- rows --------------------------------------------------------------------------------
+    def run(self) -> None:
+        sheet, spec = self.sheet, self.spec
+        self.report.sheets.append(
+            {
+                "name": sheet.name,
+                "label": spec.label,
+                "rows": len(sheet.rows),
+                "tables": list(spec.tables),
+                "header_row": sheet.header_row,
+            }
+        )
+        columns_ok = self.map_columns()
+        handler = getattr(self, f"row_{spec.name.lower()}")
+        seen_rows: dict[tuple[Any, ...], int] = {}
+        for excel_row, values in sheet.rows:
+            self.row = excel_row
+            first = next((v for v in values if v is not None and str(v).strip()), None)
+            if isinstance(first, str) and first.strip().lower().startswith("total"):
+                self.issue("error", "not_a_part_row", "Totals row is not a part row.")
+                continue
+            if not columns_ok:
+                self.bad_rows.add(excel_row)
+                continue
+            key = tuple(values)
+            if key in seen_rows:
+                self.issue(
+                    "warning",
+                    "exact_duplicate",
+                    f"Exact duplicate of row {seen_rows[key]}; will be skipped.",
+                )
+                continue
+            seen_rows[key] = excel_row
+            before = len(self.report.issues)
+            records = handler(values)
+            if records and not self.errors_in_row(before):
+                for table, rec in records:
+                    rec["source_row"] = excel_row
+                    rec["line"] = self.tpl.line
+                    self.report.records[table].append(rec)
+        self.row = 0
+        errors = sum(1 for i in self.report.issues if i.sheet == sheet.name and i.level == "error")
+        warnings = sum(
+            1 for i in self.report.issues if i.sheet == sheet.name and i.level == "warning"
+        )
+        self.report.by_sheet[sheet.name] = {
+            "rows": len(sheet.rows),
+            "errors": errors,
+            "warnings": warnings,
+            "not_ready": len(self.bad_rows),
+        }
+
+    def row_serials(self, v: list[Any]) -> list[tuple[str, Record]]:
+        serial = self.serial(v)
+        part = self.text(v, "PartNo", required=True)
+        end = self.ts(v, "EndTS", required=True)
+        status = self.text(v, "Status", required=True)
+        disp_no, loc = self.text(v, "DispNo"), self.text(v, "Loc")
+        disp_at = self.ts(v, "DispDate") if disp_no else None
+        if serial is None or end is None:
+            return []
+        if part:
+            self.parts[serial] = part
+        out: list[tuple[str, Record]] = [
+            (
+                "production_events",
+                {
+                    "station": self.tpl.line,
+                    "serial_no": serial,
+                    "event_type": "completed",
+                    "ts": end,
+                    "part_no": part,
+                    "part_rev": self.text(v, "PartRev"),
+                    "work_order": self.text(v, "WO"),
+                    "result": status,
+                    "tool_id": None,
+                    "operator_id": None,
+                    "ref": None,
+                    "location": loc,
+                },
+            )
+        ]
+        if disp_no and disp_at:
+            out.append(
+                (
+                    "production_events",
+                    {
+                        "station": "SHIP",
+                        "serial_no": serial,
+                        "event_type": "dispatched",
+                        "ts": disp_at,
+                        "part_no": part,
+                        "part_rev": None,
+                        "work_order": None,
+                        "result": None,
+                        "tool_id": None,
+                        "operator_id": None,
+                        "ref": disp_no,
+                        "location": loc,
+                    },
+                )
+            )
+        return out
+
+    def row_presslog(self, v: list[Any]) -> list[tuple[str, Record]]:
+        serial = self.serial(v)
+        station = self.text(v, "Station", required=True)
+        force = self.number(v, "Force_kN", required=True)
+        at = self.ts(v, "TS", required=True)
+        if serial is None or station is None or force is None or at is None:
+            return []
+        self.conflicts(serial, station, force)
+        limit = self.tpl.limits.get((self.parts.get(serial, self.tpl.default_part), station))
+        return [
+            (
+                "production_events",
+                {
+                    "station": station,
+                    "serial_no": serial,
+                    "event_type": "station_pass",
+                    "ts": at,
+                    "part_no": self.parts.get(serial),
+                    "part_rev": None,
+                    "work_order": None,
+                    "result": None,
+                    "tool_id": self.text(v, "DieID"),
+                    "operator_id": self.text(v, "Opr"),
+                    "ref": None,
+                    "location": None,
+                },
+            ),
+            (
+                "process_parameters",
+                {
+                    "station": station,
+                    "serial_no": serial,
+                    "ts": at,
+                    "parameter": limit.parameter if limit else "force",
+                    "value": round(force, 3),
+                    "unit": "kN",
+                    "lsl": limit.lsl if limit else None,
+                    "usl": limit.usl if limit else None,
+                },
+            ),
+        ]
+
+    def conflicts(self, serial: str, station: str, force: float) -> None:
+        prev = self.forces.get((serial, station))
+        if prev is None:
+            self.forces[(serial, station)] = (force, self.row)
+        elif prev[0] != force:
+            self.issue(
+                "error",
+                "conflicting_duplicate",
+                f"Two different forces for one part at one station (row {prev[1]}).",
+                column="Force_kN",
+            )
+
+    def row_genealogy(self, v: list[Any]) -> list[tuple[str, Record]]:
+        serial = self.serial(v)
+        kind = self.text(v, "CompType", required=True)
+        lot = self.text(v, "LotNo", required=True)
+        at = self.ts(v, "TS", required=True)
+        if serial is None or kind is None or lot is None or at is None:
+            return []
+        return [
+            (
+                "material_consumption",
+                {
+                    "serial_no": serial,
+                    "material_type": kind,
+                    "lot_no": lot,
+                    "supplier_code": self.text(v, "Supplier"),
+                    "qty": self.number(v, "Qty"),
+                    "uom": self.text(v, "UoM"),
+                    "ts": at,
+                },
+            )
+        ]
+
+    def row_toolchanges(self, v: list[Any]) -> list[tuple[str, Record]]:
+        station = self.text(v, "Station", required=True)
+        start = self.ts(v, "Start", required=True)
+        end = self.ts(v, "End")
+        strokes = self.number(v, "Strokes")
+        if station is None or start is None:
+            return []
+        return [
+            (
+                "equipment_events",
+                {
+                    "station": station,
+                    "event_type": "tool_change",
+                    "ts_start": start,
+                    "ts_end": end,
+                    "equipment_id": None,
+                    "code": None,
+                    "text": self.text(v, "Reason"),
+                    "tool_out": self.text(v, "DieOut"),
+                    "tool_in": self.text(v, "DieIn"),
+                    "operator_id": self.text(v, "By"),
+                    "counter": int(strokes) if strokes is not None else None,
+                    "ref": None,
+                },
+            )
+        ]
+
+    def row_qc(self, v: list[Any]) -> list[tuple[str, Record]]:
+        serial = self.serial(v)
+        station = self.text(v, "ChkPt", required=True)
+        raw = self.text(v, "Result", required=True)
+        at = self.ts(v, "TS", required=True)
+        inspector = self.text(v, "Inspector")
+        if inspector is None:
+            self.issue(
+                "warning",
+                "missing_inspector",
+                "No inspector; the certification check can't use this row.",
+                column="Inspector",
+            )
+        verdict = self.result(raw) if raw is not None else None
+        if serial is None or station is None or verdict is None or at is None:
+            return []
+        result, code, raw_value = verdict
+        return [
+            (
+                "quality_results",
+                {
+                    "station": station,
+                    "serial_no": serial,
+                    "check_code": self.tpl.check_codes.get(station),
+                    "result": result,
+                    "defect_code": code,
+                    "raw_value": raw_value,
+                    "inspector_id": inspector,
+                    "ts": at,
+                    "remarks": self.text(v, "Remarks"),
+                },
+            )
+        ]
+
+    def result(self, raw: str) -> tuple[str, str | None, str | None] | None:
+        """OK -> pass; a known code -> fail; known free text -> fail + warning; else error."""
+        up, low = raw.upper(), raw.strip().lower()
+        if up == "OK":
+            return ("pass", None, None)
+        if up in self.tpl.defect_codes:
+            return ("fail", up, None)
+        if up == "NG":
+            self.issue(
+                "error", "ng_without_code", "NG needs a defect code.", column="Result", value=raw
+            )
+            return None
+        if low in self.tpl.text_matches:
+            code = self.tpl.text_matches[low]
+            self.issue(
+                "warning",
+                "defect_text_matched",
+                f"Not in the code list; matched to {code} {self.tpl.defect_codes[code]}. "
+                "Keep the match, or change it in Map.",
+                column="Result",
+                value=raw,
+            )
+            return ("fail", code, raw)
+        self.issue(
+            "error",
+            "unknown_defect_code",
+            f"Unknown defect code {raw}.",
+            column="Result",
+            value=raw,
+        )
+        return None

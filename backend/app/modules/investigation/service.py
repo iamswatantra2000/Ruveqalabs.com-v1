@@ -1,1 +1,236 @@
-"""Public interface of the investigation module; the only thing other modules may import."""
+"""Public interface of the investigation module; the only thing other modules may import.
+
+Slice 2: trace the returned parts through the MES data and suggest the suspect range. Numbers
+come from code, never from AI. The rule for the suggestion: the shortest unbroken run that holds
+every returned part, where a run is all parts between two tool changes at one station, or one
+material lot. The QE confirms it or picks another run.
+"""
+
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.mesdata import service as mes
+
+PLANT_TZ = ZoneInfo("Asia/Kolkata")  # plant settings will carry their own zone later
+
+
+def _local(ts: datetime) -> str:
+    return ts.astimezone(PLANT_TZ).strftime("%-d %b %H:%M")
+
+
+@dataclass(frozen=True, slots=True)
+class SerialCheck:
+    found: list[str]
+    unknown: list[str]
+    lines: list[str]
+    part_nos: list[str]
+    first_at: datetime | None
+    last_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class Change:
+    station: str
+    at: datetime
+    tool_out: str | None
+    tool_in: str | None
+    operator_id: str | None
+    source_row: int
+
+
+@dataclass(frozen=True, slots=True)
+class Candidate:
+    id: str  # "tool:ST20", "lot:COIL"
+    kind: str
+    key: str
+    value: str
+    label: str
+    reason: str
+    parts: int
+    from_ts: datetime
+    to_ts: datetime
+    first_serial: str
+    last_serial: str
+    started_by: Change | None
+    open_end: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Limit:
+    station: str
+    parameter: str
+    unit: str | None
+    side: str
+    lim: float
+    parts: int
+
+
+@dataclass(frozen=True, slots=True)
+class Range:
+    candidate: Candidate
+    line: str
+    returned: int
+    parts: int
+    out_of_limit: int
+    caught_in_house: int
+    limits: list[Limit]
+    locations: dict[str, int]
+
+
+@dataclass(frozen=True, slots=True)
+class Trace:
+    check: SerialCheck
+    line: str | None
+    candidates: list[Candidate] = field(default_factory=list)
+    suggested: Range | None = None
+
+
+def normalise(serials: list[str]) -> list[str]:
+    """Trim, upper-case, drop blanks and repeats; keep the pasted order."""
+    seen: dict[str, None] = {}
+    for s in serials:
+        s = s.strip().upper()
+        if s:
+            seen.setdefault(s, None)
+    return list(seen)
+
+
+async def check_serials(
+    session: AsyncSession, plant_id: uuid.UUID, serials: list[str]
+) -> SerialCheck:
+    serials = normalise(serials)
+    found = await mes.find_serials(session, plant_id, serials)
+    known = {f.serial_no for f in found}
+    times = [f.completed_at for f in found]
+    return SerialCheck(
+        found=[s for s in serials if s in known],
+        unknown=[s for s in serials if s not in known],
+        lines=sorted({f.line for f in found}),
+        part_nos=sorted({f.part_no for f in found if f.part_no}),
+        first_at=min(times, default=None),
+        last_at=max(times, default=None),
+    )
+
+
+def _label(run: mes.Run) -> str:
+    if run.kind == "tool":
+        return f"Tool {run.value} at {run.key}"
+    return f"{run.key.capitalize()} lot {run.value}"
+
+
+def _candidate(run: mes.Run, changes: list[mes.ToolChange]) -> Candidate:
+    started: Change | None = None
+    open_end = True
+    if run.kind == "tool":
+        at_station = [c for c in changes if c.station == run.key]
+        before = [c for c in at_station if c.at <= run.from_ts]
+        started = Change(**asdict(before[-1])) if before else None
+        open_end = not any(c.at > run.to_ts for c in at_station)
+        start = (
+            f"Starts at the first part on {run.key} after the tool change "
+            f"{started.tool_out} → {started.tool_in} ({_local(started.at)})"
+            if started
+            else f"Starts at the first part on {run.key} in your data"
+        )
+        end = (
+            "ends at the last part loaded; there is no later tool change in your data"
+            if open_end
+            else "ends at the last part before the next tool change"
+        )
+        reason = f"{start} and {end}."
+    else:
+        reason = (
+            f"Every returned part used {run.key.lower()} lot {run.value}; the range is the "
+            f"whole unbroken run of that lot."
+        )
+    return Candidate(
+        id=f"{run.kind}:{run.key}",
+        kind=run.kind,
+        key=run.key,
+        value=run.value,
+        label=_label(run),
+        reason=reason,
+        parts=run.parts,
+        from_ts=run.from_ts,
+        to_ts=run.to_ts,
+        first_serial=run.first_serial,
+        last_serial=run.last_serial,
+        started_by=started,
+        open_end=open_end,
+    )
+
+
+async def _profile(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    cand: Candidate,
+    returned: int,
+    defect_code: str | None,
+) -> Range:
+    run = mes.Run(
+        cand.kind,
+        cand.key,
+        cand.value,
+        cand.parts,
+        cand.from_ts,
+        cand.to_ts,
+        cand.first_serial,
+        cand.last_serial,
+    )
+    p = await mes.range_profile(session, plant_id, line, run, defect_code)
+    return Range(
+        candidate=cand,
+        line=line,
+        returned=returned,
+        parts=p["parts"],
+        out_of_limit=p["out_of_limit"],
+        caught_in_house=p["caught_in_house"],
+        limits=[
+            Limit(**{**r, "lim": float(r["lim"]), "parts": int(r["parts"])}) for r in p["limits"]
+        ],
+        locations=p["locations"],
+    )
+
+
+async def trace(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    serials: list[str],
+    defect_code: str | None,
+    pick: str | None = None,
+) -> Trace:
+    """Check the serials, list every run that holds all the known ones, and profile the
+    suggested run (or `pick`, a candidate id)."""
+    check = await check_serials(session, plant_id, serials)
+    if not check.found or len(check.lines) != 1:
+        return Trace(check=check, line=check.lines[0] if len(check.lines) == 1 else None)
+    line = check.lines[0]
+    runs = await mes.runs_containing(session, plant_id, line, check.found)
+    changes = await mes.tool_changes(session, plant_id, line)
+    candidates = [_candidate(r, changes) for r in runs]
+    chosen = next((c for c in candidates if c.id == pick), candidates[0] if candidates else None)
+    suggested = (
+        await _profile(session, plant_id, line, chosen, len(check.found), defect_code)
+        if chosen
+        else None
+    )
+    return Trace(check=check, line=line, candidates=candidates, suggested=suggested)
+
+
+def to_json(value: Any) -> Any:
+    """A dataclass tree as JSON-ready data (datetimes as ISO strings), for freezing on an NCR."""
+    if hasattr(value, "__dataclass_fields__"):
+        value = asdict(value)
+    if isinstance(value, dict):
+        return {k: to_json(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [to_json(v) for v in value]
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value

@@ -2,19 +2,43 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field, StringConstraints
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Long = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
+Serial = Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)]
 
 
 class NcrCreate(BaseModel):
-    """Slice 0 stub of the NCR form: plant and title. Customer, part, defect code and serials
-    arrive with the full form (Flow B)."""
+    """The New NCR form (S09). With `investigate` the NCR starts investigating at once, which
+    needs at least one serial, all known in the plant's data; otherwise it's saved as a draft."""
 
     plant_id: uuid.UUID
     title: Title
+    customer: Short | None = None
+    complaint_ref: Short | None = None
+    part_no: Short | None = None
+    defect_code: Short | None = None
+    description: Long | None = None
+    serials: list[Serial] = Field(default_factory=list, max_length=500)
+    investigate: bool = False
+
+
+class SerialCheckIn(BaseModel):
+    plant_id: uuid.UUID
+    serials: list[Serial] = Field(max_length=500)
+
+
+class SerialCheckOut(BaseModel):
+    found: list[str]
+    unknown: list[str]
+    lines: list[str]
+    part_nos: list[str]
+    first_at: datetime | None
+    last_at: datetime | None
 
 
 class NcrOut(BaseModel):
@@ -24,10 +48,113 @@ class NcrOut(BaseModel):
     status: str
     plant_id: uuid.UUID
     plant_code: str
+    customer: str | None
+    complaint_ref: str | None
+    part_no: str | None
+    line: str | None
+    defect_code: str | None
+    returned: int
     created_by: uuid.UUID
     created_at: datetime
+    contained_at: datetime | None
 
 
 class NcrList(BaseModel):
     items: list[NcrOut]
     limit: int = Field(description="Newest first; at most this many.")
+
+
+class TaskOut(BaseModel):
+    id: uuid.UUID
+    ncr_id: uuid.UUID
+    kind: str
+    location: str
+    title: str
+    parts: int
+    status: str
+    done_by: str | None
+    done_at: datetime | None
+    note: str | None
+
+
+class NcrDetailOut(NcrOut):
+    description: str | None
+    serials: list[str]
+    containment: dict[str, Any] | None = Field(
+        description="The confirmed suspect range (a RangeOut), frozen at confirmation."
+    )
+    contained_by: str | None
+    tasks: list[TaskOut]
+
+
+class ChangeOut(BaseModel):
+    station: str
+    at: datetime
+    tool_out: str | None
+    tool_in: str | None
+    operator_id: str | None
+    source_row: int
+
+
+class CandidateOut(BaseModel):
+    id: str
+    kind: str
+    key: str
+    value: str
+    label: str
+    reason: str
+    parts: int
+    from_ts: datetime
+    to_ts: datetime
+    first_serial: str
+    last_serial: str
+    started_by: ChangeOut | None
+    open_end: bool
+
+
+class LimitOut(BaseModel):
+    station: str
+    parameter: str
+    unit: str | None
+    side: str
+    lim: float
+    parts: int
+
+
+class RangeOut(BaseModel):
+    candidate: CandidateOut
+    line: str
+    returned: int
+    parts: int
+    out_of_limit: int
+    caught_in_house: int
+    limits: list[LimitOut]
+    locations: dict[str, int]
+
+
+class TraceOut(BaseModel):
+    check: SerialCheckOut
+    line: str | None
+    candidates: list[CandidateOut]
+    suggested: RangeOut | None
+
+
+class ConfirmIn(BaseModel):
+    pick: str | None = Field(None, description="Candidate id to block instead of the suggestion.")
+
+
+class TickIn(BaseModel):
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+class FloorTaskOut(BaseModel):
+    task: TaskOut
+    ncr_number: str
+    ncr_title: str
+    part_no: str | None
+    first_serial: str | None
+    last_serial: str | None
+
+
+class FloorTaskList(BaseModel):
+    items: list[FloorTaskOut]

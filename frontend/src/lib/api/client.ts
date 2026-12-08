@@ -2,6 +2,17 @@ import { ApiError, type ApiErrorBody } from "./types";
 
 const OFFLINE = "We couldn't reach Ruveqalabs. Check your connection and try again.";
 
+/** POST a file (multipart) to the FastAPI app; same errors as apiPost. */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  let resp: Response;
+  try {
+    resp = await fetch(`/api${path}`, { method: "POST", body: form, credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, "offline", OFFLINE);
+  }
+  return readResponse<T>(resp);
+}
+
 /** POST JSON to the FastAPI app from the browser (same origin via the /api rewrite, so the
  *  httpOnly session cookie goes along). Throws ApiError with the backend's message. */
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
@@ -16,11 +27,15 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     throw new ApiError(0, "offline", OFFLINE);
   }
+  return readResponse<T>(resp);
+}
+
+async function readResponse<T>(resp: Response): Promise<T> {
   if (resp.status === 204) return undefined as T;
   if (resp.ok) return (await resp.json()) as T;
   const err = (await resp.json().catch(() => null)) as ApiErrorBody | null;
   const message =
     err?.error?.message ??
     (resp.status === 422 ? "Some fields don't look right. Check them and try again." : "Something went wrong on our side. Try again in a minute.");
-  throw new ApiError(resp.status, err?.error?.code ?? "error", message);
+  throw new ApiError(resp.status, err?.error?.code ?? "error", message, err?.error);
 }

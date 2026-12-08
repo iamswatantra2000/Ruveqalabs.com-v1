@@ -2,9 +2,10 @@
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import ForeignKeyConstraint, Text, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import DateTime, ForeignKeyConstraint, Index, Integer, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -17,8 +18,10 @@ class Ncr(Base):
     __tablename__ = "ncrs"
     __table_args__ = (
         UniqueConstraint("tenant_id", "number"),
+        UniqueConstraint("tenant_id", "id"),
         ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
         ForeignKeyConstraint(["tenant_id", "created_by"], ["users.tenant_id", "users.id"]),
+        ForeignKeyConstraint(["tenant_id", "contained_by"], ["users.tenant_id", "users.id"]),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -27,6 +30,68 @@ class Ncr(Base):
     number: Mapped[str] = mapped_column(Text, nullable=False)  # e.g. NCR-MNS-2026-014
     title: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    customer: Mapped[str | None] = mapped_column(Text)
+    complaint_ref: Mapped[str | None] = mapped_column(Text)
+    part_no: Mapped[str | None] = mapped_column(Text)
+    line: Mapped[str | None] = mapped_column(Text)
+    defect_code: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    # The confirmed suspect range and its counts, frozen at confirmation so a later import
+    # can't change what was blocked.
+    containment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    contained_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    contained_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = updated_at_col()
+
+
+class NcrItem(Base):
+    """A serial (or lot) the customer or the plant reported as defective on this NCR."""
+
+    __tablename__ = "ncr_items"
+    __table_args__ = (
+        UniqueConstraint("ncr_id", "serial_no"),
+        ForeignKeyConstraint(
+            ["tenant_id", "ncr_id"], ["ncrs.tenant_id", "ncrs.id"], ondelete="CASCADE"
+        ),
+        ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = tenant_id_col()
+    plant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    ncr_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    serial_no: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class ContainmentTask(Base):
+    """D3 work created when the suspect range is confirmed: sort a location, or tell the
+    customer. Ticked on the floor tablet or in the workspace."""
+
+    __tablename__ = "containment_tasks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "ncr_id"], ["ncrs.tenant_id", "ncrs.id"], ondelete="CASCADE"
+        ),
+        ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
+        ForeignKeyConstraint(["tenant_id", "done_by"], ["users.tenant_id", "users.id"]),
+        Index("ix_containment_tasks_plant_status", "tenant_id", "plant_id", "status"),
+        Index("ix_containment_tasks_ncr_id", "ncr_id"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = tenant_id_col()
+    plant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    ncr_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)  # sort | customer
+    location: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    parts: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")  # open | done
+    done_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at_col()

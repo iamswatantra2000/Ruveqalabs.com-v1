@@ -13,7 +13,10 @@ from app.core.db import make_engine, make_sessionmaker
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
+from app.core.storage import make_store
 from app.modules.identity.api import router as identity_router
+from app.modules.ingestion.api import router as ingestion_router
+from app.modules.ncr.api import floor_router
 from app.modules.ncr.api import router as ncr_router
 from app.modules.waitlist.api import router as waitlist_router
 
@@ -42,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Ruveqalabs API", version=settings.app_version, lifespan=lifespan)
     app.state.settings = settings
+    app.state.store = make_store(settings)
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
 
@@ -51,7 +55,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health(status="ok", version=settings.app_version, env=settings.app_env)
 
     app.include_router(identity_router)
+    app.include_router(ingestion_router)
     app.include_router(ncr_router)
+    app.include_router(floor_router)
     app.include_router(waitlist_router)
     return app
 

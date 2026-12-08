@@ -33,6 +33,17 @@ class Settings(BaseSettings):
     session_idle_minutes: int = 30
     session_max_hours: int = 12
 
+    # Object storage (ADR-007): SeaweedFS S3 locally, AWS S3 in prod. "memory" is for tests.
+    storage_backend: Literal["s3", "memory"] = "s3"
+    s3_endpoint_url: str | None = "http://localhost:8333"
+    s3_region: str = "ap-south-1"
+    s3_bucket: str = "ruveqalabs-local"
+    s3_access_key_id: str | None = "ruveqa-local"
+    s3_secret_access_key: str | None = "ruveqa-local-secret"  # noqa: S105 - local default
+
+    # Imports: largest accepted plant export.
+    import_max_mb: int = 50
+
     # Lockout (Auth tab §5): 5 wrong attempts in a row -> locked 15 minutes.
     lockout_attempts: int = 5
     lockout_minutes: int = 15

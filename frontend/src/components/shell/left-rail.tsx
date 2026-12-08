@@ -1,15 +1,16 @@
 "use client";
 
-import { BookOpen, ClipboardList, History, House, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardList, DatabaseZap, History, House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type NavItem = { href: string; label: string; Icon: LucideIcon };
 
-// Only areas that exist; the rest (Imports, Ask the MES, Reports…) join with their slices.
+// Only areas that exist; the rest (Ask the MES, Reports…) join with their slices.
 const NAV: NavItem[] = [
   { href: "/home", label: "Home", Icon: House },
   { href: "/ncrs", label: "NCRs & 8Ds", Icon: ClipboardList },
+  { href: "/imports", label: "Imports", Icon: DatabaseZap },
   { href: "/docs", label: "Docs", Icon: BookOpen },
 ];
 

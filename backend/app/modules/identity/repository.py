@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.models import User
@@ -43,3 +43,13 @@ async def set_password_hash(session: AsyncSession, user_id: uuid.UUID, password_
     await session.execute(
         update(User).where(User.id == user_id).values(password_hash=password_hash)
     )
+
+
+async def labels(session: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Employee ID where there is one, else display name (what the floor and audit show)."""
+    rows = await session.execute(
+        select(User.id, func.coalesce(User.employee_id, User.display_name)).where(
+            User.id.in_(user_ids)
+        )
+    )
+    return {r[0]: r[1] for r in rows}

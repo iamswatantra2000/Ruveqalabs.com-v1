@@ -1,0 +1,216 @@
+"""Read-only trace queries over the MES tables (genealogy, runs, ranges).
+
+Callers pass a tenant transaction; RLS limits every query to the caller's tenant and plants, and
+each query also filters on the plant it is about. Exposed only through mesdata.service.
+
+The f-strings below only splice in this file's own constant SQL fragments (_BAD, _RUN_COLS,
+_members); every value is a bind parameter. Hence the S608 suppressions.
+"""
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+_BAD = "bad AS (SELECT DISTINCT unnest(CAST(:serials AS text[])) AS serial_no)"
+
+
+async def serial_check(
+    session: AsyncSession, plant_id: uuid.UUID, serials: list[str]
+) -> list[tuple[str, str, str | None, datetime]]:
+    """(serial_no, line, part_no, completed ts) for the serials the plant produced."""
+    rows = await session.execute(
+        text(f"""
+            WITH {_BAD}
+            SELECT p.serial_no, p.line, p.part_no, min(p.ts)
+            FROM production_events p JOIN bad USING (serial_no)
+            WHERE p.plant_id = :plant AND p.event_type = 'completed'
+            GROUP BY p.serial_no, p.line, p.part_no
+        """),  # noqa: S608
+        {"plant": plant_id, "serials": serials},
+    )
+    return [(r[0], r[1], r[2], r[3]) for r in rows]
+
+
+# One row per run: key, value, parts, from_ts, to_ts, first serial, last serial.
+_RUN_COLS = """
+    count(*) AS parts, min(ts) AS from_ts, max(ts) AS to_ts,
+    (array_agg(serial_no ORDER BY ts, serial_no))[1] AS first_serial,
+    (array_agg(serial_no ORDER BY ts DESC, serial_no DESC))[1] AS last_serial
+"""
+
+
+async def tool_runs(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, serials: list[str]
+) -> list[dict[str, Any]]:
+    """For each station that every serial passed: the parts between the same two tool changes
+    as all of them, if they share one such stretch."""
+    rows = await session.execute(
+        text(f"""
+            WITH {_BAD},
+            changes AS (
+                SELECT station, coalesce(ts_end, ts_start) AS at
+                FROM equipment_events
+                WHERE plant_id = :plant AND line = :line AND event_type = 'tool_change'
+            ),
+            passes AS (
+                SELECT p.station, p.serial_no, p.ts, p.tool_id,
+                       (SELECT count(*) FROM changes c
+                        WHERE c.station = p.station AND c.at <= p.ts) AS seg
+                FROM production_events p
+                WHERE p.plant_id = :plant AND p.line = :line AND p.event_type = 'station_pass'
+            ),
+            hit AS (
+                SELECT station, min(seg) AS seg
+                FROM passes JOIN bad USING (serial_no)
+                GROUP BY station
+                HAVING count(DISTINCT seg) = 1 AND count(DISTINCT serial_no) = :n
+            )
+            SELECT station AS key, mode() WITHIN GROUP (ORDER BY tool_id) AS value, {_RUN_COLS}
+            FROM passes JOIN hit USING (station, seg)
+            GROUP BY station, seg
+        """),  # noqa: S608
+        {"plant": plant_id, "line": line, "serials": serials, "n": len(set(serials))},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
+async def lot_runs(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, serials: list[str]
+) -> list[dict[str, Any]]:
+    """For each material type: the unbroken run of one lot that holds every serial, if any."""
+    rows = await session.execute(
+        text(f"""
+            WITH {_BAD},
+            m AS (
+                SELECT serial_no, material_type, lot_no, ts,
+                       CASE WHEN lot_no IS DISTINCT FROM lag(lot_no) OVER w THEN 1 ELSE 0 END AS brk
+                FROM material_consumption
+                WHERE plant_id = :plant AND line = :line
+                WINDOW w AS (PARTITION BY material_type ORDER BY ts, serial_no)
+            ),
+            r AS (
+                SELECT *, sum(brk) OVER (PARTITION BY material_type ORDER BY ts, serial_no) AS run
+                FROM m
+            ),
+            hit AS (
+                SELECT material_type, min(run) AS run
+                FROM r JOIN bad USING (serial_no)
+                GROUP BY material_type
+                HAVING count(DISTINCT run) = 1 AND count(DISTINCT serial_no) = :n
+            )
+            SELECT material_type AS key, min(lot_no) AS value, {_RUN_COLS}
+            FROM r JOIN hit USING (material_type, run)
+            GROUP BY material_type, run
+        """),  # noqa: S608
+        {"plant": plant_id, "line": line, "serials": serials, "n": len(set(serials))},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
+async def tool_changes(
+    session: AsyncSession, plant_id: uuid.UUID, line: str
+) -> list[dict[str, Any]]:
+    rows = await session.execute(
+        text("""
+            SELECT station, coalesce(ts_end, ts_start) AS at, tool_out, tool_in,
+                   operator_id, source_row
+            FROM equipment_events
+            WHERE plant_id = :plant AND line = :line AND event_type = 'tool_change'
+            ORDER BY at
+        """),
+        {"plant": plant_id, "line": line},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
+def _members(kind: str) -> str:
+    """SQL for the serials of one run (params :plant :line :key :value :from_ts :to_ts)."""
+    if kind == "tool":
+        return """
+            SELECT DISTINCT serial_no FROM production_events
+            WHERE plant_id = :plant AND line = :line AND event_type = 'station_pass'
+              AND station = :key AND ts BETWEEN :from_ts AND :to_ts
+        """
+    return """
+        SELECT DISTINCT serial_no FROM material_consumption
+        WHERE plant_id = :plant AND line = :line AND material_type = :key AND lot_no = :value
+          AND ts BETWEEN :from_ts AND :to_ts
+    """
+
+
+async def range_profile(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    *,
+    kind: str,
+    key: str,
+    value: str,
+    from_ts: datetime,
+    to_ts: datetime,
+    defect_code: str | None,
+) -> dict[str, Any]:
+    """Counts for one range: parts, out-of-limit parts by check, in-house rejects of the
+    defect, and where the parts are now."""
+    params = {
+        "plant": plant_id,
+        "line": line,
+        "key": key,
+        "value": value,
+        "from_ts": from_ts,
+        "to_ts": to_ts,
+        "code": defect_code,
+    }
+    rng = f"rng AS ({_members(kind)})"
+    head = await session.execute(
+        text(f"""
+            WITH {rng}
+            SELECT
+              (SELECT count(*) FROM rng) AS parts,
+              (SELECT count(DISTINCT pp.serial_no)
+               FROM process_parameters pp JOIN rng USING (serial_no)
+               WHERE pp.plant_id = :plant
+                 AND (pp.value > pp.usl OR pp.value < pp.lsl)) AS out_of_limit,
+              (SELECT count(DISTINCT q.serial_no)
+               FROM quality_results q JOIN rng USING (serial_no)
+               WHERE q.plant_id = :plant AND q.result = 'fail'
+                 AND (CAST(:code AS text) IS NULL OR q.defect_code = :code)) AS caught_in_house
+        """),  # noqa: S608
+        params,
+    )
+    parts, out_of_limit, caught = head.one()
+    limits = await session.execute(
+        text(f"""
+            WITH {rng}
+            SELECT pp.station, pp.parameter, pp.unit,
+                   CASE WHEN pp.value > pp.usl THEN 'above' ELSE 'below' END AS side,
+                   CASE WHEN pp.value > pp.usl THEN pp.usl ELSE pp.lsl END AS lim,
+                   count(DISTINCT pp.serial_no) AS parts
+            FROM process_parameters pp JOIN rng USING (serial_no)
+            WHERE pp.plant_id = :plant AND (pp.value > pp.usl OR pp.value < pp.lsl)
+            GROUP BY 1, 2, 3, 4, 5
+            ORDER BY parts DESC
+        """),  # noqa: S608
+        params,
+    )
+    places = await session.execute(
+        text(f"""
+            WITH {rng}
+            SELECT coalesce(p.location, 'unknown') AS location, count(DISTINCT p.serial_no) AS parts
+            FROM production_events p JOIN rng USING (serial_no)
+            WHERE p.plant_id = :plant AND p.event_type = 'completed'
+            GROUP BY 1
+            ORDER BY parts DESC
+        """),  # noqa: S608
+        params,
+    )
+    return {
+        "parts": int(parts),
+        "out_of_limit": int(out_of_limit),
+        "caught_in_house": int(caught),
+        "limits": [dict(r._mapping) for r in limits],
+        "locations": {r[0]: int(r[1]) for r in places},
+    }

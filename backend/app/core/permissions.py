@@ -92,6 +92,14 @@ VIEW_NCRS: tuple[tuple[Action, Access], ...] = (
 )
 
 
+# Who ticks containment tasks (decided 2026-12-08): anyone who may block stock, plus production
+# supervisors, who run the floor. Floor PIN sign-in on enrolled tablets arrives with devices.
+TICK_CONTAINMENT: tuple[tuple[Action, Access], ...] = (
+    (Action.BLOCK_STOCK, Access.DO),
+    (Action.SIGN_HANDOVER, Access.DO),
+)
+
+
 def parse_roles(names: Iterable[str]) -> frozenset[Role]:
     """Known roles only. The database constraint already rejects unknown names; this keeps a
     stale or hand-edited value from ever granting anything."""

@@ -1,1 +1,303 @@
-"""Public interface of the ingestion module; the only thing other modules may import."""
+"""Public interface of the ingestion module; the only thing other modules may import.
+
+Flow (Slice 1): upload -> the file goes to object storage and is checked at once (detect
+template, validate every row) -> report -> load (re-read the stored file, check again, COPY
+into the MES tables in one transaction) -> rollback (delete every row of that job).
+
+Statuses: has_errors (report only) | ready (0 errors, can load) | loaded | rolled_back
+(was loaded) | discarded (never loaded; frees the file for a new upload).
+"""
+
+import hashlib
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import PurePath
+from typing import Any
+
+import anyio
+
+from app.core.db import Sessions, tenant_transaction
+from app.core.errors import AppError
+from app.core.storage import ObjectStore
+from app.modules.audit import service as audit
+from app.modules.identity.service import Actor, context_of
+from app.modules.ingestion import repository
+from app.modules.ingestion.models import ImportJob
+from app.modules.ingestion.reader import FileBlocked, read_workbook
+from app.modules.ingestion.validate import Report, UnknownLayout, check
+from app.modules.mesdata import service as mesdata
+from app.modules.tenancy import service as tenancy
+
+MAX_STORED_ISSUES = 2000
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+NOT_FOUND = AppError(404, "import_not_found", "That import doesn't exist or isn't in your plants.")
+UNKNOWN_LAYOUT = AppError(
+    422,
+    "unknown_layout",
+    "We don't recognise this export's sheets. It needs a mapping template first; send us one "
+    "sample file and we'll add it.",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ImportInfo:
+    id: uuid.UUID
+    number: str
+    status: str
+    plant_id: uuid.UUID
+    plant_code: str
+    file_name: str
+    file_size: int
+    template: str
+    sheets: list[dict[str, Any]]
+    summary: dict[str, Any]
+    loaded_counts: dict[str, int] | None
+    created_by: uuid.UUID
+    created_at: datetime
+    loaded_at: datetime | None
+    rolled_back_at: datetime | None
+    issues: list[dict[str, Any]] | None = None  # only on get_import
+
+
+@dataclass(frozen=True, slots=True)
+class PlantHealth:
+    plant_id: uuid.UUID
+    plant_code: str
+    plant_name: str
+    parts: int
+    first_at: datetime | None
+    last_at: datetime | None
+    stations: list[str]
+    rows: dict[str, int]
+    last_import: ImportInfo | None
+
+
+def _info(job: ImportJob, codes: dict[uuid.UUID, str], *, with_issues: bool = False) -> ImportInfo:
+    return ImportInfo(
+        job.id, job.number, job.status, job.plant_id, codes.get(job.plant_id, "?"), job.file_name,
+        job.file_size, job.template, job.sheets, job.summary, job.loaded_counts, job.created_by,
+        job.created_at, job.loaded_at, job.rolled_back_at, job.issues if with_issues else None,
+    )  # fmt: skip
+
+
+def _parse(data: bytes, now: datetime) -> Report:
+    sheets, notes = read_workbook(data)
+    return check(sheets, notes, now=now)
+
+
+async def _report(data: bytes) -> Report:
+    try:
+        return await anyio.to_thread.run_sync(_parse, data, datetime.now(UTC))
+    except FileBlocked as exc:
+        raise AppError(422, exc.code, exc.message) from exc
+    except UnknownLayout as exc:
+        raise UNKNOWN_LAYOUT from exc
+
+
+def _when(at: datetime) -> str:
+    return f"{at:%d %b %Y}".lstrip("0")
+
+
+async def upload(
+    sessions: Sessions,
+    store: ObjectStore,
+    actor: Actor,
+    *,
+    plant_id: uuid.UUID,
+    file_name: str,
+    data: bytes,
+    ip: str | None,
+) -> ImportInfo:
+    """Store the file and check it. `actor` must come from require(Action.IMPORT_DATA)."""
+    actor.check_plant(plant_id)
+    sha = hashlib.sha256(data).hexdigest()
+    ctx = context_of(actor.session)
+    async with tenant_transaction(sessions, ctx) as s:
+        prior = await repository.active_with_sha(s, sha)
+    if prior is not None:
+        verb = "imported" if prior.status == "loaded" else "uploaded"
+        raise AppError(
+            409,
+            "duplicate_file",
+            f"This file was already {verb} as {prior.number} on {_when(prior.created_at)}. "
+            "Roll that import back first, or upload a new export.",
+            {"number": prior.number, "import_id": str(prior.id)},
+        )
+
+    report = await _report(data)
+    summary = report.summary()
+    job_id = uuid.uuid4()
+    name = PurePath(file_name).name[:200] or "upload.xlsx"
+    key = f"{actor.tenant_id}/{plant_id}/imports/{job_id}/{sha}{PurePath(name).suffix.lower()}"
+    await store.put(key, data, XLSX)
+
+    async with tenant_transaction(sessions, ctx) as s:
+        (plant,) = await tenancy.plants(s, [plant_id])
+        job = await repository.insert(
+            s,
+            ImportJob(
+                id=job_id,
+                tenant_id=actor.tenant_id,
+                plant_id=plant_id,
+                number=await repository.next_number(s, actor.tenant_id),
+                status="ready" if report.errors == 0 else "has_errors",
+                file_name=name,
+                file_size=len(data),
+                file_sha256=sha,
+                storage_key=key,
+                template=report.template,
+                sheets=report.sheets,
+                summary=summary,
+                issues=[i.to_dict() for i in report.issues[:MAX_STORED_ISSUES]],
+                created_by=actor.user_id,
+            ),
+        )
+        await audit.record(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=plant_id,
+            action="import.uploaded",
+            entity_type="import_job",
+            entity_id=job.id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            data={"number": job.number, "file": name, "sha256": sha, **_counts(summary)},
+            ip=ip,
+        )
+    return _info(job, {plant.id: plant.code})
+
+
+def _counts(summary: dict[str, Any]) -> dict[str, int]:
+    return {k: summary[k] for k in ("rows_checked", "ready", "warnings", "errors")}
+
+
+async def list_imports(sessions: Sessions, actor: Actor, *, limit: int) -> list[ImportInfo]:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        jobs = await repository.newest(s, list(actor.plant_ids), limit)
+        codes = {p.id: p.code for p in await tenancy.plants(s, list(actor.plant_ids))}
+    return [_info(j, codes) for j in jobs]
+
+
+async def get_import(sessions: Sessions, actor: Actor, job_id: uuid.UUID) -> ImportInfo:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        job = await _visible(s, actor, job_id)
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+    return _info(job, {plant.id: plant.code}, with_issues=True)
+
+
+async def _visible(s: Any, actor: Actor, job_id: uuid.UUID, *, lock: bool = False) -> ImportJob:
+    job = await repository.get(s, job_id, lock=lock)  # RLS hides other tenants and plants
+    if job is None or job.plant_id not in actor.plant_ids:
+        raise NOT_FOUND
+    return job
+
+
+async def load(
+    sessions: Sessions, store: ObjectStore, actor: Actor, job_id: uuid.UUID, *, ip: str | None
+) -> ImportInfo:
+    """Load a ready import into the MES tables: all rows or none."""
+    ctx = context_of(actor.session)
+    async with tenant_transaction(sessions, ctx) as s:
+        job = await _visible(s, actor, job_id)
+        _require_status(job, "ready")
+        key = job.storage_key
+    report = await _report(await store.get(key))
+    if report.errors:  # the template or rules changed since upload
+        raise AppError(409, "import_has_errors", "This file has errors now. Upload it again.")
+
+    async with tenant_transaction(sessions, ctx) as s:
+        job = await _visible(s, actor, job_id, lock=True)
+        _require_status(job, "ready")  # a second click while the first load ran
+        counts = await mesdata.load_rows(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=job.plant_id,
+            import_job_id=job.id,
+            records=report.records,
+        )
+        job.status, job.loaded_counts, job.loaded_at = "loaded", counts, datetime.now(UTC)
+        await audit.record(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=job.plant_id,
+            action="import.loaded",
+            entity_type="import_job",
+            entity_id=job.id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            data={"number": job.number, "rows": counts},
+            ip=ip,
+        )
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+    return _info(job, {plant.id: plant.code})
+
+
+async def rollback(
+    sessions: Sessions, actor: Actor, job_id: uuid.UUID, *, ip: str | None
+) -> ImportInfo:
+    """Loaded -> remove every row it loaded (rolled_back). Not loaded -> discard the report."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        job = await _visible(s, actor, job_id, lock=True)
+        if job.status == "loaded":
+            removed = await mesdata.delete_job(s, job.id)
+            job.status, action = "rolled_back", "import.rolled_back"
+        elif job.status in ("ready", "has_errors"):
+            removed, job.status, action = {}, "discarded", "import.discarded"
+        else:
+            raise AppError(409, "import_closed", f"{job.number} is already {_label(job.status)}.")
+        job.rolled_back_at = datetime.now(UTC)
+        await audit.record(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=job.plant_id,
+            action=action,
+            entity_type="import_job",
+            entity_id=job.id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            data={"number": job.number, "rows_removed": removed},
+            ip=ip,
+        )
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+    return _info(job, {plant.id: plant.code})
+
+
+def _label(status: str) -> str:
+    return status.replace("_", " ")
+
+
+def _require_status(job: ImportJob, status: str) -> None:
+    if job.status == status:
+        return
+    if job.status == "has_errors":
+        raise AppError(409, "import_has_errors", "Fix the errors in your file and upload it again.")
+    raise AppError(
+        409, "import_not_ready", f"{job.number} is {_label(job.status)}, so it can't load."
+    )
+
+
+async def health(sessions: Sessions, actor: Actor) -> list[PlantHealth]:
+    """The data-health card: what MES data each plant has and the import it came from."""
+    plant_ids = list(actor.plant_ids)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        plants = await tenancy.plants(s, plant_ids)
+        cov = {c.plant_id: c for c in await mesdata.coverage(s, plant_ids)}
+        last = await repository.last_loaded(s, plant_ids)
+        rows = {p.id: await mesdata.table_counts(s, [p.id]) for p in plants}
+    codes = {p.id: p.code for p in plants}
+    return [
+        PlantHealth(
+            p.id,
+            p.code,
+            p.name,
+            cov[p.id].parts,
+            cov[p.id].first_at,
+            cov[p.id].last_at,
+            cov[p.id].stations,
+            rows[p.id],
+            _info(last[p.id], codes) if p.id in last else None,
+        )  # fmt: skip
+        for p in plants
+    ]

@@ -6,9 +6,12 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.14",
     "argon2-cffi>=23.1",
+    "boto3>=1.44.19",
     "fastapi>=0.115",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.6",
+    "python-calamine>=0.10.0",
+    "python-multipart>=0.0.34",
     "redis>=5.2",
     "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32",
@@ -16,6 +19,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "boto3-stubs[s3]>=1.44.19",
     "httpx2>=2.18.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",

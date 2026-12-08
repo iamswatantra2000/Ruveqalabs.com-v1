@@ -50,7 +50,16 @@ TENANTS = [
         "demo",
         "Demo Brackets (fake)",
         [("MNS", "Plant 1 · Line 3")],
-        [DemoUser("qe@demo.example", "QE07", "Quality engineer", QE)],
+        [
+            DemoUser("qe@demo.example", "QE07", "Quality engineer", QE),
+            # Ticks containment tasks on the floor view (Slice 2).
+            DemoUser(
+                "supervisor@demo.example",
+                "SV04",
+                "Production supervisor",
+                ["production_supervisor"],
+            ),
+        ],
     ),
     DemoTenant(
         "other",

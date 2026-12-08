@@ -16,8 +16,16 @@ CORE_TABLES = {
     "users",
     "memberships",
     "ncrs",
+    "ncr_items",
+    "containment_tasks",
     "audit_events",
     "waitlist_entries",
+    "import_jobs",
+    "production_events",
+    "process_parameters",
+    "material_consumption",
+    "quality_results",
+    "equipment_events",
 }
 
 

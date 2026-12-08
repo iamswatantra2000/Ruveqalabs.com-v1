@@ -3,6 +3,7 @@
 import uuid
 from typing import Any, Literal
 
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import request_id_var
@@ -25,7 +26,8 @@ async def record(
     ip: str | None = None,
 ) -> None:
     """Append one audit event in the caller's (tenant-scoped) transaction: it commits or rolls
-    back together with the change it describes."""
+    back together with the change it describes. occurred_at is the database clock at insert
+    (not transaction start), so events written in one transaction keep their order."""
     session.add(
         AuditEvent(
             tenant_id=tenant_id,
@@ -38,6 +40,7 @@ async def record(
             data=data or {},
             ip=ip,
             request_id=request_id_var.get(),
+            occurred_at=func.clock_timestamp(),
         )
     )
     await session.flush()

@@ -73,6 +73,14 @@ jobs:
       - name: Install
         run: uv sync --locked
 
+      # The import tests run on Tanvi's demo workbooks; they're generated, not committed.
+      # Full run (~45 s): --no-history rewrites the committed fixtures (open issue for Tanvi).
+      # The diff check proves the generator is still deterministic.
+      - name: Generate demo plant data
+        run: |
+          uv run --locked --group seed python ../database/seeds/demo_brk220/generate.py
+          git diff --exit-code -- ../database/seeds/demo_brk220
+
       - name: Lint and format
         run: uv run ruff check . && uv run ruff format --check .
 

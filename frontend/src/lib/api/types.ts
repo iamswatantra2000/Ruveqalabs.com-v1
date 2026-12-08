@@ -27,21 +27,175 @@ export type Ncr = {
   status: NcrStatus;
   plant_id: string;
   plant_code: string;
+  customer: string | null;
+  complaint_ref: string | null;
+  part_no: string | null;
+  line: string | null;
+  defect_code: string | null;
+  /** Affected serials on the NCR (returned or reported). */
+  returned: number;
   created_by: string;
   created_at: string;
+  contained_at: string | null;
 };
 
 export type NcrList = { items: Ncr[]; limit: number };
 
 /** The backend's error body (backend/app/core/errors.py). */
-export type ApiErrorBody = { error?: { code?: string; message?: string; request_id?: string } };
+export type ApiErrorBody = { error?: { code?: string; message?: string; request_id?: string; [extra: string]: unknown } };
 
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    /** The whole error object, with any extra fields (e.g. import_id on duplicate_file). */
+    readonly body?: Record<string, unknown>,
   ) {
     super(message);
   }
 }
+
+// ---- Imports (backend/app/modules/ingestion/schemas.py) -------------------------------------
+
+export type ImportStatus = "has_errors" | "ready" | "loaded" | "rolled_back" | "discarded";
+
+export type ImportSheet = { name: string; label: string; rows: number; tables: string[]; header_row: number };
+
+export type ImportSummary = {
+  rows_checked: number;
+  ready: number;
+  warnings: number;
+  errors: number;
+  by_sheet: Record<string, { rows: number; errors: number; warnings: number }>;
+};
+
+export type ImportIssue = {
+  level: "error" | "warning" | "info";
+  code: string;
+  message: string;
+  sheet: string | null;
+  row: number | null;
+  column: string | null;
+  value: string | number | boolean | null;
+};
+
+export type ImportJob = {
+  id: string;
+  number: string;
+  status: ImportStatus;
+  plant_id: string;
+  plant_code: string;
+  file_name: string;
+  file_size: number;
+  template: string;
+  sheets: ImportSheet[];
+  summary: ImportSummary;
+  loaded_counts: Record<string, number> | null;
+  created_by: string;
+  created_at: string;
+  loaded_at: string | null;
+  rolled_back_at: string | null;
+};
+
+export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number };
+
+export type ImportList = { items: ImportJob[]; limit: number };
+
+export type PlantHealth = {
+  plant_id: string;
+  plant_code: string;
+  plant_name: string;
+  parts: number;
+  first_at: string | null;
+  last_at: string | null;
+  stations: string[];
+  rows: Record<string, number>;
+  last_import: ImportJob | null;
+};
+
+export type DataHealth = { plants: PlantHealth[] };
+
+// ---- Trace + containment (backend/app/modules/ncr/schemas.py) -------------------------------
+
+export type SerialCheck = {
+  found: string[];
+  unknown: string[];
+  lines: string[];
+  part_nos: string[];
+  first_at: string | null;
+  last_at: string | null;
+};
+
+export type ToolChangeInfo = {
+  station: string;
+  at: string;
+  tool_out: string | null;
+  tool_in: string | null;
+  operator_id: string | null;
+  source_row: number;
+};
+
+export type Candidate = {
+  id: string;
+  kind: "tool" | "lot";
+  key: string;
+  value: string;
+  label: string;
+  reason: string;
+  parts: number;
+  from_ts: string;
+  to_ts: string;
+  first_serial: string;
+  last_serial: string;
+  started_by: ToolChangeInfo | null;
+  open_end: boolean;
+};
+
+export type OutOfLimit = { station: string; parameter: string; unit: string | null; side: "above" | "below"; lim: number; parts: number };
+
+export type SuspectRange = {
+  candidate: Candidate;
+  line: string;
+  returned: number;
+  parts: number;
+  out_of_limit: number;
+  caught_in_house: number;
+  limits: OutOfLimit[];
+  locations: Record<string, number>;
+};
+
+export type Trace = { check: SerialCheck; line: string | null; candidates: Candidate[]; suggested: SuspectRange | null };
+
+export type ContainmentTask = {
+  id: string;
+  ncr_id: string;
+  kind: "sort" | "customer";
+  location: string;
+  title: string;
+  parts: number;
+  status: "open" | "done";
+  done_by: string | null;
+  done_at: string | null;
+  note: string | null;
+};
+
+export type NcrDetail = Ncr & {
+  description: string | null;
+  serials: string[];
+  /** The confirmed range, frozen at confirmation. */
+  containment: SuspectRange | null;
+  contained_by: string | null;
+  tasks: ContainmentTask[];
+};
+
+export type FloorTask = {
+  task: ContainmentTask;
+  ncr_number: string;
+  ncr_title: string;
+  part_no: string | null;
+  first_serial: string | null;
+  last_serial: string | null;
+};
+
+export type FloorTaskList = { items: FloorTask[] };

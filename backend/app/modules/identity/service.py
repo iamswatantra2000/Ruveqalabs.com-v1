@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.db import Sessions, tenant_transaction, unscoped_transaction
@@ -276,3 +277,9 @@ def require(action: Action, need: Access = Access.DO) -> Guard:
     Every route outside /health and /auth must declare one (tests/unit/test_routes_guarded.py).
     """
     return require_any((action, need))
+
+
+async def user_labels(session: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Short labels (employee ID, else display name) for people shown on records. Call inside
+    the caller's tenant transaction."""
+    return await repository.labels(session, list(set(user_ids))) if user_ids else {}
