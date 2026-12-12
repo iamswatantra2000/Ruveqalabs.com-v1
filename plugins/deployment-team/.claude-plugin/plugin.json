@@ -1,0 +1,13 @@
+{
+  "name": "deployment-team",
+  "version": "1.0.0",
+  "description": "Deployment team: CI/CD, environments, hosting, release gates, security and runbooks.",
+  "author": {
+    "name": "Ruveqalabs"
+  },
+  "keywords": [
+    "ruveqalabs",
+    "founders-arena",
+    "deployment-team"
+  ]
+}

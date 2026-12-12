@@ -49,3 +49,6 @@ design-system/dist/
 
 # Demo plant generator output (regenerate: see database/seeds/demo_brk220/README.md)
 database/seeds/demo_brk220/out/
+
+# Packaged team plugins (rebuild: python3 plugins/build.py)
+plugins/dist/

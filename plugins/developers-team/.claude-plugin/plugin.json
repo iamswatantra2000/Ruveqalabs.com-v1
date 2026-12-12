@@ -1,0 +1,13 @@
+{
+  "name": "developers-team",
+  "version": "1.0.0",
+  "description": "Developers team: 2 backend and database, 2 frontend, UI and integration engineers; builds the app end to end.",
+  "author": {
+    "name": "Ruveqalabs"
+  },
+  "keywords": [
+    "ruveqalabs",
+    "founders-arena",
+    "developers-team"
+  ]
+}

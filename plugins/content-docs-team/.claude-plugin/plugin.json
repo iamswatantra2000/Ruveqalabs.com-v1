@@ -1,0 +1,13 @@
+{
+  "name": "content-docs-team",
+  "version": "1.0.0",
+  "description": "Content for docs team: Docs tab, Learn track lessons, admin and integration guides, release notes.",
+  "author": {
+    "name": "Ruveqalabs"
+  },
+  "keywords": [
+    "ruveqalabs",
+    "founders-arena",
+    "content-docs-team"
+  ]
+}

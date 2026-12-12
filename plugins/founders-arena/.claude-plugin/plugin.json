@@ -1,0 +1,13 @@
+{
+  "name": "founders-arena",
+  "version": "1.0.0",
+  "description": "Founder's Arena: the roster of all 10 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions.",
+  "author": {
+    "name": "Ruveqalabs"
+  },
+  "keywords": [
+    "ruveqalabs",
+    "founders-arena",
+    "founders-arena"
+  ]
+}

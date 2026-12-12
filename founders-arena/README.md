@@ -93,23 +93,25 @@ Every name is used once in the Arena, so "ask Rohan" or "ask Nisha" always means
 
 ## How to convene a team
 
-Say "Founder's Arena" or name the team ("MES team", "Vision AI team", "deployment team"…).
-The project skill `.claude/skills/founders-arena` routes it. It loads the team's plugin if
-there is one, puts this roster on top of it, and runs the team. New members have agent
-briefs in `.claude/agents/`.
+Each team is its own **plugin** in `plugins/<team>/` with one skill of the same name, plus a
+`founders-arena` hub plugin. Install them in the Claude app from `plugins/dist/*.plugin`, or in
+Claude Code from this repo's marketplace. Name the team ("MES team", "deployment team"…) and its
+skill runs the session. After you edit a skill, a charter or this roster, rebuild with
+`python3 plugins/build.py`. Say "Founder's Arena" for anything that
+crosses teams or for "who owns X?". New members also have agent briefs in `.claude/agents/`.
 
-| Team | How it runs | Log (Decisions and Learnings) |
-|---|---|---|
-| Founder | Arena skill, `teams/founder.md` | `founders-arena/decisions.md` |
-| MES | plugin `ruveqalabs-mes-team` + this roster | `.dev-squad/decisions.md` |
-| Vision AI | Arena skill, `teams/vision-ai.md` | `founders-arena/decisions.md` |
-| Developers | plugin `figma-dev-squad` for Figma-to-code, otherwise `teams/developers.md` | `.dev-squad/decisions.md` |
-| Designers | plugin `figma-design-squad` + this roster | `design-squad/<project>/decisions.md` |
-| Architects | plugin `ruveqalabs-architect-council` + this roster | `council/decisions.md` |
-| Business | plugin `ruveqalabs-business-team` + this roster | `founders-arena/decisions.md` |
-| Marketing | Arena skill, `teams/marketing.md` | `founders-arena/decisions.md` |
-| Deployment | Arena skill, `teams/deployment.md` | `docs/runbooks/` + `founders-arena/decisions.md` |
-| Content for docs | plugin `ruveqalabs-content-team` + this roster | `design-squad/ruveqalabs-docs/` and `docs/` |
+| Team | Plugin and skill | Method kept from the old skill | Log (Decisions and Learnings) |
+|---|---|---|---|
+| Founder | `founder-team` | none | `founders-arena/decisions.md` |
+| MES | `mes-team` | `ruveqalabs-mes-team` | `.dev-squad/decisions.md` |
+| Vision AI | `vision-ai-team` | none | `founders-arena/decisions.md` |
+| Developers | `developers-team` | `figma-dev-squad` (Figma to code) | `.dev-squad/decisions.md` |
+| Designers | `designers-team` | `figma-design-squad` | `design-squad/<project>/decisions.md` |
+| Architects | `architects-team` | `ruveqalabs-architect-council` | `council/decisions.md` |
+| Business | `business-team` | `ruveqalabs-business-team` | `founders-arena/decisions.md` |
+| Marketing | `marketing-team` | none | `founders-arena/decisions.md` |
+| Deployment | `deployment-team` | none | `docs/runbooks/` + `founders-arena/decisions.md` |
+| Content for docs | `content-docs-team` | `ruveqalabs-content-team` | `design-squad/ruveqalabs-docs/` and `docs/` |
 
 ## Link to the R Labs Contributors console
 
