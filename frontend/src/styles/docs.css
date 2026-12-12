@@ -5,7 +5,7 @@
 
 /* Layout (tokens.json layout/docs/*). Floor density swaps a few of them. */
 :root {
-  --docs-topbar-h: 56px;
+  --docs-topbar-h: 72px;
   --docs-nav-w: 264px;
   --docs-toc-w: 224px;
   --docs-content: 720px;
@@ -22,7 +22,7 @@
   --docs-target: 36px;
 }
 [data-density="floor"] {
-  --docs-topbar-h: 64px;
+  --docs-topbar-h: 76px;
   /* Figma D13 (89:2): content fills the 1024 px tablet minus 32 px gutters = 960. */
   --docs-content: 960px;
   --docs-prose: 960px;

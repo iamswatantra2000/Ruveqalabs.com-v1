@@ -55,7 +55,7 @@ function useWideFigureInView(): boolean {
         setInView(visible.size > 0);
       },
       // Only the band the sticky TOC occupies (below the top bar, top ~60 % of the screen).
-      { rootMargin: "-56px 0px -40% 0px" },
+      { rootMargin: "-72px 0px -40% 0px" },
     );
     figures.forEach((f) => io.observe(f));
     return () => io.disconnect();
