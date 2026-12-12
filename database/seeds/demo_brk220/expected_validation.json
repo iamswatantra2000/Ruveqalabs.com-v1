@@ -278,7 +278,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 8801,
+      "row": 8802,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -296,7 +296,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 8863,
+      "row": 8864,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -305,7 +305,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 8946,
+      "row": 8947,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -395,6 +395,15 @@
     {
       "level": "warning",
       "sheet": "QC",
+      "row": 9122,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
       "row": 9123,
       "column": "Result",
       "value": "cracked",
@@ -422,7 +431,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9131,
+      "row": 9132,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -485,7 +494,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9174,
+      "row": 9175,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -503,7 +512,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9180,
+      "row": 9181,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -521,7 +530,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9194,
+      "row": 9193,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -557,7 +566,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9236,
+      "row": 9235,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -584,7 +593,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9259,
+      "row": 9258,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -620,7 +629,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9288,
+      "row": 9286,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -674,16 +683,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9315,
-      "column": "Result",
-      "value": "cracked",
-      "code": "defect_text_matched",
-      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
-    },
-    {
-      "level": "warning",
-      "sheet": "QC",
-      "row": 9318,
+      "row": 9314,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -693,6 +693,15 @@
       "level": "warning",
       "sheet": "QC",
       "row": 9319,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9322,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -773,7 +782,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9367,
+      "row": 9366,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -800,16 +809,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9380,
-      "column": "Result",
-      "value": "cracked",
-      "code": "defect_text_matched",
-      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
-    },
-    {
-      "level": "warning",
-      "sheet": "QC",
-      "row": 9381,
+      "row": 9379,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -836,7 +836,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9398,
+      "row": 9399,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -854,7 +854,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9409,
+      "row": 9408,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -890,7 +890,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9435,
+      "row": 9434,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1196,7 +1196,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9601,
+      "row": 9600,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1223,7 +1223,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9648,
+      "row": 9647,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1250,7 +1250,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9662,
+      "row": 9661,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1260,6 +1260,15 @@
       "level": "warning",
       "sheet": "QC",
       "row": 9665,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9668,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1286,15 +1295,6 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9672,
-      "column": "Result",
-      "value": "cracked",
-      "code": "defect_text_matched",
-      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
-    },
-    {
-      "level": "warning",
-      "sheet": "QC",
       "row": 9674,
       "column": "Result",
       "value": "cracked",
@@ -1313,7 +1313,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9684,
+      "row": 9683,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1350,6 +1350,15 @@
       "level": "warning",
       "sheet": "QC",
       "row": 9705,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
+      "row": 9742,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1430,7 +1439,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9784,
+      "row": 9783,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1466,6 +1475,15 @@
     {
       "level": "warning",
       "sheet": "QC",
+      "row": 9801,
+      "column": "Result",
+      "value": "cracked",
+      "code": "defect_text_matched",
+      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
+    },
+    {
+      "level": "warning",
+      "sheet": "QC",
       "row": 9808,
       "column": "Result",
       "value": "cracked",
@@ -1493,7 +1511,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9825,
+      "row": 9824,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1529,7 +1547,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9838,
+      "row": 9837,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1565,7 +1583,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9854,
+      "row": 9853,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1574,7 +1592,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9855,
+      "row": 9854,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
@@ -1664,25 +1682,7 @@
     {
       "level": "warning",
       "sheet": "QC",
-      "row": 9891,
-      "column": "Result",
-      "value": "cracked",
-      "code": "defect_text_matched",
-      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
-    },
-    {
-      "level": "warning",
-      "sheet": "QC",
       "row": 9895,
-      "column": "Result",
-      "value": "cracked",
-      "code": "defect_text_matched",
-      "message": "Not in the code list; matched to CRK-01 Crack. Keep the match, or change it in Map."
-    },
-    {
-      "level": "warning",
-      "sheet": "QC",
-      "row": 9905,
       "column": "Result",
       "value": "cracked",
       "code": "defect_text_matched",
