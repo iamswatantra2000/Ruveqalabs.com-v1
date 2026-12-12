@@ -1,9 +1,27 @@
 "use client";
 
 import { ArrowRight, ChevronDown, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
-import { DOCS, HELP, NAV_GROUPS, type NavGroupId, PRODUCTS, SOLUTIONS, type MenuItem, type DocItem } from "./content";
+import {
+  DOCS,
+  HELP,
+  NAV_GROUPS,
+  type NavGroupId,
+  PRODUCTS,
+  SOLUTIONS,
+  type MenuItem,
+  type DocItem,
+} from "./content";
+import { DOCS_LIVE } from "@/lib/docs-live";
+
 import { Arrow, Glyph, Go, Logo, StatusTag } from "./parts";
 
 /** Fixed glass nav with four mega menus: Products, Solutions, Docs, Help.
@@ -18,7 +36,8 @@ const Base = createContext("");
 /** "#faq" on the home page, "/#faq" elsewhere. */
 function useAt() {
   const base = useContext(Base);
-  return (href: string) => (base && href.startsWith("#") ? `${base}${href}` : href);
+  return (href: string) =>
+    base && href.startsWith("#") ? `${base}${href}` : href;
 }
 
 export function Nav({ base = "" }: { base?: "" | "/" }) {
@@ -69,7 +88,8 @@ function NavBar() {
       setOpenId(null);
     };
     const onDown = (e: PointerEvent) => {
-      if (bar.current && !bar.current.contains(e.target as Node)) setOpenId(null);
+      if (bar.current && !bar.current.contains(e.target as Node))
+        setOpenId(null);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -79,7 +99,9 @@ function NavBar() {
     };
   }, [openId]);
 
-  const fine = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const fine = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const hoverOpen = useCallback((id: NavGroupId) => {
     if (!fine()) return;
     window.clearTimeout(hoverTimer.current);
@@ -107,19 +129,36 @@ function NavBar() {
       >
         Skip to content
       </a>
-      <header ref={bar} className="fixed inset-x-0 top-3 z-40 px-4 md:top-6" onPointerLeave={hoverClose} onPointerEnter={keep}>
+      <header
+        ref={bar}
+        className="fixed inset-x-0 top-3 z-40 px-4 md:top-6"
+        onPointerLeave={hoverClose}
+        onPointerEnter={keep}
+      >
         <nav
           aria-label="Main"
           data-scrolled={scrolled || openId ? true : undefined}
           className="lp-nav lp-glass relative mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full pr-2 pl-4 md:h-16 md:pr-2.5 md:pl-6"
         >
-          <Go href={at("#top")} aria-label="Ruveqalabs, home" className="rounded-button" onClick={close}>
+          <Go
+            href={at("#top")}
+            aria-label="Ruveqalabs, home"
+            className="rounded-button"
+            onClick={close}
+          >
             <Logo />
           </Go>
 
           <ul className="hidden items-center gap-1 lg:flex">
             {NAV_GROUPS.map((g) => {
               const isOpen = openId === g.id;
+              if (g.id === "docs" && !DOCS_LIVE) {
+                return (
+                  <li key={g.id} onPointerEnter={hoverClose}>
+                    <SoonButton label={g.label} />
+                  </li>
+                );
+              }
               return (
                 <li key={g.id} onPointerEnter={() => hoverOpen(g.id)}>
                   <button
@@ -132,13 +171,22 @@ function NavBar() {
                     data-open={isOpen || undefined}
                   >
                     {g.label}
-                    <ChevronDown aria-hidden size={14} className="lp-chev text-fg-muted" />
+                    <ChevronDown
+                      aria-hidden
+                      size={14}
+                      className="lp-chev text-fg-muted"
+                    />
                   </button>
                 </li>
               );
             })}
             <li>
-              <Go href="/about" onClick={close} aria-current={useContext(Base) === "/" ? "page" : undefined} className="lp-navlink inline-flex items-center text-body">
+              <Go
+                href="/about"
+                onClick={close}
+                aria-current={useContext(Base) === "/" ? "page" : undefined}
+                className="lp-navlink inline-flex items-center text-body"
+              >
                 About
               </Go>
             </li>
@@ -148,7 +196,9 @@ function NavBar() {
             <Go
               href={at("#book")}
               onClick={close}
-              className={`lp-btn lp-btn-sm ${ctaVisible ? "lp-glass lp-btn-glass" : "lp-btn-primary"}`}
+              className={`lp-btn lp-btn-sm ${
+                ctaVisible ? "lp-glass lp-btn-glass" : "lp-btn-primary"
+              }`}
             >
               Book a demo <Arrow size={14} />
             </Go>
@@ -162,7 +212,10 @@ function NavBar() {
               className="grid size-10 place-items-center rounded-full border border-strong bg-raised lg:hidden"
             >
               <span className="sr-only">Open menu</span>
-              <span aria-hidden className="flex flex-col items-center gap-[5px]">
+              <span
+                aria-hidden
+                className="flex flex-col items-center gap-[5px]"
+              >
                 <span className="h-[1.5px] w-4 rounded bg-fg-primary" />
                 <span className="h-[1.5px] w-[11px] rounded bg-fg-primary" />
               </span>
@@ -177,7 +230,9 @@ function NavBar() {
               role="region"
               aria-label={g.label}
               hidden={openId !== g.id}
-              className={`lp-mega absolute inset-x-0 top-[calc(100%+10px)] hidden justify-center ${openId === g.id ? "lg:flex" : ""}`}
+              className={`lp-mega absolute inset-x-0 top-[calc(100%+10px)] hidden justify-center ${
+                openId === g.id ? "lg:flex" : ""
+              }`}
             >
               <Panel id={g.id} onPick={close} />
             </div>
@@ -201,34 +256,64 @@ function NavBar() {
         <div className="flex max-h-[calc(100dvh-24px)] flex-col gap-5 overflow-y-auto px-5 pt-4 pb-7">
           <div className="flex items-center justify-between pl-3">
             <Logo />
-            <button type="button" onClick={closeMenu} className="grid size-10 place-items-center rounded-full border border-strong bg-surface">
+            <button
+              type="button"
+              onClick={closeMenu}
+              className="grid size-10 place-items-center rounded-full border border-strong bg-surface"
+            >
               <X aria-hidden size={18} />
               <span className="sr-only">Close menu</span>
             </button>
           </div>
           <div>
-            {NAV_GROUPS.map((g) => (
-              <details key={g.id} className="lp-acc group border-b border-subtle">
-                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-3.5 text-title-2">
+            {NAV_GROUPS.map((g) =>
+              g.id === "docs" && !DOCS_LIVE ? (
+                <div
+                  key={g.id}
+                  aria-disabled="true"
+                  className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2 text-fg-muted"
+                >
                   {g.label}
-                  <ChevronDown aria-hidden size={18} className="text-fg-muted transition-transform group-open:rotate-180" />
-                </summary>
-                <ul className="flex flex-col gap-1 pb-3">
-                  {itemsFor(g.id).map((it) => (
-                    <li key={it.id}>
-                      <MobileLink item={it} onPick={closeMenu} />
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-            <Go href="/about" onClick={closeMenu} className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2">
+                  <StatusTag status="Soon" />
+                </div>
+              ) : (
+                <details
+                  key={g.id}
+                  className="lp-acc group border-b border-subtle"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-3.5 text-title-2">
+                    {g.label}
+                    <ChevronDown
+                      aria-hidden
+                      size={18}
+                      className="text-fg-muted transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <ul className="flex flex-col gap-1 pb-3">
+                    {itemsFor(g.id).map((it) => (
+                      <li key={it.id}>
+                        <MobileLink item={it} onPick={closeMenu} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )
+            )}
+            <Go
+              href="/about"
+              onClick={closeMenu}
+              className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2"
+            >
               About
               <ArrowRight aria-hidden size={18} className="text-fg-muted" />
             </Go>
           </div>
           <div className="flex flex-col gap-3">
-            <Go href={at("#book")} onClick={closeMenu} className="lp-btn lp-btn-primary h-12">
+            <Go
+              href={at("#book")}
+              onClick={closeMenu}
+              className="lp-btn lp-btn-primary h-12"
+            >
               Book a demo <Arrow />
             </Go>
           </div>
@@ -239,11 +324,19 @@ function NavBar() {
 }
 
 function itemsFor(id: NavGroupId): (MenuItem | DocItem)[] {
-  return { products: PRODUCTS, solutions: SOLUTIONS, docs: DOCS, help: HELP }[id];
+  return { products: PRODUCTS, solutions: SOLUTIONS, docs: DOCS, help: HELP }[
+    id
+  ];
 }
 
 /** One row in a panel: icon tile, title (+ status), one line. Items without href are "Soon". */
-function Row({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+function Row({
+  item,
+  onPick,
+}: {
+  item: MenuItem | DocItem;
+  onPick: () => void;
+}) {
   const at = useAt();
   const { Icon } = item;
   const status = "status" in item ? item.status : undefined;
@@ -261,28 +354,57 @@ function Row({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void })
     </>
   );
   if (!item.href) {
-    return <div className="flex items-start gap-3 rounded-2xl p-3 opacity-70">{inner}</div>;
+    return (
+      <div className="flex items-start gap-3 rounded-2xl p-3 opacity-70">
+        {inner}
+      </div>
+    );
   }
   return (
-    <Go href={at(item.href)} onClick={onPick} className="lp-mm-row flex items-start gap-3 rounded-2xl p-3">
+    <Go
+      href={at(item.href)}
+      onClick={onPick}
+      className="lp-mm-row flex items-start gap-3 rounded-2xl p-3"
+    >
       {inner}
     </Go>
   );
 }
 
-function MobileLink({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+function MobileLink({
+  item,
+  onPick,
+}: {
+  item: MenuItem | DocItem;
+  onPick: () => void;
+}) {
   const at = useAt();
   const { Icon } = item;
   const cls = "flex items-center gap-3 rounded-xl px-3 py-2.5";
   const body = (
     <>
-      <Icon aria-hidden size={20} weight="duotone" className={`shrink-0 ${item.tone === "ai" ? "text-ai-fg" : "text-accent-fg"}`} />
+      <Icon
+        aria-hidden
+        size={20}
+        weight="duotone"
+        className={`shrink-0 ${
+          item.tone === "ai" ? "text-ai-fg" : "text-accent-fg"
+        }`}
+      />
       <span className="flex-1 text-body text-fg-primary">{item.title}</span>
-      {item.href ? <ArrowRight aria-hidden size={15} className="text-fg-muted" /> : <StatusTag status="Soon" />}
+      {item.href ? (
+        <ArrowRight aria-hidden size={15} className="text-fg-muted" />
+      ) : (
+        <StatusTag status="Soon" />
+      )}
     </>
   );
   return item.href ? (
-    <Go href={at(item.href)} onClick={onPick} className={`${cls} hover:bg-sunken`}>
+    <Go
+      href={at(item.href)}
+      onClick={onPick}
+      className={`${cls} hover:bg-sunken`}
+    >
       {body}
     </Go>
   ) : (
@@ -296,7 +418,9 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
     return (
       <div className="lp-glass-solid grid w-[880px] grid-cols-[1fr_260px] gap-2 rounded-3xl p-2 shadow-[var(--shadow-overlay)]">
         <div className="p-2">
-          <p className="lp-eyebrow px-3 pt-2 pb-1 text-fg-muted">Quality suite</p>
+          <p className="lp-eyebrow px-3 pt-2 pb-1 text-fg-muted">
+            Quality suite
+          </p>
           <ul className="grid grid-cols-2 gap-1">
             {PRODUCTS.map((p) => (
               <li key={p.id}>
@@ -305,10 +429,16 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
             ))}
           </ul>
         </div>
-        <Go href={at("#book")} onClick={onPick} className="lp-mm-feature flex flex-col justify-end gap-2 rounded-[20px] border border-strong p-5">
+        <Go
+          href={at("#book")}
+          onClick={onPick}
+          className="lp-mm-feature flex flex-col justify-end gap-2 rounded-[20px] border border-strong p-5"
+        >
           <span className="lp-eyebrow text-accent-fg">Open for pilots</span>
           <span className="lp-h4 text-fg-primary">NCRs and 8D reports</span>
-          <span className="text-body-sm text-fg-secondary">From a defect to a signed 8D, every claim tied to its MES record.</span>
+          <span className="text-body-sm text-fg-secondary">
+            From a defect to a signed 8D, every claim tied to its MES record.
+          </span>
           <span className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-fg">
             Book a demo <Arrow size={13} />
           </span>
@@ -341,10 +471,55 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
         ))}
       </ul>
       {id === "docs" ? (
-        <Go href="/docs" onClick={onPick} className="mt-1 flex items-center justify-between rounded-2xl border-t border-subtle px-3 pt-3 pb-1 text-body-sm font-semibold text-accent-fg">
+        <Go
+          href="/docs"
+          onClick={onPick}
+          className="mt-1 flex items-center justify-between rounded-2xl border-t border-subtle px-3 pt-3 pb-1 text-body-sm font-semibold text-accent-fg"
+        >
           Browse all docs <Arrow size={13} />
         </Go>
       ) : null}
     </div>
+  );
+}
+
+/** Docs before launch: looks like the other menu items, but a click, hover or focus shows a
+ *  "Coming soon" tooltip instead of opening anything. */
+function SoonButton({ label }: { label: string }) {
+  const [show, setShow] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const flash = () => {
+    setShow(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setShow(false), 1800);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <span
+      className="relative inline-flex"
+      onPointerEnter={() => setShow(true)}
+      onPointerLeave={() => setShow(false)}
+    >
+      <button
+        type="button"
+        aria-describedby="lp-docs-soon"
+        aria-disabled="true"
+        onClick={flash}
+        onFocus={() => setShow(true)}
+        onBlur={() => setShow(false)}
+        onKeyDown={(e) => e.key === "Escape" && setShow(false)}
+        className="lp-navlink inline-flex cursor-default items-center gap-1.5 text-body"
+      >
+        {label}
+      </button>
+      <span
+        id="lp-docs-soon"
+        role="tooltip"
+        data-show={show || undefined}
+        className="lp-soon-tip pointer-events-none absolute top-[calc(100%+12px)] left-1/2 z-50 rounded-full border border-strong bg-raised px-3 py-1.5 text-body-sm font-medium whitespace-nowrap text-fg-primary shadow-[var(--shadow-overlay)]"
+      >
+        Coming soon
+      </span>
+    </span>
   );
 }

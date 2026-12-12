@@ -4,6 +4,8 @@
  *  a flag, "Roadmap" is designed but not built. Change them here when that changes. */
 
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+
+import { DOCS_LIVE } from "@/lib/docs-live";
 import {
   BookOpenText,
   Brain,
@@ -73,13 +75,15 @@ export const SOLUTIONS: MenuItem[] = [
 // ---- Docs (real routes only; the rest are marked "Soon" and not linked) ---------------------
 export type DocItem = Omit<MenuItem, "href" | "status"> & { href?: string };
 
-export const DOCS: DocItem[] = [
+const DOCS_ALL: DocItem[] = [
   { id: "tool", title: "Ruveqalabs tool docs", body: "Get started, raise an NCR, read the 8D.", Icon: BookOpenText, href: "/docs/product" },
   { id: "quality", title: "Quality docs", body: "8D, 5-Why, fishbone and problem statements.", Icon: Certificate, href: "/docs/quality" },
   { id: "mes", title: "MES docs", body: "What an MES records, genealogy and traceability.", Icon: Database, href: "/docs/mes" },
   { id: "vision", title: "Vision AI docs", body: "Cameras, defect images and evidence.", Icon: Camera, tone: "ai" },
   { id: "agentic", title: "Agentic AI docs", body: "How agents work and where people decide.", Icon: Robot, tone: "ai" },
 ];
+/** Before launch every docs card is "Soon" (no link). */
+export const DOCS: DocItem[] = DOCS_LIVE ? DOCS_ALL : DOCS_ALL.map((d) => ({ ...d, href: undefined }));
 
 // ---- Help ------------------------------------------------------------------------------------
 export const HELP: MenuItem[] = [
@@ -245,6 +249,6 @@ export const FAQ: { q: string; a: string }[] = [
 export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   { title: "Products", links: PRODUCTS.map((p) => ({ label: p.title, href: "#products" })) },
   { title: "Solutions", links: SOLUTIONS.map((s) => ({ label: s.title, href: "#solutions" })) },
-  { title: "Docs", links: [...DOCS.filter((d) => d.href).map((d) => ({ label: d.title, href: d.href! })), { label: "All docs", href: "/docs" }] },
+  ...(DOCS_LIVE ? [{ title: "Docs", links: [...DOCS.filter((d) => d.href).map((d) => ({ label: d.title, href: d.href! })), { label: "All docs", href: "/docs" }] }] : []),
   { title: "Company", links: [{ label: "About", href: "/about" }, { label: "FAQs", href: "#faq" }, { label: "Security and data", href: "#security" }, { label: "Talk to us", href: "#book" }] },
 ];

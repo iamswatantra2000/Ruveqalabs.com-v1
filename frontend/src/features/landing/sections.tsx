@@ -4,6 +4,8 @@ import Image from "next/image";
 
 import { AccessForm } from "./access-form";
 import { AskDemo } from "./ask-demo";
+import { DOCS_LIVE } from "@/lib/docs-live";
+
 import { DOCS, FAQ, FEATURES, FOOTER_COLUMNS, PRODUCTS, ROLES, SOLUTIONS, SOURCES, STEPS } from "./content";
 import { Glyph, Go, Logo, SectionTag, StatusTag } from "./parts";
 import { ProductTabs } from "./product-tabs";
@@ -218,9 +220,15 @@ export function DocsSection() {
       <div className="lp-container flex flex-col gap-10 lg:gap-12">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <Header tag="Docs" id="docs-title" title="Learn the tool, and the craft behind it." />
-          <Go data-lp="rise" href="/docs" className="lp-btn lp-glass lp-btn-glass lp-btn-sm w-fit">
-            Browse all docs <ArrowUpRight aria-hidden size={14} />
-          </Go>
+          {DOCS_LIVE ? (
+            <Go data-lp="rise" href="/docs" className="lp-btn lp-glass lp-btn-glass lp-btn-sm w-fit">
+              Browse all docs <ArrowUpRight aria-hidden size={14} />
+            </Go>
+          ) : (
+            <span data-lp="rise" className="lp-btn lp-glass lp-btn-glass lp-btn-sm w-fit cursor-default text-fg-muted">
+              Docs coming soon
+            </span>
+          )}
         </div>
         <ul className="lp-rail grid gap-4 lg:grid-cols-5">
           {DOCS.map(({ id, title, body, Icon, href, tone }) => {

@@ -259,8 +259,8 @@ export function AboutCta() {
               <Go href="/#book" data-magnetic className="lp-btn lp-btn-primary rq-shine">
                 Book a demo <Arrow />
               </Go>
-              <Go href="/docs" className="lp-btn lp-glass lp-btn-glass">
-                Read the docs
+              <Go href="/#products" className="lp-btn lp-glass lp-btn-glass">
+                See the products
               </Go>
             </div>
           </div>
