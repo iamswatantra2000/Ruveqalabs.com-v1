@@ -17,8 +17,9 @@ export function Figure({
 }: {
   src: string;
   alt: string;
-  width: number;
-  height: number;
+  /** Strings: next-mdx-remote strips JS expressions such as width={1400} from MDX. */
+  width: number | string;
+  height: number | string;
   caption: string;
   author: string;
   licence: string;
@@ -31,8 +32,8 @@ export function Figure({
       <Image
         src={src}
         alt={alt}
-        width={width}
-        height={height}
+        width={Number(width)}
+        height={Number(height)}
         sizes="(min-width: 1024px) 672px, 100vw"
         className="h-auto w-full rounded-card border border-subtle"
       />
