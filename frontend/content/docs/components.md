@@ -19,6 +19,8 @@ Shared rules for every component:
 
 ---
 
+> Removed 2026-12-12 (Docs v2, decisions.md): Quiz, Steps, TryIt, RoleTabs, Playground and Next. Docs are simple pages.
+
 ## `<Term>` — hover definitions
 
 ```mdx
@@ -32,62 +34,6 @@ An <Term id="ncr">NCR</Term> records a defect so the team can act on it.
 - Glossary entries are written in `reference/glossary.mdx` as
   `<Entry id="ncr" term="NCR (nonconformance report)">definition</Entry>`; on the glossary
   page each entry renders as a heading with an anchor (`#ncr`) and its definition.
-
-## `<Quiz>` — knowledge check
-
-```mdx
-<Quiz id="8d-method-check">
-  <Question prompt="Which discipline protects the customer while you look for the root cause?" why="D3 contains the problem; D4 finds the cause; D5 and D6 fix it.">
-    <Option>D2 Describe the problem</Option>
-    <Option correct>D3 Contain the problem</Option>
-    <Option>D7 Prevent recurrence</Option>
-  </Question>
-</Quiz>
-```
-
-- One question at a time; the visitor selects an option, then **Check**.
-- Shows right or wrong with an icon and the word, then the `why` text. Wrong answers can retry.
-- End screen: score, "You passed" at 80% or more, and the next lesson link.
-- The `id` is stable; the score is saved under it for Academy progress.
-
-## `<Steps>` — steps you can tick off
-
-```mdx
-<Steps id="quick-start">
-  <Step title="Open the demo NCR">
-    Select **NCRs & 8Ds** in the left menu, then open `NCR-MNS-2026-014`.
-  </Step>
-</Steps>
-```
-
-- Each step has a **Done** checkbox; a progress bar shows "2 of 6 done".
-- Progress is remembered per `id`; a **Start over** link clears it.
-- Steps stay a normal numbered list without JavaScript.
-
-## `<TryIt>` — open it in the demo plant
-
-```mdx
-<TryIt href="/demo/ncrs/NCR-MNS-2026-014/investigation">See the investigation panels</TryIt>
-```
-
-- A button that opens the demo plant ("Demo Brackets (fake)", Plant 1 · Line 3) at that screen,
-  in a new tab, with a banner: "Demo plant — fake data. Nothing you do here is saved."
-- Visitors get a temporary demo session; signed-in users open their tenant's demo copy.
-- Demo resets for each visitor session.
-- **Open:** the public demo sandbox does not exist yet; until it does, `<TryIt>` shows a
-  short screen recording or screenshot instead of the button.
-
-## `<RoleTabs>` — one page, a version per role
-
-```mdx
-<RoleTabs>
-  <Role name="Quality engineer">…</Role>
-  <Role name="Quality head">…</Role>
-</RoleTabs>
-```
-
-- Tabs across the top; the choice is remembered for every page.
-- Signed-in users see their own role selected first.
 
 ## `<Diagram>` — diagrams you can click
 
@@ -133,48 +79,11 @@ from Level 3 to it labelled "reads exports", to show it never writes down. Part 
 Diagrams needed first: `8d-steps` (D0–D8), `ncr-lifecycle` (Draft → Closed with the two
 loops), `isa95-levels` (Level 0–4), `genealogy-trace` (forward and backward).
 
-## `<Playground>` — change the numbers, see the result
-
-```mdx
-<Playground name="oee" />
-```
-
-- Small calculators for Learn lessons. Inputs with sensible example values from the
-  bracket case; results update as the visitor types.
-- Every result shows the formula used, so it teaches, not just calculates.
-
-`suspect-range`: a timeline of one shift's production on ST20 as a row of small part
-marks, with the die change marked and the few defective parts shown with an icon (sample
-data, labelled "Sample data"). The visitor drags a start handle and a stop handle. Live
-counts below: "Parts to block and sort: n", "Defective parts caught: x of y". If a
-defective part is outside the range, a warning names it: "Serial … is outside your range
-and could reach the customer." A **Show a good range** button sets the handles to the die
-change and the last part before the fix.
-
-Playgrounds needed: `suspect-range` (above), `problem-statement` (see below), `oee` (availability × performance ×
-quality), `cpk` (mean, standard deviation, spec limits → Cp and Cpk), `control-chart-rules`
-(drag points, see which rule fires), `five-why` (type each "why", get a printable chain).
-
-`problem-statement`: seven fields (What, Where, When, Who, Why, How, How many), pre-filled
-with the bracket example and editable. Below them, a live preview joins the answers into a
-one- or two-sentence D2 statement. Gentle checks under the preview, never blocking:
-"How many has no number", "Why names a cause — describe the impact instead" (flag words
-such as because, due to, caused by), "When has a date but no process point". **Copy** puts
-the statement on the clipboard; **Reset** restores the example.
-
 ## `<Feedback />` — was this helpful?
 
 - Added to the foot of every page by the layout; authors don't write it.
 - **Yes** / **No**; after **No**, an optional comment box ("What were you looking for?").
 - Results go to a docs-feedback list the docs owner reviews weekly.
-
-## `<Next>` — finish and move on
-
-```mdx
-<Next href="/docs/learn/8d-method">The 8D method, D0 to D8</Next>
-```
-
-- Marks the current page complete in the visitor's progress, then links to the next page.
 
 ## Later (P2)
 

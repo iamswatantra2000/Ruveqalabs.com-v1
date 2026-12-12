@@ -3,6 +3,19 @@
 Why the Docs tab content is shaped the way it is. Newest first. A changed decision gets a
 new entry; old entries are not rewritten.
 
+## 2026-12-12 — Docs v2 structure (approved by Swatantra)
+
+| Decision | Why |
+| --- | --- |
+| The Docs tab has three sections: Ruveqalabs docs (`product`), Quality intelligence (`quality`), MES intelligence (`mes`) | Swatantra found 13 sections, most of them empty, disorganised. Three sections match the three things a reader comes for: the product, quality methods and MES knowledge. |
+| Groups live inside a section (frontmatter `group`), not as extra URL levels | Keeps URLs short (`/docs/<section>/<slug>`) and lets a page move between groups without breaking links. |
+| A group with no published pages is hidden | Empty nav rows looked unfinished. A page appears when it is written. |
+| No quizzes, tick-off steps, playgrounds, Academy, learning progress or lesson numbering | Swatantra asked for simple docs. Supersedes the 2026-12-06 decision "every page has something to do". |
+| Kept: glossary hover terms, callouts, search, Ask the docs, "Was this page helpful?" | None of them tests the reader; they help people find and understand answers. |
+| Clickable diagrams stay, with their part text readable below them | They explain rather than test, and still read without JavaScript. |
+| Images from the web: openly licensed or public-domain only, downloaded into `public/docs/`, credited in the caption and in `image-credits.md` | Copyright, no broken links or tracking, works offline in plants. No vendor or employer material. |
+| Old URLs (`/docs/learn/...`, `/docs/get-started/...`, `/docs/reference/...`, `/docs/planned/...`, `/docs/academy`) redirect permanently | Links already shared keep working. |
+
 ## 2026-12-06
 
 | Decision | Why |

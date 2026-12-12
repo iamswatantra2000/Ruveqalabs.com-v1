@@ -4,7 +4,6 @@ export { Breadcrumbs, type Crumb } from "@/features/docs/components/breadcrumbs"
 export { Feedback } from "@/features/docs/components/feedback";
 export { formatDate } from "@/features/docs/components/format-date";
 export { Keycap } from "@/features/docs/components/keycap";
-export { LessonCard } from "@/features/docs/components/lesson-card";
 export { PageHeader } from "@/features/docs/components/page-header";
 export { Pager, type PagerLink } from "@/features/docs/components/pager";
 export { ProgressBar } from "@/features/docs/components/progress-bar";

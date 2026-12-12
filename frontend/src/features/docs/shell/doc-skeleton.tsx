@@ -41,7 +41,7 @@ export function DocPageSkeleton() {
   );
 }
 
-/** Home / track / Academy: header + card grid. */
+/** Home and section pages: header + card grid. */
 export function ListPageSkeleton() {
   return (
     <div className={`flex w-docs-content flex-col gap-8 ${DELAY}`} aria-busy="true" aria-label="Loading page">

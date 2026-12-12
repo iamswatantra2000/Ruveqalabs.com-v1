@@ -17,7 +17,7 @@ export type SearchRecord = {
   id: string;
   /** Page href, with #heading for heading and term records. */
   href: string;
-  /** Section label results are grouped under ("Learn quality and MES"). */
+  /** Section label results are grouped under ("Quality intelligence"). */
   group: string;
   /** "Genealogy and traceability" or "Genealogy and traceability › Start and stop points". */
   title: string;
@@ -55,7 +55,7 @@ export function buildSearchIndex(): SearchRecord[] {
   const records: SearchRecord[] = [];
   for (const doc of listDocs()) {
     const group = sectionById(doc.section)?.label ?? doc.section;
-    const planned = doc.section === "planned";
+    const planned = doc.group === "roadmap";
     records.push({ id: `p:${doc.href}`, href: doc.href, group, title: doc.title, snippet: doc.description, kind: "page", planned });
     if (doc.href === GLOSSARY_HREF) continue;
     const raw = readFileSync(path.join(CONTENT_DIR, doc.section, `${doc.slug}.mdx`), "utf8");

@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 
 import { docsMdxComponents } from "@/features/docs/components/mdx-map";
 
+import { rank } from "./sections";
 import { remarkDocs, type DocsCollect } from "./remark-docs";
 import type { DocMeta, Frontmatter, Heading } from "./types";
 
@@ -32,7 +33,7 @@ function readMeta(section: string, file: string): DocMeta {
   return { ...fm, section, slug, href: `/docs/${section}/${slug}` };
 }
 
-/** Every visible page, sorted by section then `order`. Cached per request. */
+/** Every visible page, sorted by section, then group (both in content/sections.ts order), then `order`. Cached per request. */
 export const listDocs = cache((): DocMeta[] => {
   const docs: DocMeta[] = [];
   for (const section of readdirSync(CONTENT_DIR)) {
@@ -44,7 +45,11 @@ export const listDocs = cache((): DocMeta[] => {
       if (isVisible(meta)) docs.push(meta);
     }
   }
-  return docs.sort((a, b) => a.section.localeCompare(b.section) || a.order - b.order);
+  return docs.sort((a, b) => {
+    const [as, ag] = rank(a.section, a.group);
+    const [bs, bg] = rank(b.section, b.group);
+    return as - bs || ag - bg || a.order - b.order;
+  });
 });
 
 export function getDocMeta(section: string, slug: string): DocMeta | undefined {

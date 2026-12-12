@@ -15,7 +15,7 @@ const COPY: Record<StatusKind, { Icon: typeof FileSearch; title: string; body: s
   "not-found": {
     Icon: FileSearch,
     title: "We can't find that page",
-    body: "The link may be mistyped, or the page moved when the docs were reorganised. Search for what you need, or start from Docs home or Learn.",
+    body: "The link may be mistyped, or the page moved when the docs were reorganised. Search for what you need, or start from Docs home.",
   },
   offline: {
     Icon: WifiOff,
@@ -25,7 +25,7 @@ const COPY: Record<StatusKind, { Icon: typeof FileSearch; title: string; body: s
   "render-error": {
     Icon: FileX,
     title: "This page didn't load",
-    body: "Something went wrong on our side while showing this page. Try again, or start from Docs home or Learn.",
+    body: "Something went wrong on our side while showing this page. Try again, or start from Docs home.",
   },
 };
 
@@ -34,7 +34,7 @@ const PRIMARY =
 const SECONDARY =
   "flex h-control-lg items-center justify-center rounded-button border border-strong bg-raised px-5 type-docs-button text-fg-primary transition-colors duration-fast hover:bg-surface";
 
-/** "/docs/learn/genealogy-and-tracability" → "genealogy tracability" (the words worth searching). */
+/** "/docs/mes/genealogy-and-tracability" → "genealogy tracability" (the words worth searching). */
 export function slugWords(path: string): string {
   const last = path.split("/").filter(Boolean).pop() ?? "";
   return last
@@ -101,8 +101,8 @@ export function DocsStatusView({ kind, path, onRetry }: { kind: StatusKind; path
         <Link href="/docs" className={onRetry ? SECONDARY : PRIMARY}>
           Go to Docs home
         </Link>
-        <Link href="/docs/learn" className={SECONDARY}>
-          Learn quality and MES
+        <Link href="/docs/quality" className={SECONDARY}>
+          Quality intelligence
         </Link>
       </div>
       <p className="type-docs-caption text-fg-muted">

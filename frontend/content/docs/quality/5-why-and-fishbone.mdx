@@ -1,12 +1,13 @@
 ---
 title: "5-Why and the fishbone diagram"
 description: Use a fishbone diagram to list every possible cause, then 5-Why to dig down to the root cause, for both why a defect happened and why it escaped.
-type: lesson
+type: explanation
 audience: [everyone]
-section: learn
-order: 6
+section: quality
+group: problem-solving
+order: 3
 time: 10 min
-updated: 2026-12-06
+updated: 2026-12-12
 status: published
 ---
 
@@ -17,7 +18,6 @@ status: published
 ## Two tools, two directions
 
 Finding a <Term id="root-cause">root cause</Term> is D4 of an <Term id="8d">8D</Term>. Two tools do most of the work, and they work in different directions:
-
 - **The fishbone diagram goes wide.** It helps the team list every possible cause, sorted into categories, so nothing obvious is missed.
 - **5-Why goes deep.** It takes one cause and keeps asking "why?" until you reach something in the process you can fix.
 
@@ -106,13 +106,10 @@ Every 8D needs two chains. One explains why the defect was made (the occurrence)
 > [!TODO] Confirm: "the new die was set up differently" and "force limits too wide" against the demo data and the spec's sample case. The die change, the force rise and the uncertified inspector are in the spec; the setup detail is a teaching example.
 
 ### Good habits
-
 - **Back every answer with a fact.** Each "because" should point to a record, a measurement or something you saw on the line. If it's a guess, mark it and go and check.
 - **Don't stop at a person.** "Operator error" is never a root cause. Ask why again: why was the mistake possible, and why wasn't it caught?
 - **Branch when there's more than one answer.** If a "why" has two true answers, follow both. A real problem often has more than one cause.
 - **Read it backwards.** Read the chain from the bottom up with "therefore" between the lines. If it doesn't make sense, a step is missing.
-
-<Playground name="five-why" />
 
 ## Where 5-Why goes wrong
 
@@ -133,37 +130,13 @@ When you select **Draft 8D**, Ruveqalabs proposes both root causes for D4, occur
 
 > [!TODO] Confirm: how the 8D editor (S11) shows the fishbone and the 5-Why chain in D4.
 
-## Check yourself
-
-<Quiz id="5-why-and-fishbone-check">
-  <Question prompt="You need to list every possible cause of a new defect. Which tool do you start with?" why="The fishbone goes wide and makes sure no category is missed. 5-Why goes deep on one cause, so it comes after.">
-    <Option correct>A fishbone diagram</Option>
-    <Option>A 5-Why chain</Option>
-  </Question>
-  <Question prompt="A 5-Why chain ends with: the operator made a mistake. What should you do?" why="A person is never the root cause. Ask why the mistake was possible and why it wasn't caught; the answer is usually in the process.">
-    <Option>Accept it and plan retraining</Option>
-    <Option correct>Ask why again: why was the mistake possible, and why wasn't it caught?</Option>
-    <Option>Stop, because you have reached five whys</Option>
-  </Question>
-  <Question prompt="The same steel lot was used before the die change, and no parts cracked then. What does that tell you about the Material bone?" why="The problem only appears after the die change, while the lot stayed the same. That makes material an unlikely cause.">
-    <Option>Material is the most likely cause</Option>
-    <Option correct>Material is an unlikely cause</Option>
-    <Option>It tells you nothing</Option>
-  </Question>
-  <Question prompt="Why does an 8D need two 5-Why chains?" why="One chain explains why the defect was made (occurrence). The other explains why it got past your checks (escape). Fixing only one leaves the other open.">
-    <Option>To check the first chain is right</Option>
-    <Option correct>One for why it happened, one for why it wasn't caught</Option>
-    <Option>Because customers ask for two</Option>
-  </Question>
-</Quiz>
-
 ## Recap
 
 - Go wide with a fishbone (six categories), cross out what the facts rule out, then go deep with 5-Why.
 - Stop a 5-Why chain at a cause in the process you can fix, never at a person.
 - Build two chains, occurrence and escape, and back every step with a fact.
 
-<Next href="/docs/learn/linked-is-not-caused">Linked to is not caused by</Next>
+**Read next:** [Linked to is not caused by](/docs/quality/linked-is-not-caused)
 
 ## Further reading
 

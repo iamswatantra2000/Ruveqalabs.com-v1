@@ -1,7 +1,6 @@
 /** Docs/Type pill (Figma 68:250). The Diátaxis page type. Neutral on purpose, because a type is not
  *  a status: bg-raised, border-subtle, Docs/Caption in fg-secondary (Docs/Small in floor density). */
 const TYPE_LABEL: Record<string, string> = {
-  lesson: "Lesson",
   tutorial: "Tutorial",
   "how-to": "How-to",
   explanation: "Explanation",

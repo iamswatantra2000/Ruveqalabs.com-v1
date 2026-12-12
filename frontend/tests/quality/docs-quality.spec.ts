@@ -9,41 +9,36 @@ import { expect, test, type Page } from "@playwright/test";
  *  console errors. Run against a running dev server: `DOCS_PORT=3000 npx playwright test tests/quality`. */
 const REPORT = path.resolve(import.meta.dirname, "../../../design-squad/ruveqalabs-docs/dev/fidelity/axe");
 
-const LESSONS = [
-  "/docs/learn/8d-method",
-  "/docs/learn/describe-a-problem",
-  "/docs/learn/5-why-and-fishbone",
-  "/docs/learn/linked-is-not-caused",
-  "/docs/learn/what-is-an-mes",
-  "/docs/learn/genealogy-and-traceability",
+const CONCEPT_PAGES = [
+  "/docs/quality/8d-method",
+  "/docs/quality/describe-a-problem",
+  "/docs/quality/5-why-and-fishbone",
+  "/docs/quality/linked-is-not-caused",
+  "/docs/mes/what-is-an-mes",
+  "/docs/mes/genealogy-and-traceability",
 ];
 const ROUTES = [
   "/docs",
-  "/docs?state=first-visit",
-  "/docs/learn",
-  "/docs/learn?state=storage-blocked",
-  "/docs/learn?state=all-done",
-  ...LESSONS,
-  "/docs/learn/8d-method?state=completed",
-  "/docs/get-started/quick-start",
-  "/docs/get-started/what-is-ruveqalabs",
-  "/docs/planned/spc-drift-early-warning",
-  "/docs/reference/glossary",
-  "/docs/reference/glossary?q=trace",
-  "/docs/reference/glossary?q=xyz",
-  "/docs/academy",
-  "/docs/academy?state=empty",
-  "/docs/academy?state=visitor",
+  "/docs/product",
+  "/docs/quality",
+  "/docs/mes",
+  ...CONCEPT_PAGES,
+  "/docs/product/quick-start",
+  "/docs/product/what-is-ruveqalabs",
+  "/docs/product/spc-drift-early-warning",
+  "/docs/product/glossary",
+  "/docs/product/glossary?q=trace",
+  "/docs/product/glossary?q=xyz",
   "/docs/ask",
   "/docs/ask?q=how%20do%20I%20pick%20a%20suspect%20range",
   "/docs/ask?state=answered",
   "/docs/ask?state=not-covered",
   "/docs/ask?state=error",
-  "/docs/get-started/what-is-ruveqalabs?search=open&q=suspect%20range",
-  "/docs/get-started/what-is-ruveqalabs?search=open&q=cpk%20chart",
-  "/docs/learn/genealogy-and-tracability",
+  "/docs/product/what-is-ruveqalabs?search=open&q=suspect%20range",
+  "/docs/product/what-is-ruveqalabs?search=open&q=cpk%20chart",
+  "/docs/mes/genealogy-and-tracability",
   "/docs?density=floor",
-  "/docs/learn/genealogy-and-traceability?density=floor",
+  "/docs/mes/genealogy-and-traceability?density=floor",
 ];
 
 type Finding = { route: string; theme: string; id: string; impact: string; help: string; nodes: string[] };
@@ -83,7 +78,7 @@ for (const width of [1440, 1280, 1024, 768]) {
     });
     page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
     const bad: string[] = [];
-    for (const route of ["/docs", "/docs/learn", ...LESSONS, "/docs/get-started/quick-start", "/docs/get-started/what-is-ruveqalabs", "/docs/reference/glossary", "/docs/academy", "/docs/ask?state=answered"]) {
+    for (const route of ["/docs", "/docs/product", "/docs/quality", "/docs/mes", ...CONCEPT_PAGES, "/docs/product/quick-start", "/docs/product/what-is-ruveqalabs", "/docs/product/glossary", "/docs/ask?state=answered"]) {
       await open(page, route);
       const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
       if (o.sw > o.cw) bad.push(`${route}: scrollWidth ${o.sw} > ${o.cw}`);
@@ -93,7 +88,7 @@ for (const width of [1440, 1280, 1024, 768]) {
   });
 }
 
-test("keyboard path: home → lesson → diagram part → quiz → next, focus visible, reduced motion", async ({ page }) => {
+test("keyboard path: home → section → page → diagram part, focus visible, reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const ring = () =>
     page.evaluate(() => {
@@ -101,19 +96,23 @@ test("keyboard path: home → lesson → diagram part → quiz → next, focus v
       if (!el || el === document.body) return "none";
       const cs = getComputedStyle(el);
       const visible = cs.outlineStyle !== "none" && cs.outlineWidth !== "0px" ? "outline" : cs.boxShadow !== "none" ? "shadow" : "";
-      return `${el.tagName}:${(el.textContent ?? "").trim().slice(0, 30)}:${visible}`;
+      return `${el.tagName}:${(el.textContent ?? "").trim().slice(0, 40)}:${visible}`;
     });
-  // home: the Continue / lesson links are reachable by Tab
+  // home: the Quality intelligence card is reachable by Tab
   await open(page, "/docs");
   let found = "";
   for (let i = 0; i < 60 && !found; i++) {
     await page.keyboard.press("Tab");
     const r = await ring();
-    if (/^A:Continue/.test(r)) found = r;
+    if (/^A:.*Quality intelligence/.test(r) && !/Ruveqalabs docs/.test(r)) found = r;
   }
   expect(found).toMatch(/:(outline|shadow)$/);
   await page.keyboard.press("Enter");
-  await page.waitForURL(/\/docs\/learn\//);
+  await page.waitForURL(/\/docs\/quality$/);
+  // section page → first page
+  await page.locator('main a[href^="/docs/quality/"]').first().focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/docs\/quality\/.+/);
   await page.waitForLoadState("networkidle");
   // diagram: Tab reaches the selected part; arrows move the selection
   const part = page.locator("[data-diagram] button[aria-pressed]").first();
@@ -124,11 +123,4 @@ test("keyboard path: home → lesson → diagram part → quiz → next, focus v
     expect(pressed).toBe(true);
     expect(await ring()).toMatch(/:(outline|shadow)$/);
   }
-  // quiz: radios by keyboard, Check enabled after a pick
-  const quiz = page.locator('section[aria-label="Check yourself"]').first();
-  await quiz.getByRole("radio").first().focus();
-  await page.keyboard.press("Space");
-  await expect(quiz.getByRole("button", { name: "Check" })).toBeEnabled();
-  // next: the Next card link is a real link
-  await expect(page.locator("[data-docs-next] a[href]").first()).toBeVisible();
 });

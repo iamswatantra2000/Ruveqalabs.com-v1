@@ -1,12 +1,13 @@
 ---
 title: "Genealogy and traceability"
 description: Learn how to trace a part backward to its history and a lot forward to every part it touched, and why clear start and stop points keep containment small.
-type: lesson
+type: explanation
 audience: [everyone]
-section: learn
-order: 9
+section: mes
+group: traceability
+order: 1
 time: 8 min
-updated: 2026-12-06
+updated: 2026-12-12
 status: published
 ---
 
@@ -55,7 +56,6 @@ In a real complaint you use both, in that order. Trace **backward** from the bad
 ## Start and stop points
 
 For containment you need a **suspect range**: the first part that might be bad, and the last. These are the **start point** and the **stop point**.
-
 - **Start point:** the first part made after the problem began. In the bracket case, the first part pressed on ST20 after the die change.
 - **Stop point:** the last part made before the problem was fixed or the line was stopped.
 
@@ -63,18 +63,15 @@ Every part between the two is suspect and must be found, wherever it is: in the 
 
 Good traceability makes the range tight. If you can only say "sometime last week", you must block and sort a week of production. If you can say "from serial X to serial Y", you sort only those.
 
-<Playground name="suspect-range" />
-
 > [!NOTE] The automotive quality standard <Term id="iatf-16949">IATF 16949</Term> asks for traceability by manufactured lot as a minimum. It says the purpose is to identify clear start and stop points for suspect product at the customer or in the field. Plants must also be able to find and separate suspect product quickly enough to meet customer response times.
 
 ## Serial numbers and lots
 
 How tight your range can be depends on how parts are identified:
-
 - **Serialised parts** each have their own number, so the range can be exact, part by part.
 - **Lot-based parts** are identified by batch. The range can only be as tight as the lot, so a whole lot is suspect even if only part of it is bad. Adding the time each part was made narrows it down.
 
-The lesson on serialised and lot-based production covers this in more depth.
+A page on serialised and lot-based production is coming next in MES intelligence.
 
 ## How Ruveqalabs uses this
 
@@ -84,42 +81,17 @@ When you raise an <Term id="ncr">NCR</Term> with the affected serials or lots, R
 - In the containment step you check the suggested range, change it if you know better, and select **Block**. Ruveqalabs creates the sorting tasks.
 - Records are joined by serial number. Where parts aren't serialised, Ruveqalabs uses lot number plus time.
 
-<TryIt href="/demo/ncrs/NCR-MNS-2026-014/investigation">See the affected range in the demo plant</TryIt>
+[See the affected range in the demo plant](/demo/ncrs/NCR-MNS-2026-014/investigation)
 
 > [!TODO] Confirm: the Affected range panel and containment step against screens S10 and the containment page once built; and whether the demo data includes serial `BR8001` and lot `ML-8815` (both come from the spec's example questions).
 
 The planned **Ask the MES** sub-application will let anyone ask trace questions like the two examples above in plain words.
-
-## Check yourself
-
-<Quiz id="genealogy-and-traceability-check">
-  <Question prompt="A customer returns one cracked bracket. You want to know which station, operator and steel lot it came from. Which direction do you trace?" why="Starting from one part and looking at its history is backward tracing.">
-    <Option correct>Backward</Option>
-    <Option>Forward</Option>
-  </Question>
-  <Question prompt="You suspect steel lot ML-8815. You need every part made with it and where those parts are now. Which direction do you trace?" why="Starting from a suspect cause and finding every part it touched is forward tracing.">
-    <Option>Backward</Option>
-    <Option correct>Forward</Option>
-  </Question>
-  <Question prompt="What is the start point of a suspect range?" why="The start point is the first part made after the problem began. Everything from there to the stop point is suspect.">
-    <Option>The first part the customer complained about</Option>
-    <Option correct>The first part made after the problem began</Option>
-    <Option>The first part made that day</Option>
-  </Question>
-  <Question prompt="Why does good traceability save money in a complaint?" why="A tight start and stop point means you block and sort only the suspect parts, not days or weeks of production.">
-    <Option>It stops the defect from happening</Option>
-    <Option correct>It keeps the suspect range small, so fewer parts are blocked and sorted</Option>
-    <Option>It removes the need for containment</Option>
-  </Question>
-</Quiz>
 
 ## Recap
 
 - Traceability answers where a part came from and where it went; genealogy is the part's family tree.
 - Trace backward from bad parts to find what they share, then forward from that to find every part at risk.
 - Clear start and stop points keep the suspect range, and the containment work, small.
-
-<Next href="/docs/learn/serial-and-lot">Serialised and lot-based production</Next>
 
 ## Further reading
 

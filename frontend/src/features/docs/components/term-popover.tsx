@@ -117,7 +117,7 @@ export function TermPopover({
 
   useEffect(() => clearTimers, []);
 
-  const href = `/docs/reference/glossary#${id}`;
+  const href = `/docs/product/glossary#${id}`;
   const termClass =
     "rounded-docs-inline border-b border-dashed px-px transition-colors duration-fast ease-docs-out";
 

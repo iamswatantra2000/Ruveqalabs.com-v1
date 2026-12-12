@@ -43,7 +43,7 @@ assert.ok(pages.length > 0);
 assert.ok(corpus.startsWith("<documentation>") && corpus.endsWith("</documentation>"));
 assert.equal((corpus.match(/<page n="/g) ?? []).length, pages.length);
 assert.ok(!/\[!TODO\]/.test(corpus), "no [!TODO] in the corpus");
-assert.ok(corpus.includes('url="/docs/learn/8d-method"'));
+assert.ok(corpus.includes('url="/docs/quality/8d-method"'));
 assert.equal(buildCorpus(pages), corpus, "corpus is deterministic (cache-stable)");
 assert.ok(SYSTEM_PROMPT.includes(NOT_COVERED) && !/\d{4}-\d{2}-\d{2}/.test(SYSTEM_PROMPT), "stable system prompt");
 

@@ -24,7 +24,7 @@ function loadIndex(): Promise<SearchRecord[]> {
   return indexPromise;
 }
 
-const SUGGESTED = ["/docs/get-started/quick-start", "/docs/learn/8d-method", "/docs/reference/glossary"];
+const SUGGESTED = ["/docs/product/quick-start", "/docs/quality/8d-method", "/docs/product/glossary"];
 
 type Option =
   | { kind: "hit"; id: string; href: string; title: string; snippet: string; planned?: boolean }
@@ -260,7 +260,7 @@ export function SearchOverlay({
           <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
             <Search aria-hidden size={24} strokeWidth={1.5} className="text-fg-muted" />
             <p className="type-docs-h4 text-fg-primary">Search isn&apos;t working right now</p>
-            <p className="type-docs-small text-fg-muted">Try again in a moment. You can still browse from Docs home or Learn.</p>
+            <p className="type-docs-small text-fg-muted">Try again in a moment. You can still browse from Docs home.</p>
             <button
               type="button"
               onClick={() => {

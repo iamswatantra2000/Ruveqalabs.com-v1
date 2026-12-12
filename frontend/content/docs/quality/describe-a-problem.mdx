@@ -1,12 +1,13 @@
 ---
 title: "Describing a problem with 5W2H and is / is not"
 description: Turn a vague complaint into a sharp, measurable problem description for D2 of an 8D, using 5W2H and an is / is not table.
-type: lesson
+type: explanation
 audience: [everyone]
-section: learn
-order: 5
+section: quality
+group: problem-solving
+order: 2
 time: 10 min
-updated: 2026-12-06
+updated: 2026-12-12
 status: published
 ---
 
@@ -46,8 +47,6 @@ Join the answers into one or two sentences that anyone could check:
 
 > Since the die change at 21:55 on 20 November, bracket `BRK-220` from Line 3, press station ST20, has shown visible cracks. 37 of 480 parts pressed since then have been rejected by the customer. Earlier parts are not affected.
 
-<Playground name="problem-statement" />
-
 ## Tool 2: is / is not
 
 5W2H says what the problem *is*. An <Term id="is-is-not">is / is not</Term> table adds what the problem *is not*, even though it could be. The differences between the two columns are clues: something special about the "is" side is often close to the cause.
@@ -74,41 +73,10 @@ The last column points straight at the die change on ST20. That isn't proof yet.
 
 ## How Ruveqalabs uses this
 
-<RoleTabs>
-  <Role name="Quality engineer">
-    The genealogy trace answers **Where**, **When** and **How many** from your MES data: which serials are affected, where they were made, and where they are now. The 8D draft writes D2 as 5W2H, with a citation chip on each answer. You check each one and add what the data can't know, such as how the customer found the defect.
-  </Role>
-  <Role name="Evaluator">
-    The **Good vs bad** panel does the job of an is / is not table with data. It compares affected parts with good parts on process settings, material lots, tool, operator and shift, and ranks the differences.
-  </Role>
-</RoleTabs>
+- **Quality engineer:** The genealogy trace answers **Where**, **When** and **How many** from your MES data: which serials are affected, where they were made, and where they are now. The 8D draft writes D2 as 5W2H, with a citation chip on each answer. You check each one and add what the data can't know, such as how the customer found the defect.
+- **Evaluator:** The **Good vs bad** panel does the job of an is / is not table with data. It compares affected parts with good parts on process settings, material lots, tool, operator and shift, and ranks the differences.
 
 > [!AI] The AI drafts D2 and the comparison from records, with a source for every line. It describes; it doesn't decide the cause. You confirm the description before the 8D moves on.
-
-## Check yourself
-
-<Quiz id="describe-a-problem-check">
-  <Question prompt="Which of these is a good D2 problem description?" why="It is specific and measurable, and it describes the problem without naming a cause or a fix.">
-    <Option>Brackets are cracking because the operator set the press wrong.</Option>
-    <Option>Quality on Line 3 has gone down recently.</Option>
-    <Option correct>Since the die change on 20 November, 37 of 480 BRK-220 brackets from ST20 have cracked.</Option>
-  </Question>
-  <Question prompt="In 5W2H, what does the Why question ask in D2?" why="In D2, Why describes the impact: why this is a problem worth solving. The cause comes later, in D4.">
-    <Option>Why the defect happened</Option>
-    <Option correct>Why it is a problem, such as the impact on the customer</Option>
-    <Option>Why the inspection missed it</Option>
-  </Question>
-  <Question prompt="Your is column says: cracks on parts from ST20. Which is the most useful is not entry?" why="A useful is not names something that could have had the problem but didn't. Other press stations are a real comparison; not cracked is only the opposite.">
-    <Option>Parts that are not cracked</Option>
-    <Option correct>Parts pressed on the other press stations</Option>
-    <Option>Not a supplier problem</Option>
-  </Question>
-  <Question prompt="Your is / is not table points at the die change on ST20. What do you do next?" why="An is / is not table gives clues, not proof. In D4 you test whether the die change explains every is and is not, then verify it with data or a trial.">
-    <Option>Write the die change into D2 as the root cause</Option>
-    <Option correct>Test it as a possible cause in D4</Option>
-    <Option>Skip D3 containment, since the cause is known</Option>
-  </Question>
-</Quiz>
 
 ## Recap
 
@@ -116,7 +84,7 @@ The last column points straight at the die change on ST20. That isn't proof yet.
 - 5W2H makes sure you've covered what, where, when, who, why, how and how many.
 - An is / is not table compares where the problem is with where it could be but isn't; the differences are clues to test in D4.
 
-<Next href="/docs/learn/5-why-and-fishbone">5-Why and the fishbone diagram</Next>
+**Read next:** [5-Why and the fishbone diagram](/docs/quality/5-why-and-fishbone)
 
 ## Further reading
 

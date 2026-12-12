@@ -30,9 +30,9 @@ const SAMPLE_ANSWER = [
 ];
 type SourceCard = Source & { path?: string };
 const SAMPLE_SOURCES: SourceCard[] = [
-  { n: 1, title: "Genealogy and traceability", path: "Learn · Lesson 9 · Start and stop points", href: "/docs/learn/genealogy-and-traceability#start-and-stop-points" },
-  { n: 2, title: "Suspect range", path: "Reference · Glossary", href: "/docs/reference/glossary#suspect-range" },
-  { n: 3, title: "The 8D method, D0 to D8", path: "Learn · Lesson 4 · D3 Containment", href: "/docs/learn/8d-method#the-eight-disciplines" },
+  { n: 1, title: "Genealogy and traceability", path: "MES intelligence · Start and stop points", href: "/docs/mes/genealogy-and-traceability#start-and-stop-points" },
+  { n: 2, title: "Suspect range", path: "Ruveqalabs docs · Glossary", href: "/docs/product/glossary#suspect-range" },
+  { n: 3, title: "The 8D method, D0 to D8", path: "Quality intelligence · The eight disciplines", href: "/docs/quality/8d-method#the-eight-disciplines" },
 ];
 
 const PRIMARY =

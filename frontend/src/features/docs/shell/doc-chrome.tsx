@@ -1,16 +1,6 @@
 "use client";
 
-import { useEffect, type ComponentProps } from "react";
-
-import { useLessonStatus } from "@/features/docs/progress/store";
-
-import { PageHeader } from "./parts";
-
-/** Page header whose "Done" pill follows the reader's progress (or `?state=completed`). */
-export function DocHeader({ href, forceCompleted, ...props }: Omit<ComponentProps<typeof PageHeader>, "completed"> & { href: string; forceCompleted?: boolean }) {
-  const status = useLessonStatus(href);
-  return <PageHeader {...props} completed={forceCompleted || status === "done"} />;
-}
+import { useEffect } from "react";
 
 /** Arriving at `#heading` (search result, TOC, glossary link): short accent wash on the target. */
 export function HashWash() {

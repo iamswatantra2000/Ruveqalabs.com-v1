@@ -16,7 +16,7 @@ export function SectionCard({
   muted,
 }: {
   eyebrow: string;
-  status: DocsStatus;
+  status?: DocsStatus;
   title: string;
   blurb: string;
   meta?: ReactNode;
@@ -29,7 +29,7 @@ export function SectionCard({
     <>
       <span className="flex w-full items-center justify-between gap-2">
         <span className="type-label text-fg-muted">{eyebrow}</span>
-        <StatusPill status={status} />
+        {status ? <StatusPill status={status} /> : null}
       </span>
       <span className={`type-docs-h4 ${quiet ? "text-fg-secondary" : "text-fg-primary"}`}>{title}</span>
       <span className="type-docs-small text-fg-secondary">{blurb}</span>

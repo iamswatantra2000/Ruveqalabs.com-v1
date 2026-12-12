@@ -1,12 +1,13 @@
 ---
 title: "The 8D method, D0 to D8"
 description: Learn the eight disciplines of 8D problem solving, what each one asks of the team, and what done looks like, using one real-looking defect.
-type: lesson
+type: explanation
 audience: [everyone]
-section: learn
-order: 4
+section: quality
+group: problem-solving
+order: 1
 time: 10 min
-updated: 2026-12-06
+updated: 2026-12-12
 status: published
 ---
 
@@ -20,7 +21,7 @@ status: published
 
 8D started at Ford, where the first manual, Team Oriented Problem Solving, was published in 1987. It is common in the automotive industry, and is also used in healthcare, retail, finance and government. The steps are named D1 to D8. Many companies add a planning step, D0, at the start.
 
-> [!NOTE] Different companies word the steps a little differently. This lesson uses the names from ASQ (the American Society for Quality). Your customer may have their own 8D template, but the ideas are the same.
+> [!NOTE] Different companies word the steps a little differently. This page uses the names from ASQ (the American Society for Quality). Your customer may have their own 8D template, but the ideas are the same.
 
 ## The running example
 
@@ -123,7 +124,6 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 </Diagram>
 
 ## Two mistakes 8D is built to stop
-
 - **Stopping at containment.** Sorting parts feels like progress, but the problem is still being made. D4 to D6 are where it actually gets solved.
 - **Finding only one root cause.** If you fix why the defect happened but not why it escaped, the next different defect will escape the same way. That's why D4 asks for both.
 
@@ -146,42 +146,13 @@ Ruveqalabs follows the same steps, and helps most with the data-heavy ones.
 
 > [!TODO] Confirm: the step-to-screen mapping against the built 8D editor (S11) and CAPA board (S13), and that the CAPA board shows the before and after chart for D6.
 
-## Check yourself
-
-<Quiz id="8d-method-check">
-  <Question prompt="Which step protects the customer while you are still looking for the root cause?" why="D3 contains the problem: suspect parts are found and stopped. The root cause comes in D4.">
-    <Option>D2 Define and describe the problem</Option>
-    <Option correct>D3 Develop and execute an interim containment plan</Option>
-    <Option>D5 Choose and verify permanent corrections</Option>
-  </Question>
-  <Question prompt="In the bracket case, the inspector on the crack check was not certified for that station. Which kind of root cause is this?" why="It explains why the cracked parts got past the check, not why they cracked. That makes it the escape cause.">
-    <Option>Occurrence cause</Option>
-    <Option correct>Escape cause</Option>
-    <Option>Not a root cause, only a symptom</Option>
-  </Question>
-  <Question prompt="Your team sorted all suspect parts and the customer has stopped complaining. Is the 8D finished?" why="Sorting is containment. Until the root causes are fixed (D5, D6) and prevented elsewhere (D7), the press can still make cracked parts.">
-    <Option>Yes, the customer is protected</Option>
-    <Option correct>No, the root causes are not fixed yet</Option>
-  </Question>
-  <Question prompt="Adding a first-off check after every tool change, for all presses, belongs to which step?" why="It changes the system so this and similar problems can't happen again, on every press. That is prevention, D7.">
-    <Option>D3 Containment</Option>
-    <Option>D6 Implement corrective actions</Option>
-    <Option correct>D7 Take preventive measures</Option>
-  </Question>
-  <Question prompt="What makes a root cause verified in D4?" why="8D asks you to prove causes with data or a test, not to pick the most likely idea from a brainstorm.">
-    <Option>The whole team agrees on it</Option>
-    <Option correct>Data or a test shows it causes the problem</Option>
-    <Option>It appears first in the fishbone diagram</Option>
-  </Question>
-</Quiz>
-
 ## Recap
 
 - 8D moves a team from describing a problem to containing it, proving its causes, fixing them and preventing them elsewhere.
 - Containment (D3) protects the customer but doesn't solve anything; the solving happens in D4 to D6.
 - Every 8D needs two verified root causes: why it happened, and why it escaped.
 
-<Next href="/docs/learn/describe-a-problem">Describing a problem with 5W2H and is / is not</Next>
+**Read next:** [Describing a problem with 5W2H and is / is not](/docs/quality/describe-a-problem)
 
 ## Further reading
 

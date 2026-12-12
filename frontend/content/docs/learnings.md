@@ -32,3 +32,10 @@ What we learned while writing the docs. Separate from decisions. Newest first.
 - The demo tenant seed (`backend/scripts/seed_demo_tenant.py`) has only the tenant, plant and one QE user; the BRK-220 data folder `database/seeds/demo_brk220` is still empty. Tutorials that rely on demo findings must stay `draft` until that data exists.
 - "Try it in the demo plant" needs a public, resettable demo sandbox. It is the biggest dependency for interactive docs and isn't in the build plan yet.
 - MDX treats `<` and `{` in text as code. Keep them out of prose; a grep over `*.mdx` catches them before the Dev Squad's build does.
+
+## 2026-12-12 — Docs v2 restructure
+
+- A nav built from planned sections showed 13 rows with mostly nothing behind them. Readers judge docs by the nav first, so empty rows made the whole tab look unfinished. Now a group appears only once it has a page.
+- Mixing "how to use the product" with "learn the method" in one track made both harder to find. Splitting by what the reader came for (product, quality, MES) fixed that without rewriting any page.
+- Quizzes and playgrounds cost more to build and maintain than the pages they sat in, and the Founder didn't want them. The lesson text stood on its own once they were taken out.
+

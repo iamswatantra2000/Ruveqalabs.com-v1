@@ -1,5 +1,5 @@
 /** Frontmatter, as documented in content/docs/README.md. */
-export type DocType = "tutorial" | "how-to" | "reference" | "explanation" | "lesson" | "release-note";
+export type DocType = "tutorial" | "how-to" | "reference" | "explanation" | "release-note";
 export type DocStatus = "draft" | "review" | "published";
 
 export type Frontmatter = {
@@ -8,6 +8,8 @@ export type Frontmatter = {
   type: DocType;
   audience: string[];
   section: string;
+  /** Group inside the section (content/sections.ts). */
+  group: string;
   order: number;
   time?: string;
   updated?: string;

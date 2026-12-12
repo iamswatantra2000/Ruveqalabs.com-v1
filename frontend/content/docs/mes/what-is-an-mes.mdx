@@ -1,12 +1,13 @@
 ---
 title: "What an MES is, and where it sits"
 description: Learn what a manufacturing execution system records, where it sits between machines and ERP in the ISA-95 levels, and which of its data Ruveqalabs reads.
-type: lesson
+type: explanation
 audience: [everyone]
-section: learn
-order: 8
+section: mes
+group: mes-fundamentals
+order: 1
 time: 8 min
-updated: 2026-12-06
+updated: 2026-12-12
 status: published
 ---
 
@@ -80,7 +81,6 @@ The real production process itself.
 ### What moves between the levels
 
 Data flows both ways:
-
 - **Down from ERP to the MES:** what to make and when: production plans and orders.
 - **Up from the MES to ERP:** what was made: production results, and the material used and produced.
 - **Up from machines to the MES:** what happened on the line: counts, measured values such as press force, and alarms.
@@ -111,38 +111,13 @@ The records are joined by the part's serial number. Where parts aren't serialise
 
 > [!TODO] Confirm: "where it usually comes from" against real customer data during the pilot. The record names and keys come from the spec's common data model.
 
-## Check yourself
-
-<Quiz id="what-is-an-mes-check">
-  <Question prompt="A customer complaint arrives. Which system holds the record of which operator, steel lot and press force each bracket had?" why="The MES records the as-built history of each part at level 3. ERP knows the order and the shipment, not what happened at each station.">
-    <Option>ERP</Option>
-    <Option correct>MES</Option>
-    <Option>The PLC</Option>
-  </Question>
-  <Question prompt="On which ISA-95 level does a PLC sit?" why="Level 2 monitors and controls the process. PLCs, process control systems and supervisory screens live there.">
-    <Option>Level 1</Option>
-    <Option correct>Level 2</Option>
-    <Option>Level 3</Option>
-  </Question>
-  <Question prompt="What usually flows from the MES up to ERP?" why="ERP sends down plans and orders; the MES sends up what was produced and which material was used.">
-    <Option>Production plans and customer orders</Option>
-    <Option correct>Production results and material used</Option>
-    <Option>Machine alarms, second by second</Option>
-  </Question>
-  <Question prompt="What does Ruveqalabs do with your MES data?" why="Ruveqalabs reads exports of level 3 data to investigate defects. It never writes to the MES, PLCs or machines.">
-    <Option>Replaces the MES</Option>
-    <Option correct>Reads it, to investigate defects</Option>
-    <Option>Writes corrected settings back to the machines</Option>
-  </Question>
-</Quiz>
-
 ## Recap
 
 - An MES records the as-built history of every part: what, where, when, who, which material, which settings, which result.
 - ISA-95 places systems on five levels: the process (0), sensors (1), PLCs and control (2), MES (3), ERP (4).
 - Ruveqalabs reads level 3 data, as exports, in seven kinds of record, and never writes back.
 
-<Next href="/docs/learn/genealogy-and-traceability">Genealogy and traceability</Next>
+**Read next:** [Genealogy and traceability](/docs/mes/genealogy-and-traceability)
 
 ## Further reading
 

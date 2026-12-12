@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { listDocs } from "./loader";
 
-/** Glossary data, read from content/docs/reference/glossary.mdx `<Entry id term>` blocks.
+/** Glossary data, read from content/docs/product/glossary.mdx `<Entry id term>` blocks.
  *  Server only. Used by Term popovers (definition), the glossary page (sorted list, A–Z,
  *  "Used in" back-links) and search. */
 
@@ -21,7 +21,7 @@ export type GlossaryEntry = {
 export type UsedIn = { href: string; title: string };
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "docs");
-export const GLOSSARY_HREF = "/docs/reference/glossary";
+export const GLOSSARY_HREF = "/docs/product/glossary";
 
 const ENTRY = /<Entry\s+id="([^"]+)"\s+term="([^"]+)"\s*>([\s\S]*?)<\/Entry>/g;
 
@@ -38,7 +38,7 @@ export function plainText(md: string): string {
 }
 
 export const listGlossary = cache((): GlossaryEntry[] => {
-  const raw = readFileSync(path.join(CONTENT_DIR, "reference", "glossary.mdx"), "utf8");
+  const raw = readFileSync(path.join(CONTENT_DIR, "product", "glossary.mdx"), "utf8");
   const entries: GlossaryEntry[] = [];
   for (const m of raw.matchAll(ENTRY)) {
     const [, id = "", term = "", body = ""] = m;
@@ -62,7 +62,7 @@ export function glossaryLetter(term: string): string {
 export function getGlossaryEntry(id: string): { id: string; term: string; definition: string } {
   const entry = listGlossary().find((e) => e.id === id);
   if (!entry) {
-    throw new Error(`Unknown glossary term id "${id}". Add an <Entry id="${id}"> to content/docs/reference/glossary.mdx or fix the <Term id>.`);
+    throw new Error(`Unknown glossary term id "${id}". Add an <Entry id="${id}"> to content/docs/product/glossary.mdx or fix the <Term id>.`);
   }
   return { id: entry.id, term: entry.term, definition: entry.definition };
 }

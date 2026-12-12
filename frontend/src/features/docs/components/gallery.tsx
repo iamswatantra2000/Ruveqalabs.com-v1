@@ -4,20 +4,13 @@ import { Callout } from "./callout";
 import { Diagram, Part } from "./diagram/diagram";
 import { Feedback } from "./feedback";
 import { Keycap } from "./keycap";
-import { LessonCard } from "./lesson-card";
-import { Next } from "./next-card";
-import { Playground } from "./playground/playground";
 import { ProgressBar } from "./progress-bar";
-import { Option, Question, Quiz } from "./quiz/quiz";
-import { Role, RoleTabs } from "./role-tabs";
 import { SectionCard } from "./section-card";
 import { StatusPill } from "./status-pill";
-import { Step, Steps } from "./steps";
 import { Term } from "./term";
-import { TryIt } from "./try-it";
 
 /** Dev-only gallery of every docs component with sample content, for checking against the
- *  Figma Components page (61:370) and Diagrams & Playgrounds (62:2). Rohan mounts it at
+ *  Figma Components page (61:370) and Diagrams (62:2). Rohan mounts it at
  *  /docs/dev/components in dev only (build-plan Requests R3). Server component; wrap in
  *  `.docs-prose` like a page so prose styles apply. */
 function Specimen({ name, node, children }: { name: string; node: string; children: ReactNode }) {
@@ -55,48 +48,6 @@ export function ComponentGallery() {
           Write the problem as <Term id="5w2h">5W2H</Term> before you look for a cause.
         </p>
       </Specimen>
-      <Specimen name="Quiz" node="73:960">
-        <Quiz id="gallery-quiz">
-          <Question prompt="Which point starts the suspect range?" why="The first part made after the problem began.">
-            <Option correct>The first part pressed after the die change</Option>
-            <Option>The first part the customer rejected</Option>
-            <Option>The first part of the shift</Option>
-          </Question>
-          <Question prompt="What does Why answer in 5W2H?" why="The impact, not the cause.">
-            <Option>The root cause</Option>
-            <Option correct>Why it is a problem</Option>
-          </Question>
-        </Quiz>
-      </Specimen>
-      <Specimen name="Steps" node="73:999">
-        <Steps id="gallery-steps">
-          <Step title="Open the demo plant">
-            <p>Choose Demo Brackets (fake), Plant 1 · Line 3.</p>
-          </Step>
-          <Step title="Open NCR-MNS-2026-014">
-            <p>It is the cracked-bracket complaint.</p>
-          </Step>
-          <Step title="Run the genealogy trace">
-            <p>Set the start point at the die change.</p>
-          </Step>
-        </Steps>
-      </Specimen>
-      <Specimen name="TryIt" node="73:1010">
-        <TryIt href="/demo/ncrs/NCR-MNS-2026-014/containment">See containment in the demo plant</TryIt>
-      </Specimen>
-      <Specimen name="RoleTabs" node="73:1020">
-        <RoleTabs>
-          <Role name="Quality engineer">
-            <p>You run the trace and draft D2.</p>
-          </Role>
-          <Role name="Quality head">
-            <p>You review the 8D before it goes to the customer.</p>
-          </Role>
-          <Role name="Admin">
-            <p>You connect the MES exports.</p>
-          </Role>
-        </RoleTabs>
-      </Specimen>
       {DIAGRAMS.map(([name, parts]) => (
         <Specimen key={name} name={`Diagram · ${name}`} node="62:2">
           <Diagram name={name}>
@@ -108,15 +59,6 @@ export function ComponentGallery() {
           </Diagram>
         </Specimen>
       ))}
-      {["suspect-range", "problem-statement", "five-why", "oee", "cpk", "control-chart-rules", "unknown-name"].map((name) => (
-        <Specimen key={name} name={`Playground · ${name}`} node="62:2">
-          <Playground name={name} />
-        </Specimen>
-      ))}
-      <Specimen name="Next" node="75:600">
-        <Next href="/docs/learn/describe-a-problem">Describing a problem with 5W2H and is / is not</Next>
-        <Next href="/docs/learn/not-written-yet">A lesson that isn&apos;t written yet</Next>
-      </Specimen>
       <Specimen name="Feedback" node="75:580">
         <Feedback href="/docs/dev/components" />
       </Specimen>
@@ -132,11 +74,9 @@ export function ComponentGallery() {
           Move with <Keycap>←</Keycap> <Keycap>→</Keycap>
         </p>
       </Specimen>
-      <Specimen name="Lesson card · Section card" node="76:700 · 76:720">
+      <Specimen name="Section card" node="76:720">
         <div className="grid gap-4 sm:grid-cols-2">
-          <LessonCard eyebrow="Lesson 4" status="in-progress" title="The 8D method, D0 to D8" blurb="The eight disciplines and what done looks like." time="12 min" quiz="Quiz · 4 questions" progress={40} href="/docs/learn/8d-method" />
-          <LessonCard eyebrow="Lesson 1" status="coming-soon" title="What quality means on a production line" blurb="Defects, specifications and the cost of a part that escapes." />
-          <SectionCard eyebrow="Start here" status="done" title="Get started" blurb="What Ruveqalabs is and your first 8D." progress={100} href="/docs/get-started/quick-start" />
+          <SectionCard eyebrow="2 pages" title="MES intelligence" blurb="What an MES is, the production data it records, and traceability." href="/docs/mes" />
           <SectionCard eyebrow="Planned" status="planned" title="SPC drift early warning" blurb="Planned feature." />
         </div>
       </Specimen>

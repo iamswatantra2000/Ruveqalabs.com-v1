@@ -4,8 +4,8 @@ User-facing documentation for the Ruveqalabs **Docs** tab. Content only: the Doc
 layout and rendering are built by the Dev Squad from this folder. Engineering docs (ADRs,
 runbooks) live in `/docs`, not here.
 
-Plan and page list: Claude Doc "Ruveqalabs Docs tab — content plan"
-(https://claude.ai/artifact/Vh14rf66Zh3V3aztGBboqX).
+Structure and page plan: `STRUCTURE.md` (Docs v2, 2026-12-12). It replaces the 2026-12-06
+Claude Doc content plan.
 
 ## Layout
 
@@ -18,23 +18,15 @@ content/docs/
 
 Only `.mdx` files are pages. Images go in `frontend/public/docs/<section>/<slug>-<n>.png`.
 
-### Sections (left navigation order)
+### Sections (Docs v2, approved 2026-12-12; full plan in `STRUCTURE.md`)
 
-| Folder | Nav label | Group |
+| Folder | Section | Groups (frontmatter `group`) |
 | --- | --- | --- |
-| `get-started` | Get started | Start here |
-| `learn` | Learn quality and MES | Start here |
-| `academy` | Academy | Start here |
-| `ncrs-and-8ds` | NCRs and 8Ds | Using Ruveqalabs today |
-| `data-and-imports` | Data and imports | Using Ruveqalabs today |
-| `documents` | Documents | Using Ruveqalabs today |
-| `floor-tablet` | Floor tablet | Using Ruveqalabs today |
-| `administration` | Administration | Using Ruveqalabs today |
-| `audit-and-trust` | Audit and trust | Using Ruveqalabs today |
-| `planned` | Planned | Planned (one overview page per sub-application) |
-| `reference` | Reference | Look things up |
-| `whats-new` | What's new | Look things up |
-| `help` | Help | Look things up |
+| `product` | Ruveqalabs docs | `get-started`, `ncrs`, `8d-investigations`, `trace-and-containment`, `data-and-imports`, `administration`, `security-and-trust`, `roadmap`, `reference` |
+| `quality` | Quality intelligence | `quality-basics`, `quality-control-tools`, `statistics`, `problem-solving`, `prevention`, `standards`, `quality-intelligence` |
+| `mes` | MES intelligence | `mes-fundamentals`, `production-data`, `traceability`, `getting-data-out`, `mes-data-in-ruveqalabs` |
+
+The code copy of this table is `src/features/docs/content/sections.ts`. A group shows in the nav only once it has a published page.
 
 ## Frontmatter
 
@@ -42,11 +34,12 @@ Only `.mdx` files are pages. Images go in `frontend/public/docs/<section>/<slug>
 ---
 title: Raise an NCR
 description: Log a defect or customer complaint so Ruveqalabs can start investigating it.  # ≤ 160 chars, used in search
-type: how-to            # tutorial | how-to | reference | explanation | lesson | release-note
+type: how-to            # tutorial | how-to | reference | explanation | release-note
 audience: [quality-engineer]   # quality-engineer | quality-head | supervisor | admin | evaluator | everyone
-section: ncrs-and-8ds
-order: 2                # position inside the section
-time: 3 min             # tutorials and lessons only
+section: product
+group: ncrs
+order: 2                # position inside the group
+time: 3 min             # reading time, optional
 updated: 2026-12-06
 status: draft           # draft | review | published — only published pages are shown
 ---
@@ -65,26 +58,31 @@ At most three visible callouts per page (`[!TODO]` doesn't count; it never ships
 | `> [!AI]` | what the AI does and what the person decides | iris (AI only) |
 | `> [!TODO] Confirm: …` | unverified fact; **must be gone before `status: published`** | hidden in production, shown in dev |
 
-## Interactive components
+## Components
 
-The Docs tab is meant to be used, not only read. Pages use these MDX components; the Dev
-Squad builds them with Signal components. Each one must still make sense if JavaScript
-fails (the text inside is readable on its own). Spec for each: `components.md`.
+Docs are simple pages: no quizzes, tick-off steps, playgrounds, progress or Academy
+(decision 2026-12-12). Steps are a plain numbered list or `### 1. …` headings. These MDX
+components remain; spec in `components.md`:
 
-| Component | What the visitor does | Use on |
-| --- | --- | --- |
-| `<Term id="ncr">NCR</Term>` | Hovers or taps a term to see its glossary definition | Every page, first use of a term |
-| `<Quiz>` with `<Question>` and `<Option correct>` | Answers 3–5 questions, sees right or wrong and why | Lessons, end of tutorials |
-| `<Steps>` with `<Step title="…">` | Ticks each step as done; progress is remembered | Tutorials, how-tos |
-| `<TryIt href="/demo/…">` | Opens the same screen in the demo plant (fake data) | Tutorials, how-tos |
-| `<RoleTabs>` with `<Role name="…">` | Picks their role and sees only their version | Pages that differ by role |
-| `<Diagram name="…">` | Clicks parts of a diagram (for example each 8D step) to read about it | Explanations, lessons |
-| `<Playground name="…">` | Changes numbers and sees the result (OEE, Cpk, control-chart rules) | Learn lessons |
-| `<Feedback />` | Answers "Was this page helpful?" and can leave a comment | Added to every page automatically |
-| `<Next href="…">` | Goes to the next lesson or task; marks this one complete | Tutorials, lessons |
+| Component | What it does |
+| --- | --- |
+| `<Term id="ncr">NCR</Term>` | Shows the glossary definition on hover or tap. Use on the first use of a term. |
+| `<Diagram name="…">` with `<Part>` | One of our own diagrams (8D, fishbone, ISA-95, genealogy, NCR lifecycle); the part text is readable below it. |
+| `<Feedback />` | "Was this page helpful?"; added to every page automatically. |
 
-Visitors who aren't signed in get every component; their progress is kept in their
-browser. Signed-in users' progress is saved to their account.
+## Images
+
+Concept pages use real images (photos, charts) from the web. Only public-domain or openly
+licensed images (Wikimedia Commons CC0 / CC BY / CC BY-SA, US government sources such as
+NIST). Never vendor, blog or stock images, and nothing from Swatantra's employer, its suppliers
+or MES vendors. Download the file into `frontend/public/docs/<section>/<slug>-<n>.<ext>`
+(never hotlink), write alt text that says what it shows, and credit it in the caption and in
+`image-credits.md`:
+
+```md
+![Control chart with one point above the upper control limit](/docs/quality/spc-1.png)
+*Control chart. Image: Author, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons.*
+```
 
 ## Rules
 
