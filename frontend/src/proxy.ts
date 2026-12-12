@@ -3,11 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SITE_ONLY } from "@/lib/site-mode";
 
 /** Site-only mode (lib/site-mode.ts): visitors see the landing page at "/" and the public docs.
- *  Open: "/", /api/waitlist (the landing page's "Book a demo" request), /docs and /docs/*
+ *  Open: "/", "/about", /api/waitlist (the landing page's "Book a demo" request), /docs and /docs/*
  *  (draft pages stay hidden in production by the docs loader), and /api/docs/* (docs feedback
  *  and Ask the docs). Closed: the dev-only docs routes (/docs/dev/*, /docs/dev-states/*). Every
  *  other page redirects to "/"; every other API answers 404. */
-const OPEN = new Set(["/", "/api/waitlist"]);
+const OPEN = new Set(["/", "/about", "/api/waitlist"]);
 
 function isOpen(path: string): boolean {
   if (OPEN.has(path)) return true;

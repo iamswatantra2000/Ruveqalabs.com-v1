@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ChevronDown, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import { DOCS, HELP, NAV_GROUPS, type NavGroupId, PRODUCTS, SOLUTIONS, type MenuItem, type DocItem } from "./content";
 import { Arrow, Glyph, Go, Logo, StatusTag } from "./parts";
@@ -13,8 +13,24 @@ import { Arrow, Glyph, Go, Logo, StatusTag } from "./parts";
  *  - Mobile: a native <dialog> (focus trap, Esc, backdrop) with one accordion per group.
  *  - Glass gets denser after 72 px of scroll; "Book a demo" is a ghost while another primary
  *    is on screen (Signal: one primary per view).
- *  - "Sign in" shows only when the app is open to visitors (not in site-only mode). */
-export function Nav({ appOpen = false }: { appOpen?: boolean }) {
+ *  - "About" is a page link (/about). On other pages (base="/"), section anchors become "/#…". */
+const Base = createContext("");
+/** "#faq" on the home page, "/#faq" elsewhere. */
+function useAt() {
+  const base = useContext(Base);
+  return (href: string) => (base && href.startsWith("#") ? `${base}${href}` : href);
+}
+
+export function Nav({ base = "" }: { base?: "" | "/" }) {
+  return (
+    <Base.Provider value={base}>
+      <NavBar />
+    </Base.Provider>
+  );
+}
+
+function NavBar() {
+  const at = useAt();
   const [scrolled, setScrolled] = useState(false);
   const [ctaVisible, setCtaVisible] = useState(true);
   const [openId, setOpenId] = useState<NavGroupId | null>(null);
@@ -97,9 +113,9 @@ export function Nav({ appOpen = false }: { appOpen?: boolean }) {
           data-scrolled={scrolled || openId ? true : undefined}
           className="lp-nav lp-glass relative mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full pr-2 pl-4 md:h-16 md:pr-2.5 md:pl-6"
         >
-          <a href="#top" aria-label="Ruveqalabs, back to top" className="rounded-button" onClick={close}>
+          <Go href={at("#top")} aria-label="Ruveqalabs, home" className="rounded-button" onClick={close}>
             <Logo />
-          </a>
+          </Go>
 
           <ul className="hidden items-center gap-1 lg:flex">
             {NAV_GROUPS.map((g) => {
@@ -121,21 +137,21 @@ export function Nav({ appOpen = false }: { appOpen?: boolean }) {
                 </li>
               );
             })}
+            <li>
+              <Go href="/about" onClick={close} aria-current={useContext(Base) === "/" ? "page" : undefined} className="lp-navlink inline-flex items-center text-body">
+                About
+              </Go>
+            </li>
           </ul>
 
           <div className="flex items-center gap-2">
-            {appOpen ? (
-              <Go href="/sign-in" className="lp-navlink hidden text-body font-semibold lg:inline-flex">
-                Sign in
-              </Go>
-            ) : null}
-            <a
-              href="#book"
+            <Go
+              href={at("#book")}
               onClick={close}
               className={`lp-btn lp-btn-sm ${ctaVisible ? "lp-glass lp-btn-glass" : "lp-btn-primary"}`}
             >
               Book a demo <Arrow size={14} />
-            </a>
+            </Go>
             <button
               ref={trigger}
               type="button"
@@ -206,16 +222,15 @@ export function Nav({ appOpen = false }: { appOpen?: boolean }) {
                 </ul>
               </details>
             ))}
+            <Go href="/about" onClick={closeMenu} className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2">
+              About
+              <ArrowRight aria-hidden size={18} className="text-fg-muted" />
+            </Go>
           </div>
           <div className="flex flex-col gap-3">
-            <a href="#book" onClick={closeMenu} className="lp-btn lp-btn-primary h-12">
+            <Go href={at("#book")} onClick={closeMenu} className="lp-btn lp-btn-primary h-12">
               Book a demo <Arrow />
-            </a>
-            {appOpen ? (
-              <Go href="/sign-in" className="lp-btn h-12 border border-strong bg-surface text-fg-primary">
-                Sign in
-              </Go>
-            ) : null}
+            </Go>
           </div>
         </div>
       </dialog>
@@ -229,6 +244,7 @@ function itemsFor(id: NavGroupId): (MenuItem | DocItem)[] {
 
 /** One row in a panel: icon tile, title (+ status), one line. Items without href are "Soon". */
 function Row({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+  const at = useAt();
   const { Icon } = item;
   const status = "status" in item ? item.status : undefined;
   const inner = (
@@ -248,13 +264,14 @@ function Row({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void })
     return <div className="flex items-start gap-3 rounded-2xl p-3 opacity-70">{inner}</div>;
   }
   return (
-    <Go href={item.href} onClick={onPick} className="lp-mm-row flex items-start gap-3 rounded-2xl p-3">
+    <Go href={at(item.href)} onClick={onPick} className="lp-mm-row flex items-start gap-3 rounded-2xl p-3">
       {inner}
     </Go>
   );
 }
 
 function MobileLink({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+  const at = useAt();
   const { Icon } = item;
   const cls = "flex items-center gap-3 rounded-xl px-3 py-2.5";
   const body = (
@@ -265,7 +282,7 @@ function MobileLink({ item, onPick }: { item: MenuItem | DocItem; onPick: () => 
     </>
   );
   return item.href ? (
-    <Go href={item.href} onClick={onPick} className={`${cls} hover:bg-sunken`}>
+    <Go href={at(item.href)} onClick={onPick} className={`${cls} hover:bg-sunken`}>
       {body}
     </Go>
   ) : (
@@ -274,6 +291,7 @@ function MobileLink({ item, onPick }: { item: MenuItem | DocItem; onPick: () => 
 }
 
 function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
+  const at = useAt();
   if (id === "products") {
     return (
       <div className="lp-glass-solid grid w-[880px] grid-cols-[1fr_260px] gap-2 rounded-3xl p-2 shadow-[var(--shadow-overlay)]">
@@ -287,14 +305,14 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
             ))}
           </ul>
         </div>
-        <a href="#book" onClick={onPick} className="lp-mm-feature flex flex-col justify-end gap-2 rounded-[20px] border border-strong p-5">
+        <Go href={at("#book")} onClick={onPick} className="lp-mm-feature flex flex-col justify-end gap-2 rounded-[20px] border border-strong p-5">
           <span className="lp-eyebrow text-accent-fg">Open for pilots</span>
           <span className="lp-h4 text-fg-primary">NCRs and 8D reports</span>
           <span className="text-body-sm text-fg-secondary">From a defect to a signed 8D, every claim tied to its MES record.</span>
           <span className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-fg">
             Book a demo <Arrow size={13} />
           </span>
-        </a>
+        </Go>
       </div>
     );
   }

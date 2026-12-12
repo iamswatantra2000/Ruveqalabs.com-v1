@@ -246,5 +246,5 @@ export const FOOTER_COLUMNS: { title: string; links: { label: string; href: stri
   { title: "Products", links: PRODUCTS.map((p) => ({ label: p.title, href: "#products" })) },
   { title: "Solutions", links: SOLUTIONS.map((s) => ({ label: s.title, href: "#solutions" })) },
   { title: "Docs", links: [...DOCS.filter((d) => d.href).map((d) => ({ label: d.title, href: d.href! })), { label: "All docs", href: "/docs" }] },
-  { title: "Help", links: [{ label: "FAQs", href: "#faq" }, { label: "Security and data", href: "#security" }, { label: "Talk to us", href: "#book" }] },
+  { title: "Company", links: [{ label: "About", href: "/about" }, { label: "FAQs", href: "#faq" }, { label: "Security and data", href: "#security" }, { label: "Talk to us", href: "#book" }] },
 ];

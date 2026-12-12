@@ -15,7 +15,6 @@ import {
   SourcesSection,
   WhySection,
 } from "@/features/landing/sections";
-import { SITE_ONLY } from "@/lib/site-mode";
 
 export const metadata: Metadata = {
   title: { absolute: "Ruveqalabs · AI quality analyst for manufacturing" },
@@ -31,7 +30,7 @@ export default function LandingPage() {
     <div data-theme="dark" className="lp min-h-dvh bg-canvas text-fg-primary">
       <LogoIntro />
       <LandingMotion />
-      <Nav appOpen={!SITE_ONLY} />
+      <Nav />
       {/* ScrollSmoother wrappers (landing-motion.tsx). Fixed things (nav, intro) stay outside. */}
       <div id="smooth-wrapper">
         <div id="smooth-content" className="bg-canvas">
