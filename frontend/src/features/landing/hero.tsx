@@ -192,23 +192,25 @@ export function Hero() {
         </div>
 
         {/* Below 1280: the same story, stacked (no room for two columns). */}
-        <div className="mt-8 flex max-w-[620px] flex-col gap-4 xl:hidden">
+        <div className="mt-8 flex flex-col gap-4 lg:max-w-[620px] xl:hidden">
           <VisionCard />
-          <div className="flex flex-wrap items-center gap-3">
-            <KpiCard />
-            <StatusPill />
+          <div className="lp-rail lp-rail-phone flex items-stretch gap-3 lg:flex-row">
+            <div className="lp-rail-wide flex flex-col justify-center gap-3 lg:w-[260px] lg:shrink-0">
+              <KpiCard />
+              <StatusPill />
+            </div>
+            <div className="lp-rail-wide lg:flex-1"><RootCauseCard /></div>
           </div>
-          <RootCauseCard />
         </div>
 
         <ul
           data-lp="rise"
-          className="lp-glass mt-7 grid grid-cols-1 rounded-2xl py-1 sm:grid-cols-2 lg:grid-cols-4 lg:py-0 xl:absolute xl:inset-x-0 xl:top-[900px] xl:mt-0"
+          className="lp-glass mt-7 grid grid-cols-2 rounded-2xl py-1 lg:grid-cols-4 lg:py-0 xl:absolute xl:inset-x-0 xl:top-[900px] xl:mt-0"
         >
           {TRUST.map((t, i) => (
             <li
               key={t}
-              className={`flex h-11 items-center gap-2.5 px-4 text-body text-fg-secondary lg:h-16 lg:justify-center ${i ? "lg:border-l lg:border-subtle" : ""}`}
+              className={`flex min-h-11 items-center gap-2 px-3 py-1 text-body-sm text-fg-secondary sm:gap-2.5 sm:px-4 sm:text-body lg:h-16 lg:justify-center ${i ? "lg:border-l lg:border-subtle" : ""}`}
             >
               <span className="lp-tile grid size-[18px] place-items-center rounded-full">
                 <Check aria-hidden size={11} strokeWidth={3} />

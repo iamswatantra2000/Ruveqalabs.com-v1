@@ -104,7 +104,7 @@ export function AboutHero() {
 
 export function AboutProblem() {
   return (
-    <section aria-labelledby="problem-title" className="py-[72px] lg:py-[120px]">
+    <section aria-labelledby="problem-title" className="py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
         <div data-lp="rise" className="flex max-w-[760px] flex-col gap-[18px]">
           <SectionTag>Why we exist</SectionTag>
@@ -114,7 +114,7 @@ export function AboutProblem() {
             almost always in the MES. Getting it out is the hard part.
           </p>
         </div>
-        <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
+        <ul className="lp-rail grid gap-4 lg:grid-cols-3 lg:gap-6">
           {PROBLEMS.map(({ Icon, title, body }) => (
             <li key={title} data-lp="rise" className="lp-spot flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-7">
               <Glyph icon={Icon} size="lg" />
@@ -130,7 +130,7 @@ export function AboutProblem() {
 
 export function AboutWhat() {
   return (
-    <section aria-labelledby="what-title" className="relative isolate py-[72px] lg:py-[120px]">
+    <section aria-labelledby="what-title" className="relative isolate py-14 lg:py-[120px]">
       <div aria-hidden data-speed="0.8" className="lp-glow absolute top-1/4 -right-40 -z-10 size-[620px]" />
       <div className="lp-container grid gap-10 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-16">
         <div data-lp="rise" className="flex flex-col gap-[18px]">
@@ -142,7 +142,7 @@ export function AboutWhat() {
             every sentence, and waits for your engineer.
           </p>
         </div>
-        <ol className="flex flex-col gap-3">
+        <ol className="lp-rail flex flex-col gap-3">
           {STEPS.map((s, i) => (
             <li key={s.n} data-lp="rise" className="lp-glass flex items-start gap-5 rounded-2xl p-5">
               <span className={`grid size-10 shrink-0 place-items-center rounded-full font-mono text-[13px] ${i === 3 ? "lp-tile" : "border border-strong bg-sunken text-fg-secondary"}`}>{s.n}</span>
@@ -160,13 +160,13 @@ export function AboutWhat() {
 
 export function AboutBeliefs() {
   return (
-    <section aria-labelledby="beliefs-title" className="py-[72px] lg:py-[120px]">
+    <section aria-labelledby="beliefs-title" className="py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
         <div data-lp="rise" className="flex max-w-[760px] flex-col gap-[18px]">
           <SectionTag>How we build</SectionTag>
           <h2 id="beliefs-title" className="lp-h2 text-balance text-fg-primary">Built for plants that answer to auditors and OEMs.</h2>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <ul className="lp-rail grid gap-4 lg:grid-cols-4 lg:gap-6">
           {BELIEFS.map(({ Icon, title, body, tone }) => (
             <li key={title} data-lp="rise" className="lp-spot flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-7">
               <Glyph icon={Icon} tone={tone} size="lg" />
@@ -182,7 +182,7 @@ export function AboutBeliefs() {
 
 export function AboutRoadmap() {
   return (
-    <section aria-labelledby="roadmap-title" className="py-[72px] lg:py-[120px]">
+    <section aria-labelledby="roadmap-title" className="py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div data-lp="rise" className="flex max-w-[720px] flex-col gap-[18px]">
@@ -191,7 +191,7 @@ export function AboutRoadmap() {
           </div>
           <p data-lp="rise" className="lp-body max-w-[360px] text-fg-secondary">We build each step with our pilot plants, and ship it when it holds up on their data.</p>
         </div>
-        <ol className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+        <ol className="lp-rail grid gap-4 lg:grid-cols-3 lg:gap-6">
           {ROADMAP.map(({ stage, Icon, title, body, tone }, i) => (
             <li key={stage} data-lp="rise" className={`lp-spot relative flex flex-col gap-3 rounded-[20px] border border-strong p-7 ${i === 0 ? "lp-card-ask" : "bg-raised"}`}>
               <div className="flex items-center justify-between">
@@ -210,7 +210,7 @@ export function AboutRoadmap() {
 
 export function AboutPeople() {
   return (
-    <section aria-labelledby="people-title" className="pb-[72px] lg:pb-[120px]">
+    <section aria-labelledby="people-title" className="pb-14 lg:pb-[120px]">
       <div className="lp-container">
         <div data-lp="rise" className="lp-card-ask relative isolate grid gap-8 overflow-hidden rounded-3xl border border-strong p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
           <div aria-hidden className="lp-glow -bottom-40 -left-32 -z-10 size-[460px]" />
