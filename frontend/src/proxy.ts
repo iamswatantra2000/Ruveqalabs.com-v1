@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { DOCS_LIVE } from "@/lib/docs-live";
 import { SITE_ONLY } from "@/lib/site-mode";
 
 /** Site-only mode (lib/site-mode.ts): visitors see the landing page at "/" and the public docs.
@@ -11,6 +12,8 @@ const OPEN = new Set(["/", "/about", "/api/waitlist"]);
 
 function isOpen(path: string): boolean {
   if (OPEN.has(path)) return true;
+  // Docs are not public yet (lib/docs-live.ts): every /docs page and docs API is closed.
+  if (!DOCS_LIVE && (path === "/docs" || path.startsWith("/docs/") || path.startsWith("/api/docs/"))) return false;
   if (path.startsWith("/api/docs/")) return true;
   if (path.startsWith("/docs/dev/") || path === "/docs/dev" || path.startsWith("/docs/dev-states")) return false;
   return path === "/docs" || path.startsWith("/docs/");
