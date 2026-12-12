@@ -36,3 +36,43 @@
 - [Director] Decision: Figma uses the paint styles "Brand/Gradient" and "Brand/Headline text" instead of hex gradients. | Why: one place to change it later, mirroring the tokens.
 - [Director] Decision: The landing stays dark for now. A light version will be built later, and both will ship (Signal: marketing defaults to light). | Why: Swatantra, 2026-12-06: "i need both versions but we will build it later keep it dark". The page uses only semantic and brand tokens, so the light version mostly needs light art (hero/orb/cta) and a check of the glass and glow mixes.
 - [Director] Decision: The landing plays the Signal logo intro by reusing the waitlist's LogoIntro component, with the same html[data-intro] gate. The GSAP hero timeline is paused and starts on the "play" → "done" handover. | Options: copy the component; a new intro; reuse it | Why: one logo motion in Signal, one implementation. Chaining the timeline means the hero animation isn't hidden behind the overlay.
+
+## 2026-12-12 · Landing becomes the main page (waitlist removed)
+
+- **Landing v2 now serves "/"**; the waitlist page, its backdrop/motion and `site.css` are gone, and `/preview/landing` is removed. Why: Swatantra asked for the landing to be the main page.
+- **Nav = Products, Solutions, Docs, Help, each a mega menu** (Swatantra's structure). Desktop: disclosure buttons, open on click or hover (fine pointers), Esc / outside click closes. Mobile: the existing `<dialog>` with one accordion per group. Panels are solid `bg-raised`: a nested backdrop-filter inside the glass nav doesn't blur.
+- **Honest status on every product**: Pilot (NCRs and 8Ds), Preview (Traceability Q&A), Roadmap (the other five). Vision AI and Agentic AI docs show "Soon" and are not links. Why: no dead links, no claims we can't demo.
+- **New sections**: Quality suite grid, How it works (Connect → Trace → Draft → Decide), Solutions (6) + "Built for" roles, Works with your data, Docs, FAQ (8, native `<details>`), and a CTA with a real form. Why: Swatantra asked to rethink content; these answer what a plant buyer asks before a call.
+- **"Book a demo" saves a real request** through the existing `/api/waitlist` endpoint (email + role). The fake newsletter and fake social links in the footer were removed. Why: the only capture path we have; never pretend to submit.
+- **Sign in shows only when the app is open** (`SITE_ONLY` off). `WAITLIST_ONLY` env still works as a fallback name.
+- **RLabs AI** copy is a placeholder description ("our manufacturing-tuned AI layer") until Swatantra defines it.
+
+### Learnings
+- Tailwind v4 `-translate-x-1/2` uses the `translate` property, so a keyframe that animates `translate` overrides it; centre with a flex wrapper instead.
+- `hidden` attribute loses to a `lg:block` class; toggle the class, not just the attribute.
+- The production proxy matcher didn't skip `.jpg` / `.mp4`, so landing images would have redirected to "/" in site-only mode. Fixed.
+
+## 2026-12-12 · Hero redesign: real photos + "scan → detect → trace → sign"
+
+- **Hero tells the product in one moving picture.** A vision window (real milling close-up) scans, snaps a detection box on a part, decodes the label, counts 529 suspect parts, draws a trace line to the AI root-cause card, then pops "Engineer approved". A 4-step rail under the CTAs lights up in sync. Why: Swatantra wants the first screen to pull people in; this shows what the product does before anyone reads.
+- **Real photos, submerged in Signal**: grayscale + cobalt→iris `mix-blend-mode: color` layer + a masked grid, with canvas veils. Two photos only, CC0 / public domain, no faces, no big logos (credits: `image-credits.md`). Why: real factories build trust, and the tint keeps them on-brand.
+- **GSAP**: DrawSVG (underline, trace), ScrambleText (detection label), MotionPath (dot on the trace), counters, pointer depth on layers + tilt on the vision window, magnetic primary buttons, an idle scan loop. Reduced motion and no-JS show the finished state.
+- **Hero H1 is 84 px max** (global H1 stays 96) so the vision window never covers the headline.
+- Unchanged: section order, components, copy of the hero text/CTAs, trust strip, nav.
+
+### Learnings
+- A `data-lp="float"` element that also gets pointer `quickTo(y)` fights its own rise tween; put depth on an inner wrapper.
+- Unsplash downloads are behind a bot check; Wikimedia Commons has an open API with licence metadata.
+
+## 2026-12-12 · Tailwind audit + smooth scrolling
+
+- **Tailwind audit**: every class on the landing page was checked against the built CSS. No misspelled or unknown utilities, no utility pointing at a missing token, no conflicting utilities on one element. Removed 4 dead hook classes (`rq-step`, `lp-steps`, `lp-vision`, `lp-rail`).
+- **Real break fixed: hero at 1024–1279 px.** The two-column hero only fits from 1280 px (`xl`); below that the lede ran under the vision window. The hero now stacks below `xl` (vision window max 620 px wide), and the trust strip goes back into the flow.
+- **Smooth scrolling = GSAP ScrollSmoother** (already in `gsap`, no new dependency): `#smooth-wrapper > #smooth-content` around main + footer in `(site)/page.tsx`; nav and intro stay outside (fixed). smooth 1.1, `data-speed` parallax on two section glows. Native scrolling on touch and under reduced motion. Why: it shares GSAP's ticker with every ScrollTrigger, so parallax and reveals stay in sync; Lenis would be another dependency.
+- In-page `#…` links (nav menus, footer, CTAs) glide to their section below the fixed nav and update the URL; the skip link keeps native focus. `/#faq` deep links land after layout settles.
+- FAQ header: CSS `sticky` can't work inside the transformed smooth content, so it's pinned with ScrollTrigger on wide screens.
+- `#smooth-content` paints `bg-canvas`: the fixed wrapper takes the page out of `.lp`'s box, and the light body showed through past the first screen.
+
+### Learnings
+- CSS escapes a leading digit (`2xl:` → `\32 xl\:`); decode it before auditing class names.
+- With ScrollSmoother, anything relying on `position: sticky` or native `scrollIntoView` needs a GSAP equivalent.

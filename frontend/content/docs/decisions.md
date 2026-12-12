@@ -3,6 +3,16 @@
 Why the Docs tab content is shaped the way it is. Newest first. A changed decision gets a
 new entry; old entries are not rewritten.
 
+## 2026-12-12 — First web images
+
+| Decision | Why |
+| --- | --- |
+| Images live in `public/docs-images/`, not `public/docs/` | Files under `/docs/...` share the page URL space, so the docs 404 check could catch them. A separate folder can't clash. Changes the folder named in the entry below. |
+| Images go in through a `<Figure>` component with caption, author, licence and source props | Every image gets the same credit line, and a missing credit is a missing prop that is easy to spot in review. |
+| Charts that come as transparent SVG are saved as PNG on white | Black lines on a transparent background disappear in dark mode. |
+| The first seven images are all from Wikimedia Commons: three public domain, one CC0, one CC BY 4.0 and two CC BY-SA 3.0 | Licences checked through the Commons API. No vendor or brand-led images; the 1923 assembly line is a public-domain historical photo. |
+| Product pages (What is Ruveqalabs, Quick start) get no web images | Their images should be our own screenshots once the screens are built. |
+
 ## 2026-12-12 — Docs v2 structure (approved by Swatantra)
 
 | Decision | Why |
@@ -13,7 +23,7 @@ new entry; old entries are not rewritten.
 | No quizzes, tick-off steps, playgrounds, Academy, learning progress or lesson numbering | Swatantra asked for simple docs. Supersedes the 2026-12-06 decision "every page has something to do". |
 | Kept: glossary hover terms, callouts, search, Ask the docs, "Was this page helpful?" | None of them tests the reader; they help people find and understand answers. |
 | Clickable diagrams stay, with their part text readable below them | They explain rather than test, and still read without JavaScript. |
-| Images from the web: openly licensed or public-domain only, downloaded into `public/docs/`, credited in the caption and in `image-credits.md` | Copyright, no broken links or tracking, works offline in plants. No vendor or employer material. |
+| Images from the web: openly licensed or public-domain only, downloaded into `public/docs-images/`, credited in the caption and in `image-credits.md` | Copyright, no broken links or tracking, works offline in plants. No vendor or employer material. |
 | Old URLs (`/docs/learn/...`, `/docs/get-started/...`, `/docs/reference/...`, `/docs/planned/...`, `/docs/academy`) redirect permanently | Links already shared keep working. |
 
 ## 2026-12-06

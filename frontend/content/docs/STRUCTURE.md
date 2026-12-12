@@ -83,7 +83,7 @@ standards-based. No vendor screenshots or names (employer boundary).
    CC BY / CC BY-SA / CC0, US government sources such as NIST). We never use images from
    vendors, blogs or stock sites, and never anything from Volkswagen, Scania, their suppliers
    or MES vendors.
-2. **Download, don't hotlink.** Store images in `frontend/public/docs/<section>/<slug>-<n>.<ext>`.
+2. **Download, don't hotlink.** Store images in `frontend/public/docs-images/<section>/<slug>-<n>.<ext>`.
    That avoids broken links and tracking, and works offline in plants.
 3. **Credit every image.** The caption gives the source, author and licence, with a link.
    `frontend/content/docs/image-credits.md` lists every image.

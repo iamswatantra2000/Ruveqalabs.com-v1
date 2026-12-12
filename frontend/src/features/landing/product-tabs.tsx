@@ -4,6 +4,7 @@ import { Check, Search } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { TABS } from "./content";
+import { scrollToTarget } from "./landing-motion";
 import { AiChip, Arrow, Citation, Confidence, ScreenFrame, StatusChip } from "./parts";
 
 /** 8D Copilot: hypothesis + D4 draft. Edit/Accept work (Signal: human decides, AI drafts). */
@@ -170,7 +171,8 @@ export function ProductTabs() {
       const i = TABS.findIndex((t) => `#${t.id}` === window.location.hash);
       if (i >= 0) {
         setIndex(i);
-        document.getElementById("product")?.scrollIntoView();
+        const el = document.getElementById("products");
+        if (el) scrollToTarget(el, false);
       }
     };
     fromHash();

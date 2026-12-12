@@ -1,61 +1,85 @@
 "use client";
 
 import { ArrowRight, ChevronDown, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { DOCS_LINK, NAV_LINKS } from "./content";
-import { Arrow, Logo } from "./parts";
+import { DOCS, HELP, NAV_GROUPS, type NavGroupId, PRODUCTS, SOLUTIONS, type MenuItem, type DocItem } from "./content";
+import { Arrow, Glyph, Go, Logo, StatusTag } from "./parts";
 
-/** Fixed glass nav (Figma 32:404 / mobile 42:311):
- *  - glass gets denser after 72 px of scroll;
- *  - scroll-spy marks the section in view (aria-current);
- *  - "Book a demo" is a ghost while the hero CTA is on screen, then becomes the primary
- *    (Signal: one primary per view);
- *  - on mobile the menu is a native <dialog> (focus trap, Esc, backdrop for free);
- *  - signed-in visitors (session cookie, read by the server page) also get a "Docs" link. */
-export function Nav({ signedIn = false }: { signedIn?: boolean }) {
+/** Fixed glass nav with four mega menus: Products, Solutions, Docs, Help.
+ *  - Desktop: each group is a disclosure button (aria-expanded). It opens on click, and on hover
+ *    for fine pointers (short delays so a diagonal mouse path doesn't flicker). Esc, a click
+ *    outside, or choosing a link closes it. One panel open at a time.
+ *  - Mobile: a native <dialog> (focus trap, Esc, backdrop) with one accordion per group.
+ *  - Glass gets denser after 72 px of scroll; "Book a demo" is a ghost while another primary
+ *    is on screen (Signal: one primary per view).
+ *  - "Sign in" shows only when the app is open to visitors (not in site-only mode). */
+export function Nav({ appOpen = false }: { appOpen?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState<string>("");
-  const [heroCtaVisible, setHeroCtaVisible] = useState(true);
+  const [ctaVisible, setCtaVisible] = useState(true);
+  const [openId, setOpenId] = useState<NavGroupId | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 72);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter((s): s is HTMLElement => !!s && s.tagName !== "SPAN"); // spans are anchor aliases
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    sections.forEach((s) => spy.observe(s));
-
-    // The nav CTA is a ghost whenever another primary is on screen (hero CTA or the CTA band).
     const seen = new Map<Element, boolean>();
     const ctaObs = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting));
-      setHeroCtaVisible([...seen.values()].some(Boolean));
+      setCtaVisible([...seen.values()].some(Boolean));
     });
     ["hero-cta", "book"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) ctaObs.observe(el);
     });
-
     return () => {
       window.removeEventListener("scroll", onScroll);
-      spy.disconnect();
       ctaObs.disconnect();
     };
   }, []);
 
+  // Esc and click outside close the open panel.
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      document.getElementById(`lp-mm-btn-${openId}`)?.focus();
+      setOpenId(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (bar.current && !bar.current.contains(e.target as Node)) setOpenId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [openId]);
+
+  const fine = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const hoverOpen = useCallback((id: NavGroupId) => {
+    if (!fine()) return;
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setOpenId(id), 90);
+  }, []);
+  const hoverClose = useCallback(() => {
+    if (!fine()) return;
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setOpenId(null), 160);
+  }, []);
+  const keep = () => window.clearTimeout(hoverTimer.current);
+  const close = () => setOpenId(null);
+
   const openMenu = () => {
     menu.current?.showModal();
-    setOpen(true);
+    setMenuOpen(true);
   };
   const closeMenu = () => menu.current?.close();
 
@@ -67,41 +91,48 @@ export function Nav({ signedIn = false }: { signedIn?: boolean }) {
       >
         Skip to content
       </a>
-      <header className="fixed inset-x-0 top-3 z-40 px-4 md:top-6">
+      <header ref={bar} className="fixed inset-x-0 top-3 z-40 px-4 md:top-6" onPointerLeave={hoverClose} onPointerEnter={keep}>
         <nav
           aria-label="Main"
-          data-scrolled={scrolled || undefined}
-          className="lp-nav lp-glass mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full pr-2 pl-4 md:h-16 md:pr-2.5 md:pl-6"
+          data-scrolled={scrolled || openId ? true : undefined}
+          className="lp-nav lp-glass relative mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full pr-2 pl-4 md:h-16 md:pr-2.5 md:pl-6"
         >
-          <a href="#top" aria-label="Ruveqalabs, back to top" className="rounded-button">
+          <a href="#top" aria-label="Ruveqalabs, back to top" className="rounded-button" onClick={close}>
             <Logo />
           </a>
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {NAV_LINKS.map((l) => (
-              <li key={l.id}>
-                <a href={`#${l.id}`} aria-current={active === l.id || undefined} className="lp-navlink inline-flex items-center gap-1.5 text-body">
-                  {l.label}
-                  {(l.id === "product" || l.id === "solutions") && <ChevronDown aria-hidden size={14} className="text-fg-muted" />}
-                </a>
-              </li>
-            ))}
-            {signedIn ? (
-              <li>
-                <a href={DOCS_LINK.href} className="lp-navlink inline-flex items-center gap-1.5 text-body">
-                  {DOCS_LINK.label}
-                </a>
-              </li>
-            ) : null}
+            {NAV_GROUPS.map((g) => {
+              const isOpen = openId === g.id;
+              return (
+                <li key={g.id} onPointerEnter={() => hoverOpen(g.id)}>
+                  <button
+                    id={`lp-mm-btn-${g.id}`}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`lp-mm-${g.id}`}
+                    onClick={() => setOpenId(isOpen ? null : g.id)}
+                    className="lp-navlink inline-flex items-center gap-1.5 text-body"
+                    data-open={isOpen || undefined}
+                  >
+                    {g.label}
+                    <ChevronDown aria-hidden size={14} className="lp-chev text-fg-muted" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href="#book" className="lp-navlink hidden text-body font-semibold lg:inline-flex">
-              Sign in
-            </a>
+            {appOpen ? (
+              <Go href="/sign-in" className="lp-navlink hidden text-body font-semibold lg:inline-flex">
+                Sign in
+              </Go>
+            ) : null}
             <a
               href="#book"
-              className={`lp-btn lp-btn-sm ${heroCtaVisible ? "lp-glass lp-btn-glass" : "lp-btn-primary"}`}
+              onClick={close}
+              className={`lp-btn lp-btn-sm ${ctaVisible ? "lp-glass lp-btn-glass" : "lp-btn-primary"}`}
             >
               Book a demo <Arrow size={14} />
             </a>
@@ -110,7 +141,7 @@ export function Nav({ signedIn = false }: { signedIn?: boolean }) {
               type="button"
               onClick={openMenu}
               aria-haspopup="dialog"
-              aria-expanded={open}
+              aria-expanded={menuOpen}
               aria-controls="lp-menu"
               className="grid size-10 place-items-center rounded-full border border-strong bg-raised lg:hidden"
             >
@@ -121,6 +152,20 @@ export function Nav({ signedIn = false }: { signedIn?: boolean }) {
               </span>
             </button>
           </div>
+
+          {/* Desktop panels. Always rendered (hidden when closed) so aria-controls resolves. */}
+          {NAV_GROUPS.map((g) => (
+            <div
+              key={g.id}
+              id={`lp-mm-${g.id}`}
+              role="region"
+              aria-label={g.label}
+              hidden={openId !== g.id}
+              className={`lp-mega absolute inset-x-0 top-[calc(100%+10px)] hidden justify-center ${openId === g.id ? "lg:flex" : ""}`}
+            >
+              <Panel id={g.id} onPick={close} />
+            </div>
+          ))}
         </nav>
       </header>
 
@@ -130,60 +175,158 @@ export function Nav({ signedIn = false }: { signedIn?: boolean }) {
         aria-label="Menu"
         className="lp-menu"
         onClose={() => {
-          setOpen(false);
+          setMenuOpen(false);
           trigger.current?.focus();
         }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) closeMenu(); // click on the backdrop
+          if (e.target === e.currentTarget) closeMenu();
         }}
       >
-        <div className="flex flex-col gap-5 px-5 pt-4 pb-7">
+        <div className="flex max-h-[calc(100dvh-24px)] flex-col gap-5 overflow-y-auto px-5 pt-4 pb-7">
           <div className="flex items-center justify-between pl-3">
             <Logo />
-            <button
-              type="button"
-              onClick={closeMenu}
-              className="grid size-10 place-items-center rounded-full border border-strong bg-surface"
-            >
+            <button type="button" onClick={closeMenu} className="grid size-10 place-items-center rounded-full border border-strong bg-surface">
               <X aria-hidden size={18} />
               <span className="sr-only">Close menu</span>
             </button>
           </div>
-          <ul>
-            {NAV_LINKS.map((l) => (
-              <li key={l.id}>
-                <a
-                  href={`#${l.id}`}
-                  onClick={closeMenu}
-                  className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2 hover:text-accent-fg"
-                >
-                  {l.label}
-                  <ArrowRight aria-hidden size={16} className="text-fg-muted" />
-                </a>
-              </li>
+          <div>
+            {NAV_GROUPS.map((g) => (
+              <details key={g.id} className="lp-acc group border-b border-subtle">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-3.5 text-title-2">
+                  {g.label}
+                  <ChevronDown aria-hidden size={18} className="text-fg-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="flex flex-col gap-1 pb-3">
+                  {itemsFor(g.id).map((it) => (
+                    <li key={it.id}>
+                      <MobileLink item={it} onPick={closeMenu} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ))}
-            {signedIn ? (
-              <li>
-                <a
-                  href={DOCS_LINK.href}
-                  className="flex items-center justify-between border-b border-subtle px-3 py-3.5 text-title-2 hover:text-accent-fg"
-                >
-                  {DOCS_LINK.label}
-                  <ArrowRight aria-hidden size={16} className="text-fg-muted" />
-                </a>
-              </li>
-            ) : null}
-          </ul>
+          </div>
           <div className="flex flex-col gap-3">
             <a href="#book" onClick={closeMenu} className="lp-btn lp-btn-primary h-12">
               Book a demo <Arrow />
             </a>
-            <a href="#book" onClick={closeMenu} className="lp-btn h-12 border border-strong bg-surface text-fg-primary">
-              Sign in
-            </a>
+            {appOpen ? (
+              <Go href="/sign-in" className="lp-btn h-12 border border-strong bg-surface text-fg-primary">
+                Sign in
+              </Go>
+            ) : null}
           </div>
         </div>
       </dialog>
     </>
+  );
+}
+
+function itemsFor(id: NavGroupId): (MenuItem | DocItem)[] {
+  return { products: PRODUCTS, solutions: SOLUTIONS, docs: DOCS, help: HELP }[id];
+}
+
+/** One row in a panel: icon tile, title (+ status), one line. Items without href are "Soon". */
+function Row({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+  const { Icon } = item;
+  const status = "status" in item ? item.status : undefined;
+  const inner = (
+    <>
+      <Glyph icon={Icon} tone={item.tone} size="sm" />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex items-center gap-2 text-body font-semibold text-fg-primary">
+          {item.title}
+          {status && status !== "Pilot" ? <StatusTag status={status} /> : null}
+          {!item.href ? <StatusTag status="Soon" /> : null}
+        </span>
+        <span className="text-body-sm text-fg-muted">{item.body}</span>
+      </span>
+    </>
+  );
+  if (!item.href) {
+    return <div className="flex items-start gap-3 rounded-2xl p-3 opacity-70">{inner}</div>;
+  }
+  return (
+    <Go href={item.href} onClick={onPick} className="lp-mm-row flex items-start gap-3 rounded-2xl p-3">
+      {inner}
+    </Go>
+  );
+}
+
+function MobileLink({ item, onPick }: { item: MenuItem | DocItem; onPick: () => void }) {
+  const { Icon } = item;
+  const cls = "flex items-center gap-3 rounded-xl px-3 py-2.5";
+  const body = (
+    <>
+      <Icon aria-hidden size={20} weight="duotone" className={`shrink-0 ${item.tone === "ai" ? "text-ai-fg" : "text-accent-fg"}`} />
+      <span className="flex-1 text-body text-fg-primary">{item.title}</span>
+      {item.href ? <ArrowRight aria-hidden size={15} className="text-fg-muted" /> : <StatusTag status="Soon" />}
+    </>
+  );
+  return item.href ? (
+    <Go href={item.href} onClick={onPick} className={`${cls} hover:bg-sunken`}>
+      {body}
+    </Go>
+  ) : (
+    <div className={`${cls} opacity-70`}>{body}</div>
+  );
+}
+
+function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
+  if (id === "products") {
+    return (
+      <div className="lp-glass-solid grid w-[880px] grid-cols-[1fr_260px] gap-2 rounded-3xl p-2 shadow-[var(--shadow-overlay)]">
+        <div className="p-2">
+          <p className="lp-eyebrow px-3 pt-2 pb-1 text-fg-muted">Quality suite</p>
+          <ul className="grid grid-cols-2 gap-1">
+            {PRODUCTS.map((p) => (
+              <li key={p.id}>
+                <Row item={p} onPick={onPick} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <a href="#book" onClick={onPick} className="lp-mm-feature flex flex-col justify-end gap-2 rounded-[20px] border border-strong p-5">
+          <span className="lp-eyebrow text-accent-fg">Open for pilots</span>
+          <span className="lp-h4 text-fg-primary">NCRs and 8D reports</span>
+          <span className="text-body-sm text-fg-secondary">From a defect to a signed 8D, every claim tied to its MES record.</span>
+          <span className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-semibold text-accent-fg">
+            Book a demo <Arrow size={13} />
+          </span>
+        </a>
+      </div>
+    );
+  }
+  if (id === "solutions") {
+    return (
+      <div className="lp-glass-solid w-[760px] rounded-3xl p-4 shadow-[var(--shadow-overlay)]">
+        <p className="lp-eyebrow px-3 pt-1 pb-1 text-fg-muted">Solutions</p>
+        <ul className="grid grid-cols-2 gap-1">
+          {SOLUTIONS.map((s) => (
+            <li key={s.id}>
+              <Row item={s} onPick={onPick} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  const items = id === "docs" ? DOCS : HELP;
+  return (
+    <div className="lp-glass-solid w-[440px] rounded-3xl p-3 shadow-[var(--shadow-overlay)]">
+      <ul className="flex flex-col gap-0.5">
+        {items.map((d) => (
+          <li key={d.id}>
+            <Row item={d} onPick={onPick} />
+          </li>
+        ))}
+      </ul>
+      {id === "docs" ? (
+        <Go href="/docs" onClick={onPick} className="mt-1 flex items-center justify-between rounded-2xl border-t border-subtle px-3 pt-3 pb-1 text-body-sm font-semibold text-accent-fg">
+          Browse all docs <Arrow size={13} />
+        </Go>
+      ) : null}
+    </div>
   );
 }

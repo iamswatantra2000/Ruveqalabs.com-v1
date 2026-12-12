@@ -1,4 +1,4 @@
-/* Landing v2 (private preview, /preview/landing). Built from Figma "Landing v2" (33:2, 42:247).
+/* ruveqalabs.com landing (the main page, "/"). Started from Figma "Landing v2" (33:2, 42:247).
    Signal semantic tokens only: gradients and glass are color-mix() of var(--token) with
    transparent, so `make web-check` passes and the light theme would follow automatically. */
 
@@ -12,6 +12,9 @@
 }
 html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 @media (prefers-reduced-motion: reduce) { html:has(.lp) { scroll-behavior: auto; } }
+/* ScrollSmoother drives scrolling: native smooth-scroll would fight it. */
+html.lp-smooth:has(.lp) { scroll-behavior: auto; }
+#smooth-content { will-change: transform; }
 
 .lp-container { width: min(var(--lp-max), 100% - 48px); margin-inline: auto; }
 
@@ -178,7 +181,7 @@ html.lp-js [data-lp="rise"], html.lp-js [data-lp="float"] { opacity: 0; }
 }
 
 
-/* Logo intro overlay (features/waitlist/logo-intro.tsx; same rules as site.css). The inline
+/* Logo intro overlay (features/landing/logo-intro.tsx). The inline
    script in the page sets html[data-intro] before paint: "play", or "skip" under reduced motion. */
 .rq-intro { display: none; transition: opacity 600ms var(--ease-out); }
 html[data-intro="play"] .rq-intro, .rq-intro[data-leaving] { display: flex; }
@@ -186,4 +189,126 @@ html[data-intro="play"] body { overflow: hidden; }
 .rq-intro[data-leaving] { opacity: 0; pointer-events: none; }
 .rq-intro-skip { animation: lp-intro-fade 400ms var(--ease-out) 1200ms both; }
 @keyframes lp-intro-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Mega menu (nav.tsx). */
+.lp-mega { animation: lp-mega-in 220ms var(--lp-ease) both; }
+.lp-mega > .lp-glass-solid { background: var(--bg-raised); } /* nested backdrop-filter does not blur inside the glass nav, so solid */
+@keyframes lp-mega-in { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+.lp-navlink .lp-chev { transition: rotate 200ms var(--lp-ease); }
+.lp-navlink[data-open] { color: var(--fg-primary); background: color-mix(in oklab, var(--fg-primary) 6%, transparent); }
+.lp-navlink[data-open] .lp-chev { rotate: 180deg; }
+.lp-mm-row { transition: background-color 160ms var(--lp-ease); }
+.lp-mm-row:hover, .lp-mm-row:focus-visible { background: color-mix(in oklab, var(--fg-primary) 6%, transparent); }
+.lp-mm-feature {
+  background:
+    radial-gradient(260px circle at 80% 0%, color-mix(in oklab, var(--brand-to) 30%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in oklab, var(--accent-subtle) 90%, transparent), color-mix(in oklab, var(--bg-sunken) 80%, transparent));
+  transition: border-color 180ms var(--lp-ease);
+}
+.lp-mm-feature:hover { border-color: var(--accent-fg); }
+
+/* Accordions (mobile menu, FAQ): no native marker. */
+.lp-acc > summary::-webkit-details-marker, .lp-faq > summary::-webkit-details-marker { display: none; }
+.lp-faq > summary:hover span:first-child { color: var(--accent-fg); }
+.lp-faq[open] > p { animation: lp-panel-in 260ms var(--lp-ease) both; }
+
+/* Docs cards. */
+.lp-doc .lp-arrow { transition: translate 180ms var(--lp-ease); }
+.lp-doc:hover .lp-arrow { translate: 2px -2px; color: var(--accent-fg); }
+
+/* Primary button: a light sweep on hover. */
+.rq-shine { position: relative; overflow: hidden; isolation: isolate; }
+.rq-shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--fg-on-accent) 22%, transparent) 50%, transparent 70%);
+  transition: transform 700ms var(--ease-out);
+}
+.rq-shine:hover::after { transform: translateX(120%); }
+
+/* ---- Hero (first impression) ---------------------------------------------------------------
+   Real photos, Signal-tinted: grayscale + a cobalt→iris colour layer, so they sit inside the
+   palette. Motion: landing-motion.tsx. Final state is the no-JS / reduced-motion state. */
+.lp-duotone { filter: grayscale(1) contrast(1.12) brightness(0.55); }
+.lp-tint {
+  background: linear-gradient(115deg, color-mix(in oklab, var(--accent-bg) 70%, transparent), color-mix(in oklab, var(--brand-to) 55%, transparent));
+  mix-blend-mode: color;
+}
+.lp-photo { filter: saturate(0.55) contrast(1.08) brightness(0.92); }
+.lp-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--fg-primary) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--fg-primary) 6%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+.lp-grid-hero {
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, black, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, black, transparent 75%);
+}
+.lp-hero .lp-hero-veil-left {
+  background: linear-gradient(90deg, var(--bg-canvas) 0%, color-mix(in oklab, var(--bg-canvas) 88%, transparent) 34%, color-mix(in oklab, var(--bg-canvas) 35%, transparent) 62%, color-mix(in oklab, var(--bg-canvas) 55%, transparent) 100%);
+}
+@media (max-width: 1279px) {
+  .lp-hero .lp-hero-veil-left { background: color-mix(in oklab, var(--bg-canvas) 80%, transparent); }
+}
+
+/* Hero headline a touch smaller than the global H1, so the vision window has room. */
+.lp-hero .lp-h1 { font-size: clamp(46px, 5.8vw, 84px); }
+
+/* Vision window. */
+.lp-tilt { transform-style: preserve-3d; will-change: transform; }
+.lp-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 34%; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--accent-fg) 18%, transparent) 80%, color-mix(in oklab, var(--accent-fg) 55%, transparent));
+  border-bottom: 1.5px solid var(--accent-fg);
+  mix-blend-mode: screen;
+}
+.lp-box { pointer-events: none; }
+.lp-box::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: color-mix(in oklab, var(--danger-solid) 12%, transparent); }
+.lp-bracket { position: absolute; width: 14px; height: 14px; border-color: var(--danger-solid); }
+.lp-box-dot { box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger-solid) 30%, transparent); }
+.lp-hud-corner { position: absolute; width: 12px; height: 12px; border-color: color-mix(in oklab, var(--fg-primary) 55%, transparent); }
+.lp-hud-text { color: color-mix(in oklab, var(--fg-primary) 72%, transparent); text-shadow: 0 1px 2px var(--bg-canvas); }
+@keyframes lp-rec { 50% { opacity: 0.25; } }
+.lp-rec { animation: lp-rec 1.2s steps(1) infinite; }
+
+/* Trace line from the defect to the root-cause card. */
+.lp-trace path { stroke: var(--accent-fg); filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent-fg) 60%, transparent)); }
+.lp-trace circle { fill: var(--accent-fg); }
+
+/* Headline underline. */
+.lp-underline path { stroke: var(--brand-text-to); opacity: 0.85; }
+
+/* Scan → Detect → Trace → Sign. */
+.lp-step { color: var(--fg-muted); transition: color 300ms var(--lp-ease); }
+.lp-step-dot { background: var(--border-strong); transition: background-color 300ms var(--lp-ease), box-shadow 300ms var(--lp-ease); }
+.lp-step-bar { background: var(--border-strong); }
+.lp-step[data-on] { color: var(--fg-primary); }
+.lp-step[data-on] .lp-step-dot { background: var(--accent-fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent-fg) 25%, transparent); }
+
+/* Icon tiles (<Glyph>): Phosphor duotone, a lit glass tile, a brand-gradient rim (mask trick),
+   a soft glow underneath. Iris for AI tones. Lifts a little when its card is hovered. */
+.lp-glyph {
+  --g: var(--accent-fg);
+  --g-soft: var(--accent-subtle);
+  position: relative; isolation: isolate; color: color-mix(in oklab, var(--g) 78%, var(--fg-primary));
+  background:
+    radial-gradient(110% 85% at 25% 0%, color-mix(in oklab, var(--g) 42%, transparent), transparent 65%),
+    radial-gradient(90% 70% at 90% 110%, color-mix(in oklab, var(--brand-to) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--g-soft) 100%, var(--bg-raised)), color-mix(in oklab, var(--g-soft) 45%, var(--bg-sunken)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--fg-primary) 14%, transparent), 0 8px 24px -10px color-mix(in oklab, var(--g) 55%, transparent);
+  transition: transform 240ms var(--lp-ease), box-shadow 240ms var(--lp-ease);
+}
+.lp-glyph[data-tone="ai"] { --g: var(--ai-fg); --g-soft: var(--ai-bg); }
+.lp-glyph::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, color-mix(in oklab, var(--g) 80%, transparent), color-mix(in oklab, var(--fg-primary) 8%, transparent) 45%, color-mix(in oklab, var(--brand-to) 60%, transparent));
+  /* mask uses alpha only; any opaque token works */
+  -webkit-mask: linear-gradient(var(--fg-primary) 0 0) content-box, linear-gradient(var(--fg-primary) 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--fg-primary) 0 0) content-box exclude, linear-gradient(var(--fg-primary) 0 0);
+}
+.lp-glyph-icon { filter: drop-shadow(0 0 8px color-mix(in oklab, var(--g) 70%, transparent)); transition: transform 240ms var(--lp-ease); }
+:where(.lp-spot, .lp-mm-row, .lp-doc):hover .lp-glyph { transform: translateY(-2px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--fg-primary) 18%, transparent), 0 12px 28px -10px color-mix(in oklab, var(--g) 70%, transparent); }
+:where(.lp-spot, .lp-mm-row, .lp-doc):hover .lp-glyph-icon { transform: scale(1.08) rotate(-4deg); }
 }

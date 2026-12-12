@@ -68,6 +68,7 @@ components remain; spec in `components.md`:
 | --- | --- |
 | `<Term id="ncr">NCR</Term>` | Shows the glossary definition on hover or tap. Use on the first use of a term. |
 | `<Diagram name="…">` with `<Part>` | One of our own diagrams (8D, fishbone, ISA-95, genealogy, NCR lifecycle); the part text is readable below it. |
+| `<Figure …/>` | An image with its caption and credit line (see Images). |
 | `<Feedback />` | "Was this page helpful?"; added to every page automatically. |
 
 ## Images
@@ -75,14 +76,26 @@ components remain; spec in `components.md`:
 Concept pages use real images (photos, charts) from the web. Only public-domain or openly
 licensed images (Wikimedia Commons CC0 / CC BY / CC BY-SA, US government sources such as
 NIST). Never vendor, blog or stock images, and nothing from Swatantra's employer, its suppliers
-or MES vendors. Download the file into `frontend/public/docs/<section>/<slug>-<n>.<ext>`
-(never hotlink), write alt text that says what it shows, and credit it in the caption and in
-`image-credits.md`:
+or MES vendors. Download the file into `frontend/public/docs-images/<section>/<slug>-<n>.<ext>`
+(never hotlink; not under `public/docs/`, which would clash with page URLs). Put charts with a
+transparent background on white so they read in dark mode. Add it with `<Figure>`, and list it
+in `image-credits.md`:
 
-```md
-![Control chart with one point above the upper control limit](/docs/quality/spc-1.png)
-*Control chart. Image: Author, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons.*
+```mdx
+<Figure
+  src="/docs-images/quality/linked-is-not-caused-1.png"
+  width={1400}
+  height={640}
+  alt="Rows of scatter plots, each with its correlation number above it"
+  caption="Scatter plots with their correlation number."
+  author="DenisBoigelot"
+  licence="CC0"
+  licenceUrl="https://creativecommons.org/publicdomain/zero/1.0/"
+  source="https://commons.wikimedia.org/wiki/File:Correlation_examples2.svg"
+/>
 ```
+
+Alt text says what the image shows. The caption says why it is on the page.
 
 ## Rules
 

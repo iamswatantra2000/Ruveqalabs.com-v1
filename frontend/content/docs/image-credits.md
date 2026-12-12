@@ -4,3 +4,10 @@ Every image used in a docs page, with its source and licence. Rules: `README.md`
 
 | File | Used on | Source | Author | Licence |
 | --- | --- | --- | --- | --- |
+| `public/docs-images/quality/8d-method-1.jpg` | quality/8d-method | [Commons](https://commons.wikimedia.org/wiki/File:MetalFatigue_006.jpg) | National Institute of Standards and Technology | Public domain |
+| `public/docs-images/quality/describe-a-problem-1.png` | quality/describe-a-problem | [Commons](https://commons.wikimedia.org/wiki/File:Pareto_chart_of_titanium_investment_casting_defects.svg) | DanielPenfield | CC BY-SA 3.0 (rendered from SVG, put on white) |
+| `public/docs-images/quality/5-why-and-fishbone-1.png` | quality/5-why-and-fishbone | [Commons](https://commons.wikimedia.org/wiki/File:Cause_and_effect_diagram_for_defect_XXX.svg) | DanielPenfield | CC BY-SA 3.0 (rendered from SVG, put on white) |
+| `public/docs-images/quality/linked-is-not-caused-1.png` | quality/linked-is-not-caused | [Commons](https://commons.wikimedia.org/wiki/File:Correlation_examples2.svg) | DenisBoigelot | CC0 |
+| `public/docs-images/mes/what-is-an-mes-1.jpg` | mes/what-is-an-mes | [Commons](https://commons.wikimedia.org/wiki/File:Ford_Motor_Company_moving_assembly_line,_Trafford_Park,_Manchester,_1923.jpg) | Unknown author | Public domain |
+| `public/docs-images/mes/genealogy-and-traceability-1.jpg` | mes/genealogy-and-traceability | [Commons](https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B5%D1%80%D0%BC%D0%B8%D0%BD%D0%B0%D0%BB_%D1%81%D0%B1%D0%BE%D1%80%D0%B0_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85.jpg) | ОператороФФ (operatoroff.ru) | CC BY 4.0 |
+| `public/docs-images/product/spc-drift-early-warning-1.png` | product/spc-drift-early-warning | [Commons](https://commons.wikimedia.org/wiki/File:ControlChart.svg) | DanielPenfield | Public domain |

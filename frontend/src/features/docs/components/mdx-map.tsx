@@ -3,6 +3,7 @@
  *  leaves that need the browser are client components. */
 import { Callout } from "./callout";
 import { Diagram, Part } from "./diagram/diagram";
+import { Figure } from "./figure";
 import { Entry } from "./placeholders";
 import { Term } from "./term";
 
@@ -16,6 +17,7 @@ export const docsMdxComponents = {
   Term,
   Diagram,
   Part,
+  Figure,
   Feedback,
   Entry,
 };

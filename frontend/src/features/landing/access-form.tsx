@@ -38,9 +38,9 @@ async function join(email: string, role: string): Promise<Ticket> {
   throw new Error(body?.error?.message ?? "Something went wrong on our side. Try again in a minute.");
 }
 
-/** The one action on ruveqalabs.com, in two short steps: email, then role (one tap sends it).
+/** Early-access request (the landing CTA), in two short steps: email, then role (one tap sends it).
  *  States: email, invalid email, role, sending, failed, joined, already joined. */
-export function WaitlistForm() {
+export function AccessForm() {
   const id = useId();
   const [email, setEmail] = useState("");
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -55,7 +55,7 @@ export function WaitlistForm() {
 
   if (step.kind === "joined") {
     return (
-      <div ref={stepRef} tabIndex={-1} className="rq-step outline-none focus-visible:shadow-none">
+      <div ref={stepRef} tabIndex={-1} className="outline-none focus-visible:shadow-none">
         <Joined email={email} ticket={step.ticket} />
       </div>
     );
@@ -72,7 +72,7 @@ export function WaitlistForm() {
       }
     }
     return (
-      <div ref={stepRef} className="rq-step flex flex-col gap-3">
+      <div ref={stepRef} className="flex flex-col gap-3">
         <p id={`${id}-role-q`} className="type-body-sm font-semibold text-fg-primary">
           Last step: which is closest to your role?
         </p>
@@ -113,7 +113,7 @@ export function WaitlistForm() {
     e.preventDefault();
     const value = email.trim().toLowerCase();
     if (!EMAIL.test(value)) {
-      setStep({ kind: "email", error: value ? "Enter an email like name@company.com." : "Enter your work email to join." });
+      setStep({ kind: "email", error: value ? "Enter an email like name@company.com." : "Enter your work email to request access." });
       emailRef.current?.focus();
       return;
     }
@@ -123,7 +123,7 @@ export function WaitlistForm() {
 
   const error = step.error;
   return (
-    <form noValidate onSubmit={next} aria-label="Join the waitlist" className="rq-step flex flex-col gap-2.5">
+    <form noValidate onSubmit={next} aria-label="Request early access" className="flex flex-col gap-2.5">
       <label htmlFor={`${id}-email`} className="sr-only">
         Work email
       </label>
@@ -164,7 +164,7 @@ export function WaitlistForm() {
         </p>
       ) : (
         <p id={`${id}-note`} className="type-caption text-fg-muted">
-          No newsletters. One email when your plant can start.
+          No newsletters. We only email you about your access.
         </p>
       )}
     </form>
@@ -202,7 +202,7 @@ function Joined({ email, ticket }: { email: string; ticket: Ticket }) {
     <div role="status" className="flex flex-col gap-4">
       <div className="flex items-center gap-2 type-body font-semibold text-fg-primary">
         <CircleCheck aria-hidden size={20} strokeWidth={1.5} className="text-success-fg" />
-        {again ? "You're already on the list" : "You're on the list"}
+        {again ? "You've already asked for access" : "Request received"}
       </div>
       <div className="flex w-full items-center justify-between gap-4 rounded-card border border-default bg-sunken px-5 py-4 text-left">
         <div className="flex flex-col gap-1.5">
@@ -215,7 +215,7 @@ function Joined({ email, ticket }: { email: string; ticket: Ticket }) {
         </div>
       </div>
       <p className="type-body-sm text-fg-secondary">
-        {again ? "That email joined earlier, so it keeps its first place." : "We'll email you when your plant can start."}
+        {again ? "That email asked earlier, so it keeps its place." : "We'll email you to set up a demo on your own data."}
       </p>
       <button
         type="button"

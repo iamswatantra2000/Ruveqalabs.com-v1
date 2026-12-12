@@ -1,16 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Waitlist-only mode: while Ruveqalabs is in private beta, visitors see the waitlist at "/" and
- *  the public docs. Open: "/", /api/waitlist, /docs and /docs/* (draft pages stay hidden in
- *  production by the docs loader), and /api/docs/* (docs feedback and Ask the docs).
- *  Closed: the dev-only docs routes (/docs/dev/*, /docs/dev-states/*). Every other page
- *  redirects to "/"; every other API answers 404.
- *
- *  On by default in production builds, off in `next dev` so the app can still be built.
- *  Override with WAITLIST_ONLY=1 or WAITLIST_ONLY=0. */
-const WAITLIST_ONLY =
-  (process.env.WAITLIST_ONLY ?? (process.env.NODE_ENV === "production" ? "1" : "0")) === "1";
+import { SITE_ONLY } from "@/lib/site-mode";
 
+/** Site-only mode (lib/site-mode.ts): visitors see the landing page at "/" and the public docs.
+ *  Open: "/", /api/waitlist (the landing page's "Book a demo" request), /docs and /docs/*
+ *  (draft pages stay hidden in production by the docs loader), and /api/docs/* (docs feedback
+ *  and Ask the docs). Closed: the dev-only docs routes (/docs/dev/*, /docs/dev-states/*). Every
+ *  other page redirects to "/"; every other API answers 404. */
 const OPEN = new Set(["/", "/api/waitlist"]);
 
 function isOpen(path: string): boolean {
@@ -56,7 +52,7 @@ async function docsNotFound(request: NextRequest): Promise<NextResponse | undefi
 }
 
 export async function proxy(request: NextRequest) {
-  if (!WAITLIST_ONLY || isOpen(request.nextUrl.pathname)) return (await docsNotFound(request)) ?? NextResponse.next();
+  if (!SITE_ONLY || isOpen(request.nextUrl.pathname)) return (await docsNotFound(request)) ?? NextResponse.next();
   if (request.nextUrl.pathname.startsWith("/api/")) {
     return NextResponse.json({ error: { code: "not_found", message: "Not found." } }, { status: 404 });
   }
@@ -64,6 +60,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip framework files and static assets (fonts, brand SVGs, favicon).
-  matcher: ["/((?!_next/|brand/|favicon|.*\\.(?:svg|png|ico|woff2|txt|xml)$).*)"],
+  // Skip framework files and static assets (fonts, brand SVGs, landing images and video, favicon).
+  matcher: ["/((?!_next/|brand/|favicon|.*\\.(?:svg|png|jpe?g|webp|mp4|ico|woff2|txt|xml)$).*)"],
 };

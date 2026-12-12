@@ -16,6 +16,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0",
     "@neondatabase/serverless": "1.2.2",
+    "@phosphor-icons/react": "2.1.10",
     "github-slugger": "2.0.0",
     "gray-matter": "4.0.3",
     "gsap": "3.15.1",

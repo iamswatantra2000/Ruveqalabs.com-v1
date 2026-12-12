@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 import logoDark from "../../../../design-system/signal/assets/Logos/ruveqalabs-horizontal-dark.svg";
 
@@ -92,5 +93,46 @@ export function ScreenFrame({ path, status, children }: { path: string; status?:
       </div>
       {children}
     </div>
+  );
+}
+
+/** Small status word on products and docs ("Pilot", "Preview", "Roadmap", "Soon"). Pilot gets
+ *  the success dot; the rest are quiet, so the menu doesn't shout. Never colour-only. */
+export function StatusTag({ status }: { status: "Pilot" | "Preview" | "Roadmap" | "Soon" }) {
+  const tone =
+    status === "Pilot"
+      ? "border-success-border bg-success-bg text-success-fg"
+      : status === "Preview"
+        ? "border-info-border bg-info-bg text-info-fg"
+        : "border-default bg-sunken text-fg-muted";
+  return (
+    <span className={`inline-flex h-5 shrink-0 items-center rounded-full border px-2 font-mono text-[10.5px] font-normal tracking-[0.04em] uppercase ${tone}`}>
+      {status}
+    </span>
+  );
+}
+
+/** A link that is a Next <Link> for routes ("/docs…") and a plain <a> for anchors ("#faq"). */
+export function Go({ href, ...rest }: React.ComponentProps<"a"> & { href: string }) {
+  return href.startsWith("/") ? <Link href={href} {...rest} /> : <a href={href} {...rest} />;
+}
+
+/** Icon tile: a Phosphor duotone glyph in a lit glass tile with a brand-gradient rim.
+ *  tone "ai" tints it Iris (AI-made things only). Sizes: sm (menus, chips), md, lg (cards). */
+export function Glyph({
+  icon: Icon,
+  tone = "accent",
+  size = "md",
+}: {
+  icon: import("@phosphor-icons/react").Icon;
+  tone?: "accent" | "ai";
+  size?: "sm" | "md" | "lg";
+}) {
+  const box = { sm: "size-9 rounded-[11px]", md: "size-11 rounded-[13px]", lg: "size-14 rounded-[16px]" }[size];
+  const px = { sm: 19, md: 23, lg: 28 }[size];
+  return (
+    <span data-tone={tone} className={`lp-glyph grid shrink-0 place-items-center ${box}`}>
+      <Icon aria-hidden size={px} weight="duotone" className="lp-glyph-icon" />
+    </span>
   );
 }
