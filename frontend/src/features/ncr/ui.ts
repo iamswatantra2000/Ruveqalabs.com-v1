@@ -1,12 +1,15 @@
 /** Shared class strings for the NCR screens (Signal tokens only). */
 
+import { buttonClass } from "@/components/ui/button";
+
 export const field =
   "rounded-input border border-default bg-sunken px-3 type-body text-fg-primary outline-none duration-fast placeholder:text-fg-muted hover:border-strong focus:border-accent-fg focus:bg-surface focus:shadow-focus disabled:opacity-60 aria-invalid:border-danger-solid";
 
-const btn = "flex h-control-md items-center justify-center gap-2 rounded-button px-[14px] type-body font-semibold whitespace-nowrap duration-fast disabled:opacity-45";
-export const primary = `${btn} bg-accent-bg text-fg-on-accent hover:bg-accent-hover`;
-export const secondary = `${btn} border border-default bg-surface text-fg-primary hover:bg-sunken`;
-export const ghost = `${btn} text-fg-primary hover:bg-sunken`;
+// Button v2 "Ink" (Figma 28:1873); styles live in styles/app.css.
+export const primary = buttonClass("primary");
+export const secondary = buttonClass("secondary");
+export const ghost = buttonClass("ghost");
+export const ai = buttonClass("ai");
 
 export const TZ = "Asia/Kolkata"; // plant time; plant settings carry their own zone later
 

@@ -1,0 +1,9 @@
+# Decisions: waitlist Signal update (2026-12-06)
+
+- [Director] Decision: No inspiration hunt. This is a design-system update to a live page, not a new design. | Why: the layout and copy stay. Only the Signal rules changed.
+- [Leo] Decision: The brand gradient goes on the glows, the Beta pill, the 3 pillar tiles and the H1 accent line. The primary button and the orbit sphere stay cobalt. | Options: also the button; also the sphere | Why: rule 8 forbids gradient primary buttons, and the sphere is the logo's cobalt root-cause sphere.
+- [Rohan] Decision: Only "Find the root cause" is split into words. The accent line is an inline span that fades in from a blur. | Why: the gradient survives (no per-word layers), and the line still wraps on mobile (an inline-block would overflow at 390 px).
+- [Kabir] Decision: Use Tailwind's `bg-linear-135 from-brand-from to-brand-to` for tiles and the pill, and one `.rq-brand-text` class for the headline. | Why: the tokens are exposed by Signal's tailwind.css, so no new CSS is needed for the fills.
+- [Leo] Decision: Figma gets `color/brand/*` variables in the Signal collection (Dark + Light, aliasing primitives). Every brand paint style's stops are bound to them. A new style "Brand/Text gradient" covers the two-stop text gradient. | Why: Figma tokens = code tokens, and light/dark switch through the variable mode.
+- [Zara] Decision: New Figma page "🌐 Waitlist — live (ruveqalabs.com)" with Desktop Light 58:3, Desktop Dark 58:112 and Mobile Light 58:248. | Why: the live single-screen waitlist had no design in Figma. Pages 1:5 and 1:6 are the archived long v1 landing, so they were left as they are.
+- [Zara] Decision: The mobile frame uses a detached, stacked copy of the Waitlist form. Desktop uses the linked component. | Why: an instance can't change its layout direction, and the live form stacks below `sm`.

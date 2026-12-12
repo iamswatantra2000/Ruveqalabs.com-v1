@@ -8,12 +8,12 @@ import { useState } from "react";
 import { TABLE_LABEL, dayTime, fileSize, groupIssues, issuesCsv, num, splitMessage, where } from "./format";
 import { ImportStatusChip } from "./import-status";
 import { Stepper } from "./stepper";
+import { buttonClass } from "@/components/ui/button";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type ImportDetail } from "@/lib/api/types";
 
-const btn = "flex h-control-md items-center gap-2 rounded-button px-[14px] type-body font-semibold duration-fast disabled:opacity-45";
-const primary = `${btn} bg-accent-bg text-fg-on-accent hover:bg-accent-hover`;
-const secondary = `${btn} border border-default bg-surface text-fg-primary hover:bg-sunken`;
+const primary = buttonClass("primary");
+const secondary = buttonClass("secondary");
 
 /** S06 steps 2–4 for one import job (Figma 10:892 Map, 12:879 Validate, 12:1100 Done). */
 export function JobView({ job, canImport }: { job: ImportDetail; canImport: boolean }) {
@@ -81,7 +81,7 @@ function total(counts: Record<string, number> | null): number {
 
 function MapCard({ job }: { job: ImportDetail }) {
   return (
-    <section aria-labelledby="map" className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+    <section aria-labelledby="map" className="flex flex-col gap-3 app-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="map" className="type-title-3 text-fg-primary">
           Map
@@ -160,7 +160,7 @@ function Validate({
       )}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="fix" className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+        <section aria-labelledby="fix" className="flex flex-col gap-3 app-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="fix" className="type-title-3 text-fg-primary">
               {groups.length ? "What to fix" : "Nothing to fix"}
@@ -203,7 +203,7 @@ function Validate({
         </section>
 
         <div className="flex flex-col gap-3">
-          <section aria-labelledby="by-table" className="flex flex-col gap-2 rounded-card border border-subtle bg-surface p-4">
+          <section aria-labelledby="by-table" className="flex flex-col gap-2 app-card p-4">
             <h2 id="by-table" className="type-label text-fg-muted">
               By sheet
             </h2>
@@ -251,7 +251,7 @@ function Validate({
 function Tile({ label, value, tone, note }: { label: string; value: number; tone: "success" | "warning" | "danger"; note?: string }) {
   const color = { success: "text-success-fg", warning: "text-warning-fg", danger: "text-danger-fg" }[tone];
   return (
-    <div className="flex flex-col gap-1 rounded-card border border-subtle bg-surface p-4">
+    <div className="flex flex-col gap-1 app-card p-4">
       <p className="type-label text-fg-muted">{label}</p>
       <p className={`type-title-1 tnum ${value ? color : "text-fg-primary"}`}>{num(value)}</p>
       {note && <p className="type-caption text-fg-muted">{note}</p>}
@@ -266,7 +266,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
   const counts = Object.entries(job.loaded_counts ?? {}).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-      <section aria-labelledby="loaded" className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+      <section aria-labelledby="loaded" className="flex flex-col gap-3 app-card p-4">
         <div className="flex items-center gap-2">
           <CircleCheck aria-hidden size={20} strokeWidth={1.5} className="text-success-fg" />
           <h2 id="loaded" className="type-title-3 text-fg-primary">
@@ -286,7 +286,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
         )}
       </section>
       <div className="flex flex-col gap-3">
-        <section className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+        <section className="flex flex-col gap-3 app-card p-4">
           <h2 className="type-label text-fg-muted">Next</h2>
           <p className="type-body-sm text-fg-secondary">The plant data is ready. Raise an NCR and the investigation uses these rows as evidence.</p>
           <Link href="/ncrs" className={primary + " self-start"}>
@@ -308,7 +308,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
 function Closed({ job }: { job: ImportDetail }) {
   const when = job.rolled_back_at ? dayTime(job.rolled_back_at) : null;
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+    <section className="flex flex-col gap-3 app-card p-4">
       <p className="type-body-sm text-fg-secondary">
         {job.status === "rolled_back"
           ? `This import was undone${when ? ` on ${when}` : ""}. Its rows were removed from the plant data.`

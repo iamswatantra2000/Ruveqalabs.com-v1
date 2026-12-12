@@ -74,3 +74,19 @@ T0.10 sign-in → T0.10 NCR list + create → T0.11 CI → verify. T0.12 (AWS) a
 - **mesdata.service** gets the read queries: `serial_check`, `runs_containing`, `range_profile`. **investigation.service** composes them into a `Trace` (no tables yet). **ncr** owns the state machine, `ncr_items` (returned serials) and `containment_tasks`; it calls investigation.service only.
 - The trace is computed on read until confirmed, then frozen as JSON on the NCR (`containment`), so re-imports can't change what was blocked.
 - Floor PIN sign-in on enrolled tablets waits (devices.py is a stub). For now, floor mode is a normal signed-in route without the rail, with 48 px targets. Demo supervisor SV04.
+
+## UI v2 · light-first rework (started 12 Dec)
+
+Source: Figma xDBuhKqFlWOUsk0iHNofk7, page "8D Copilot · v2 rework" (21:1167); notes in `design-squad/ruveqalabs-8d-copilot/` (round 4).
+
+### Done when
+1. The app opens in **Light** with the token gradient wash (accent/subtle top left, ai/border top right). The top bar switch flips to Dark and the cookie remembers it.
+2. **Top bar v2** (64 px, glass surface): logo | plant picker | ⌘K search | sun/moon switch | bell | profile. **Left rail v2**: Home · NCRs (count) · Imports · Ask the MES · Audit · Docs, plus the MES-data footer card.
+3. **Button v2 "Ink"** (radius 7, 36/30 px): Primary (ink fill), Secondary, Ghost and AI (ink with a gradient stroke, glow and sparkle). Every existing screen uses it through `features/ncr/ui.ts`.
+4. **Home** (24:1557): greeting, stage strip with real counts, an "Up next" hero and a "Then" queue from the real NCR list.
+5. **NCR list** (22:1188): tabs, grouped rows with an urgency edge and a stage track, a peek panel (23:1346) and a caught-up state (23:1702).
+6. **Find cause** (25:1637) and **Write 8D** (26:1741): investigation and 8D have no backend yet, so these are design previews at `/preview/8d/*`, flagged "sample data".
+7. `npm run check` passes (raw-colour lint included), in both themes.
+
+### Data rule
+Real screens show only real API fields. Stage comes from status: draft/investigating → Contain, contained → Find cause, in_review → Approve, approved → Act and close, closed → Closed. We don't fabricate a due date or an owner; those columns join with their slices.

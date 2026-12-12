@@ -84,3 +84,42 @@ Source of truth for every number: `database/seeds/demo_brk220/README.md` (v1.0) 
 5. Done 12:1100 data health: "Covered 15 Aug – 21 Nov".
 6. Left rail labels and missing chips (Contained, Returned, Actions open) from round 2's known limitations.
 Outside Figma (copy owners): landing `frontend/src/features/landing/content.ts` "Inspector OP29 logged the first defect at 21:55" → OP29 started die T-42 at 21:55, first crack logged later that night; Docs lessons "37 of 480 parts rejected" → "14 returned, 1,246 suspect", genealogy "41.8 kN" → an ST20 value near 182 kN.
+
+---
+
+# Round 4 · 8 Dec 2026 — rework of the dashboard: Home, NCR list, NCR workspace
+
+**His thoughts (as written):** "i was looking on the 8D/CAPA copilot dashboard (NCRs and 8Ds). actually i didnt like UX and even UI of those screens. i think you have to rework… dont change them completely but try to be unique, make that dashboard simple but modern, better UX, better UI and so on"
+
+## What we understood
+- Keep the bones: same shell, same 5-step workflow (Contain · Find cause · Write 8D · Approve · Act and close), Signal tokens, dark default.
+- Rework how it looks and feels on the screens he looks at most: Home (S02), NCR list (S08), the NCR workspace (Find cause, Write 8D).
+- "Unique" = a signature element of our own, not a generic admin table. "Simple" = fewer boxes, one clear next action per screen. "Modern" = calmer surfaces, stronger type, progress made visible.
+
+## What is wrong today (squad audit of 13:1000, 13:1151, 4:107, 5:92)
+1. Nothing shows *where* an NCR is in the 8D. The list shows one status chip; you must open each NCR to see its stage.
+2. Home opens with four generic number tiles (6 · 3 · 1 · 1), which look like any dashboard and lead nowhere.
+3. The customer deadline, the thing a QE fears most, is hidden in small grey text.
+4. The NCR list is a flat table: no saved views, no "needs me", no preview, so each check is a full page load.
+5. Left rail labels don't match the app (Investigations · Defects · Lines & machines · Reports).
+6. Workspace: the step bar is small, half of the canvas is empty, the one primary action floats under the cards.
+
+## Screen inventory for round 4
+| # | Screen | States |
+|---|---|---|
+| 1 | Home · Today (QE) | default |
+| 2 | NCR list | default (Needs me view) · peek panel open · no results |
+| 3 | NCR workspace · Find cause | default (2 of 3 causes confirmed) |
+| 4 | NCR workspace · Write 8D | default (D4 open, citations) |
+
+Main size laptop 1440×900, dark. New page "8D Copilot · v2 rework" so v1 stays for comparison.
+
+## Assumptions
+- Same data as the BRK-220 demo plant (README v1.0): 14 returned, 1,246 suspect, 3 causes, ML-8815 ruled out.
+- Customer due date exists on an NCR (it does in the spec; the API adds it in Slice 2).
+
+## Definition of Done (round 4)
+- [ ] Every screen and state above, hi-fi in Signal variables, auto-layout, realistic BRK-220 content
+- [ ] New reusable pieces as components: Stage track, NCR row, Left rail v2
+- [ ] Clickable prototype: Home → list → peek → workspace → Write 8D and back
+- [ ] Crit against the rubric; decisions and learnings appended

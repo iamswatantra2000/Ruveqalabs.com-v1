@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 
 import { num } from "./format";
+import { buttonClass } from "@/components/ui/button";
 import { apiUpload } from "@/lib/api/client";
 import { ApiError, type ImportJob } from "@/lib/api/types";
 
@@ -84,7 +85,7 @@ export function UploadCard({ plants, maxMb }: { plants: Plant[]; maxMb: number }
             type="button"
             disabled={Boolean(sending)}
             onClick={() => input.current?.click()}
-            className="flex h-control-md items-center rounded-button bg-accent-bg px-[14px] type-body font-semibold text-fg-on-accent duration-fast hover:bg-accent-hover disabled:opacity-45"
+            className={buttonClass("primary")}
           >
             Choose file
           </button>

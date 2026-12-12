@@ -35,3 +35,12 @@
 - [Rohan] Decision (Slice 2): floor mode uses the normal sign-in until tablet enrolment + PIN (S01i) exists; demo supervisor SV04 | Why: devices.py is a stub and PIN sign-in is its own security piece; the done list needs ticks to show live, not the tablet login.
 - [Rohan] Decision (Slice 2): "live" = polling (workspace 5 s while tasks are open, floor 10 s) | Options: SSE/WebSocket | Why: one plant, a handful of viewers; polling meets "shows within 5 s" with no new infra.
 - [Rohan] Decision (Slice 2): NCR title is built from defect + part ("Cracked BRK-220"); no title field, matching Figma 6:290. Photos, editing a draft, and the investigation progress card ("4 of 4 steps") wait; the trace is fast enough to show at once.
+
+## UI v2 · light-first rework (12 Dec)
+- **Light is the default theme; Dark stays one click away** (sun/moon in the top bar, cookie `rq_theme`). *Why:* Swatantra asked for a calmer, lighter workspace for long sessions (design round 4).
+- **Wash, Ink buttons and glass live in `src/styles/app.css`, not in Signal.** *Why:* Signal is never edited. Every colour is a Signal token or a `color-mix()` of one, so the raw-colour lint passes and both themes follow.
+- **One `Button` / `buttonClass` in `components/ui/button.tsx`.** `features/ncr/ui.ts` and the import screens point at it. *Why:* every existing screen picks up Ink at once, with no per-screen restyle.
+- **Real screens show only real fields.** Stage comes from status. There is no due date, owner, bell or copilot card until their slices ship. *Why:* a quality tool must not show made-up facts. The Figma sample values stay in the previews.
+- **Find cause and Write 8D are design previews** at `/preview/8d/find-cause` and `/preview/8d/write-8d`, flagged "sample data" and noindex. *Why:* their backends don't exist yet, and the user wanted to see the v2 flow in code now.
+- **"Ask the MES" is shown with aria-disabled and a "Soon" tag.** *Why:* it keeps the AI entry point from the design without a control that does nothing silently.
+- **Top-bar search filters the NCR list** (`/ncrs?q=`, ⌘K focuses it). *Why:* it is the one search we can back with real data today.

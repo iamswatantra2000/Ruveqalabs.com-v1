@@ -16,7 +16,7 @@ export function DataHealthCard({ plant }: { plant: PlantHealth }) {
       ]
     : [];
   return (
-    <section aria-labelledby={`health-${plant.plant_id}`} className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4">
+    <section aria-labelledby={`health-${plant.plant_id}`} className="flex flex-col gap-3 app-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id={`health-${plant.plant_id}`} className="type-label text-fg-muted">
           Data health · {plant.plant_name}

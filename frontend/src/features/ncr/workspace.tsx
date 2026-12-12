@@ -7,6 +7,7 @@ import {
   OctagonX,
   ShieldCheck,
 } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -58,13 +59,18 @@ export function Workspace({ ncr, trace, canBlock, canTick }: Props) {
     ncr.defect_code && `${ncr.defect_code} ${defectName(ncr.defect_code)}`,
   ].filter(Boolean);
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-2">
+        <nav aria-label="Breadcrumb" className="type-body-sm text-fg-muted">
+          <Link href="/ncrs" className="hover:text-fg-primary hover:underline">
+            ← All NCRs
+          </Link>
+        </nav>
         <div className="flex items-center gap-2">
           <span className="type-id text-fg-secondary">{ncr.number}</span>
           <StatusChip status={ncr.status} />
         </div>
-        <h1 className="type-title-1 text-fg-primary">
+        <h1 className="font-display text-[26px] leading-9 font-semibold tracking-[-0.02em] text-fg-primary">
           {ncr.title}
           {ncr.line ? ` · ${ncr.line}` : ""}
         </h1>
@@ -82,45 +88,32 @@ export function Workspace({ ncr, trace, canBlock, canTick }: Props) {
   );
 }
 
+/** Stage nav v2 (Figma 21:1272): a 3 px bar per stage, number or check, label and state. */
 function Steps({ current }: { current: number }) {
   return (
-    <ol aria-label="Investigation steps" className="flex items-center gap-3">
+    <ol aria-label="Investigation steps" className="grid grid-cols-5 gap-3">
       {STEPS.map((label, i) => {
         const done = i < current;
         const active = i === current;
         return (
-          <li
-            key={label}
-            className="flex flex-1 items-center gap-2.5 last:flex-none"
-            aria-current={active ? "step" : undefined}
-          >
-            <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-full border type-caption font-semibold ${
-                done
-                  ? "border-success-border bg-success-solid text-fg-on-accent"
-                  : active
-                  ? "border-accent-fg bg-accent-bg text-fg-on-accent"
-                  : "border-default text-fg-muted"
-              }`}
-            >
-              {done ? <Check aria-hidden size={14} strokeWidth={2.5} /> : i + 1}
-            </span>
-            <span
-              className={`type-body-sm whitespace-nowrap ${
-                active ? "font-semibold text-fg-primary" : "text-fg-secondary"
-              }`}
-            >
-              {label}
-              {done && <span className="sr-only"> (done)</span>}
-            </span>
-            {i < STEPS.length - 1 && (
+          <li key={label} aria-current={active ? "step" : undefined} className="flex flex-col gap-2.5">
+            <span aria-hidden className={`h-[3px] rounded-full ${done ? "bg-success-solid" : active ? "bg-accent-bg" : "bg-strong"}`} />
+            <span className="flex items-center gap-2">
               <span
-                aria-hidden
-                className={`h-px flex-1 ${
-                  done ? "bg-success-solid" : "bg-default"
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  done ? "bg-success-bg text-success-fg" : active ? "bg-accent-bg text-fg-on-accent" : "border border-default text-fg-muted"
                 }`}
-              />
-            )}
+              >
+                {done ? <Check aria-hidden size={12} strokeWidth={3} /> : i + 1}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className={`truncate type-body-sm ${active ? "font-semibold text-fg-primary" : done ? "text-fg-secondary" : "text-fg-muted"}`}>
+                  {label}
+                  {done && <span className="sr-only"> (done)</span>}
+                </span>
+                <span className="type-caption text-fg-muted">{done ? "Done" : active ? "Now" : "Later"}</span>
+              </span>
+            </span>
           </li>
         );
       })}
@@ -130,7 +123,7 @@ function Steps({ current }: { current: number }) {
 
 function Draft({ ncr }: { ncr: NcrDetail }) {
   return (
-    <section className="flex flex-col gap-2 rounded-card border border-subtle bg-surface p-5">
+    <section className="flex flex-col gap-2 app-card p-5">
       <h2 className="type-title-3 text-fg-primary">Draft</h2>
       <p className="type-body-sm text-fg-secondary">
         The investigation starts once every affected serial is found in the
@@ -321,7 +314,7 @@ function Contain({
   return (
     <section
       aria-labelledby="contain"
-      className="flex flex-col gap-4 rounded-card border border-subtle bg-surface p-5"
+      className="flex flex-col gap-4 app-card p-5"
     >
       <div>
         <p className="type-label text-fg-muted">Step 1 · Containment</p>
@@ -481,7 +474,7 @@ function Contained({
     <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
       <section
         aria-labelledby="blocked"
-        className="flex flex-col gap-4 rounded-card border border-subtle bg-surface p-5"
+        className="flex flex-col gap-4 app-card p-5"
       >
         <div className="flex items-start gap-2">
           <ShieldCheck
@@ -506,7 +499,7 @@ function Contained({
       </section>
       <div className="flex flex-col gap-3">
         <Tasks tasks={ncr.tasks} canTick={canTick} />
-        <section className="flex flex-col gap-1 rounded-card border border-subtle bg-surface p-4">
+        <section className="flex flex-col gap-1 app-card p-4">
           <h2 className="type-label text-fg-muted">Next · Find cause</h2>
           <p className="type-body-sm text-fg-secondary">
             Ranking the factors that differ between good and bad parts is the
@@ -529,7 +522,7 @@ function Tasks({
   return (
     <section
       aria-labelledby="tasks"
-      className="flex flex-col gap-2 rounded-card border border-subtle bg-surface p-4"
+      className="flex flex-col gap-2 app-card p-4"
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="tasks" className="type-title-3 text-fg-primary">

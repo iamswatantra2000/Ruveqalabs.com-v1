@@ -31,3 +31,32 @@ Hunt time-boxed to 4 searches this round (flows only). Patterns, never copies.
 - Footnote-only citations at the bottom of a long 8D (the eye is on the sentence).
 - Approve buttons without the evidence on screen (rubber-stamping).
 - Bulk error dumps after import with no row numbers.
+
+---
+
+# Round 4 Best-Of Board · dashboard rework (8 Dec 2026)
+
+Time-boxed: run solo by the Director from the squad's reference library (no new live browsing this round). Patterns, never copies.
+
+| # | Pattern (source) | What is great | Our screen |
+|---|---|---|---|
+| 1 | Pipeline / step dots on list rows (CI run lists such as GitHub Actions, Vercel deployments) | Each row shows its stage as a row of tiny segments: you read the stage of 20 items without opening one | NCR list rows, Home queue |
+| 2 | Saved views as tabs with counts (Linear, Height) | "My issues / Active / Backlog" tabs: the list opens already filtered to what matters to me | NCR list |
+| 3 | Peek panel (Linear issue peek, Attio record side panel) | Click a row → a side panel with the summary and the next action; Esc closes; J/K moves; no page load | NCR list |
+| 4 | Single "Up next" focus card (Superhuman, Things "Today") | One item is the hero with its one action; the rest is a quiet queue | Home |
+| 5 | Pipeline funnel as navigation (Stripe, HubSpot deal stages) | Counts per stage in one connected strip, each stage a filter link; replaces vanity KPIs | Home |
+| 6 | Deadline as a countdown, not a date (Linear cycles, support SLAs in Zendesk/Front) | "2 days left" reads faster than "10 Dec"; colour only when at risk | list, Home, workspace header |
+| 7 | Sticky action bar (Stripe checkout settings, Notion AI) | The step's single primary action lives in a bar pinned at the bottom of the work area, with the reason when it's disabled | Workspace |
+| 8 | Document outline with completion dots (Notion TOC, Google Docs outline) | D1–D8 as a left outline; each dot shows written / AI draft / empty | Write 8D |
+
+## Steal list
+- **Home:** 4 + 5 + 6 → stage strip with counts on top, one "Up next" hero card, quiet queue, side column for Running now / Data health.
+- **NCR list:** 1 + 2 + 3 + 6 → saved-view tabs, rows with a 5-segment Stage track and a due countdown, peek panel.
+- **Workspace:** 6 + 7 → header with due countdown; large stage track as the step nav; sticky action bar; AI summary line at the top of the step.
+- **Write 8D:** 8 → D1–D8 outline with status dots; citations stay chips on the claim (round 1).
+
+## Visual direction: "Calm track"
+Fewer bordered boxes; surfaces separated by space and one hairline. Stage track = the signature element, the same shape on Home, list, peek and workspace, so the 8D journey becomes the product's visual identity. Cobalt only for the current stage and the one primary; iris only for AI. Mono for ids and numbers, tabular.
+
+## Avoid
+- KPI tiles with no destination. Status chips as the only progress signal. Tables wider than the eye can scan (more than 7 columns). Two primaries in one view.

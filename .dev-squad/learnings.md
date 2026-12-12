@@ -21,3 +21,8 @@
 - Autogenerate orders new tables before the ALTERs on existing ones; a new composite FK to `ncrs(tenant_id, id)` needs the unique constraint added first, and the downgrade must drop the tables first.
 - Ruff's `noqa` for a multi-line string goes on the string's last line, not inside it (a `#` inside SQL text is not a comment).
 - After a reboot: Docker Desktop must be started, `make up` brings back Postgres/Redis/SeaweedFS, and psql isn't on PATH, so use `docker exec ruveqalabs-postgres-1 psql`. The old Ruveqa containers restart on their own (restart policy) and hold :8000.
+
+## UI v2 · light-first rework (12 Dec)
+- A fixed `z-index:-1` background sits under the body's own `bg-canvas`. Wrap the shell in `relative isolate` so the wash paints above the body fill.
+- A server component can't read a value (`TABS`) exported from a `"use client"` module: it arrives as a client reference. Shared config goes in a plain module (`features/ncr/queue.ts`).
+- `color-mix(in oklab, var(--token) N%, transparent)` doesn't trip the raw-colour lint (it matches `color(`, not `color-mix(`). It is the safe way to tint a token.

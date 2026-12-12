@@ -18,3 +18,11 @@
 - Changing now is cheap: ADR-004 to 011 are empty and the backend is ~1,470 lines.
 **Risks and what would change our mind:** a pilot that requires a staging environment or on-prem; drafts that need multi-step agent loops to reach the eval target.
 **Next actions:** update ADR-004/009/010/011 and note D-001 on spec tab 13 → Swatantra → 13 Dec · re-cut slice plan → Chair → 7 Dec (done: `docs/plans/8d-capa-v1.md`).
+
+## D-002 "The R Labs Contributors" owner-only console — 2026-12-08
+**Decision (by Swatantra):** build it, starting after Slice 0 lands (from 13 Dec), timeboxed to 2 days.
+**Council recommendation:** as decided (session `sessions/2026-12-08-contributors.md`).
+**Scope v1:** one roster of AI and human contributors; teams; add, move and retire (soft) members; activity log; seeded with the current 20 agents in 5 teams. Owner = user ID in server config, not a role; 404 for everyone else; step-up re-auth every 10 min; separate `platform` schema with forced RLS; never reads tenant data.
+**Out of v1:** syncing agent briefs to plugin files, human access to customer tenants, performance and cost tracking.
+**Why:** useful operating tool for a one-person company that grows into the org chart, but it earns no revenue, so it must not delay Gate 4.
+**Next actions:** Design Squad screens → 13 Dec · Dev Squad C0 gate + C1 schema, then C2 API and C3 UI → 13–15 Dec.

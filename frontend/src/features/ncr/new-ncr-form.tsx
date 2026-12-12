@@ -94,7 +94,7 @@ export function NewNcrForm({ plants }: { plants: RaisePlant[] }) {
         if (canInvestigate) void submit(true);
       }}
       aria-labelledby={`${id}-h`}
-      className="flex max-w-3xl flex-col gap-4 rounded-card border border-subtle bg-surface p-5"
+      className="flex max-w-3xl flex-col gap-4 app-card p-5"
     >
       <h2 id={`${id}-h`} className="sr-only">
         NCR details

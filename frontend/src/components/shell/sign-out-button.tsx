@@ -24,10 +24,11 @@ export function SignOutButton() {
       type="button"
       onClick={signOut}
       disabled={busy}
-      className="flex h-control-sm items-center gap-1 rounded-button px-2 type-caption text-fg-secondary duration-fast hover:bg-sunken hover:text-fg-primary disabled:opacity-45"
+      aria-label="Sign out"
+      title="Sign out"
+      className="flex size-[34px] items-center justify-center rounded-[7px] text-fg-muted duration-fast hover:bg-sunken hover:text-fg-primary disabled:opacity-45"
     >
-      <LogOut aria-hidden size={16} strokeWidth={1.5} />
-      Sign out
+      <LogOut aria-hidden size={16} strokeWidth={1.75} />
     </button>
   );
 }

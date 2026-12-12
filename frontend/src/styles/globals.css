@@ -6,6 +6,8 @@
 @import "../../../design-system/signal/exports/tailwind.css";
 /* Docs tab additions (type ramp, layout, floor density). Not Signal; Signal stays untouched. */
 @import "./docs.css";
+/* App UI v2 (Figma "8D Copilot · v2 rework" 21:1167): wash, Ink buttons, glass bars. Not Signal. */
+@import "./app.css";
 
 /* Self-hosted Signal fonts (SIL OFL 1.1): no requests to Google at runtime. */
 @font-face {

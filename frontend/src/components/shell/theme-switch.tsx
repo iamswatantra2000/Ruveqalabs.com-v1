@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { THEME_COOKIE, type Theme } from "@/lib/theme";
 
 const OPTIONS: { value: Theme; label: string; Icon: typeof Sun }[] = [
-  { value: "dark", label: "Dark", Icon: Moon },
   { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
 ];
 
-/** Dark (desk, 8D workspace) or Light (office, approvals). Saved for a year in a cookie. */
+/** Sun / moon segmented switch (Figma top bar v2 28:1954). Saved for a year in a cookie. */
 export function ThemeSwitch({ initial }: { initial: Theme }) {
   const [theme, setTheme] = useState<Theme>(initial);
 
@@ -22,18 +22,19 @@ export function ThemeSwitch({ initial }: { initial: Theme }) {
   }, [theme]);
 
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex rounded-button border border-default p-0.5">
+    <div role="radiogroup" aria-label="Theme" className="flex items-center gap-0.5 rounded-[9px] bg-sunken p-[3px]">
       {OPTIONS.map(({ value, label, Icon }) => (
         <button
           key={value}
           type="button"
           role="radio"
           aria-checked={theme === value}
+          aria-label={label}
+          title={`${label} theme`}
           onClick={() => setTheme(value)}
-          className="flex h-control-sm items-center gap-1 rounded-input px-2 type-caption whitespace-nowrap text-fg-secondary duration-fast hover:text-fg-primary aria-checked:bg-accent-subtle aria-checked:text-accent-fg"
+          className="flex size-[30px] items-center justify-center rounded-[7px] text-fg-muted duration-fast hover:text-fg-primary aria-checked:bg-surface aria-checked:text-fg-primary aria-checked:shadow-[0_1px_2px_var(--border-strong)]"
         >
-          <Icon aria-hidden size={16} strokeWidth={1.5} />
-          {label}
+          <Icon aria-hidden size={16} strokeWidth={1.75} />
         </button>
       ))}
     </div>

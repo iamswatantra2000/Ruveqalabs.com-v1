@@ -1,0 +1,148 @@
+/* Workspace UI v2 (Figma xDBuhKqFlWOUsk0iHNofk7, page "8D Copilot · v2 rework" 21:1167).
+   Additions on top of Signal; Signal itself is never edited. Colours are Signal semantic tokens
+   only, mixed with transparent via color-mix(), so both themes follow automatically. */
+
+:root {
+  --app-topbar-h: 64px;
+  --app-ease: var(--ease-out);
+}
+
+@theme inline {
+  --spacing-app-topbar: var(--app-topbar-h);
+  --radius-ink: 7px;
+}
+
+/* ---- Background wash (Figma "bg wash"): canvas + linear accent→ai + two soft corner glows. ---- */
+.app-wash {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 60% at 0% 0%, var(--accent-subtle), transparent 70%),
+    radial-gradient(48% 58% at 100% 0%, color-mix(in oklab, var(--ai-border) 62%, transparent), transparent 72%),
+    linear-gradient(160deg, var(--accent-subtle) 0%, color-mix(in oklab, var(--bg-canvas) 50%, transparent) 48%, var(--ai-bg) 100%),
+    var(--bg-canvas);
+}
+
+/* ---- Glass bars (top bar, rail, sticky action bars). ---- */
+.app-glass {
+  background: color-mix(in oklab, var(--bg-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  backdrop-filter: blur(24px) saturate(1.15);
+}
+.app-glass-soft {
+  background: color-mix(in oklab, var(--bg-surface) 45%, transparent);
+}
+.app-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--border-subtle) 70%, transparent);
+}
+
+/* ---- Button v2 "Ink" (Figma Button v2 28:1873, board 32:2915). Radius 7, md 36 / sm 30. ---- */
+@layer components {
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding-inline: 16px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: -0.006em;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) var(--app-ease),
+      border-color var(--duration-fast) var(--app-ease),
+      color var(--duration-fast) var(--app-ease),
+      box-shadow var(--duration-fast) var(--app-ease),
+      transform var(--duration-fast) var(--app-ease);
+  }
+  .btn:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(0.5px); }
+  .btn:disabled,
+  .btn[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+  .btn svg { flex-shrink: 0; }
+  .btn-sm { height: 30px; padding-inline: 12px; gap: 6px; font-size: 12px; line-height: 16px; }
+  .btn-full { width: 100%; }
+
+  /* Primary: ink fill, canvas text, hairline drop + top inner light. */
+  .btn-primary {
+    background: var(--fg-primary);
+    color: var(--bg-canvas);
+    box-shadow:
+      0 1px 2px var(--border-strong),
+      inset 0 1px 0 color-mix(in oklab, var(--fg-secondary) 70%, transparent);
+  }
+  .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: color-mix(in oklab, var(--fg-primary) 86%, var(--bg-canvas));
+  }
+
+  /* Secondary: surface, 1px default border, soft drop. */
+  .btn-secondary {
+    background: var(--bg-surface);
+    color: var(--fg-primary);
+    border-color: var(--border-default);
+    box-shadow: 0 1px 2px var(--border-subtle);
+  }
+  .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--bg-sunken);
+    border-color: var(--border-strong);
+  }
+
+  /* Ghost: text only until hover. */
+  .btn-ghost { color: var(--fg-secondary); font-weight: 500; }
+  .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--bg-sunken); color: var(--fg-primary); }
+
+  /* AI: ink fill, 1.5 px ai→accent gradient stroke, soft ai glow, gradient sparkle. */
+  .btn-ai {
+    border: 1.5px solid transparent;
+    color: var(--bg-canvas);
+    background:
+      linear-gradient(var(--fg-primary), var(--fg-primary)) padding-box,
+      linear-gradient(90deg, var(--ai-solid), var(--accent-bg)) border-box;
+    box-shadow: 0 0 14px -2px var(--ai-border), 0 1px 2px var(--border-strong);
+  }
+  .btn-ai:hover:not(:disabled):not([aria-disabled="true"]) {
+    box-shadow: 0 0 20px -2px var(--ai-solid), 0 1px 2px var(--border-strong);
+  }
+  .btn-ai .ai-sparkle { transition: transform var(--duration-base) var(--app-ease); }
+  .btn-ai:hover .ai-sparkle { transform: rotate(18deg) scale(1.08); }
+
+  /* Keep the focus ring on top of the button's own shadows. */
+  .btn:focus-visible { box-shadow: var(--shadow-focus); }
+
+  /* ---- Keycap (⌘K, ↑↓, Space). ---- */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    box-shadow: 0 1px 0 var(--border-default);
+  }
+}
+
+@media (forced-colors: active) {
+  .btn { border-color: ButtonText; }
+  .app-wash { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+}

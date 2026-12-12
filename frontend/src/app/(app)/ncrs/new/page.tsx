@@ -26,7 +26,7 @@ export default async function Page() {
       {plants.length ? (
         <NewNcrForm plants={plants} />
       ) : (
-        <p className="max-w-3xl rounded-card border border-subtle bg-surface p-6 type-body-sm text-fg-secondary">
+        <p className="max-w-3xl app-card p-6 type-body-sm text-fg-secondary">
           Your role can view NCRs here but not raise them. Ask a quality engineer or your admin.
         </p>
       )}

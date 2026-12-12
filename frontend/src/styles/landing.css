@@ -1,0 +1,189 @@
+/* Landing v2 (private preview, /preview/landing). Built from Figma "Landing v2" (33:2, 42:247).
+   Signal semantic tokens only: gradients and glass are color-mix() of var(--token) with
+   transparent, so `make web-check` passes and the light theme would follow automatically. */
+
+/* In the components layer so Tailwind utilities on the same element still win. */
+@layer components {
+.lp {
+  --lp-ease: cubic-bezier(0.2, 0, 0, 1);
+  --lp-max: 1200px;
+  scroll-padding-top: 96px;
+  overflow-x: clip;
+}
+html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: reduce) { html:has(.lp) { scroll-behavior: auto; } }
+
+.lp-container { width: min(var(--lp-max), 100% - 48px); margin-inline: auto; }
+
+/* Type: Funnel Display for display text, Inter for UI, Plex Mono for eyebrows and IDs. */
+.lp-h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(46px, 6.7vw, 96px); line-height: 0.96; letter-spacing: -0.042em; }
+.lp-h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 3.9vw, 56px); line-height: 1.08; letter-spacing: -0.03em; }
+.lp-h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+.lp-h4 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; }
+.lp-display-sm { font-family: var(--font-display); font-weight: 500; font-size: 16px; line-height: 24px; }
+.lp-lead { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.5; letter-spacing: -0.01em; }
+.lp-body { font-size: 17px; line-height: 26px; }
+.lp-eyebrow { font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+.lp-kpi { font-family: var(--font-signal); font-size: 22px; line-height: 28px; }
+
+/* Headline accent: Signal brand gradient (marketing only, README rule 8). */
+.lp-gradient-text {
+  background: linear-gradient(90deg, var(--fg-primary) 0%, var(--brand-text-from) 40%, var(--brand-text-to) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (forced-colors: active) { .lp-gradient-text { background: none; color: CanvasText; } }
+
+/* Glass: bg-raised at 45% + blur 24 + strong hairline (Figma "glass"). */
+.lp-glass {
+  background: color-mix(in oklab, var(--bg-raised) 45%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid var(--border-strong);
+}
+.lp-glass-solid {
+  background: color-mix(in oklab, var(--bg-raised) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid var(--border-strong);
+}
+
+/* Buttons. */
+.lp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding-inline: 24px; border-radius: 9999px; white-space: nowrap;
+  font-size: 16px; line-height: 24px; font-weight: 600;
+  transition: transform 180ms var(--lp-ease), box-shadow 180ms var(--lp-ease), background-color 180ms var(--lp-ease), border-color 180ms var(--lp-ease), color 180ms var(--lp-ease);
+}
+.lp-btn-sm { height: 42px; padding-inline: 16px; font-size: 14px; line-height: 20px; gap: 8px; }
+.lp-btn-primary {
+  color: var(--fg-on-accent);
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent-bg));
+}
+.lp-btn-primary:hover { background: var(--accent-hover); } /* Signal: shadows only on overlays */
+.lp-btn-primary:active { transform: translateY(1px) scale(0.99); }
+.lp-btn-glass { color: var(--fg-primary); }
+.lp-btn-glass:hover { border-color: var(--fg-muted); }
+.lp-btn-ghost { color: var(--fg-secondary); border: 1px solid transparent; background: transparent; }
+.lp-btn-ghost:hover { color: var(--fg-primary); }
+.lp-btn .lp-arrow { transition: transform 180ms var(--lp-ease); }
+.lp-btn:hover .lp-arrow { transform: translateX(3px); }
+
+/* Focus: Signal ring on every interactive element. */
+.lp :where(a, button, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* Brand gradient tile (trust checks, feature icons): accent only. */
+.lp-tile { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); color: var(--fg-on-brand); }
+
+/* Glows. */
+.lp-glow {
+  position: absolute; pointer-events: none; border-radius: 9999px; filter: blur(120px);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent-bg) 34%, transparent), transparent);
+}
+.lp-glow-deep { background: radial-gradient(closest-side, color-mix(in oklab, var(--accent-subtle) 90%, transparent), transparent); }
+
+/* Hero art + veils (Figma overlays: left 92 → 0 %, bottom fade to canvas). */
+.lp-hero-veil-left { background: linear-gradient(90deg, color-mix(in oklab, var(--bg-canvas) 92%, transparent) 0%, color-mix(in oklab, var(--bg-canvas) 55%, transparent) 45%, transparent 75%); }
+.lp-hero-veil-bottom { background: linear-gradient(180deg, transparent, var(--bg-canvas)); }
+.lp-sphere-glow {
+  position: absolute; width: 96px; height: 96px; translate: -50% -50%; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent-fg) 38%, transparent), transparent);
+  mix-blend-mode: screen;
+}
+
+/* Floating cards: idle drift (paused off-screen and under reduced motion). */
+@keyframes lp-drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.lp-drift { animation: lp-drift 6s var(--lp-ease) infinite; }
+.lp-drift-2 { animation-delay: -2s; }
+.lp-drift-3 { animation-delay: -4s; }
+.lp-paused .lp-drift { animation-play-state: paused; }
+
+/* Nav. */
+.lp-nav { transition: background-color 240ms var(--lp-ease), box-shadow 240ms var(--lp-ease); }
+.lp-nav[data-scrolled] { background: color-mix(in oklab, var(--bg-raised) 88%, transparent); box-shadow: var(--shadow-overlay); }
+.lp-navlink { position: relative; border-radius: 9999px; padding: 8px 14px; color: var(--fg-secondary); transition: color 180ms var(--lp-ease), background-color 180ms var(--lp-ease); }
+.lp-navlink:hover { color: var(--fg-primary); background: color-mix(in oklab, var(--fg-primary) 6%, transparent); }
+.lp-navlink[aria-current="true"] { color: var(--fg-primary); }
+.lp-navlink[aria-current="true"]::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 1.5px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-bg), transparent);
+}
+
+/* Tabs. */
+.lp-tabbar { scrollbar-width: none; scroll-snap-type: x mandatory; }
+.lp-tabbar::-webkit-scrollbar { display: none; }
+.lp-tab-pill {
+  position: absolute; top: 6px; bottom: 6px; border-radius: 9999px; pointer-events: none;
+  background: color-mix(in oklab, var(--fg-primary) 8%, var(--bg-raised));
+  border: 1px solid var(--border-strong);
+  transition: translate 240ms var(--lp-ease), width 240ms var(--lp-ease);
+}
+.lp-panel { animation: lp-panel-in 320ms var(--lp-ease) both; }
+@keyframes lp-panel-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+
+/* AI draft block (Signal draft-then-decide). */
+.lp-ai-block { background: linear-gradient(180deg, var(--ai-bg), color-mix(in oklab, var(--ai-bg) 55%, var(--bg-surface))); border: 1px solid var(--ai-border); }
+
+/* Bento cards. */
+.lp-card-ask { background: linear-gradient(135deg, color-mix(in oklab, var(--bg-raised) 90%, transparent), color-mix(in oklab, var(--accent-subtle) 60%, transparent)); }
+.lp-image-fade { background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg-canvas) 95%, transparent)); }
+
+/* Cursor spotlight: --cx/--cy set by LandingMotion on fine pointers. */
+.lp-spot { position: relative; isolation: isolate; overflow: hidden; transition: border-color 180ms var(--lp-ease); }
+.lp-spot::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 180ms var(--lp-ease);
+  background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 0%), color-mix(in oklab, var(--accent-bg) 22%, transparent), transparent 70%);
+}
+@media (hover: hover) { .lp-spot:hover::before { opacity: 1; } .lp-spot:hover { border-color: var(--fg-muted); } }
+.lp-spot:focus-within::before { opacity: 1; }
+
+/* Ask demo caret and streamed words. */
+.lp-caret { display: inline-block; width: 1.5px; height: 1.1em; vertical-align: -0.15em; margin-left: 1px; background: var(--accent-fg); animation: lp-blink 1s steps(1) infinite; }
+@keyframes lp-blink { 50% { opacity: 0; } }
+.lp-word { animation: lp-word-in 180ms var(--lp-ease) both; }
+@keyframes lp-word-in { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+
+/* Ask send: the AI action, accent into Iris (Figma Send). */
+.lp-send { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); color: var(--fg-on-brand); }
+
+/* CTA sphere pulse. */
+@keyframes lp-pulse { 0% { scale: 0.8; opacity: 0.9; } 100% { scale: 2.6; opacity: 0; } }
+.lp-pulse { animation: lp-pulse 2.4s var(--lp-ease) infinite; }
+
+/* Footer. */
+.lp-footer { background: linear-gradient(180deg, var(--bg-canvas), var(--accent-subtle)); }
+.lp-wordmark {
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.04em; line-height: 0.78; white-space: nowrap;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--fg-primary) 16%, transparent), transparent 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Teaser video dialog. */
+.lp-video { margin: auto; width: min(100% - 24px, 1100px); max-width: none; max-height: none; padding: 0; border-radius: 20px; overflow: hidden; background: var(--bg-sunken); border: 1px solid var(--border-strong); box-shadow: var(--shadow-overlay); }
+.lp-video::backdrop { background: var(--overlay-scrim); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lp-video[open] { animation: lp-video-in 320ms var(--lp-ease) both; }
+@keyframes lp-video-in { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+
+/* Mobile menu dialog. */
+.lp-menu { margin: 12px auto auto; width: min(100% - 24px, 420px); max-height: none; border-radius: 24px; padding: 0; color: var(--fg-primary); background: var(--bg-raised); border: 1px solid var(--border-default); box-shadow: var(--shadow-overlay); }
+.lp-menu::backdrop { background: var(--overlay-scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.lp-menu[open] { animation: lp-menu-in 300ms var(--lp-ease) both; }
+@keyframes lp-menu-in { from { opacity: 0; translate: 0 -16px; } to { opacity: 1; translate: 0 0; } }
+
+/* Entrance state, set only when JS runs (html.lp-js) so no-JS shows everything. */
+html.lp-js [data-lp="rise"], html.lp-js [data-lp="float"] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *, .lp *::before, .lp *::after { animation: none !important; transition-duration: 120ms !important; }
+  html.lp-js [data-lp] { opacity: 1 !important; }
+}
+
+
+/* Logo intro overlay (features/waitlist/logo-intro.tsx; same rules as site.css). The inline
+   script in the page sets html[data-intro] before paint: "play", or "skip" under reduced motion. */
+.rq-intro { display: none; transition: opacity 600ms var(--ease-out); }
+html[data-intro="play"] .rq-intro, .rq-intro[data-leaving] { display: flex; }
+html[data-intro="play"] body { overflow: hidden; }
+.rq-intro[data-leaving] { opacity: 0; pointer-events: none; }
+.rq-intro-skip { animation: lp-intro-fade 400ms var(--ease-out) 1200ms both; }
+@keyframes lp-intro-fade { from { opacity: 0; } to { opacity: 1; } }
+}

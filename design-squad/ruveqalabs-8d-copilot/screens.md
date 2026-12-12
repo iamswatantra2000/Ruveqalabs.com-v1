@@ -29,3 +29,34 @@ Light copies exist for the round-1 workspace screens (6:396–6:830) and Export 
 - Left rail labels (Home · Investigations · Defects · Lines & machines · Reports · Data) don't match the v1 IA in flows.md (Home · NCRs · Imports · Ask the MES · Audit · Admin). Build the rail from flows.md; fix the Figma component in round 3.
 - Chip set lacks Contained, Returned and Actions open; screens relabel existing chips. Add real variants in round 3.
 - Customer and template names on Export ("OEM-A", "QF-8D-03 rev 3") are placeholders.
+
+---
+
+# Round 4 · v2 rework (8 Dec 2026)
+
+Figma page **"8D Copilot · v2 rework"** (21:1167), same file. v1 page untouched for comparison.
+
+## Prototype
+| Flow | Start | Link |
+|---|---|---|
+| Light · Home → NCR → 8D | 24:1557 | https://www.figma.com/proto/xDBuhKqFlWOUsk0iHNofk7?node-id=24-1557&starting-point-node-id=24-1557 |
+| Dark · Home → NCR → 8D | 30:2032 | https://www.figma.com/proto/xDBuhKqFlWOUsk0iHNofk7?node-id=30-2032&starting-point-node-id=30-2032 |
+Path: Home → stage strip / "All NCRs" → list → click row NCR-014 → peek → Continue → Find cause → "Draft 8D from 2 causes" (AI button) → Write 8D → step 2 or breadcrumb back. Tab "Needs me" → caught-up state. Sun/moon in the top bar jumps to the same screen in the other theme. Rail Home/NCRs work from every screen.
+
+## Screens (Light · Dark)
+| Screen | Light | Dark |
+|---|---|---|
+| Home · Today (QE) | 24:1557 | 30:2032 |
+| NCR list · Open (grouped) | 22:1188 | 30:2248 |
+| NCR list · Peek NCR-014 | 23:1346 | 30:2383 |
+| NCR list · Needs me · all caught up | 23:1702 | 30:2599 |
+| Workspace · 2 Find cause | 25:1637 | 30:2716 |
+| Workspace · 3 Write 8D | 26:1741 | 30:2903 |
+
+## Components (local, this page)
+Stage track 21:1206 · Stage nav 21:1272 · Shell/Left rail v2 21:1357 · NCR row 22:1167 · Button v2 28:1873 (Ink style: Primary · Secondary · Ghost · AI × md/sm, Label text property; directions board 32:2880) · Shell/Top bar v2 28:1954 (Theme=Light/Dark).
+
+## Known limitations
+- The page wash is three gradients whose stops are Signal variables (bg/canvas, accent/subtle, ai/bg, ai/border). Code needs a matching CSS composition from existing tokens; Signal itself stays unedited.
+- Button v2 (6px radius, AI gradient + glow) differs from Signal's button. Building it means an app-level button variant or a Signal update decision.
+- Hover/pressed variants of Button v2 are not drawn.

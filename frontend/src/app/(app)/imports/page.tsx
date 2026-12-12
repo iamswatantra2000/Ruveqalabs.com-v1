@@ -38,7 +38,7 @@ export default async function Page() {
         {importPlants.length > 0 ? (
           <UploadCard plants={importPlants} maxMb={MAX_MB} />
         ) : (
-          <p className="rounded-card border border-subtle bg-surface p-6 type-body-sm text-fg-secondary">
+          <p className="app-card p-6 type-body-sm text-fg-secondary">
             Your role can see imports here but not upload them. Ask a quality engineer or your admin.
           </p>
         )}
@@ -56,7 +56,7 @@ export default async function Page() {
         {list.items.length === 0 ? (
           <p className="type-body-sm text-fg-secondary">No imports yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-card border border-subtle bg-surface">
+          <div className="overflow-x-auto app-card">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-subtle">
