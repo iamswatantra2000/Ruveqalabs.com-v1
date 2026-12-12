@@ -84,8 +84,8 @@ in `image-credits.md`:
 ```mdx
 <Figure
   src="/docs-images/quality/linked-is-not-caused-1.png"
-  width={1400}
-  height={640}
+  width="1400"
+  height="640"
   alt="Rows of scatter plots, each with its correlation number above it"
   caption="Scatter plots with their correlation number."
   author="DenisBoigelot"
