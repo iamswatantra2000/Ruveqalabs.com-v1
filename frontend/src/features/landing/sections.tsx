@@ -22,7 +22,7 @@ function Header({ tag, id, title, lead, center = false }: { tag: string; id: str
 /** Products: the interactive showcase, then the whole Quality suite with honest status. */
 export function ProductSection() {
   return (
-    <section id="products" aria-labelledby="products-title" className="relative isolate py-[72px] lg:py-[140px]">
+    <section id="products" aria-labelledby="products-title" className="relative isolate py-14 lg:py-[140px]">
       <div aria-hidden data-speed="0.8" className="lp-glow absolute top-[35%] left-1/2 -z-10 h-[600px] w-[min(1100px,160vw)] -translate-x-1/2" />
       <div className="lp-container flex flex-col items-center gap-8 lg:gap-14">
         <Header
@@ -39,12 +39,12 @@ export function ProductSection() {
             <h3 className="lp-h4 text-fg-primary">The Quality suite</h3>
             <p className="text-body-sm text-fg-muted">Seven products, one data layer. We ship them with our pilot plants.</p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="lp-rail grid gap-4 lg:grid-cols-4">
             {PRODUCTS.map(({ id, title, body, Icon, status, tone }, i) => (
               <li
                 key={id}
                 data-lp="rise"
-                className={`lp-spot flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-6 ${i === 0 ? "lp-card-ask sm:col-span-2" : ""}`}
+                className={`lp-spot flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-6 ${i === 0 ? "lp-card-ask lp-rail-wide lg:col-span-2" : ""}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <Glyph icon={Icon} tone={tone} size={i === 0 ? "lg" : "md"} />
@@ -53,7 +53,7 @@ export function ProductSection() {
                 <h4 className={`mt-3 text-fg-primary ${i === 0 ? "lp-h3" : "lp-h4"}`}>{title}</h4>
                 <p className="text-body text-fg-secondary">{body}</p>
                 {i === 0 ? (
-                  <ul className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
+                  <ul className="mt-auto grid gap-2 pt-4 lg:grid-cols-2">
                     {["Suspect range from genealogy", "Good vs bad comparison", "D1 to D8, cited and signed", "Audit trail on every edit"].map((p) => (
                       <li key={p} className="flex items-center gap-2.5 text-body text-fg-primary">
                         <Check aria-hidden size={14} className="text-accent-fg" />
@@ -74,13 +74,13 @@ export function ProductSection() {
 /** How it works: four steps on one rail. */
 export function HowSection() {
   return (
-    <section id="how" aria-labelledby="how-title" className="relative py-[72px] lg:py-[120px]">
+    <section id="how" aria-labelledby="how-title" className="relative py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <Header tag="How it works" id="how-title" title="From a defect to a signed 8D." />
           <p data-lp="rise" className="lp-body max-w-[360px] text-fg-secondary">Math by code, words by AI, decisions by people. In that order, every time.</p>
         </div>
-        <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <ol className="lp-rail grid gap-4 lg:grid-cols-4 lg:gap-6">
           {STEPS.map((s, i) => (
             <li key={s.n} data-lp="rise" className="relative flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-6">
               <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export function HowSection() {
 /** Solutions: six areas, plus who it is for. */
 export function SolutionsSection() {
   return (
-    <section id="solutions" aria-labelledby="solutions-title" className="relative isolate py-[72px] lg:py-[120px]">
+    <section id="solutions" aria-labelledby="solutions-title" className="relative isolate py-14 lg:py-[120px]">
       <div aria-hidden data-speed="0.75" className="lp-glow lp-glow-deep absolute top-1/3 -left-40 -z-10 size-[620px]" />
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
         <Header
@@ -109,7 +109,7 @@ export function SolutionsSection() {
           title="Intelligence for the whole plant, starting with quality."
           lead="The same evidence layer answers quality, manufacturing and production questions, with AI that shows its work."
         />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <ul className="lp-rail grid gap-4 lg:grid-cols-3 lg:gap-6">
           {SOLUTIONS.map(({ id, title, body, Icon, tone }) => (
             <li key={id} data-lp="rise" className="lp-spot flex flex-col gap-3 rounded-[20px] border border-strong bg-raised p-7">
               <Glyph icon={Icon} tone={tone} size="lg" />
@@ -136,7 +136,7 @@ const ICONS = { lock: LockKey, building: Buildings, upload: UploadSimple };
 /** Why Ruveqalabs + security: the Ask demo, the evidence image, three trust features. */
 export function WhySection() {
   return (
-    <section id="security" aria-labelledby="why-title" className="relative py-[72px] lg:py-[120px]">
+    <section id="security" aria-labelledby="why-title" className="relative py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-5 lg:gap-12">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <Header tag="Why Ruveqalabs" id="why-title" title="Built for plants that answer to auditors and OEMs." />
@@ -168,7 +168,7 @@ export function WhySection() {
           </div>
         </div>
 
-        <ul className="grid gap-5 lg:grid-cols-3 lg:gap-6">
+        <ul className="lp-rail grid gap-5 lg:grid-cols-3 lg:gap-6">
           {FEATURES.map((f) => {
             const Icon = ICONS[f.icon];
             return (
@@ -197,9 +197,9 @@ export function SourcesSection() {
             <h2 id="sources-title" className="lp-h3 text-fg-primary">No rip and replace. Start with what you already export.</h2>
             <p className="text-body text-fg-secondary">Read-only from day one. Excel and CSV first, direct connectors when you are ready.</p>
           </div>
-          <ul className="grid content-center gap-3 sm:grid-cols-2">
+          <ul className="grid content-center gap-2.5 grid-cols-2 sm:gap-3">
             {SOURCES.map(({ label, Icon, tone }) => (
-              <li key={label} className="lp-glass flex items-center gap-3 rounded-2xl px-4 py-3.5 text-body text-fg-primary">
+              <li key={label} className="lp-glass flex items-center gap-2.5 rounded-2xl px-3 py-3 text-body-sm text-fg-primary sm:gap-3 sm:px-4 sm:py-3.5 sm:text-body">
                 <Glyph icon={Icon} tone={tone} size="sm" />
                 {label}
               </li>
@@ -214,7 +214,7 @@ export function SourcesSection() {
 /** Docs: learn the product, quality and MES. */
 export function DocsSection() {
   return (
-    <section id="docs" aria-labelledby="docs-title" className="py-[72px] lg:py-[120px]">
+    <section id="docs" aria-labelledby="docs-title" className="py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-12">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <Header tag="Docs" id="docs-title" title="Learn the tool, and the craft behind it." />
@@ -222,7 +222,7 @@ export function DocsSection() {
             Browse all docs <ArrowUpRight aria-hidden size={14} />
           </Go>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="lp-rail grid gap-4 lg:grid-cols-5">
           {DOCS.map(({ id, title, body, Icon, href, tone }) => {
             const inner = (
               <>
@@ -255,7 +255,7 @@ export function DocsSection() {
 /** FAQ: native <details>, so it works without JS and with every screen reader. */
 export function FaqSection() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="py-[72px] lg:py-[120px]">
+    <section id="faq" aria-labelledby="faq-title" className="py-14 lg:py-[120px]">
       <div className="lp-container grid gap-10 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-16">
         <div data-lp-pin className="flex flex-col gap-5 lg:self-start">
           <Header tag="Help" id="faq-title" title="Questions plants ask us." />
