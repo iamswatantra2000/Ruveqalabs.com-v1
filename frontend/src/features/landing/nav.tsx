@@ -470,7 +470,7 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
           </li>
         ))}
       </ul>
-      {id === "docs" ? (
+      {id === "docs" && DOCS_LIVE ? (
         <Go
           href="/docs"
           onClick={onPick}
