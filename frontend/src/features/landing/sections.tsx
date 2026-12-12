@@ -320,7 +320,8 @@ export function CtaSection() {
 }
 
 /** Footer: real links only (sections on this page and live docs). */
-export function Footer() {
+export function Footer({ base = "" }: { base?: "" | "/" }) {
+  const at = (href: string) => (base && href.startsWith("#") ? `${base}${href}` : href);
   return (
     <footer className="lp-footer relative isolate overflow-hidden border-t border-subtle">
       <div aria-hidden className="lp-glow absolute top-[260px] left-1/2 -z-10 h-[500px] w-[min(1200px,140vw)] -translate-x-1/2" />
@@ -331,7 +332,7 @@ export function Footer() {
             <p className="text-body text-fg-secondary">
               The AI quality analyst for automotive and engineering suppliers. Every answer, traced to the line.
             </p>
-            <a href="#book" className="lp-btn lp-btn-primary lp-btn-sm w-fit">Book a demo</a>
+            <Go href={at("#book")} className="lp-btn lp-btn-primary lp-btn-sm w-fit">Book a demo</Go>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[repeat(4,180px)] lg:gap-8">
             {FOOTER_COLUMNS.map((c) => (
@@ -340,7 +341,7 @@ export function Footer() {
                 <ul className="flex flex-col gap-3">
                   {c.links.map((l) => (
                     <li key={l.label}>
-                      <Go href={l.href} className="text-body-sm text-fg-secondary transition-colors hover:text-fg-primary">{l.label}</Go>
+                      <Go href={at(l.href)} className="text-body-sm text-fg-secondary transition-colors hover:text-fg-primary">{l.label}</Go>
                     </li>
                   ))}
                 </ul>
