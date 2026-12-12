@@ -335,14 +335,18 @@ def build_week47(sc: dict) -> tuple[Week, dict]:
     above = st20[widx] > 195.0
     diff = int(above.sum()) - d["above_usl"]
     if diff > 0:
-        cand = [i for i in widx[np.argsort(st20[widx])] if st20[i] > 195.0 and i not in protected][
-            :diff
-        ]
+        cand = [
+            i
+            for i in widx[np.argsort(st20[widx], kind="stable")]
+            if st20[i] > 195.0 and i not in protected
+        ][:diff]
         for i in cand:
             st20[i] = round(194.9 - rf.uniform(0, 1.2), 1)
     elif diff < 0:
         cand = [
-            i for i in widx[np.argsort(-st20[widx])] if st20[i] <= 195.0 and i not in protected
+            i
+            for i in widx[np.argsort(-st20[widx], kind="stable")]
+            if st20[i] <= 195.0 and i not in protected
         ][:-diff]
         for i in cand:
             st20[i] = round(195.1 + rf.uniform(0, 1.2), 1)
