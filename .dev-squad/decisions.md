@@ -44,3 +44,9 @@
 - **Find cause and Write 8D are design previews** at `/preview/8d/find-cause` and `/preview/8d/write-8d`, flagged "sample data" and noindex. *Why:* their backends don't exist yet, and the user wanted to see the v2 flow in code now.
 - **"Ask the MES" is shown with aria-disabled and a "Soon" tag.** *Why:* it keeps the AI entry point from the design without a control that does nothing silently.
 - **Top-bar search filters the NCR list** (`/ncrs?q=`, ⌘K focuses it). *Why:* it is the one search we can back with real data today.
+
+## Raise NCR · affected parts come from the uploaded MES file (13 Dec)
+- **Step 3 offers the plant's own rejects for the chosen defect** (`POST /ncrs/defect-rejects`: QC rows with result fail and the step 1 defect code). They're ticked, and the person confirms them, unticks outliers, or skips and types the serials. *Why:* the person just uploaded the data. Retyping serials that are already in it was the frustration. Confirming keeps a person deciding (Architects, Kiran).
+- **Source is one import:** the one added in step 2 (`import_id`), else the plant's newest import with inspections. *Why:* "rejects in the file I just added" is what the user means. Mixing weeks would widen the trace (Vikram).
+- **Path:** ncr.service → investigation.service → mesdata.service → trace. Read-only, inside `tenant_transaction`, with a plant check. No new table (Elena).
+- **In the NCR flow, a file with no errors is added right after its check (`autoAdd`).** Continue waits while a file is being checked or added. *Why:* IMP-0004 (week 50) was checked but never added, so its serials stayed "unknown". The Imports page keeps its explicit button.

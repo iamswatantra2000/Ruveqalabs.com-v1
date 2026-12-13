@@ -174,6 +174,22 @@ async def check_serials(
         return await investigation.check_serials(s, plant_id, serials[:MAX_SERIALS])
 
 
+async def defect_rejects(
+    sessions: Sessions,
+    actor: Actor,
+    *,
+    plant_id: uuid.UUID,
+    defect_code: str,
+    import_id: uuid.UUID | None = None,
+) -> investigation.DefectRejects:
+    """For the New NCR form: the parts the plant rejected for this defect, to confirm."""
+    actor.check_plant(plant_id)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        return await investigation.defect_rejects(
+            s, plant_id, defect_code, import_id=import_id, limit=MAX_SERIALS
+        )
+
+
 async def raise_ncr(
     sessions: Sessions,
     actor: Actor,

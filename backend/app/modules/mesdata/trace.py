@@ -34,6 +34,42 @@ async def serial_check(
     return [(r[0], r[1], r[2], r[3]) for r in rows]
 
 
+async def rejects(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    defect_code: str,
+    import_job_id: uuid.UUID | None,
+    limit: int,
+) -> tuple[uuid.UUID | None, int, list[dict[str, Any]]]:
+    """Failed inspections with `defect_code` from one import (default: the plant's newest one
+    with inspections): (import id, total, first `limit` rows oldest first)."""
+    if import_job_id is None:
+        import_job_id = await session.scalar(
+            text("""
+                SELECT import_job_id FROM quality_results WHERE plant_id = :plant
+                ORDER BY ts DESC LIMIT 1
+            """),
+            {"plant": plant_id},
+        )
+        if import_job_id is None:
+            return None, 0, []
+    params = {"plant": plant_id, "job": import_job_id, "code": defect_code, "limit": limit}
+    where = """
+        FROM quality_results WHERE plant_id = :plant AND import_job_id = :job
+        AND lower(result) = 'fail' AND defect_code = :code
+    """
+    total = await session.scalar(text(f"SELECT count(DISTINCT serial_no) {where}"), params)  # noqa: S608
+    rows = await session.execute(
+        text(f"""
+            SELECT DISTINCT ON (serial_no) serial_no, line, station, ts, raw_value {where}
+            ORDER BY serial_no, ts
+        """),  # noqa: S608
+        params,
+    )
+    found = sorted((dict(r._mapping) for r in rows), key=lambda r: (r["ts"], r["serial_no"]))
+    return import_job_id, int(total or 0), found[:limit]
+
+
 # One row per run: key, value, parts, from_ts, to_ts, first serial, last serial.
 _RUN_COLS = """
     count(*) AS parts, min(ts) AS from_ts, max(ts) AS to_ts,

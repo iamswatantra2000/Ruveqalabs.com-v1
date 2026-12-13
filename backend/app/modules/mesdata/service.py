@@ -136,6 +136,32 @@ async def find_serials(
     return [SerialFound(*r) for r in await trace.serial_check(session, plant_id, serials)]
 
 
+@dataclass(frozen=True, slots=True)
+class Reject:
+    serial_no: str
+    line: str
+    station: str
+    at: datetime
+    raw_value: str | None
+
+
+async def rejects(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    defect_code: str,
+    *,
+    import_job_id: uuid.UUID | None = None,
+    limit: int = 500,
+) -> tuple[uuid.UUID | None, int, list[Reject]]:
+    """Parts the plant itself rejected for `defect_code`, from one import (default the newest)."""
+    job, total, rows = await trace.rejects(session, plant_id, defect_code, import_job_id, limit)
+    return (
+        job,
+        total,
+        [Reject(r["serial_no"], r["line"], r["station"], r["ts"], r["raw_value"]) for r in rows],
+    )
+
+
 async def runs_containing(
     session: AsyncSession, plant_id: uuid.UUID, line: str, serials: list[str]
 ) -> list[Run]:

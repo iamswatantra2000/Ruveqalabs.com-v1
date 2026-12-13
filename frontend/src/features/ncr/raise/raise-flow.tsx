@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Database, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Database, FileSpreadsheet, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
-import { DEFECTS, day, dayRange, field, ghost, num, primary, secondary, splitSerials } from "@/features/ncr/ui";
+import { DEFECTS, day, dayRange, dayTime, field, ghost, num, primary, secondary, splitSerials } from "@/features/ncr/ui";
 import { apiGetClient, apiPost } from "@/lib/api/client";
-import { ApiError, type DataHealth, type Ncr, type PlantHealth, type SerialCheck } from "@/lib/api/types";
+import { ApiError, type DataHealth, type DefectRejects, type Ncr, type PlantHealth, type SerialCheck } from "@/lib/api/types";
 
 export type RaisePlant = { id: string; code: string; name: string; canImport: boolean };
 
@@ -26,7 +26,14 @@ type Form = {
   defect: string;
   description: string;
   serialText: string;
+  /** The import added in step 2, so step 3 offers that file's rejects. */
+  importId?: string;
+  importFile?: string;
+  /** Rejects key the person already answered (used or dismissed), so the offer isn't repeated. */
+  rejectsAnswered?: string;
 };
+
+type Rejects = { state: "idle"; key?: undefined } | { state: "done"; key: string; result: DefectRejects } | { state: "failed"; key: string };
 
 type Check = { state: "idle" } | { state: "checking" } | { state: "done"; key: string; result: SerialCheck } | { state: "failed" };
 
@@ -73,6 +80,9 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
   });
   const [health, setHealth] = useState(initialHealth);
   const [importOpen, setImportOpen] = useState(false);
+  const [importBusy, setImportBusy] = useState(false);
+  const [rejects, setRejects] = useState<Rejects>({ state: "idle" });
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [check, setCheck] = useState<Check>({ state: "idle" });
   const [sending, setSending] = useState<"investigate" | "draft" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -108,11 +118,40 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
     };
   }, [key]);
   const current = check.state === "done" && check.key === key ? check.result : null;
+
+  // The parts the plant itself rejected for this defect, from the file added in step 2 (or the
+  // newest MES data): offered on step 3, ticked, for the person to confirm (ADR-013 follow-up).
+  const rejectsKey = `${form.plantId}|${form.defect}|${form.importId ?? ""}|${plantHealth?.last_at ?? ""}`;
+  const wantRejects = step === 2 && fresh !== "missing" && form.rejectsAnswered !== rejectsKey;
+  useEffect(() => {
+    if (!wantRejects) return;
+    const [plantId, defectCode, importId] = rejectsKey.split("|");
+    let live = true;
+    apiPost<DefectRejects>("/ncrs/defect-rejects", { plant_id: plantId, defect_code: defectCode, import_id: importId || null })
+      .then((result) => {
+        if (!live) return;
+        setRejects({ state: "done", key: rejectsKey, result });
+        setPicked(new Set(result.rejects.map((r) => r.serial_no)));
+      })
+      .catch(() => live && setRejects({ state: "failed", key: rejectsKey }));
+    return () => {
+      live = false;
+    };
+  }, [wantRejects, rejectsKey]);
+  const offer = wantRejects && rejects.state === "done" && rejects.key === rejectsKey && rejects.result.total > 0 ? rejects.result : null;
+
+  function applyRejects(serialNos: string[]) {
+    setForm((f) => ({
+      ...f,
+      rejectsAnswered: rejectsKey,
+      serialText: [...new Set([...splitSerials(f.serialText), ...serialNos])].join("\n"),
+    }));
+  }
   const unknown = current?.unknown ?? [];
   const suggestedPart = current?.part_nos.length === 1 ? current.part_nos[0] : undefined;
   const partsOk = serials.length > 0 && current !== null && unknown.length === 0 && current.lines.length === 1;
 
-  const canLeave: Record<StepIndex, boolean> = { 0: true, 1: fresh !== "missing", 2: partsOk, 3: true };
+  const canLeave: Record<StepIndex, boolean> = { 0: true, 1: fresh !== "missing" && !importBusy, 2: partsOk, 3: true };
 
   function go(to: StepIndex) {
     setStep(to);
@@ -243,7 +282,10 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
                 <InlineImport
                   plantId={plant.id}
                   maxMb={maxMb}
-                  onLoaded={() => {
+                  autoAdd
+                  onBusy={setImportBusy}
+                  onLoaded={(job) => {
+                    setForm((f) => ({ ...f, importId: job.id, importFile: job.file_name }));
                     void refreshHealth();
                   }}
                 />
@@ -261,6 +303,30 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
               )
             )}
           </div>
+        )}
+
+        {step === 2 && offer && defect && (
+          <RejectsOffer
+            offer={offer}
+            defect={`${defect.name} (${defect.code})`}
+            file={form.importId && form.importId === offer.import_id ? form.importFile : undefined}
+            picked={picked}
+            onToggle={(serial) =>
+              setPicked((p) => {
+                const next = new Set(p);
+                if (next.has(serial)) next.delete(serial);
+                else next.add(serial);
+                return next;
+              })
+            }
+            onUse={() => applyRejects(offer.rejects.map((r) => r.serial_no).filter((sn) => picked.has(sn)))}
+            onSkip={() => set("rejectsAnswered")(rejectsKey)}
+          />
+        )}
+        {step === 2 && wantRejects && rejects.key !== rejectsKey && (
+          <p className="flex items-center gap-2 type-body-sm text-fg-muted">
+            <LoaderCircle aria-hidden size={15} className="animate-spin" /> Looking for {defect?.name.toLowerCase() ?? "defect"} rejects in the MES data…
+          </p>
         )}
 
         {step === 2 && (
@@ -421,6 +487,80 @@ function DataStatus({ plantName, health, fresh }: { plantName: string; health: P
       </div>
       <span className={`rounded-full border px-2.5 py-0.5 type-caption font-medium ${tone}`}>{fresh === "fresh" ? "Up to date" : fresh === "stale" ? "Older than 2 days" : "Missing"}</span>
     </div>
+  );
+}
+
+/** The plant's own rejects for the defect, ticked: confirm them as the affected parts, untick
+ *  any that don't belong, or skip and type the complaint's serials. */
+function RejectsOffer({
+  offer,
+  defect,
+  file,
+  picked,
+  onToggle,
+  onUse,
+  onSkip,
+}: {
+  offer: DefectRejects;
+  defect: string;
+  file?: string;
+  picked: Set<string>;
+  onToggle: (serial: string) => void;
+  onUse: () => void;
+  onSkip: () => void;
+}) {
+  const id = useId();
+  const n = offer.rejects.filter((r) => picked.has(r.serial_no)).length;
+  const first = offer.rejects[0]?.at;
+  const last = offer.rejects.at(-1)?.at;
+  return (
+    <section aria-labelledby={`${id}-t`} className="flex flex-col gap-4 rounded-[14px] border border-subtle bg-accent-subtle px-5 py-4">
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-accent-fg">
+          <FileSpreadsheet aria-hidden size={18} strokeWidth={1.75} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h3 id={`${id}-t`} className="type-body font-semibold text-fg-primary">
+            {num(offer.total)} {offer.total === 1 ? "part was" : "parts were"} rejected for {defect}
+            {file ? (
+              <>
+                {" "}
+                in <span className="font-mono">{file}</span>
+              </>
+            ) : (
+              " in the latest MES data"
+            )}
+          </h3>
+          <p className="type-body-sm text-fg-secondary">
+            Found at the plant&apos;s own inspection{first && last ? `, ${dayRange(first, last)}` : ""}. Are these the affected parts? Untick any that aren&apos;t.
+            {offer.total > offer.rejects.length ? ` The first ${num(offer.rejects.length)} are shown.` : ""}
+          </p>
+        </div>
+      </div>
+      <ul className="flex max-h-56 flex-col overflow-y-auto rounded-[10px] border border-subtle bg-surface">
+        {offer.rejects.map((r) => (
+          <li key={r.serial_no} className="border-b border-subtle last:border-b-0">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-sunken">
+              <input type="checkbox" checked={picked.has(r.serial_no)} onChange={() => onToggle(r.serial_no)} className="size-4 accent-accent-bg" />
+              <span className="font-mono type-body-sm text-fg-primary">{r.serial_no}</span>
+              <span className="flex-1" />
+              <span className="type-caption text-fg-muted tnum">
+                {r.line} · {r.station} · {dayTime(r.at)}
+                {r.raw_value ? ` · “${r.raw_value}”` : ""}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={primary} disabled={n === 0} onClick={onUse}>
+          <Check aria-hidden size={16} strokeWidth={2} /> Use {n === 1 ? "this part" : `these ${num(n)} parts`}
+        </button>
+        <button type="button" className={ghost} onClick={onSkip}>
+          Not these, I&apos;ll type the serials
+        </button>
+      </div>
+    </section>
   );
 }
 

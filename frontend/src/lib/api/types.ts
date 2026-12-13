@@ -138,6 +138,15 @@ export type DataHealth = { plants: PlantHealth[] };
 
 // ---- Trace + containment (backend/app/modules/ncr/schemas.py) -------------------------------
 
+/** POST /ncrs/defect-rejects: parts the plant's own inspections rejected for the defect, from
+ *  one import (the newest unless import_id is given); `rejects` is the first 500, oldest first. */
+export type DefectRejects = {
+  import_id: string | null;
+  defect_code: string;
+  total: number;
+  rejects: { serial_no: string; line: string; station: string; at: string; raw_value: string | null }[];
+};
+
 export type SerialCheck = {
   found: string[];
   unknown: string[];

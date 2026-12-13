@@ -105,6 +105,19 @@ def test_cc_2026_118_suspect_range_matches_the_answer_key(
     _sign_in(client, a.email)
     _load(client, a, WEEK47_FIXED)
 
+    # New NCR: the plant's own crack rejects from the file just added are offered to confirm.
+    rej = client.post(
+        "/ncrs/defect-rejects", json={"plant_id": str(a.plants["MNS"]), "defect_code": "CRK-01"}
+    ).json()
+    assert rej["import_id"] and rej["total"] == len(rej["rejects"]) > 0
+    assert {(r["line"], r["station"]) for r in rej["rejects"]} == {("L3", "ST30")}
+    ats = [r["at"] for r in rej["rejects"]]
+    assert ats == sorted(ats)
+    none = client.post(
+        "/ncrs/defect-rejects", json={"plant_id": str(a.plants["MNS"]), "defect_code": "BUR-04"}
+    ).json()
+    assert none["total"] == 0 and none["rejects"] == []
+
     # New NCR: a typo is flagged and blocks "Create and investigate".
     typo = [*returned, "brk220-l3-9999999 "]
     check = client.post(
@@ -209,6 +222,14 @@ def test_cc_2026_118_suspect_range_matches_the_answer_key(
 
     # Tenant B: nothing of it exists.
     _sign_in(client, b.email)
+    other = client.post(
+        "/ncrs/defect-rejects", json={"plant_id": str(b.plants["MNS"]), "defect_code": "CRK-01"}
+    ).json()
+    assert other == {"import_id": None, "defect_code": "CRK-01", "total": 0, "rejects": []}
+    other_plant = client.post(
+        "/ncrs/defect-rejects", json={"plant_id": str(a.plants["MNS"]), "defect_code": "CRK-01"}
+    )
+    assert other_plant.status_code in (403, 404)
     assert client.get(f"/ncrs/{ncr['id']}").status_code == 404
     assert client.get(f"/ncrs/{ncr['id']}/trace").status_code == 404
     assert client.post(f"/ncrs/{ncr['id']}/containment", json={}).status_code == 404
