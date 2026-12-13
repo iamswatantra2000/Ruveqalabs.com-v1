@@ -12,19 +12,15 @@ import redis
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.modules.identity.passwords import hash_password
 from tests.demo_data import BROKEN, WEEK47_FIXED, answer_key, needs_generated
-from tests.helpers import PASSWORD, Seeded, api_settings, seed_tenant, set_context
-
-
-def _password(owner: psycopg.Connection, t: Seeded) -> Seeded:
-    with owner.transaction():
-        set_context(owner, t.tenant_id, t.plant_ids)
-        owner.execute(
-            "UPDATE users SET password_hash = %s WHERE id = %s",
-            (hash_password(PASSWORD), t.user_id),
-        )
-    return t
+from tests.helpers import (
+    Seeded,
+    api_settings,
+    login_digest_for,
+    login_id_for,
+    seed_tenant,
+    set_context,
+)
 
 
 def _add_user(owner: psycopg.Connection, t: Seeded, role: str, employee_id: str) -> str:
@@ -34,8 +30,8 @@ def _add_user(owner: psycopg.Connection, t: Seeded, role: str, employee_id: str)
         set_context(owner, t.tenant_id, t.plant_ids)
         uid = owner.execute(
             "INSERT INTO users (tenant_id, email, employee_id, display_name, state, "
-            "password_hash) VALUES (%s, %s, %s, %s, 'active', %s) RETURNING id",
-            (t.tenant_id, email, employee_id, role, hash_password(PASSWORD)),
+            "login_id_hash) VALUES (%s, %s, %s, %s, 'active', %s) RETURNING id",
+            (t.tenant_id, email, employee_id, role, login_digest_for(email)),
         ).fetchone()[0]  # type: ignore[index]
         owner.execute(
             "INSERT INTO memberships (tenant_id, user_id, plant_id, roles) "
@@ -47,12 +43,12 @@ def _add_user(owner: psycopg.Connection, t: Seeded, role: str, employee_id: str)
 
 @pytest.fixture
 def a(owner: psycopg.Connection) -> Seeded:
-    return _password(owner, seed_tenant(owner))
+    return seed_tenant(owner)
 
 
 @pytest.fixture
 def b(owner: psycopg.Connection) -> Seeded:
-    return _password(owner, seed_tenant(owner))
+    return seed_tenant(owner)
 
 
 @pytest.fixture
@@ -63,7 +59,7 @@ def client(r: redis.Redis) -> Iterator[TestClient]:
 
 def _sign_in(client: TestClient, email: str) -> TestClient:
     client.cookies.clear()
-    resp = client.post("/auth/sign-in", json={"identifier": email, "password": PASSWORD})
+    resp = client.post("/auth/sign-in", json={"employee_id": login_id_for(email)})
     assert resp.status_code == 200, resp.text
     return client
 

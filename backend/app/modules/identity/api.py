@@ -1,19 +1,33 @@
 """HTTP routes for the identity module."""
 
+import uuid
 from datetime import datetime
+from typing import Annotated
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.db import tenant_transaction
-from app.core.deps import ClientIpDep, SessionsDep, SettingsDep
-from app.core.permissions import Access, permissions
+from app.core.deps import ClientIpDep, RedisDep, SessionsDep, SettingsDep
+from app.core.permissions import Access, Action, permissions
 from app.modules.identity import repository
-from app.modules.identity.schemas import Me, PlantOut, SessionOut, SignInRequest, TenantOut, UserOut
+from app.modules.identity.schemas import (
+    IssuedEmployeeId,
+    Me,
+    PlantOut,
+    SessionOut,
+    SignInRequest,
+    TenantOut,
+    UserOut,
+)
 from app.modules.identity.service import (
     NOT_SIGNED_IN,
+    USER_NOT_FOUND,
+    Actor,
     CurrentSession,
     SessionStoreDep,
     context_of,
+    issue_employee_id,
+    require,
     roles_in,
     sign_in,
     sign_out,
@@ -22,6 +36,7 @@ from app.modules.tenancy import service as tenancy
 from app.modules.tenancy.service import PlantInfo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+users_router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.post("/sign-in", response_model=Me)
@@ -31,17 +46,10 @@ async def post_sign_in(
     sessions: SessionsDep,
     store: SessionStoreDep,
     settings: SettingsDep,
+    redis: RedisDep,
     ip: ClientIpDep,
 ) -> Me:
-    signed_in = await sign_in(
-        sessions,
-        store,
-        settings,
-        identifier=body.identifier,
-        password=body.password,
-        workspace=body.workspace,
-        ip=ip,
-    )
+    signed_in = await sign_in(sessions, store, settings, redis, employee_id=body.employee_id, ip=ip)
     response.set_cookie(
         settings.session_cookie_name,
         signed_in.token,
@@ -78,6 +86,41 @@ async def post_sign_out(
 @router.get("/me", response_model=Me)
 async def get_me(session: CurrentSession, sessions: SessionsDep) -> Me:
     return await _me(sessions, session)
+
+
+@users_router.post("/{user_id}/employee-id", response_model=IssuedEmployeeId)
+async def post_issue_employee_id(
+    user_id: uuid.UUID,
+    response: Response,
+    actor: Annotated[Actor, Depends(require(Action.MANAGE_USERS))],
+    sessions: SessionsDep,
+    store: SessionStoreDep,
+    settings: SettingsDep,
+    ip: ClientIpDep,
+) -> IssuedEmployeeId:
+    """Issue or replace a person's Employee ID. Admins only, and only for people in one of the
+    admin's plants. The old ID and every open session of that person end at once."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        target = await repository.get(s, user_id)
+        target_plants = set(await tenancy.roles_by_plant(s, user_id)) if target else set()
+        if not target_plants & set(actor.plant_ids):
+            raise USER_NOT_FOUND
+        issued = await issue_employee_id(
+            s,
+            settings,
+            tenant_id=actor.tenant_id,
+            user_id=user_id,
+            actor_id=actor.user_id,
+            ip=ip,
+        )
+    await store.delete_all_for_user(user_id)
+    response.headers["Cache-Control"] = "no-store"
+    return IssuedEmployeeId(
+        user_id=user_id,
+        employee_id=issued.employee_id,
+        hint=issued.hint,
+        issued_at=issued.issued_at,
+    )
 
 
 async def _me(sessions: SessionsDep, session: CurrentSession) -> Me:

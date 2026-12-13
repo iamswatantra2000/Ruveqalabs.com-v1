@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { DeviceGate } from "@/components/shell/device-gate";
 import { LeftRail, type RailData } from "@/components/shell/left-rail";
 import { TopBar } from "@/components/shell/top-bar";
 import { apiGet } from "@/lib/api/server";
@@ -22,6 +23,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   };
   return (
     // isolate: the fixed wash (z -1) paints above the body's canvas fill, below everything else.
+    <DeviceGate>
     <div className="relative isolate min-h-dvh">
       <div aria-hidden className="app-wash" />
       <a
@@ -38,5 +40,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
         </main>
       </div>
     </div>
+    </DeviceGate>
   );
 }

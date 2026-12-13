@@ -33,6 +33,8 @@ import { Arrow, Glyph, Go, Logo, StatusTag } from "./parts";
  *    is on screen (Signal: one primary per view).
  *  - "About" is a page link (/about). On other pages (base="/"), section anchors become "/#…". */
 const Base = createContext("");
+/** True while the app is open (not site-only mode): the nav then shows "Sign in". */
+const AppOpen = createContext(false);
 /** "#faq" on the home page, "/#faq" elsewhere. */
 function useAt() {
   const base = useContext(Base);
@@ -40,16 +42,19 @@ function useAt() {
     base && href.startsWith("#") ? `${base}${href}` : href;
 }
 
-export function Nav({ base = "" }: { base?: "" | "/" }) {
+export function Nav({ base = "", appOpen = false }: { base?: "" | "/"; appOpen?: boolean }) {
   return (
     <Base.Provider value={base}>
-      <NavBar />
+      <AppOpen.Provider value={appOpen}>
+        <NavBar />
+      </AppOpen.Provider>
     </Base.Provider>
   );
 }
 
 function NavBar() {
   const at = useAt();
+  const appOpen = useContext(AppOpen);
   const [scrolled, setScrolled] = useState(false);
   const [ctaVisible, setCtaVisible] = useState(true);
   const [openId, setOpenId] = useState<NavGroupId | null>(null);
@@ -193,6 +198,12 @@ function NavBar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            {appOpen && (
+              // Desktop and tablet only: the app is not built for phones (factory rule).
+              <Go href="/sign-in" className="lp-btn lp-btn-sm lp-btn-ghost hidden md:inline-flex">
+                Sign in
+              </Go>
+            )}
             <Go
               href={at("#book")}
               onClick={close}

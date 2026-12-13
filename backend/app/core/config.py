@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Repo-root .env (backend/app/core/config.py -> parents[3]). Real env vars win over the file.
@@ -44,9 +45,22 @@ class Settings(BaseSettings):
     # Imports: largest accepted plant export.
     import_max_mb: int = 50
 
+    # Employee ID sign-in (ADR-012). The pepper keys the stored HMAC of every Employee ID; it
+    # must be a real secret outside local/test, and changing it voids every issued ID.
+    login_id_pepper: str = "local-only-employee-id-pepper"
+    # A wrong Employee ID names no user to lock, so wrong tries are capped per IP instead.
+    sign_in_ip_attempts: int = 10
+    sign_in_ip_window_minutes: int = 15
+
     # Lockout (Auth tab §5): 5 wrong attempts in a row -> locked 15 minutes.
     lockout_attempts: int = 5
     lockout_minutes: int = 15
+
+    @model_validator(mode="after")
+    def _real_pepper_outside_local(self) -> "Settings":
+        if self.app_env in ("staging", "prod") and self.login_id_pepper.startswith("local-only"):
+            raise ValueError("LOGIN_ID_PEPPER must be set to a secret in staging and prod")
+        return self
 
 
 @lru_cache

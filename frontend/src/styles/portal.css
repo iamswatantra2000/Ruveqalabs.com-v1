@@ -1,0 +1,181 @@
+/* Portal: sign-in, the product dashboard and the Quality Intelligence hub (ADR-012 flow).
+   The landing page's language (glows, glass, Funnel Display, pill buttons) brought into the app
+   without its marketing-only brand gradients,
+   built from Signal semantic tokens only, so it follows light and dark on its own.
+   Not Signal: Signal stays untouched (CLAUDE.md). */
+
+@layer components {
+  .pt {
+    --pt-ease: cubic-bezier(0.2, 0, 0, 1);
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* Stage: the landing hero's two cobalt glows over the canvas, fixed behind everything. */
+  .pt-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 42% at 12% -6%, color-mix(in oklab, var(--accent-bg) 22%, transparent), transparent 72%),
+      radial-gradient(40% 38% at 96% 4%, color-mix(in oklab, var(--ai-border) 46%, transparent), transparent 74%),
+      linear-gradient(180deg, transparent 55%, color-mix(in oklab, var(--accent-subtle) 40%, transparent) 100%),
+      var(--bg-canvas);
+  }
+  /* A faint grid under the glow, like the landing hero art; fades out by mid-screen. */
+  .pt-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(70% 55% at 50% 0%, black, transparent 75%);
+  }
+
+  /* Type. */
+  .pt-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pt-h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(32px, 3.4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .pt-h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: -0.015em;
+  }
+  /* Surfaces: glass on the glow (landing .lp-glass), denser where text sits. */
+  .pt-glass {
+    background: color-mix(in oklab, var(--bg-raised) 62%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    backdrop-filter: blur(24px) saturate(1.2);
+    border: 1px solid var(--border-default);
+    border-radius: 20px;
+  }
+  .pt-bar {
+    background: color-mix(in oklab, var(--bg-canvas) 70%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    backdrop-filter: blur(20px) saturate(1.15);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* Pill buttons (landing .lp-btn). 48 px tall: a tablet target (Fitts). */
+  .pt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding-inline: 22px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    transition: transform 160ms var(--pt-ease), background-color 160ms var(--pt-ease), border-color 160ms var(--pt-ease), color 160ms var(--pt-ease);
+  }
+  .pt-btn-primary {
+    color: var(--fg-on-accent);
+    background: linear-gradient(180deg, var(--accent-hover), var(--accent-bg));
+  }
+  .pt-btn-primary:hover { background: var(--accent-hover); }
+  .pt-btn-primary:active { transform: translateY(1px) scale(0.99); }
+  .pt-btn-primary:disabled, .pt-btn-primary[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .pt-btn-ghost { color: var(--fg-secondary); border: 1px solid var(--border-default); background: transparent; }
+  .pt-btn-ghost:hover { color: var(--fg-primary); border-color: var(--border-strong); }
+  .pt-btn .pt-arrow { transition: transform 160ms var(--pt-ease); }
+  .pt-btn:hover .pt-arrow { transform: translateX(3px); }
+
+  /* Product tile: the whole tile is the target (Fitts); hover lifts the border and glow. */
+  .pt-tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 180ms var(--pt-ease), transform 180ms var(--pt-ease);
+  }
+  .pt-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 180ms var(--pt-ease);
+    background: radial-gradient(420px circle at 20% 0%, color-mix(in oklab, var(--accent-bg) 18%, transparent), transparent 70%);
+  }
+  a.pt-tile:hover, a.pt-tile:focus-visible { border-color: var(--border-strong); }
+  a.pt-tile:hover::before, a.pt-tile:focus-visible::before { opacity: 1; }
+  a.pt-tile:active { transform: scale(0.995); }
+  .pt-tile[aria-disabled="true"] { cursor: default; }
+
+  /* Icon chip. The landing tile uses the brand gradient, which Signal keeps for marketing, so
+     the product version is accent-subtle with an accent icon; muted for tools not open yet. */
+  .pt-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--accent-subtle);
+    border: 1px solid color-mix(in oklab, var(--accent-fg) 25%, transparent);
+    color: var(--accent-fg);
+  }
+  .pt-icon-muted { background: var(--bg-sunken); color: var(--fg-muted); border: 1px solid var(--border-subtle); }
+
+  /* Employee ID field: monospaced, spaced like the printed slip, large for gloved fingers. */
+  .pt-id-input {
+    height: 56px;
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--border-default);
+    background: color-mix(in oklab, var(--bg-sunken) 80%, transparent);
+    padding-inline: 18px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    color: var(--fg-primary);
+    outline: none;
+    transition: border-color 160ms var(--pt-ease), background-color 160ms var(--pt-ease), box-shadow 160ms var(--pt-ease);
+  }
+  .pt-id-input::placeholder { color: var(--fg-muted); letter-spacing: 0.12em; }
+  .pt-id-input:hover { border-color: var(--border-strong); }
+  .pt-id-input:focus { border-color: var(--accent-fg); background: var(--bg-surface); box-shadow: var(--shadow-focus); }
+  .pt-id-input[aria-invalid="true"] { border-color: var(--danger-solid); }
+
+  .pt :where(a, button, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+  /* Entrance: one short rise, so the screen reads as one step (Doherty: < 400 ms). */
+  .pt-rise { animation: pt-rise 360ms var(--pt-ease) both; }
+  .pt-rise-2 { animation-delay: 60ms; }
+  .pt-rise-3 { animation-delay: 120ms; }
+  @keyframes pt-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+}
+
+/* Device gate: the app is for plant desktops and tablets, never phones (factory rule). Below
+   768 px the app hides and one calm notice shows instead. Pure CSS: right on first paint. */
+.device-only { display: contents; }
+.device-notice { display: none; }
+@media (max-width: 767.98px) {
+  .device-only { display: none; }
+  .device-notice { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-rise { animation: none; }
+  .pt-btn, .pt-tile, .pt-btn .pt-arrow { transition: none; }
+}

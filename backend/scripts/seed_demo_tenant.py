@@ -1,11 +1,14 @@
 """Seed the demo tenant (BRK-220 / NCR-MNS-2026-014) plus a second tenant for RLS checks.
 
 Usage (from backend/):  uv run python -m scripts.seed_demo_tenant
-Idempotent: re-running updates passwords and memberships, never duplicates rows.
+Idempotent: re-running updates Employee IDs and memberships, never duplicates rows.
+Demo Employee IDs are derived from SEED_PASSWORD, so they stay the same across re-runs and are
+printed at the end (local only; real IDs are random, see scripts/issue_employee_ids.py).
 Fake data only. Runs as the owner role; FORCE RLS binds it too, so each tenant is written
 inside its own tenant context.
 """
 
+import hashlib
 import uuid
 from dataclasses import dataclass
 
@@ -13,14 +16,14 @@ import psycopg
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.config import ROOT_ENV_FILE, get_settings
-from app.modules.identity.passwords import check_new_password, hash_password
+from app.modules.identity import employee_ids
 
 NAMESPACE = uuid.UUID("6f1d0c4e-3b52-4c1e-9a77-2f5f0e0b2201")  # stable ids across re-runs
 
 
 class SeedSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV_FILE, extra="ignore")
-    # Local-only demo password; see .env.example. Never used outside local/dev.
+    # Local-only secret the demo Employee IDs are derived from; see .env.example.
     seed_password: str = "brk220-demo-local-only"  # noqa: S105 - local demo default
 
 
@@ -72,8 +75,13 @@ TENANTS = [
 SET_CONTEXT = "SELECT set_config('app.tenant_id', %s, true), set_config('app.plant_ids', %s, true)"
 
 
-def seed(conn: psycopg.Connection, password: str) -> None:
-    pw_hash = hash_password(password)
+def demo_employee_id(secret: str, email: str) -> str:
+    return employee_ids.from_bytes(hashlib.sha256(f"{secret}/{email}".encode()).digest())
+
+
+def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, str, str]]:
+    """Returns (workspace, person, Employee ID) for the printout."""
+    issued = []
     for t in TENANTS:
         tid = _id(t.slug)
         plant_ids = {code: _id(t.slug, "plant", code) for code, _ in t.plants}
@@ -94,13 +102,26 @@ def seed(conn: psycopg.Connection, password: str) -> None:
                 )
             for u in t.users:
                 uid = _id(t.slug, "user", u.email)
+                login_id = demo_employee_id(secret, u.email)
+                normalized = employee_ids.normalize(login_id)
+                assert normalized is not None
                 conn.execute(
                     "INSERT INTO users (id, tenant_id, email, employee_id, display_name, "
-                    "password_hash, state) VALUES (%s, %s, %s, %s, %s, %s, 'active') "
-                    "ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash, "
+                    "login_id_hash, login_id_hint, login_id_issued_at, state) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, now(), 'active') "
+                    "ON CONFLICT (id) DO UPDATE SET login_id_hash = EXCLUDED.login_id_hash, "
+                    "login_id_hint = EXCLUDED.login_id_hint, "
                     "employee_id = EXCLUDED.employee_id, display_name = EXCLUDED.display_name, "
                     "state = 'active', failed_attempts = 0, locked_until = NULL",
-                    (uid, tid, u.email, u.employee_id, u.display_name, pw_hash),
+                    (
+                        uid,
+                        tid,
+                        u.email,
+                        u.employee_id,
+                        u.display_name,
+                        employee_ids.digest(normalized, pepper),
+                        employee_ids.hint(normalized),
+                    ),
                 )
                 for pid in plant_ids.values():
                     conn.execute(
@@ -109,19 +130,22 @@ def seed(conn: psycopg.Connection, password: str) -> None:
                         "ON CONFLICT (user_id, plant_id) DO UPDATE SET roles = EXCLUDED.roles",
                         (tid, uid, pid, u.roles),
                     )
+                issued.append((t.slug, u.display_name, login_id))
         print(f"seeded tenant '{t.slug}': {len(t.plants)} plant(s), {len(t.users)} user(s)")
+    return issued
 
 
 def main() -> None:
     settings = get_settings()
     if settings.app_env not in ("local", "test"):
         raise SystemExit(f"refusing to seed demo data in APP_ENV={settings.app_env}")
-    password = SeedSettings().seed_password
-    check_new_password(password)
+    secret = SeedSettings().seed_password
     url = settings.migrations_database_url.replace("postgresql+psycopg://", "postgresql://", 1)
     with psycopg.connect(url, autocommit=True) as conn:
-        seed(conn, password)
-    print("Sign in with the users above and SEED_PASSWORD from your .env (or .env.example).")
+        issued = seed(conn, secret, settings.login_id_pepper)
+    print("\nSign in at /sign-in with one of these Employee IDs (fake, local only):")
+    for slug, person, login_id in issued:
+        print(f"  {login_id}   {person} ({slug})")
 
 
 if __name__ == "__main__":

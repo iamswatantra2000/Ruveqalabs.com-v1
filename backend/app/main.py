@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.core.storage import make_store
 from app.modules.identity.api import router as identity_router
+from app.modules.identity.api import users_router
 from app.modules.ingestion.api import router as ingestion_router
 from app.modules.ncr.api import floor_router
 from app.modules.ncr.api import router as ncr_router
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health(status="ok", version=settings.app_version, env=settings.app_env)
 
     app.include_router(identity_router)
+    app.include_router(users_router)
     app.include_router(ingestion_router)
     app.include_router(ncr_router)
     app.include_router(floor_router)

@@ -1,6 +1,7 @@
 """Test helpers: test-database URLs, Alembic config, and RLS-aware seeding."""
 
 import argparse
+import hashlib
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,6 +11,7 @@ from alembic.config import Config
 from sqlalchemy.engine import make_url
 
 from app.core.config import Settings, get_settings
+from app.modules.identity import employee_ids
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -60,6 +62,17 @@ class Seeded:
         return list(self.plants.values())
 
 
+def login_id_for(who: str) -> str:
+    """The test Employee ID of a person (by email): deterministic, so tests can sign in."""
+    return employee_ids.from_bytes(hashlib.sha256(f"test/{who}".encode()).digest())
+
+
+def login_digest_for(who: str) -> str:
+    normalized = employee_ids.normalize(login_id_for(who))
+    assert normalized is not None
+    return employee_ids.digest(normalized, Settings().login_id_pepper)
+
+
 def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS",)) -> Seeded:
     """Tenant + plants + one QE user + one NCR per plant. FORCE RLS binds the owner too, so
     seeding runs inside the new tenant's own context."""
@@ -76,9 +89,9 @@ def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS"
                 (pid, tid, code, f"Plant {code}"),
             )
         user_id = owner.execute(
-            "INSERT INTO users (tenant_id, email, display_name, state) "
-            "VALUES (%s, %s, 'QE', 'active') RETURNING id",
-            (tid, email),
+            "INSERT INTO users (tenant_id, email, display_name, state, login_id_hash) "
+            "VALUES (%s, %s, 'QE', 'active', %s) RETURNING id",
+            (tid, email, login_digest_for(email)),
         ).fetchone()[0]  # type: ignore[index]
         owner.execute(
             "INSERT INTO memberships (tenant_id, user_id, plant_id, roles) "
@@ -97,7 +110,6 @@ def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS"
 
 
 TEST_REDIS = "redis://localhost:6379/15"
-PASSWORD = "correct horse battery staple"  # noqa: S105 - test-only value
 
 
 def api_settings(**overrides: object) -> Settings:

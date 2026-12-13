@@ -4,10 +4,10 @@ import { SignInForm } from "@/features/auth/sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-/** S01b + S01c: identifier (email or employee ID) and password on one card for Slice 0. */
+/** Employee ID sign-in (ADR-012). Lands on the product dashboard unless a safe `next` is given. */
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   // Only same-site paths, never "//host" or a full URL.
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/ncrs";
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   return <SignInForm next={safeNext} />;
 }

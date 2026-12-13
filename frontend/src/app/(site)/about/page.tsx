@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { AboutBeliefs, AboutCta, AboutHero, AboutPeople, AboutProblem, AboutRoadmap, AboutWhat } from "@/features/landing/about";
 import { LandingMotion } from "@/features/landing/landing-motion";
+import { SITE_ONLY } from "@/lib/site-mode";
 import { Nav } from "@/features/landing/nav";
 import { Footer } from "@/features/landing/sections";
 
@@ -17,7 +18,7 @@ export default function AboutPage() {
   return (
     <div data-theme="dark" className="lp min-h-dvh bg-canvas text-fg-primary">
       <LandingMotion />
-      <Nav base="/" />
+      <Nav base="/" appOpen={!SITE_ONLY} />
       <div id="smooth-wrapper">
         <div id="smooth-content" className="bg-canvas">
           <main id="main">

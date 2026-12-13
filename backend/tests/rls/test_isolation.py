@@ -9,9 +9,9 @@ from psycopg import sql
 
 from app.core.db import make_engine, make_sessionmaker, tenant_transaction, unscoped_transaction
 from app.core.tenancy import TenantContext
-from app.modules.identity.repository import tenant_for_email
+from app.modules.identity.repository import tenant_for_login_id
 from app.modules.tenancy.repository import tenant_for_slug
-from tests.helpers import APP_URL, Seeded, seed_tenant, set_context
+from tests.helpers import APP_URL, Seeded, login_digest_for, seed_tenant, set_context
 
 ALL_TABLES = ("tenants", "plants", "users", "memberships", "ncrs", "audit_events")
 
@@ -158,6 +158,9 @@ def test_lookup_functions_return_only_a_tenant_id(
     assert app_conn.execute(by_email, (a.email,)).fetchone() == (a.tenant_id,)
     assert app_conn.execute(by_email, (f"  {b.email.upper()} ",)).fetchone() == (b.tenant_id,)
     assert app_conn.execute(by_email, ("nobody@nowhere.example",)).fetchone() == (None,)
+    by_login = "SELECT auth_tenant_by_login_id(%s)"
+    assert app_conn.execute(by_login, (login_digest_for(b.email),)).fetchone() == (b.tenant_id,)
+    assert app_conn.execute(by_login, ("0" * 64,)).fetchone() == (None,)
     by_slug = "SELECT auth_tenant_by_slug(%s)"
     assert app_conn.execute(by_slug, (a.slug,)).fetchone() == (a.tenant_id,)
     assert app_conn.execute(by_slug, ("no-such-workspace",)).fetchone() == (None,)
@@ -168,10 +171,12 @@ def test_lookup_functions_return_only_a_tenant_id(
     rows = owner.execute("""
         SELECT p.proname, r.rolcanlogin, r.rolbypassrls, p.prorettype::regtype::text, p.prosecdef
         FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
-        WHERE p.proname IN ('auth_tenant_by_email', 'auth_tenant_by_slug')
+        WHERE p.proname IN
+            ('auth_tenant_by_email', 'auth_tenant_by_slug', 'auth_tenant_by_login_id')
     """).fetchall()
     assert sorted(rows) == [
         ("auth_tenant_by_email", False, True, "uuid", True),
+        ("auth_tenant_by_login_id", False, True, "uuid", True),
         ("auth_tenant_by_slug", False, True, "uuid", True),
     ]
 
@@ -192,9 +197,9 @@ def test_async_helpers_bind_one_tenant_per_transaction(two_tenants: tuple[Seeded
                 assert ids == set(a.ncrs.values())
             async with unscoped_transaction(sessions) as s:
                 assert (await s.execute(text("SELECT count(*) FROM ncrs"))).scalar_one() == 0
-                assert await tenant_for_email(s, b.email) == b.tenant_id
+                assert await tenant_for_login_id(s, login_digest_for(b.email)) == b.tenant_id
                 assert await tenant_for_slug(s, a.slug) == a.tenant_id
-                assert await tenant_for_email(s, "nobody@nowhere.example") is None
+                assert await tenant_for_login_id(s, "0" * 64) is None
         finally:
             await engine.dispose()
 
