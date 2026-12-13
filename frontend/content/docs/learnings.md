@@ -39,3 +39,9 @@ What we learned while writing the docs. Separate from decisions. Newest first.
 - Mixing "how to use the product" with "learn the method" in one track made both harder to find. Splitting by what the reader came for (product, quality, MES) fixed that without rewriting any page.
 - Quizzes and playgrounds cost more to build and maintain than the pages they sat in, and the Founder didn't want them. The lesson text stood on its own once they were taken out.
 
+
+## 2026-12-13 — Quality basics
+
+- The demo scenario file is the best fact source for teaching pages: it pins every number and the answer key. Older pages still use placeholder counts (describe-a-problem says 37 of 480), which now conflict with the seeded data (14 returned, 1,246 suspect).
+- Commons search turns up firearm gauges for "go / no-go gauge". Look at every image before using it; the file description alone isn't enough.
+- A real-world photo works as a metaphor when no chart fits (the iceberg for hidden quality costs), as long as the caption says what it is.

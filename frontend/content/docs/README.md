@@ -16,7 +16,7 @@ content/docs/
   learnings.md             what we learned while writing them (not a page)
 ```
 
-Only `.mdx` files are pages. Images go in `frontend/public/docs/<section>/<slug>-<n>.png`.
+Only `.mdx` files are pages. Images go in `frontend/public/docs-images/<section>/<slug>-<n>.<ext>` (see Images below).
 
 ### Sections (Docs v2, approved 2026-12-12; full plan in `STRUCTURE.md`)
 

@@ -1,0 +1,97 @@
+---
+title: "Specifications and tolerances"
+description: What a specification is, how tolerances and the upper and lower limits work, and why a value near the limit is a warning even when the part passes.
+type: explanation
+audience: [everyone]
+section: quality
+group: quality-basics
+order: 2
+time: 7 min
+updated: 2026-12-13
+status: published
+---
+
+# Specifications and tolerances
+
+**Goal:** You'll be able to read a specification limit, explain what a tolerance is, and see why "in tolerance" is not the same as "fine".  ·  **Time:** 7 min
+
+## The specification
+
+A **specification** is the list of requirements a part or a process must meet. It comes from the drawing, the customer's requirements and the plant's own process documents. It covers things like:
+
+- **Sizes:** lengths, hole diameters, thickness.
+- **Material:** steel grade, hardness, coating.
+- **Appearance:** no cracks, no scratches, no burrs.
+- **Process settings:** press force, temperature, torque.
+
+Each requirement has a **target** (the ideal value) and limits on either side.
+
+## Limits and tolerance
+
+A <Term id="tolerance">tolerance</Term> is how far a value may move from its target and still be accepted. It is set by two limits:
+
+- **LSL**, the lower specification limit: the smallest value allowed.
+- **USL**, the upper specification limit: the largest value allowed.
+
+The tolerance is the width between them: USL minus LSL.
+
+| Parameter (BRK-220, Line 3) | Unit | LSL | USL | Tolerance |
+| --- | --- | --- | --- | --- |
+| ST10 blanking press force | kN | 280 | 340 | 60 |
+| ST20 forming press force | kN | 160 | 195 | 35 |
+| ST30 piercing press force | kN | 40 | 58 | 18 |
+| ST40 marking force | kN | 0.8 | 1.6 | 0.8 |
+
+Some requirements have only one limit. "No visible cracks" is a pass or fail check with no number. A coating thickness might have only a minimum.
+
+> [!NOTE] Specification limits come from the customer and the design. **Control limits** on an SPC chart are different: they come from how the process actually behaves. A process can be inside its specification limits and still out of control.
+
+<Figure
+  src="/docs-images/quality/specifications-and-tolerances-1.jpg"
+  width="1299"
+  height="1338"
+  alt="A C-shaped steel gap gauge with two pairs of jaws, the outer pair slightly wider than the inner pair"
+  caption="A go / no-go gap gauge. A good part passes the first (go) jaws and stops at the second (no-go) jaws. The gap between the two jaws is the tolerance, built into steel."
+  author="Glenn McKechnie"
+  licence="CC BY-SA 3.0"
+  licenceUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  source="https://commons.wikimedia.org/wiki/File:GaugeGapPlainGoNoGo.jpg"
+/>
+
+## Checking against the limits
+
+Plants check limits in two ways:
+
+- **Measure the value** with a caliper, a gauge, a sensor or a lab test, then compare the number with LSL and USL. Machines often do this on every stroke, as the ST20 press does with its force.
+- **Use a go / no-go gauge**, like the one above. It gives a quick pass or fail with no number. It's fast, but you lose the information about where in the tolerance the part was.
+
+## Inside the limits is not the same as fine
+
+Picture the ST20 press. Its force must stay between 160 and 195 kN. Before the die change on 20 November, it ran at about 181 kN, close to the middle. After the change, the first part was pressed at 196.4 kN, just over the limit, and the force kept creeping up. In the next day, 529 of the 1,246 parts made were above 195 kN.
+
+Two lessons come from this:
+
+1. **A drift starts inside the limits.** Long before parts go over the USL, the values move toward it. A value near the limit is a warning, even when the part passes.
+2. **Over the limit doesn't always mean a visible defect.** Not every part pressed above 195 kN cracked, and the crack check couldn't see every crack. The process data is often the earliest and most complete signal.
+
+> [!TIP] When you look at process data, don't only ask "how many parts failed?". Ask "where in the tolerance did the parts sit, and did that change?".
+
+## How Ruveqalabs uses this
+
+When you import MES data, Ruveqalabs reads each process value together with its LSL and USL. In an investigation it shows where the values sat against those limits, and when they started to move. This helps you find the first suspect part, not only the parts a check rejected.
+
+> [!TODO] Confirm: which screen shows process values against LSL and USL today (investigation or import preview), and its exact name.
+
+## Recap
+
+- A specification lists what a part or process must meet, with a target and limits.
+- The tolerance is the room between LSL and USL.
+- Values drifting toward a limit are an early warning, even while parts still pass.
+
+**Read next:** [Nonconformance and the NCR](/docs/quality/nonconformance-and-the-ncr)
+
+## Further reading
+
+- Engineering tolerance, Wikipedia: https://en.wikipedia.org/wiki/Engineering_tolerance
+- Go/no-go gauge, Wikipedia: https://en.wikipedia.org/wiki/Go/no-go_gauge
+- What are process control techniques?, NIST/SEMATECH e-Handbook of Statistical Methods: https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc12.htm
