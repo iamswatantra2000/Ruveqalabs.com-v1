@@ -1,0 +1,57 @@
+---
+title: "Read an NCR"
+description: What the NCR header tells you, what each status means, and how the five stages of an NCR follow the 8D method.
+type: reference
+audience: [quality-engineer, quality-head, supervisor]
+section: product
+group: ncrs
+order: 3
+time: 4 min
+updated: 2026-12-13
+status: published
+---
+
+# Read an NCR
+
+**Goal:** You'll be able to read an NCR's header, its status and its stage bar, and know which 8D step each stage covers.  ·  **Time:** 4 min
+
+## The header
+
+The top of an NCR shows:
+
+- **The NCR number and status**, for example `NCR-MNS-2026-002` **Investigating**.
+- **The title and line**, for example **Cracked BRK-220 · L3**.
+- **The complaint line**: the customer complaint number, the customer, the number of affected parts and the defect. For example: *Customer complaint CC-2026-118 · OEM-A · 14 parts affected · CRK-01 Crack*.
+
+**← All NCRs** takes you back to the list.
+
+## Statuses
+
+| Status | Meaning | Next move |
+| --- | --- | --- |
+| **Draft** | Saved without starting the investigation | Finish the draft: raise it again with every affected serial found in the plant's data |
+| **Investigating** | The investigation has started; the suspect parts aren't blocked yet | Confirm containment |
+| **Contained** | The suspect range is confirmed and the containment tasks are created | Finish the containment tasks, then find the cause |
+| **In review** | The 8D report is with the approver | Wait for the approver |
+| **Approved** | The approver accepted the 8D | Carry out the actions and close |
+| **Closed** | The work is finished | Nothing |
+
+A draft can't move on by itself. To investigate it, raise a new NCR with the serials from the complaint once they're all in the plant's data.
+
+## The five stages
+
+Under the header, a bar shows five stages. The current stage says **Now**, finished stages say **Done**, and the rest say **Later**.
+
+| Stage | What you do | 8D step |
+| --- | --- | --- |
+| **1 Contain** | Confirm the suspect range, block the parts and sort them | D3 |
+| **2 Find cause** | Compare good and bad parts and find what changed | D4 |
+| **3 Write 8D** | Write the 8D report from the evidence | D2 to D8 |
+| **4 Approve** | The quality head reviews and accepts the 8D | Sign-off of the report |
+| **5 Act and close** | Carry out the corrective actions and check they work | D5 to D8 |
+
+The team (D1) and the problem description (D2) come from the NCR itself: who works on it, and the complaint, part, defect and affected parts. To learn the method behind the stages, read [The 8D method, D0 to D8](/docs/quality/8d-method).
+
+> [!NOTE] Today you can work in stage 1, **Contain**. **Find cause**, **Write 8D**, **Approve** and **Act and close** are being built. Until then the NCR says what the next stage will do.
+
+**Read next:** [Find the suspect range](/docs/product/find-the-suspect-range)

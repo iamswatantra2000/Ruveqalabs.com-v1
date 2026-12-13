@@ -7,7 +7,7 @@ section: quality
 group: problem-solving
 order: 3
 time: 10 min
-updated: 2026-12-12
+updated: 2026-12-13
 status: published
 ---
 
@@ -99,23 +99,21 @@ Every 8D needs two chains. One explains why the defect was made (the occurrence)
 
 ### Why did the brackets crack? (occurrence)
 
-1. **Why did the brackets crack?** They were pressed with too much force.
-2. **Why was the force too high?** Press force on ST20 rose after the die change at 21:55.
-3. **Why did it rise?** The new die was set up differently from the old one.
-4. **Why wasn't the rise noticed?** Nobody checks the first parts after a tool change, and the force limits were too wide to raise an alarm.
-5. **Why is there no first-off check?** The work instruction for a die change doesn't require one.
+1. **Why did the brackets crack?** The bend was formed too tight, with press force over the 195 kN limit.
+2. **Why was the force too high?** Die T-42 went into ST20 at 21:55 on 20 November, and the force was over the limit from the first part (196.4 kN).
+3. **Why did T-42 push harder?** It came back from a regrind with its bend radius at 1.6 mm. The drawing asks for 2.0 ± 0.2 mm.
+4. **Why wasn't the wrong radius caught before production?** The first-off approval after the regrind checked sizes only, not the radius.
+5. **Why only sizes?** The first-off checklist for a reground die doesn't list the bend radius.
 
-**Root cause (occurrence):** the die-change process has no first-off check and no tight force limit, so a setup difference reached production.
+**Root cause (occurrence):** the first-off approval after a regrind doesn't check the bend radius, so a die outside its drawing reached production.
 
 ### Why did cracked brackets reach the customer? (escape)
 
-1. **Why did cracked parts pass inspection?** The visual crack check missed them.
-2. **Why did the check miss them?** The inspector wasn't certified for that station.
-3. **Why was an uncertified inspector there?** Nothing checks certification when people are assigned to a station for a shift.
+1. **Why did cracked parts pass inspection?** The visual crack check missed them on the night shift. That shift caught only 9 cracks; the next two shifts caught 79 and 73. 12 of the 14 returned parts were checked on the night shift.
+2. **Why did the check miss them on that shift?** One operator ran the press at ST20 *and* the crack check at ST30, and their crack-inspection certificate had expired on 31 October.
+3. **Why was that allowed?** The night shift runs with two people, and nothing checks certificates when people are put on a station for a shift.
 
-**Root cause (escape):** shift assignment doesn't check inspector certification, so the crack check can be run by someone not trained for it.
-
-> [!TODO] Confirm: "the new die was set up differently" and "force limits too wide" against the demo data and the spec's sample case. The die change, the force rise and the uncertified inspector are in the spec; the setup detail is a teaching example.
+**Root cause (escape):** shift staffing lets one person run the press and the crack check, with no certificate check, so the escape point was not covered.
 
 ### Good habits
 - **Back every answer with a fact.** Each "because" should point to a record, a measurement or something you saw on the line. If it's a guess, mark it and go and check.

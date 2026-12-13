@@ -7,7 +7,7 @@ section: quality
 group: problem-solving
 order: 1
 time: 10 min
-updated: 2026-12-12
+updated: 2026-12-13
 status: published
 ---
 
@@ -36,7 +36,7 @@ status: published
 
 ## The running example
 
-A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow this one complaint through every step. Select each step in the diagram to read about it.
+On 2 December, the customer OEM-A returns 14 cracked brackets (part `BRK-220`) made on Line 3, with complaint `CC-2026-118`. We'll follow this one complaint through every step. The numbers come from the demo plant, so you can check them in Ruveqalabs. Select each step in the diagram to read about it.
 
 ## The eight disciplines
 
@@ -68,7 +68,7 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 
 **Done when:** Someone who wasn't there could read the description and know exactly which parts are bad.
 
-**In the example:** Cracks on bracket BRK-220, found at the customer. Made on Line 3, press station ST20. Started after a certain date and time; parts made earlier are fine. The genealogy trace gives the exact count of suspect serials.
+**In the example:** Cracks at the bend of bracket `BRK-220`, found by OEM-A on 14 parts. Made on Line 3; the bend is formed at press station ST20. Every cracked part was pressed after the die change at 21:55 on 20 November.
 
 </Part>
 
@@ -78,17 +78,17 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 
 **Done when:** No more bad parts can reach the customer, and you can show it.
 
-**In the example:** The suspect serial range is blocked, and parts are sorted in all three places. This is <Term id="containment">containment</Term>, not a fix: the press can still make cracked parts.
+**In the example:** The suspect range is every part pressed with the new die: 1,246 parts. 525 are at the customer, 448 in warehouse WH-2 and 112 in finished goods; 161 were already scrapped. All of them are blocked and sorted. This is <Term id="containment">containment</Term>, not a fix: the press can still make cracked parts.
 
 </Part>
 
 <Part id="d4" title="D4 · Determine, identify and verify root causes">
 
-**What you do:** Find why the problem happened, and also why it wasn't caught. Use tools like the 5-Why and the fishbone diagram to list every possible cause, then prove which ones are real with data or a test. Guessing is not enough.
+**What you do:** Find why the problem happened, and also why it wasn't caught. Use tools like the 5-Why and the fishbone diagram to list every possible cause, then prove which ones are real with data or a test. Guessing is not enough. A good test either makes the defect happen again on purpose, or removes the cause and shows the defect goes away.
 
 **Done when:** You have two verified root causes. The occurrence cause explains why the defect was made. The escape cause explains why it got past your checks. The step where it should have been caught is called the <Term id="escape-point">escape point</Term>.
 
-**In the example:** Occurrence: press force on ST20 rose after a die change, and higher force cracked the brackets. Escape: the inspector on the crack check wasn't certified for that station, so cracked parts passed.
+**In the example:** Occurrence: die T-42 came back from a regrind with its bend radius at 1.6 mm, but the drawing asks for 2.0 ± 0.2 mm. The first-off check measured sizes only, not the radius. The tighter bend raised the press force over its 195 kN limit and cracked the brackets. Escape: on the night shift, one operator ran the press *and* the crack check, and their crack-inspection certificate had expired on 31 October. That shift caught only 9 cracks; the next two caught 79 and 73. False leads ruled out: the steel coil (cracks went on at the same rate after a coil change) and an alarm on another station days earlier.
 
 </Part>
 
@@ -98,17 +98,17 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 
 **Done when:** You have evidence, ideally numbers, that each fix removes its root cause.
 
-**In the example:** For occurrence: correct the die setup so press force goes back inside its limits, and confirm it on a trial run. For escape: only certified inspectors may work the crack check.
+**In the example:** For occurrence: regrind the die to the 2.0 mm radius, and confirm on a trial run that press force is back near 181 kN with no cracks. For escape: only certified inspectors work the crack check, and nobody does it alongside running the press.
 
 </Part>
 
 <Part id="d6" title="D6 · Implement and validate corrective actions">
 
-**What you do:** Put the fixes in place in normal production. Then check over time that they really work, and remove the containment once they do.
+**What you do:** Put the fixes in place in normal production. Then check over time that they really work, and remove the containment once they do. Two checks are needed: that each action was *done* (implemented), and that it *worked* (effective). Measure "worked" with the same numbers that showed the problem, and agree in advance how long you'll watch them.
 
-**Done when:** Production data shows the problem is gone, and containment has ended.
+**Done when:** Production data shows the problem is gone for the agreed period, and containment has ended.
 
-**In the example:** Press force stays inside its limits on every shift, and no new cracks appear. The sorting stops.
+**In the example:** For 4 weeks, press force on ST20 stays inside 160 to 195 kN on every shift, and no cracks are found at the plant or at OEM-A. Then the sorting stops.
 
 </Part>
 
@@ -118,7 +118,7 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 
 **Done when:** The lesson is built into how the plant works, and other lines and similar parts are covered too.
 
-**In the example:** A first-off check after every tool change, tighter limits on press force, and a new PFMEA row for "excess force after tool change". Inspector certification is checked before anyone is assigned to a station.
+**In the example:** The first-off check after every regrind now includes the bend radius. The PFMEA gets a row for "bend radius wrong after regrind", and the control plan adds it. Certificates are checked before anyone is put on an inspection station, and the same checks are added on the plant's other press lines.
 
 </Part>
 
@@ -138,24 +138,35 @@ A customer finds cracked brackets (part `BRK-220`) made on Line 3. We'll follow 
 - **Stopping at containment.** Sorting parts feels like progress, but the problem is still being made. D4 to D6 are where it actually gets solved.
 - **Finding only one root cause.** If you fix why the defect happened but not why it escaped, the next different defect will escape the same way. That's why D4 asks for both.
 
+## How fast customers expect it
+
+Automotive customers usually set deadlines for each 8D. These are common ones, but your customer's supplier quality manual decides:
+
+| By | Customer expects | 8D steps |
+| --- | --- | --- |
+| 24 hours | Containment in place and reported | D0 to D3 |
+| About 5 working days | Root causes and planned corrective actions | D4 to D5 |
+| About 10 working days | The full report | D0 to D7 |
+| Weeks later | Proof the actions worked | D6 |
+
+That's why containment comes before the root cause, and why the data for D2 and D3 needs to be ready fast. In the example, OEM-A asked for the full 8D by 10 December, 8 days after the complaint.
+
+To see what reviewers look for before they accept a report, read [Write an 8D report your customer accepts](/docs/quality/write-an-8d-report).
+
 ## How Ruveqalabs uses this
 
-Ruveqalabs follows the same steps, and helps most with the data-heavy ones.
+Ruveqalabs follows the same steps, and helps most with the data-heavy ones. An NCR in Ruveqalabs moves through five stages (Contain, Find cause, Write 8D, Approve, Act and close) that cover D0 to D8.
 
-| Step | In Ruveqalabs |
-| --- | --- |
-| D0 | You raise an NCR with the complaint and the affected serials or lots. |
-| D1 | You add the team members to the 8D. |
-| D2 | The genealogy trace finds the affected range; the 8D draft writes the 5W2H from the data. |
-| D3 | The containment panel suggests the suspect range and where the parts are now. You confirm and select **Block**. |
-| D4 | The investigation compares good and bad parts and lists what changed; the draft proposes occurrence and escape causes with 5-Why and fishbone, each line cited. You verify them. |
-| D5–D6 | Your corrective actions become tracked CAPA tasks with owners and due dates, then you attach the verification data. |
-| D7 | The draft suggests preventive actions. PFMEA and control-plan changes are sent to the PFMEA Gap Finder (planned). |
-| D8 | The quality head approves and closes the 8D, which becomes a searchable past case. |
+| Step | In Ruveqalabs | Today |
+| --- | --- | --- |
+| D0, D2 | You [raise an NCR](/docs/product/raise-an-ncr) with the complaint and the affected serials, each one checked against the plant's MES data. | Live |
+| D3 | Ruveqalabs [suggests the suspect range](/docs/product/find-the-suspect-range) and where the parts are now. You confirm it and [block the parts](/docs/product/block-suspect-parts); sorting tasks go to the floor tablet. | Live |
+| D4 | **Find cause** compares good and bad parts and lists what changed. You verify the causes. | Being built |
+| D1, D2, D4 to D7 | **Write 8D** drafts the report from the evidence, every line cited. | Being built |
+| D5, D6 | Corrective actions become tracked tasks with owners and due dates, with the data that proves they worked. | Being built |
+| D8 | The quality head approves, and the 8D becomes a searchable past case. | Being built |
 
-> [!AI] The AI drafts D2 to D7 and cites a source for every sentence. It never verifies a root cause, approves a fix or closes an 8D. Those decisions are yours.
-
-> [!TODO] Confirm: the step-to-screen mapping against the built 8D editor (S11) and CAPA board (S13), and that the CAPA board shows the before and after chart for D6.
+> [!AI] When **Write 8D** arrives, the AI will draft and cite a source for every sentence. It never verifies a root cause, approves a fix or closes an 8D. Those decisions are yours.
 
 ## Recap
 

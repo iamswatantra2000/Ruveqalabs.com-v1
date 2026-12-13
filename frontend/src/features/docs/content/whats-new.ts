@@ -4,9 +4,11 @@ import { GLOSSARY_HREF, listGlossary } from "./glossary";
  *  What's new section has release-note pages to read this from. Server only. */
 export function getWhatsNew(): { date: string; title: string; href: string }[] {
   return [
+    { date: "2026-12-13", title: "Guides for NCRs and containment", href: "/docs/product/raise-an-ncr" },
+    { date: "2026-12-13", title: "Write an 8D report your customer accepts", href: "/docs/quality/write-an-8d-report" },
+    { date: "2026-12-13", title: "Quality basics: four new pages", href: "/docs/quality/what-quality-means" },
     { date: "2026-12-12", title: "Docs reorganised into three sections", href: "/docs" },
     { date: "2026-12-06", title: "Genealogy and traceability", href: "/docs/mes/genealogy-and-traceability" },
     { date: "2026-12-06", title: `Glossary: ${listGlossary().length} terms`, href: GLOSSARY_HREF },
-    { date: "2026-12-05", title: "Quick start: your first 8D", href: "/docs/product/quick-start" },
   ];
 }

@@ -1,0 +1,75 @@
+---
+title: "Find the suspect range"
+description: How Ruveqalabs suggests the suspect range from your MES data, how to read the evidence behind it, and how to choose a different range.
+type: how-to
+audience: [quality-engineer, quality-head]
+section: product
+group: trace-and-containment
+order: 1
+time: 5 min
+updated: 2026-12-13
+status: published
+---
+
+# Find the suspect range
+
+**Goal:** You'll check the suspect range Ruveqalabs suggests for an NCR, read the evidence behind it, and pick another range if it's wrong.  ·  **Time:** 5 min
+
+## What the suspect range is
+
+The returned parts are almost never all the bad parts. Other parts were made the same way and may be in your warehouse, in transit or at the customer. The <Term id="suspect-range">suspect range</Term> is the first to the last part that could have the same problem.
+
+Ruveqalabs looks for **runs** in your MES data: an unbroken stretch of parts made with one tool at one station, or with one material lot. A run is a candidate only if it holds **every** affected part on the NCR. It suggests the shortest of these runs.
+
+## Read the suggestion
+
+Open the NCR. In stage 1, **Contain**, the card **Block only the parts that could be affected** shows the suggested range.
+
+<Figure
+  src="/docs-images/product/find-the-suspect-range-1.png"
+  width="1600"
+  height="1232"
+  alt="NCR-MNS-2026-002 at stage Contain, showing 1,246 suspect parts, 529 above 195 kN press force at ST20, 14 affected parts and the range start of 20 Nov 21:55, with evidence chips and where the parts are now"
+  caption="The suggested range for the demo complaint: every part made with die T-42 on ST20 after the die change."
+/>
+
+From the top:
+
+1. **Four numbers:** the suspect parts (**1,246**), the parts outside a process limit (**529** above 195 kN press force at ST20, in red), the affected parts on this NCR (**14**) and when the range starts (**20 Nov, 21:55**).
+2. **Why the range starts and ends where it does**, in one sentence. In the demo: it starts at the first part on ST20 after the tool change T-41 → T-42 and ends at the last part loaded. Everything outside the range stays free to ship.
+3. **The first and last serial:** `BRK220-L3-0047812 → BRK220-L3-0049057`.
+4. **Evidence chips:** where each fact comes from. *trace · genealogy* for the part history, *change · T-41 → T-42 at ST20, ToolChanges row 7* for the tool change and the row in your export, *results · press force at ST20* for the process values and *inspections · 161 caught in-house* for your own rejects.
+5. **Where they are now:** how many suspect parts are at each place. In the demo, 525 are at the customer (`CUST`), 448 in `WH-2`, 112 in `FG-07` and 161 already scrapped (`SCRAP`).
+
+Check the sentence and the chips against what you know. A range that starts at a tool change, with process values out of limit from that moment, is strong evidence.
+
+## Choose a different range
+
+Select **Adjust range** to see every run that holds all the affected parts, shortest first.
+
+<Figure
+  src="/docs-images/product/find-the-suspect-range-2.png"
+  width="1600"
+  height="1805"
+  alt="The list Runs that hold every affected part, shortest first: Tool T-42 at ST20 with 1,246 parts (suggested), Nut lot CL-3109 with 1,371 parts, Tool P-3 at ST30 with 2,045 parts, Tool B-08 at ST10 and Tool M-1 at ST40"
+  caption="Other runs that hold all 14 affected parts. The suggested one is the shortest."
+/>
+
+In the demo, the other choices are longer: nut lot CL-3109 (1,371 parts), punch P-3 at ST30 (2,045 parts), and two more tools. Choose one if you have a reason to think that run is the real cause, for example if a material lot is suspect. A longer range blocks more parts, so it's safer but costs more to sort.
+
+Select **Hide other ranges** to close the list.
+
+> [!AI] The suggestion is calculated from your MES records, not guessed: each chip points to the data it comes from. You decide which range to block.
+
+## If there's no suggestion
+
+| Message | Cause | What to do |
+| --- | --- | --- |
+| **14 affected serials aren't in this plant's data** | The parts were made after your last export | Import the period they were made in |
+| **No run of one tool or one material lot holds every affected part** | The affected parts don't share one run. Often a part that doesn't belong to the problem is on the NCR, such as a background defect from days earlier | Check the serials on the NCR. If one doesn't belong, raise the NCR again without it |
+
+## Next
+
+When the range is right, block the parts: [Block suspect parts](/docs/product/block-suspect-parts).
+
+**Read next:** [Block suspect parts](/docs/product/block-suspect-parts)

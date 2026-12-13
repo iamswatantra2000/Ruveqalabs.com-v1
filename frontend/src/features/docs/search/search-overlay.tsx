@@ -241,7 +241,9 @@ export function SearchOverlay({
         </button>
       </div>
 
-      <div className="max-h-[min(60dvh,520px)] overflow-y-auto p-2">
+      {/* tabIndex: the results scroll once there are many, so keyboard users must be able to
+          reach and scroll the region (axe scrollable-region-focusable). */}
+      <div tabIndex={0} aria-label="Search results" className="max-h-[min(60dvh,520px)] overflow-y-auto rounded-card p-2">
         {status === "loading" ? (
           showSkeleton || forceState ? (
             <ul aria-label="Loading results" className="flex flex-col gap-2 p-2">

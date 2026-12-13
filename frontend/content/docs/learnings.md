@@ -45,3 +45,10 @@ What we learned while writing the docs. Separate from decisions. Newest first.
 - The demo scenario file is the best fact source for teaching pages: it pins every number and the answer key. describe-a-problem had placeholder counts (37 of 480); it now uses the seeded ones (14 returned, 161 rejected in-house, 1,246 suspect), and the two coil lots give the is / is not table a real "is not".
 - Commons search turns up firearm gauges for "go / no-go gauge". Look at every image before using it; the file description alone isn't enough.
 - A real-world photo works as a metaphor when no chart fits (the iceberg for hidden quality costs), as long as the caption says what it is.
+
+## 2026-12-13 — NCR and 8D pages
+
+- Walking the live flow taught more than the code: the plant's 164 crack rejects include background cracks from before the die change, so using them all gives no suspect range. That became a warning on Raise an NCR and a tip in the quick start.
+- The browser pane screenshots at 800 px; a Playwright script at 2× scale gives sharp ones, and hiding `nextjs-portal` removes the dev badge.
+- The first request for a new page can 404 while the proxy's search index refreshes; the second succeeds.
+- A demo NCR (`NCR-MNS-2026-002`, CC-2026-118) was raised in the local tenant for the screenshots. It is left Investigating, so nothing was blocked.

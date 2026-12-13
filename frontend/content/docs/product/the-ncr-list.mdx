@@ -1,0 +1,63 @@
+---
+title: "The NCR list"
+description: Find the NCRs that need you, see what stage each one is at, and open or peek at an NCR from the list.
+type: how-to
+audience: [quality-engineer, quality-head, supervisor]
+section: product
+group: ncrs
+order: 1
+time: 3 min
+updated: 2026-12-13
+status: published
+---
+
+# The NCR list
+
+**Goal:** You'll know how the NCR list is sorted, what each tab shows, and how to open the NCR you need.  ·  **Time:** 3 min
+
+The NCR list is your work queue. Open it from **NCRs** in the left rail. It shows every <Term id="ncr">NCR</Term> for the plant and line you have selected in the top bar.
+
+<Figure
+  src="/docs-images/product/the-ncr-list-1.png"
+  width="1600"
+  height="651"
+  alt="The NCRs and 8Ds page with the Needs me tab open, showing two cracked BRK-220 NCRs, each with a stage track that reads Contain, confirm containment"
+  caption="The NCR list in the demo plant. Each row shows the NCR, its stage and how long ago it was raised."
+/>
+
+## Read a row
+
+Each row tells you three things:
+
+- **NCR:** the title, then the NCR number, complaint reference, customer, part, line and defect. For example: `NCR-MNS-2026-002 · CC-2026-118 · OEM-A · BRK-220 · L3 · Crack`.
+- **Stage:** five short bars, one for each stage of the work (Contain, Find cause, Write 8D, Approve, Act and close). Done stages are green and the current stage is blue. The text under the bars is the next action, such as **Contain · confirm containment**.
+- **Raised:** how long ago the NCR was created.
+
+A red mark on the left edge means the NCR is being investigated but its suspect parts are not blocked yet. Those parts may still be moving, so these NCRs come first. An amber mark means a draft.
+
+## The tabs
+
+| Tab | Shows |
+| --- | --- |
+| **Needs me** | NCRs where the next move is yours: drafts, NCRs to contain, contained NCRs and approved NCRs to close |
+| **Open** | Every NCR that isn't closed |
+| **Waiting on others** | NCRs in review, waiting for the approver |
+| **Closed** | Closed NCRs |
+| **All** | Everything |
+
+Inside a tab, the most urgent NCRs come first. First come NCRs still being contained, then drafts, then contained NCRs. NCRs at the same level are listed newest first.
+
+## Find and open an NCR
+
+1. Type in **Filter by NCR, part, customer** to narrow the list. You can type an NCR number, a title, a customer, a complaint reference, a part number, a line or a defect code.
+2. Select a row to open the NCR.
+
+You can also use the keyboard: the arrow keys move between rows, **Space** opens a quick peek of the NCR, and **Enter** opens it.
+
+> [!TIP] The peek shows the stages, the number of affected parts, the line and the defect. Use it to check an NCR without leaving the list.
+
+## Start a new NCR
+
+Select **New NCR** to raise one. See [Raise an NCR](/docs/product/raise-an-ncr).
+
+**Read next:** [Raise an NCR](/docs/product/raise-an-ncr)

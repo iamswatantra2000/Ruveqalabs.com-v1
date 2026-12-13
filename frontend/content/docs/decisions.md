@@ -70,3 +70,18 @@ new entry; old entries are not rewritten.
 | Cost examples have no money amounts | The demo data has none, and made-up costs would read like a claim about results. |
 | Glossary gains `tolerance`, `nonconformance` and `copq` | First use of each on the new pages has a hover definition. |
 | No ASQ or ISO links that block automatic checks are listed, except the two known pages (ISO 9001, ASQ cost of quality) | We can't verify the rest, and a dead "further reading" link costs trust. |
+
+## 2026-12-13 — NCR and 8D content (Omar: product pages; Devika: quality pages; Tara: edit)
+
+| Decision | Why |
+| --- | --- |
+| Five product pages, each in its sidebar group: NCRs (The NCR list, Raise an NCR, Read an NCR) and Trace and containment (Find the suspect range, Block suspect parts) | Swatantra: focus on NCRs and 8Ds, and follow the sidebar tree. These are the live screens, and they had no pages. |
+| Every UI label, role and number checked against the code and the demo plant (`ncr/raise`, `workspace.tsx`, `queue.ts`, `core/permissions.py`, `answer_key.json`) | Product pages document only what exists. Roles: every role but auditor raises NCRs; QE and admin import; QE, quality head and plant head block stock. |
+| Product pages use our own screenshots of the demo plant; `Figure` credit props made optional | Web images are for the real world; product pages show the product. |
+| Quick start rewritten to the live flow (raise, range, block) | The old one described 8D drafting screens that don't exist yet. |
+| 8D method and 5-Why use the seeded causes: T-42 regrind left R1.6 mm (drawing R2.0 ± 0.2), first-off checked sizes only; escape = one operator on press and crack check with an expired certificate | Replaces the placeholder "set up differently", so every page tells the demo plant's real story. |
+| New page: Write an 8D report your customer accepts (Problem solving, order 5) | The research shows six common rejection reasons (operator error, broken why-chain, no escape cause, unproved cause, no proof of effectiveness, lesson kept to one line). |
+| Customer deadlines given as "common, your customer's manual decides" (24 h / ~5 / ~10 working days) | Sources disagree on exact numbers, and OEMs set their own. |
+| The "before you submit" list is a plain list, not checkboxes | Swatantra: no checks or tick-offs in the docs. |
+| Nonconformance page gains dispositions (scrap, rework, repair, use as is, return to supplier) and the MRB | A core NCR concept that was missing. |
+| Search results region made keyboard-focusable | More pages made the results scroll; axe requires the region to be reachable. |

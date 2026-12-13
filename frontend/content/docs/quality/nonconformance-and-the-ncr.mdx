@@ -59,21 +59,35 @@ Write the description as facts, not as a cause. "Cracks near the bend on 14 retu
 An NCR starts a chain of work:
 
 1. **Contain.** Stop more bad parts reaching the customer. Find every suspect part, at the customer, in the warehouse and on the line, and block or sort them. This is <Term id="containment">containment</Term>.
-2. **Decide what to do with the parts.** Each bad part is scrapped, reworked, or used as it is with the customer's written agreement. This decision is called the **disposition**.
+2. **Decide what to do with the parts.** This decision is called the <Term id="disposition">disposition</Term> (see the next section).
 3. **Investigate.** For a serious or repeated problem, the team runs an <Term id="8d">8D</Term> to find the <Term id="root-cause">root cause</Term> and fix it.
 4. **Close.** The NCR is closed when the parts are dealt with and the fix is proved.
 
 The 14 returned brackets were only the start. Using the process data, the team found 1,246 suspect parts made after the die change. 161 had already been rejected at the crack check. Of the rest, 525 were at the customer, 448 in warehouse WH-2 and 112 in the finished goods area.
 
+## Disposition: what happens to the bad parts
+
+Every nonconforming part needs a decision. These are the usual choices:
+
+| Disposition | Meaning | Who usually decides |
+| --- | --- | --- |
+| **Scrap** | The part can't be used or fixed. It is destroyed, and the scrap is recorded | Quality, or the supervisor for small amounts |
+| **Rework** | The part is brought back fully into its specification, for example by re-machining | Quality, with an approved rework instruction |
+| **Repair** | The part is made usable but stays outside its specification | Engineering and quality; usually needs the customer's written agreement |
+| **Use as is** | The part is used without changes, although it doesn't meet the requirement | Engineering and quality, with the customer's written agreement (a concession or deviation) |
+| **Return to supplier** | The defect came from a bought-in part or material | Quality, together with a complaint to the supplier |
+
+In many plants a **material review board** (MRB) makes the harder decisions: a small team from quality, engineering and production. For safety parts, or anything the customer has asked to approve, the customer decides too.
+
+In the BRK-220 case, a cracked bracket can break in use, so every cracked part is scrapped. The suspect parts are sorted first: parts with no crack are released, and parts with a crack are scrapped.
+
 > [!WARNING] The parts a customer returns are almost never all the bad parts. Always ask "which other parts were made the same way?" before you close containment.
 
 ## How Ruveqalabs uses this
 
-In Ruveqalabs, every investigation starts from an NCR. The NCR holds the fields in the table above, and the serial numbers of the affected parts.
+In Ruveqalabs, every investigation starts from an NCR. It holds the fields in the first table and the serial numbers of the affected parts, each one checked against the plant's MES data. See [Raise an NCR](/docs/product/raise-an-ncr).
 
-An NCR in Ruveqalabs moves through these statuses: **Draft**, then **Investigating** when work starts, then **Contained** when someone confirms the suspect range. Confirming the range creates the containment tasks on the NCR, each with a place and a number of parts, such as a sort in warehouse WH-2. Each task is marked done when the work is finished.
-
-> [!TODO] Confirm: the statuses after Contained (In review, Approved, Closed) and when they go live with the 8D screens; the exact task title for a warehouse sort.
+The NCR then moves through statuses: **Draft**, **Investigating** when the investigation starts, then **Contained** when someone confirms the suspect range. Confirming the range [blocks the suspect parts](/docs/product/block-suspect-parts) and creates a containment task for each place that holds them. After that come **In review**, **Approved** and **Closed**, as the 8D is written, approved and acted on. See [Read an NCR](/docs/product/read-an-ncr).
 
 ## Recap
 

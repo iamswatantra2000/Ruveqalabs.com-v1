@@ -1,0 +1,111 @@
+---
+title: "Write an 8D report your customer accepts"
+description: What customer quality engineers check before they accept an 8D, the six reasons reports get sent back, and a checklist to use before you submit.
+type: explanation
+audience: [quality-engineer, quality-head]
+section: quality
+group: problem-solving
+order: 5
+time: 8 min
+updated: 2026-12-13
+status: published
+---
+
+# Write an 8D report your customer accepts
+
+**Goal:** You'll know what a customer looks for in an 8D report, why reports get sent back, and how to check yours before you submit it.  ·  **Time:** 8 min
+
+## Who reads your 8D
+
+When you send an <Term id="8d">8D</Term> to a customer, a supplier quality engineer at the customer reads it. They have one question: *will this problem come back?* They don't judge the report by its length. They judge it by whether each step is backed by evidence they can check.
+
+If they aren't convinced, they send it back, and the clock keeps running. Many customers also score suppliers on 8D quality and speed, so a returned 8D costs more than time.
+
+## Six reasons 8Ds get sent back
+
+### 1. "Operator error" as the root cause
+
+This is the most common reason. "Operator error" and "retrain the operator" tell the reader that the team stopped asking why. People make mistakes; the question is why the process let the mistake happen and why nothing caught it.
+
+**Instead:** keep asking why until you reach something in the process you can change. In the BRK-220 case, the crack check missed parts on the night shift. The root cause isn't "the inspector missed them". It's that one person ran the press and the crack check, with an expired certificate, and nothing checked it.
+
+### 2. A why-chain that doesn't hold when read backwards
+
+Read your 5-Why chain from the bottom up, putting "therefore" between the steps. If a step doesn't lead to the next, there's a gap.
+
+> The first-off checklist doesn't list the bend radius, **therefore** a die with a 1.6 mm radius was approved, **therefore** the press pushed over 195 kN, **therefore** the brackets cracked.
+
+Each "therefore" holds, and each step points to a record: the checklist, the die measurement, the press log, the returned parts. See [5-Why and the fishbone diagram](/docs/quality/5-why-and-fishbone).
+
+### 3. Only one root cause
+
+The report explains why the defect was made but not why it reached the customer. Every 8D needs both:
+
+- **Occurrence:** why the defect was made.
+- **Escape:** why your checks didn't catch it. Name the <Term id="escape-point">escape point</Term>: the step where it should have been caught. A useful question is: *where in the control plan should this have been caught, and why wasn't it?* If the defect isn't in the control plan at all, that's the finding.
+
+### 4. A cause that wasn't proved
+
+"Linked to" is not "caused by". A reviewer wants to see proof, not just a chart where two lines move together. The strongest proof is a test: turn the cause on and the defect appears, turn it off and it goes away. In the case: a trial run with T-42 reground to the 2.0 mm radius, with force back near 182 kN and no cracks. See [Linked to is not caused by](/docs/quality/linked-is-not-caused).
+
+### 5. Actions marked done, with no proof they worked
+
+"Completed" is not "effective". Two checks are needed:
+
+| Check | Question | Example evidence |
+| --- | --- | --- |
+| **Implemented** | Was the action done? | The new first-off checklist, signed off; the updated staffing rule |
+| **Effective** | Did it stop the problem? | 4 weeks of press force inside 160 to 195 kN on every shift; zero cracks at the plant and at the customer |
+
+Measure "effective" with the same numbers that showed the problem, and agree the period when you open the 8D. Then nobody argues about closing it.
+
+### 6. The lesson stays in one report
+
+The fix is on one line, but the PFMEA, the control plan and the other lines are unchanged. The reviewer asks: *could this happen on your other presses?* D7 should name the documents you changed and the other places you checked.
+
+## Containment: the numbers reviewers check
+
+D3 is checked first, often within 24 hours of the complaint. A reviewer wants every suspect part accounted for:
+
+| Where | Parts | Action |
+| --- | --- | --- |
+| At the customer | 525 | Customer asked to hold; sorted at their site |
+| Warehouse WH-2 | 448 | Sorted |
+| Finished goods FG-07 | 112 | Sorted |
+| Already scrapped | 161 | None needed |
+| **Total suspect range** | **1,246** | First `BRK220-L3-0047812`, last `BRK220-L3-0049057` |
+
+Give the first and last suspect part, and explain why the range starts and ends where it does. "Everything made in week 47" is not a range: it tells the reviewer you don't know.
+
+## Before you submit
+
+- D2 describes the problem with facts and numbers, and names no cause.
+- D3 accounts for every suspect part, with the first and last serial and the reason for the range.
+- D4 has an occurrence cause and an escape cause, each a process cause, not a person.
+- Each cause is proved by a test or strong evidence, and each why-chain holds when read backwards.
+- D5 shows each fix removes its cause, tested before roll-out.
+- D6 has both checks: implemented and effective, with the metric and the period.
+- D7 names the updated PFMEA, control plan and work instructions, and the other lines checked.
+- Every claim points to a record: a log, a measurement, a photo or a signed document.
+- The report uses your customer's 8D template and meets their deadlines.
+
+## How Ruveqalabs uses this
+
+Ruveqalabs works on the parts reviewers check hardest: the evidence. Today, [the suspect range](/docs/product/find-the-suspect-range) gives D3 its first and last serial, the reason for the range, and where every part is. Each fact links to its record in your MES data.
+
+> [!AI] When **Write 8D** is built, every sentence of the draft will cite its record, so a reviewer can check it. The AI won't mark a cause as proved or an action as effective. You decide, with the evidence.
+
+## Recap
+
+- Reviewers ask one question: will this problem come back?
+- The six reasons for rejection: operator error, a broken why-chain, no escape cause, an unproved cause, no proof of effectiveness, and a lesson kept to one line.
+- Back every claim with a record, and go through the list in "Before you submit".
+
+**Read next:** [The NCR list](/docs/product/the-ncr-list)
+
+## Further reading
+
+- Eight disciplines problem solving, Wikipedia (escape point, Global 8D): https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving
+- Eight Disciplines (8D), ASQ World Quality Month sheet: https://asq.org/-/media/public/wqm/ASQ-WQM26-01_EightDisciplines-8D.pdf
+- 8D problem solving, Quality-One: https://quality-one.com/8d/
+- How to fill out an 8D report, and mistakes to avoid, QualityInspection.org: https://qualityinspection.org/fill-out-an-8d-report-fix-problem/

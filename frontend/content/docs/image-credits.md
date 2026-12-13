@@ -15,3 +15,13 @@ Every image used in a docs page, with its source and licence. Rules: `README.md`
 | `public/docs-images/quality/specifications-and-tolerances-1.jpg` | quality/specifications-and-tolerances | [Commons](https://commons.wikimedia.org/wiki/File:GaugeGapPlainGoNoGo.jpg) | Glenn McKechnie | CC BY-SA 3.0 |
 | `public/docs-images/quality/nonconformance-and-the-ncr-1.jpg` | quality/nonconformance-and-the-ncr | [Commons](https://commons.wikimedia.org/wiki/File:Foundry_defect_blowhole.jpg) | Orion Lawlor | Public domain (resized to 1400 px) |
 | `public/docs-images/quality/cost-of-poor-quality-1.jpg` | quality/cost-of-poor-quality | [Commons](https://commons.wikimedia.org/wiki/File:Iceberg.jpg) | Uwe Kils and Wiska Bodo | CC BY-SA 3.0 (resized to 1000 px wide) |
+
+## Our own screenshots
+
+Screenshots of the Ruveqalabs app in the demo plant ("Demo Brackets (fake)", synthetic data). No credit line; the `Figure` shows the caption only. Captured 2026-12-13 at 1280 × 860, 2× scale, light theme, dev overlay hidden.
+
+| File | Used on |
+| --- | --- |
+| `public/docs-images/product/the-ncr-list-1.png` | product/the-ncr-list |
+| `public/docs-images/product/raise-an-ncr-1.png` to `-5.png` | product/raise-an-ncr |
+| `public/docs-images/product/find-the-suspect-range-1.png`, `-2.png` | product/find-the-suspect-range |

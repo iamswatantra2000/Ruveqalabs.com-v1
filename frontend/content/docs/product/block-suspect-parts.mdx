@@ -1,0 +1,55 @@
+---
+title: "Block suspect parts"
+description: Confirm the suspect range to block the parts, and follow the containment tasks that sort stock and ask the customer to hold shipped parts.
+type: how-to
+audience: [quality-engineer, quality-head, supervisor]
+section: product
+group: trace-and-containment
+order: 2
+time: 4 min
+updated: 2026-12-13
+status: published
+---
+
+# Block suspect parts
+
+**Goal:** You'll confirm the suspect range, which blocks the parts and creates the containment tasks, and follow the tasks until they're done.  ·  **Time:** 4 min
+
+This is D3 of the 8D, <Term id="containment">containment</Term>: protect the customer while the root cause is still unknown.
+
+## Before you start
+
+- Check the suspect range first: [Find the suspect range](/docs/product/find-the-suspect-range).
+- Only a quality engineer, quality head or plant head can confirm containment. Other roles see the range but not the button.
+
+## Confirm the range
+
+1. On the NCR, in stage 1, **Contain**, select **Confirm range and block 1,246 parts** (the number is your range's size).
+2. Ruveqalabs asks you to check: *Block 1,246 parts (Tool T-42 at ST20) and create 3 containment tasks? The range is frozen on the NCR.*
+3. Select **Block 1,246 parts**, or **Cancel** to go back.
+
+The NCR moves to **Contained**. The range is frozen: it won't change if you import more data later. The NCR records who confirmed it and when, and the audit trail records it too.
+
+## The containment tasks
+
+Ruveqalabs creates one task for each place that holds suspect parts:
+
+| Where the parts are | Task (demo example) | Who ticks it |
+| --- | --- | --- |
+| Each stock location | **Sort BRK-220 in WH-2** (448 parts), **Sort BRK-220 in FG-07** (112 parts) | The sorter, on the floor tablet |
+| No recorded location | **Find BRK-220 with no recorded location** | The sorter, on the floor tablet |
+| At the customer | **Ask OEM-A to hold the suspect BRK-220** (525 parts) | A quality engineer, quality head, plant head or production supervisor, on the NCR (**Mark done**) |
+
+Parts already scrapped need no task. If every suspect part is scrapped, the NCR says *Nothing to sort: every suspect part is already scrapped.*
+
+The **Containment tasks** card on the NCR shows how many are done, for example **1 of 3 done**. The list updates every few seconds, so you can watch the floor's progress without refreshing.
+
+> [!TIP] Call or email the customer before you tick their task. "Ask OEM-A to hold" means they have agreed to hold or sort the parts, not only that you've sent a message.
+
+## What's next
+
+With the parts contained, the next stage is **Find cause**: compare good and bad parts to find what changed. That stage is being built.
+
+> [!WARNING] Containment is not a fix. The problem can still happen until the root cause is found and corrected. Keep the block until the corrective action is proved to work.
+
+**Read next:** [The 8D method, D0 to D8](/docs/quality/8d-method)
