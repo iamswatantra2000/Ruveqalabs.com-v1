@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { ApiError, type ApiErrorBody } from "./types";
+import { API_ORIGIN } from "@/lib/api/origin";
 
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
 
 /** GET from the FastAPI app on the server, forwarding the visitor's session cookie.
  *  A 401 (no session, or it ended) sends the visitor to sign-in; other errors throw ApiError. */

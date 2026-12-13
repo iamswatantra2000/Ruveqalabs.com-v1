@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 
 import { SignInForm } from "@/features/auth/sign-in-form";
 import { SESSION_COOKIE } from "@/lib/auth/session";
+import { API_ORIGIN } from "@/lib/api/origin";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
 
 /** Is the visitor's session still live? Asked directly (not via apiGet, which would send a 401
  *  back here). Any failure means "no": the form shows. */

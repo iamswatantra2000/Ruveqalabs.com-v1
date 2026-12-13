@@ -22,6 +22,24 @@ type Problem = { message: string; field: boolean; blocked?: boolean };
 /** Sign in with the Ruveqalabs Employee ID alone: no registration, no password (ADR-012).
  *  States: default, incomplete, wrong ID (one message, never more), too many tries, access
  *  paused, no plant, offline, sending. */
+/** The gateway answered but the API didn't (a dropped connection, a restart): safe to try again,
+ *  because a sign-in that never reached the API changed nothing. */
+const BLIP = new Set([0, 502, 503, 504]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Sign in, riding out short gaps: up to 2 more tries, 1.5 s then 3 s apart (about 5 s in all). */
+async function signIn(employeeId: string): Promise<Me> {
+  for (const wait of [1500, 3000, 0]) {
+    try {
+      return await apiPost<Me>("/auth/sign-in", { employee_id: employeeId });
+    } catch (err) {
+      if (!(err instanceof ApiError) || !BLIP.has(err.status) || wait === 0) throw err;
+      await sleep(wait);
+    }
+  }
+  throw new ApiError(0, "offline", "");
+}
+
 export function SignInForm({ next }: { next: string }) {
   const id = useId();
   const router = useRouter();
@@ -44,7 +62,7 @@ export function SignInForm({ next }: { next: string }) {
     setSending(true);
     setProblem(null);
     try {
-      await apiPost<Me>("/auth/sign-in", { employee_id: value });
+      await signIn(value);
       router.replace(next);
       router.refresh();
     } catch (err) {
@@ -52,6 +70,8 @@ export function SignInForm({ next }: { next: string }) {
       const apiErr = err instanceof ApiError ? err : new ApiError(0, "error", "Something went wrong. Try again.");
       if (apiErr.status === 401) fail({ field: true, message: apiErr.message });
       else if (apiErr.status === 429) fail({ field: false, message: apiErr.message, blocked: true });
+      else if (BLIP.has(apiErr.status))
+        fail({ field: false, message: "We can't reach Ruveqalabs right now. Check your connection, then try again in a minute." });
       else fail({ field: false, message: apiErr.message });
     }
   }

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { API_ORIGIN } from "@/lib/api/origin";
 
 /** POST /api/waitlist on the hosted site (Vercel).
  *
@@ -20,7 +21,6 @@ const ROLES = new Set([
 ]);
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/;
 const JOINS_PER_HOUR = 10;
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
 
 type Row = { position: string | number; created_at: string; created: boolean };
 

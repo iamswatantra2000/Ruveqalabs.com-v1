@@ -1,7 +1,8 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
+// API_URL wins over the older API_ORIGIN (src/lib/api/origin.ts).
+const API_ORIGIN = process.env.API_URL ?? process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
 
 const config: NextConfig = {
   // Repo root, so CSS and fonts can come straight from design-system/signal (single source).
