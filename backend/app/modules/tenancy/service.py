@@ -42,3 +42,13 @@ async def plants(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Plan
     return [
         PlantInfo(p.id, p.code, p.name) for p in await repository.plants_by_id(session, plant_ids)
     ]
+
+
+async def members(
+    session: AsyncSession, plant_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, dict[uuid.UUID, list[str]]]:
+    """Who works in these plants: user id -> plant id -> roles. Only the plants asked for."""
+    out: dict[uuid.UUID, dict[uuid.UUID, list[str]]] = {}
+    for user_id, plant_id, roles in await repository.members(session, plant_ids):
+        out.setdefault(user_id, {})[plant_id] = roles
+    return out

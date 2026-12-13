@@ -4,10 +4,11 @@ import logging
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -17,20 +18,24 @@ from app.core.errors import AppError
 from app.core.permissions import Access, Action, Role, allows, parse_roles
 from app.core.tenancy import TenantContext
 from app.modules.audit import service as audit
-from app.modules.identity import repository
-from app.modules.identity.passwords import hash_password, needs_rehash, verify_password
+from app.modules.identity import employee_ids, repository
 from app.modules.identity.sessions import Session, SessionStore
 from app.modules.tenancy import service as tenancy
 
 log = logging.getLogger("ruveqalabs.identity")
 
-# One message for unknown identifier and wrong password: sign-in never says which (Auth tab §5).
-INVALID = AppError(401, "invalid_credentials", "That ID and password don't match.")
-WORKSPACE_REQUIRED = AppError(
-    400,
-    "workspace_required",
-    "Enter your company's workspace address first, for example acme.ruveqalabs.com.",
+# One message for every unknown or mistyped Employee ID (Auth: never say more than that).
+INVALID = AppError(
+    401,
+    "invalid_employee_id",
+    "We don't recognise that Employee ID. Check it and try again, or ask your admin.",
 )
+TOO_MANY_TRIES = AppError(
+    429,
+    "too_many_tries",
+    "Too many wrong Employee IDs from this device. Wait 15 minutes, or ask your admin.",
+)
+USER_NOT_FOUND = AppError(404, "user_not_found", "That person isn't in your plants.")
 ACCESS_PAUSED = AppError(403, "access_paused", "Your access is paused. Contact your admin.")
 NO_PLANT = AppError(403, "no_plant", "You don't have a plant yet. Your admin can add you to one.")
 NOT_SIGNED_IN = AppError(401, "not_signed_in", "Your session has ended. Sign in again.")
@@ -56,127 +61,138 @@ class SignedIn:
     session: Session
 
 
-def _locked_error(until: datetime, settings: Settings) -> AppError:
-    return AppError(
-        423,
-        "locked",
-        f"Locked for {settings.lockout_minutes} minutes after {settings.lockout_attempts} wrong "
-        "tries. Your admin can unlock it now.",
-        {"locked_until": until.isoformat()},
-    )
+def _ip_key(ip: str) -> str:
+    return f"signin_fail:{ip}"
+
+
+async def _check_ip(redis: Redis, settings: Settings, ip: str | None) -> None:
+    if ip and int(await redis.get(_ip_key(ip)) or 0) >= settings.sign_in_ip_attempts:
+        raise TOO_MANY_TRIES
+
+
+async def _count_failure(redis: Redis, settings: Settings, ip: str | None) -> None:
+    if not ip:
+        return
+    key = _ip_key(ip)
+    if await redis.incr(key) == 1:
+        await redis.expire(key, settings.sign_in_ip_window_minutes * 60)
 
 
 async def sign_in(
     sessions: Sessions,
     store: SessionStore,
     settings: Settings,
+    redis: Redis,
     *,
-    identifier: str,
-    password: str,
-    workspace: str | None,
+    employee_id: str,
     ip: str | None,
 ) -> SignedIn:
-    ident = identifier.strip()
+    """Sign in with a Ruveqalabs Employee ID alone (ADR-012). The ID is issued, never chosen,
+    so it carries 60 random bits; wrong tries are capped per IP because a wrong ID names nobody
+    to lock."""
+    await _check_ip(redis, settings, ip)
+    normalized = employee_ids.normalize(employee_id)
+    if normalized is None:
+        await _count_failure(redis, settings, ip)
+        raise INVALID
+    login_digest = employee_ids.digest(normalized, settings.login_id_pepper)
 
-    # 1. Which tenant? Before sign-in RLS hides everything, so ask the narrow lookup functions.
+    # 1. Which tenant? Before sign-in RLS hides everything, so ask the narrow lookup function.
     async with unscoped_transaction(sessions) as s:
-        if "@" in ident:
-            tenant_id = await repository.tenant_for_email(s, ident)
-        elif workspace:
-            tenant_id = await tenancy.tenant_for_slug(s, workspace)
-        else:
-            raise WORKSPACE_REQUIRED
+        tenant_id = await repository.tenant_for_login_id(s, login_digest)
     if tenant_id is None:
-        verify_password(None, password)  # same cost as a real check
-        log.info("sign-in failed", extra={"reason": "unknown_identifier"})
+        await _count_failure(redis, settings, ip)
+        log.info("sign-in failed", extra={"reason": "unknown_employee_id"})
         raise INVALID
 
-    # 2. Check the password inside that tenant. Outcomes are written first, raised after commit,
-    #    so failed attempts, lockouts and their audit rows are never rolled back.
+    # 2. Check the person inside that tenant. Outcomes are written first, raised after commit,
+    #    so the audit rows of refused sign-ins are never rolled back.
     outcome: AppError | None = None
     roles: dict[uuid.UUID, list[str]] = {}
     user_id: uuid.UUID | None = None
-    now = datetime.now(UTC)
     async with tenant_transaction(sessions, TenantContext.of(tenant_id)) as s:
         tenant = await tenancy.current_tenant(s)
-        user = await repository.find_by_identifier(s, ident)
+        user = await repository.find_by_login_id(s, login_digest)
 
-        async def fail(reason: str, error: AppError, actor: uuid.UUID | None = None) -> None:
-            nonlocal outcome
-            outcome = error
+        async def record(action: str, actor: uuid.UUID, data: dict[str, str]) -> None:
             await audit.record(
                 s,
                 tenant_id=tenant_id,
-                action="auth.sign_in.failed",
+                action=action,
                 entity_type="user",
                 entity_id=actor,
-                actor_type="user" if actor else "system",
+                actor_type="user",
                 actor_id=actor,
-                data={"reason": reason},
+                data=data,
                 ip=ip,
             )
 
-        if user is None:
-            verify_password(None, password)
-            await fail("unknown_identifier", INVALID)
+        if user is None:  # issued and replaced between the two lookups
+            outcome = INVALID
         elif (
             tenant is None
             or tenant.status != "active"
             or user.state in ("suspended", "deactivated")
         ):
-            await fail("access_paused", ACCESS_PAUSED, user.id)
-        elif user.locked_until is not None and user.locked_until > now:
-            await fail("locked", _locked_error(user.locked_until, settings), user.id)
-        elif not verify_password(user.password_hash, password):
-            lock_expired = user.locked_until is not None and user.locked_until <= now
-            attempts = (0 if lock_expired else user.failed_attempts) + 1
-            locked_until = None
-            if attempts >= settings.lockout_attempts:
-                locked_until = now + timedelta(minutes=settings.lockout_minutes)
-            await repository.set_attempts(s, user.id, attempts, locked_until)
-            if locked_until:
-                await audit.record(
-                    s,
-                    tenant_id=tenant_id,
-                    action="auth.locked",
-                    entity_type="user",
-                    entity_id=user.id,
-                    actor_type="system",
-                    data={"until": locked_until.isoformat()},
-                    ip=ip,
-                )
-                await fail("wrong_password", _locked_error(locked_until, settings), user.id)
-            else:
-                await fail("wrong_password", INVALID, user.id)
+            outcome = ACCESS_PAUSED
+            await record("auth.sign_in.failed", user.id, {"reason": "access_paused"})
         else:
             roles = await tenancy.roles_by_plant(s, user.id)
             if not roles:
-                await fail("no_plant", NO_PLANT, user.id)
+                outcome = NO_PLANT
+                await record("auth.sign_in.failed", user.id, {"reason": "no_plant"})
             else:
                 user_id = user.id
-                if user.failed_attempts or user.locked_until:
-                    await repository.set_attempts(s, user.id, 0, None)
-                if user.password_hash and needs_rehash(user.password_hash):
-                    await repository.set_password_hash(s, user.id, hash_password(password))
-                await audit.record(
-                    s,
-                    tenant_id=tenant_id,
-                    action="auth.sign_in.succeeded",
-                    entity_type="user",
-                    entity_id=user.id,
-                    actor_type="user",
-                    actor_id=user.id,
-                    data={"method": "password", "device": "laptop"},
-                    ip=ip,
-                )
+                await record("auth.sign_in.succeeded", user.id, {"method": "employee_id"})
 
     if outcome is not None:
+        if outcome is INVALID:
+            await _count_failure(redis, settings, ip)
         raise outcome
     assert user_id is not None
     token = await store.create(user_id=user_id, tenant_id=tenant_id, roles=roles)
     session = await store.get(token)
     assert session is not None
     return SignedIn(token, session)
+
+
+@dataclass(frozen=True, slots=True)
+class IssuedId:
+    employee_id: str  # plain, formatted; shown once and never stored
+    hint: str
+    issued_at: datetime
+
+
+async def issue_employee_id(
+    session: AsyncSession,
+    settings: Settings,
+    *,
+    tenant_id: uuid.UUID,
+    user_id: uuid.UUID,
+    actor_id: uuid.UUID | None,
+    ip: str | None = None,
+) -> IssuedId:
+    """Issue (or replace) a person's Employee ID inside the caller's tenant transaction. The old
+    ID stops working at once; the caller should also end the person's sessions."""
+    plain = employee_ids.generate()
+    normalized = employee_ids.normalize(plain)
+    assert normalized is not None
+    hint = employee_ids.hint(normalized)
+    issued_at = await repository.set_login_id(
+        session, user_id, employee_ids.digest(normalized, settings.login_id_pepper), hint
+    )
+    await audit.record(
+        session,
+        tenant_id=tenant_id,
+        action="auth.employee_id.issued",
+        entity_type="user",
+        entity_id=user_id,
+        actor_type="user" if actor_id else "system",
+        actor_id=actor_id,
+        data={"hint": hint},
+        ip=ip,
+    )
+    return IssuedId(plain, hint, issued_at)
 
 
 async def sign_out(sessions: Sessions, store: SessionStore, token: str, ip: str | None) -> None:

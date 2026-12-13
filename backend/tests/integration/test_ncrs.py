@@ -16,11 +16,10 @@ from fastapi.testclient import TestClient
 
 from app.core.db import make_engine, make_sessionmaker
 from app.main import create_app
-from app.modules.identity.passwords import hash_password
 from app.modules.identity.service import Actor
 from app.modules.identity.sessions import Session
 from app.modules.ncr import service as ncr_service
-from tests.helpers import APP_URL, PASSWORD, Seeded, api_settings, seed_tenant, set_context
+from tests.helpers import APP_URL, Seeded, api_settings, login_id_for, seed_tenant, set_context
 
 YEAR = datetime.now(UTC).year
 FIRST_SEQ = 15 if YEAR == 2026 else 1  # continues after the seeded ...-2026-014
@@ -29,10 +28,6 @@ FIRST_SEQ = 15 if YEAR == 2026 else 1  # continues after the seeded ...-2026-014
 def _ready(owner: psycopg.Connection, t: Seeded, roles: dict[str, str]) -> Seeded:
     with owner.transaction():
         set_context(owner, t.tenant_id, t.plant_ids)
-        owner.execute(
-            "UPDATE users SET password_hash = %s WHERE id = %s",
-            (hash_password(PASSWORD), t.user_id),
-        )
         for code, role in roles.items():
             owner.execute(
                 "UPDATE memberships SET roles = ARRAY[%s] WHERE plant_id = %s",
@@ -60,7 +55,7 @@ def client(r: redis.Redis) -> Iterator[TestClient]:
 
 def _as(client: TestClient, t: Seeded) -> TestClient:
     client.cookies.clear()
-    resp = client.post("/auth/sign-in", json={"identifier": t.email, "password": PASSWORD})
+    resp = client.post("/auth/sign-in", json={"employee_id": login_id_for(t.email)})
     assert resp.status_code == 200, resp.text
     return client
 
@@ -131,7 +126,7 @@ def test_parallel_raises_get_distinct_numbers(a: Seeded) -> None:
         tenant_id=str(a.tenant_id),
         plant_ids=[str(p) for p in a.plant_ids],
         device_type="laptop",
-        signed_with="password",
+        signed_with="employee_id",
         created_at=now,
         last_active=now,
     )

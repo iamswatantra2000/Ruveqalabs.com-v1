@@ -10,6 +10,10 @@ import { expect, test, type Page } from "@playwright/test";
 const REPORT = path.resolve(import.meta.dirname, "../../../design-squad/ruveqalabs-docs/dev/fidelity/axe");
 
 const CONCEPT_PAGES = [
+  "/docs/quality/what-quality-means",
+  "/docs/quality/specifications-and-tolerances",
+  "/docs/quality/nonconformance-and-the-ncr",
+  "/docs/quality/cost-of-poor-quality",
   "/docs/quality/8d-method",
   "/docs/quality/describe-a-problem",
   "/docs/quality/5-why-and-fishbone",

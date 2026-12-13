@@ -1,0 +1,89 @@
+---
+title: "Nonconformance and the NCR"
+description: What a nonconformance is, what goes into a nonconformance report (NCR), and what happens to an NCR from the first report to closing.
+type: explanation
+audience: [everyone]
+section: quality
+group: quality-basics
+order: 3
+time: 7 min
+updated: 2026-12-13
+status: published
+---
+
+# Nonconformance and the NCR
+
+**Goal:** You'll know what counts as a nonconformance, what a good NCR records, and how an NCR leads to containment and an 8D.  ·  **Time:** 7 min
+
+## What a nonconformance is
+
+A <Term id="nonconformance">nonconformance</Term> is any case where a product, a process or a record does not meet its requirement. Some examples:
+
+- A bracket has a crack, but the specification says "no visible cracks".
+- The ST20 press force is 197 kN, but the upper limit is 195 kN.
+- A batch was shipped without its inspection record.
+
+A **defect** is one way something fails a requirement, such as a crack or a scratch. A **defective** part is a part with at least one defect. Plants give each kind of defect a code, so they can count them. The demo plant uses `CRK-01` for cracks, `SCR-02` for scratches and `DIM-03` for wrong dimensions.
+
+<Figure
+  src="/docs-images/quality/nonconformance-and-the-ncr-1.jpg"
+  width="1400"
+  height="1050"
+  alt="Close-up of a red-painted cast iron part with a dark hole in the bright metal where an air bubble was trapped"
+  caption="A blowhole in a steel casting: an air bubble was trapped as the metal cooled. Every part like this needs to be found, recorded and dealt with."
+  author="Orion Lawlor"
+  licence="Public domain"
+  source="https://commons.wikimedia.org/wiki/File:Foundry_defect_blowhole.jpg"
+/>
+
+## The NCR
+
+An <Term id="ncr">NCR</Term> (nonconformance report) is the record of one nonconformance. It is opened when the problem is found, inside the plant or at the customer, and it stays open until the problem is dealt with.
+
+A good NCR answers these questions with facts:
+
+| Field | What it says | BRK-220 example |
+| --- | --- | --- |
+| **Number** | A unique ID, so everyone talks about the same case | `NCR-MNS-2026-014` |
+| **Title** | The problem in a few words | Cracked brackets from Line 3 |
+| **Part and line** | What part, made where | `BRK-220`, Line 3 |
+| **Defect code** | What kind of defect | `CRK-01` crack |
+| **Customer and reference** | Who found it, and their complaint number | Returned by the customer |
+| **Affected parts** | The serial or lot numbers known to be bad | 14 serial numbers returned |
+| **Description** | What was seen, written as facts | Visible cracks near the bend |
+
+Write the description as facts, not as a cause. "Cracks near the bend on 14 returned parts" is a fact. "Operator missed the cracks" is a guess about the cause, and it doesn't belong in the NCR.
+
+## What happens after the NCR
+
+An NCR starts a chain of work:
+
+1. **Contain.** Stop more bad parts reaching the customer. Find every suspect part, at the customer, in the warehouse and on the line, and block or sort them. This is <Term id="containment">containment</Term>.
+2. **Decide what to do with the parts.** Each bad part is scrapped, reworked, or used as it is with the customer's written agreement. This decision is called the **disposition**.
+3. **Investigate.** For a serious or repeated problem, the team runs an <Term id="8d">8D</Term> to find the <Term id="root-cause">root cause</Term> and fix it.
+4. **Close.** The NCR is closed when the parts are dealt with and the fix is proved.
+
+The 14 returned brackets were only the start. Using the process data, the team found 1,246 suspect parts made after the die change. 161 had already been rejected at the crack check. Of the rest, 525 were at the customer, 448 in warehouse WH-2 and 112 in the finished goods area.
+
+> [!WARNING] The parts a customer returns are almost never all the bad parts. Always ask "which other parts were made the same way?" before you close containment.
+
+## How Ruveqalabs uses this
+
+In Ruveqalabs, every investigation starts from an NCR. The NCR holds the fields in the table above, and the serial numbers of the affected parts.
+
+An NCR in Ruveqalabs moves through these statuses: **Draft**, then **Investigating** when work starts, then **Contained** when someone confirms the suspect range. Confirming the range creates the containment tasks on the NCR, each with a place and a number of parts, such as a sort in warehouse WH-2. Each task is marked done when the work is finished.
+
+> [!TODO] Confirm: the statuses after Contained (In review, Approved, Closed) and when they go live with the 8D screens; the exact task title for a warehouse sort.
+
+## Recap
+
+- A nonconformance is anything that doesn't meet its requirement.
+- An NCR records one nonconformance with facts: part, defect, where, how many.
+- After the NCR: contain, decide on the parts, investigate, then close.
+
+**Read next:** [Cost of poor quality](/docs/quality/cost-of-poor-quality)
+
+## Further reading
+
+- Non-conformity (quality), Wikipedia: https://en.wikipedia.org/wiki/Nonconformity_(quality)
+- ISO 9001:2015, clause 8.7 Control of nonconforming outputs (summary), ISO: https://www.iso.org/standard/62085.html

@@ -54,7 +54,7 @@ and each ends with "How Ruveqalabs uses this".
 
 | Group | Pages |
 | --- | --- |
-| **Quality basics** | What quality means on a production line · Specifications and tolerances · Nonconformance and the NCR · Cost of poor quality |
+| **Quality basics** | What quality means on a production line ✓ · Specifications and tolerances ✓ · Nonconformance and the NCR ✓ · Cost of poor quality ✓ |
 | **Quality control tools** | The 7 basic quality tools · Pareto charts · Check sheets and histograms · Inspection and sampling (AQL) · Measurement system analysis (gauge R&R) |
 | **Statistics for quality** | Variation and its causes · SPC and control charts · Control chart rules · Process capability (Cp and Cpk) |
 | **Problem solving** | The 8D method, D0 to D8 ✓ · Describe a problem with 5W2H and is / is not ✓ · 5-Why and the fishbone diagram ✓ · Linked to is not caused by ✓ · PDCA, DMAIC and 8D compared |

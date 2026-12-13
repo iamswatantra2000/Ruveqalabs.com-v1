@@ -1,0 +1,94 @@
+---
+title: "What quality means on a production line"
+description: Quality on a line means every part meets its specification, every time. Learn the two sides of quality, who owns it, and how plants check it.
+type: explanation
+audience: [everyone]
+section: quality
+group: quality-basics
+order: 1
+time: 6 min
+updated: 2026-12-13
+status: published
+---
+
+# What quality means on a production line
+
+**Goal:** You'll know what "quality" means in a plant, the difference between checking parts and controlling the process, and where Ruveqalabs fits.  ·  **Time:** 6 min
+
+## One plain definition
+
+In everyday speech, "quality" means "good" or "expensive". On a production line it means something narrower and easier to measure:
+
+> A part has good quality when it **meets its specification**, every time, for every customer.
+
+The specification is the agreed list of what the part must be: its sizes, its material, how it looks and how it performs. A part that meets it is **conforming**. A part that doesn't is **nonconforming**, and it needs an <Term id="ncr">NCR</Term>.
+
+So quality is not a feeling. You can check it, and you can count it.
+
+<Figure
+  src="/docs-images/quality/what-quality-means-1.jpg"
+  width="907"
+  height="1125"
+  alt="Black-and-white photo of a worker crouched inside a large steel pipe, checking the inside wall by lamp light"
+  caption="A quality control inspection inside a steel pipe, Taranto, 1963. The job has always been the same: compare the product with what it should be."
+  author="Unknown author, Touring Club Italiano archive"
+  licence="CC BY-SA 4.0"
+  licenceUrl="https://creativecommons.org/licenses/by-sa/4.0/"
+  source="https://commons.wikimedia.org/wiki/File:Photo_ITALSIDER_steel_center_in_Taranto,_a_worker_inside_a_pipe_performing_a_quality_control_inspection_1963_-_Touring_Club_Italiano_06-5810.01.jpg"
+/>
+
+## Two sides: the part and the process
+
+Plants protect quality in two ways.
+
+| | Checking the part | Controlling the process |
+| --- | --- | --- |
+| **Question** | Is this part good? | Will the next part be good? |
+| **When** | After the part is made | While the part is being made |
+| **Examples** | Visual crack check, gauge check, lab test | Press force limits, machine settings, tool life, SPC charts |
+| **Weakness** | Some bad parts get past the check | Needs good data and fast reaction |
+
+Checking parts is called **quality control** in many plants. It finds bad parts, but it can't make good ones. No check catches every defect, so some bad parts always reach the customer.
+
+Controlling the process stops bad parts being made at all. This is why modern quality work looks at process data, not only at inspection results.
+
+## The running example: bracket BRK-220
+
+These docs use one made-up case. The plant MNS makes a steel bracket, part `BRK-220`, on Line 3. Four stations make it:
+
+1. **ST10 Blanking:** a press cuts the flat shape from steel coil.
+2. **ST20 Forming:** a press bends the blank into the bracket shape.
+3. **ST30 Piercing and crack check:** holes are punched, and an operator checks each part for cracks.
+4. **ST40 Marking and pack:** each part gets a serial number and is packed.
+
+The press at ST20 must push with a force between 160 and 195 kN. After a die change on 20 November, the force crept above 195 kN, and brackets started to crack. Some cracked brackets passed the check at ST30 and reached the customer.
+
+This one story shows both sides of quality. The crack check (checking the part) missed some cracks. The press force data (the process) showed the problem hours earlier.
+
+## Who owns quality
+
+Everyone on the line makes quality, but a few roles own it:
+
+- **Operators** run the process within its limits and do the checks at their station.
+- **Quality engineers** investigate problems, find root causes and update the checks.
+- **Supervisors and quality managers** decide on containment, customer contact and priorities.
+- **The customer** sets many of the requirements, and is the final judge.
+
+## How Ruveqalabs uses this
+
+Ruveqalabs works on the process side. It reads the data your <Term id="mes">MES</Term> already records: process values, tool changes, inspection results and serial numbers. When a defect is reported, it helps you find which parts are affected and what changed in the process.
+
+> [!AI] Ruveqalabs drafts findings from your data, and every sentence links to the record it comes from. You decide what is true and what to do.
+
+## Recap
+
+- On a line, quality means every part meets its specification.
+- Checking parts finds bad parts; controlling the process stops them being made.
+- No inspection catches everything, so process data matters.
+
+**Read next:** [Specifications and tolerances](/docs/quality/specifications-and-tolerances)
+
+## Further reading
+
+- Quality control, Wikipedia: https://en.wikipedia.org/wiki/Quality_control
+- Introduction to process control, NIST/SEMATECH e-Handbook of Statistical Methods: https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc1.htm

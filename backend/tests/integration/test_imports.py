@@ -13,9 +13,8 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 
 from app.main import create_app
-from app.modules.identity.passwords import hash_password
 from tests.demo_data import BROKEN, WEEK47, WEEK47_FIXED, needs_generated
-from tests.helpers import PASSWORD, Seeded, api_settings, seed_tenant, set_context
+from tests.helpers import Seeded, api_settings, login_id_for, seed_tenant, set_context
 
 MES_TABLES = (
     "production_events",
@@ -29,10 +28,6 @@ MES_TABLES = (
 def _ready(owner: psycopg.Connection, t: Seeded, role: str = "quality_engineer") -> Seeded:
     with owner.transaction():
         set_context(owner, t.tenant_id, t.plant_ids)
-        owner.execute(
-            "UPDATE users SET password_hash = %s WHERE id = %s",
-            (hash_password(PASSWORD), t.user_id),
-        )
         owner.execute("UPDATE memberships SET roles = ARRAY[%s]", (role,))
     return t
 
@@ -55,7 +50,7 @@ def client(r: redis.Redis) -> Iterator[TestClient]:
 
 def _as(client: TestClient, t: Seeded) -> TestClient:
     client.cookies.clear()
-    resp = client.post("/auth/sign-in", json={"identifier": t.email, "password": PASSWORD})
+    resp = client.post("/auth/sign-in", json={"employee_id": login_id_for(t.email)})
     assert resp.status_code == 200, resp.text
     return client
 

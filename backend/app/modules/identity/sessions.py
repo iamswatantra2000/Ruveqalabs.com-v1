@@ -22,7 +22,7 @@ class Session:
     tenant_id: str
     plant_ids: list[str]
     device_type: str  # laptop | tablet
-    signed_with: str  # password | pin | sso
+    signed_with: str  # employee_id | pin | sso
     created_at: str  # ISO 8601, UTC
     last_active: str
     # plant id -> role names held there (memberships at sign-in). Role or plant changes must end
@@ -67,7 +67,7 @@ class SessionStore:
         tenant_id: uuid.UUID,
         roles: dict[uuid.UUID, list[str]],
         device_type: str = "laptop",
-        signed_with: str = "password",
+        signed_with: str = "employee_id",
     ) -> str:
         token = secrets.token_urlsafe(32)
         now = datetime.now(UTC)

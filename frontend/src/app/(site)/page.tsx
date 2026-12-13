@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/features/landing/hero";
 import { LandingMotion } from "@/features/landing/landing-motion";
 import { LogoIntro } from "@/features/landing/logo-intro";
+import { SITE_ONLY } from "@/lib/site-mode";
 import { Nav } from "@/features/landing/nav";
 import {
   CtaSection,
@@ -30,7 +31,7 @@ export default function LandingPage() {
     <div data-theme="dark" className="lp min-h-dvh bg-canvas text-fg-primary">
       <LogoIntro />
       <LandingMotion />
-      <Nav />
+      <Nav appOpen={!SITE_ONLY} />
       {/* ScrollSmoother wrappers (landing-motion.tsx). Fixed things (nav, intro) stay outside. */}
       <div id="smooth-wrapper">
         <div id="smooth-content" className="bg-canvas">

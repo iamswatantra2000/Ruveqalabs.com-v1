@@ -8,12 +8,18 @@ from pydantic import BaseModel, Field
 
 
 class SignInRequest(BaseModel):
-    # One field for email or employee ID (Auth tab: identifier-first).
-    identifier: str = Field(min_length=1, max_length=254)
-    # Upper bound keeps Argon2 work per request bounded.
-    password: str = Field(min_length=1, max_length=256)
-    # Workspace address slug ("acme" for acme.ruveqalabs.com); needed for employee IDs.
-    workspace: str | None = Field(default=None, max_length=63)
+    # The Ruveqalabs Employee ID, e.g. "K7Q4-9XWD-M2HT" (ADR-012). Case, spaces and dashes are
+    # ignored; the bound keeps junk out of the normalizer.
+    employee_id: str = Field(min_length=1, max_length=64)
+
+
+class IssuedEmployeeId(BaseModel):
+    """Shown once to the admin who issued it; Ruveqalabs keeps only an HMAC."""
+
+    user_id: uuid.UUID
+    employee_id: str
+    hint: str
+    issued_at: datetime
 
 
 class UserOut(BaseModel):
@@ -50,3 +56,26 @@ class Me(BaseModel):
     tenant: TenantOut
     plants: list[PlantOut]
     session: SessionOut
+
+
+class PersonPlant(BaseModel):
+    plant_id: uuid.UUID
+    plant_code: str
+    roles: list[str]
+
+
+class PersonOut(BaseModel):
+    """A person on the admin's Employee ID screen. Never the ID itself: only its last 4."""
+
+    id: uuid.UUID
+    display_name: str
+    email: str | None
+    employee_id: str | None  # the company badge number, not the sign-in ID
+    state: str
+    plants: list[PersonPlant]  # only plants the viewer manages
+    login_id_hint: str | None
+    login_id_issued_at: datetime | None
+
+
+class PeopleOut(BaseModel):
+    items: list[PersonOut]

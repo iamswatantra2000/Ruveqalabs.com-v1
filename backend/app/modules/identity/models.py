@@ -23,6 +23,7 @@ class User(Base):
         UniqueConstraint("email"),
         UniqueConstraint("tenant_id", "employee_id"),
         UniqueConstraint("tenant_id", "id"),  # target for composite FKs
+        UniqueConstraint("login_id_hash"),  # the Employee ID alone finds the tenant (ADR-012)
         CheckConstraint("email IS NOT NULL OR employee_id IS NOT NULL", name="has_identifier"),
         CheckConstraint("email = lower(email)", name="email_lowercase"),
         CheckConstraint(f"state IN {USER_STATES}", name="state_valid"),
@@ -37,6 +38,10 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(Text, nullable=False)
     password_hash: Mapped[str | None] = mapped_column(Text)  # Argon2 (T0.6)
     pin_hash: Mapped[str | None] = mapped_column(Text)  # only for floor-tablet users
+    # Ruveqalabs Employee ID, the sign-in credential (identity/employee_ids.py): HMAC only.
+    login_id_hash: Mapped[str | None] = mapped_column(Text)
+    login_id_hint: Mapped[str | None] = mapped_column(Text)
+    login_id_issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     state: Mapped[str] = mapped_column(Text, nullable=False, server_default="invited")
     failed_attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

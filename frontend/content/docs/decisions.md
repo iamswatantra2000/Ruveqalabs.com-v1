@@ -59,3 +59,14 @@ new entry; old entries are not rewritten.
 | Docs say laptop or floor tablet, never phone | The Auth system tab rules out phones on site; it overrides the older Application workflow tab. |
 | All examples use the demo plant's bracket case (BRK-220, NCR-MNS-2026-014, Line 3) | One story across product pages and Learn lessons; matches the seeded demo tenant. |
 | UI labels come from the spec until screens are built, each marked `[!TODO] Confirm` | Screens S08–S11 are still stubs; the spec is the best current source. |
+
+## 2026-12-13 — Quality basics pages (Devika drafted, Tara edited)
+
+| Decision | Why |
+| --- | --- |
+| Four pages: what quality means, specifications and tolerances, nonconformance and the NCR, cost of poor quality | The Quality basics group in STRUCTURE.md, in reading order; each links to the next and the last leads into the 8D method. |
+| Every number comes from `database/seeds/demo_brk220/scenario.toml` (limits 160–195 kN at ST20, first force 196.4 kN, 529 of 1,246 above USL, 161 caught in-house, 525 / 448 / 112 by location, 14 returned) | The demo plant is now seeded, so teaching numbers can match what a reader sees in the app. Placeholder counts are no longer needed. |
+| NCR statuses in the docs are only the live ones (Draft, Investigating, Contained); later ones stay behind a `[!TODO] Confirm` | Checked against `backend/app/modules/ncr/service.py`: Contained is set when the suspect range is confirmed, not when the tasks are done. |
+| Cost examples have no money amounts | The demo data has none, and made-up costs would read like a claim about results. |
+| Glossary gains `tolerance`, `nonconformance` and `copq` | First use of each on the new pages has a hover definition. |
+| No ASQ or ISO links that block automatic checks are listed, except the two known pages (ISO 9001, ASQ cost of quality) | We can't verify the rest, and a dead "further reading" link costs trust. |

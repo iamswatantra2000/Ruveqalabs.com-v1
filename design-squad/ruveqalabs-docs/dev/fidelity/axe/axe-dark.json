@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "route": "/docs/quality/what-quality-means",
+    "theme": "dark",
+    "id": "empty-table-header",
+    "impact": "minor",
+    "help": "Table header text should not be empty",
+    "nodes": [
+      "th:nth-child(1)"
+    ]
+  }
+]

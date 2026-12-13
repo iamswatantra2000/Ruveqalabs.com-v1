@@ -15,9 +15,8 @@ from fastapi.testclient import TestClient
 
 from app.core.permissions import Access, Action
 from app.main import create_app
-from app.modules.identity.passwords import hash_password
 from app.modules.identity.service import Actor, require
-from tests.helpers import PASSWORD, Seeded, api_settings, seed_tenant, set_context
+from tests.helpers import Seeded, api_settings, login_id_for, seed_tenant, set_context
 
 router = APIRouter(prefix="/t")
 
@@ -47,10 +46,6 @@ def tenant(owner: psycopg.Connection) -> Seeded:
     with owner.transaction():
         set_context(owner, t.tenant_id, t.plant_ids)
         owner.execute(
-            "UPDATE users SET password_hash = %s WHERE id = %s",
-            (hash_password(PASSWORD), t.user_id),
-        )
-        owner.execute(
             "UPDATE memberships SET roles = ARRAY['auditor'] WHERE plant_id = %s",
             (t.plants["PUN"],),
         )
@@ -67,7 +62,7 @@ def client(r: redis.Redis) -> Iterator[TestClient]:
 
 @pytest.fixture
 def signed_in(client: TestClient, tenant: Seeded) -> TestClient:
-    resp = client.post("/auth/sign-in", json={"identifier": tenant.email, "password": PASSWORD})
+    resp = client.post("/auth/sign-in", json={"employee_id": login_id_for(tenant.email)})
     assert resp.status_code == 200, resp.text
     return client
 

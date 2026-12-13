@@ -7,7 +7,7 @@ section: quality
 group: problem-solving
 order: 2
 time: 10 min
-updated: 2026-12-12
+updated: 2026-12-13
 status: published
 ---
 
@@ -41,23 +41,21 @@ A good description does two jobs. It tells you exactly which parts are bad, so c
 
 | Question | Asks | Bracket example |
 | --- | --- | --- |
-| **What** | What is wrong, on which part? | Cracks on bracket `BRK-220` |
-| **Where** | Where was it found, and where was it made? | Found at the customer; made on Line 3, press station ST20 |
-| **When** | When did it start, and at what point in the process? | Parts pressed after the die change at 21:55 on 20 November |
-| **Who** | Who found it, and who is affected? | Found by the customer's incoming inspection; the customer is affected |
+| **What** | What is wrong, on which part? | Cracks (defect code `CRK-01`) at the bend of bracket `BRK-220` |
+| **Where** | Where was it found, and where was it made? | Found by the customer OEM-A and at the ST30 crack check; made on Line 3, bend formed at press station ST20 |
+| **When** | When did it start, and at what point in the process? | Parts pressed from the die change at 21:55 on 20 November until the line stopped on 21 November |
+| **Who** | Who found it, and who is affected? | The customer OEM-A, complaint `CC-2026-118` on 2 December; OEM-A is affected |
 | **Why** | Why is it a problem? (the impact, not the cause) | A cracked bracket can break in use, so every suspect part must be found |
-| **How** | How does it show up? | A visible crack; parts passed the plant's visual crack check |
-| **How many** | How many parts, and is it growing? | 37 parts rejected so far, out of 480 pressed after the die change |
+| **How** | How does it show up? | A visible crack at the bend; the returned parts had passed the plant's visual crack check |
+| **How many** | How many parts, and is it growing? | 14 returned by the customer and 161 rejected in-house, out of 1,246 parts pressed after the die change |
 
 > [!NOTE] Some templates write the last question as **How much** (cost, or size of the problem). Use whichever your customer's 8D template asks for, or answer both.
-
-> [!TODO] Confirm: the date, the counts (37 and 480) and "found at incoming inspection" against the demo data in `database/seeds/demo_brk220`. They are placeholders for teaching until the demo data exists.
 
 ### Put it together
 
 Join the answers into one or two sentences that anyone could check:
 
-> Since the die change at 21:55 on 20 November, bracket `BRK-220` from Line 3, press station ST20, has shown visible cracks. 37 of 480 parts pressed since then have been rejected by the customer. Earlier parts are not affected.
+> Since the die change at 21:55 on 20 November, bracket `BRK-220` from Line 3 has cracked at the bend formed on press station ST20. Of the 1,246 parts pressed with the new die, 161 were rejected at the crack check and 14 were returned by the customer OEM-A. Before the change, cracks were rare: about 300 per million parts.
 
 ## Tool 2: is / is not
 
@@ -67,14 +65,12 @@ Fill it in for four dimensions: what, where, when and extent (how big).
 
 | Dimension | Is | Is not, but could be | What's different about the "is"? |
 | --- | --- | --- | --- |
-| **What** | Cracks on `BRK-220` | Other defects on `BRK-220`; cracks on other parts from Line 3 | Only this part, only cracking |
-| **Where** | Parts pressed on ST20 | Parts pressed on the other press stations | Only ST20 |
-| **When** | After the die change at 21:55 | Before the die change | Starts at the die change |
-| **Extent** | 37 of 480 parts, and rising | Every part pressed since then | Some parts, not all |
+| **What** | Cracks at the bend of `BRK-220` | Scratches or wrong dimensions on the same part that week | Only cracking, only at the bend |
+| **Where** | The bend formed on ST20 | The edges cut on ST10; the holes punched on ST30 | Only the shape ST20 makes |
+| **When** | From the die change at 21:55 on 20 November | Before the die change, when the same press ran the old die | Starts at the die change |
+| **Extent** | 175 cracked parts known (161 in-house, 14 returned) out of 1,246, on all three shifts and on both steel coils used | Every part pressed since; only one shift; only one coil | Some parts, but not tied to a shift or a coil |
 
-The last column points straight at the die change on ST20. That isn't proof yet. In D4, you test it: does every "is" and "is not" fit if the die change is the cause?
-
-> [!TODO] Confirm: the "is not" entries (other parts on Line 3, other press stations) match the demo data.
+The last column points straight at the die change on ST20. It also clears two easy suspects: the shift and the steel coil. That isn't proof yet. In D4, you test it: does every "is" and "is not" fit if the die change is the cause?
 
 ### Four mistakes to avoid
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ClipboardList, DatabaseZap, History, House, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardList, DatabaseZap, History, House, LayoutGrid, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,9 +19,10 @@ const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", t
 export function LeftRail({ data }: { data: RailData }) {
   const pathname = usePathname();
   const nav: NavItem[] = [
+    // Back to the Quality Intelligence hub (dashboard → Quality → this tool).
+    { href: "/quality", label: "Quality tools", Icon: LayoutGrid },
     { href: "/home", label: "Home", Icon: House },
     { href: "/ncrs", label: "NCRs", Icon: ClipboardList, count: data.openNcrs },
-    { href: "/imports", label: "Imports", Icon: DatabaseZap },
   ];
   const latest = data.mes.map((m) => m.lastAt).filter(Boolean).sort().at(-1) ?? null;
   return (

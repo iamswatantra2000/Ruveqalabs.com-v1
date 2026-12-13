@@ -39,3 +39,15 @@ async function readResponse<T>(resp: Response): Promise<T> {
     (resp.status === 422 ? "Some fields don't look right. Check them and try again." : "Something went wrong on our side. Try again in a minute.");
   throw new ApiError(resp.status, err?.error?.code ?? "error", message, err?.error);
 }
+
+/** GET JSON from the FastAPI app in the browser (same errors as apiPost). For screens that
+ *  refresh one piece of data in place, such as plant data health after an inline import. */
+export async function apiGetClient<T>(path: string): Promise<T> {
+  let resp: Response;
+  try {
+    resp = await fetch(`/api${path}`, { headers: { accept: "application/json" }, credentials: "same-origin", cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "offline", OFFLINE);
+  }
+  return readResponse<T>(resp);
+}
