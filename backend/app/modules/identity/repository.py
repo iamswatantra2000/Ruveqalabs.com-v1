@@ -50,6 +50,13 @@ async def get(session: AsyncSession, user_id: uuid.UUID) -> User | None:
     return await session.get(User, user_id)
 
 
+async def list_by_ids(session: AsyncSession, user_ids: list[uuid.UUID]) -> list[User]:
+    rows = await session.execute(
+        select(User).where(User.id.in_(user_ids)).order_by(User.display_name, User.id)
+    )
+    return list(rows.scalars())
+
+
 async def labels(session: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
     """Employee ID where there is one, else display name (what the floor and audit show)."""
     rows = await session.execute(

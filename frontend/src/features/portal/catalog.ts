@@ -2,9 +2,10 @@ import type { Me } from "@/lib/api/types";
 
 /** The product catalog behind the portal (ADR-012 flow): dashboard → section → tool → sub-app.
  *  Only Quality Intelligence is live; other sections join this list when they are built.
+ *  MES data has no tile: the import lives inside Raise an NCR (ADR-013).
  *  Access here only decides what a tile shows. Every API call is checked again on the server. */
 
-export type ToolId = "ncr-8d" | "mes-data" | "trace-qa" | "spc-drift" | "supplier" | "pfmea";
+export type ToolId = "ncr-8d" | "trace-qa" | "spc-drift" | "supplier" | "pfmea";
 
 export type Tool = {
   id: ToolId;
@@ -37,13 +38,6 @@ export const QUALITY: Section = {
       body: "Raise an NCR, contain the suspect parts, find the cause and sign the 8D.",
       href: "/home",
       needs: ["raise_ncr", "investigate_8d"],
-    },
-    {
-      id: "mes-data",
-      title: "MES data",
-      body: "Upload plant exports and see how fresh each plant's data is.",
-      href: "/imports",
-      needs: ["import_data"],
     },
     { id: "trace-qa", title: "Traceability Q&A", body: "Ask the MES in plain words. Every answer shows its record." },
     { id: "spc-drift", title: "SPC drift warnings", body: "A trend on any characteristic, flagged before it crosses a limit." },

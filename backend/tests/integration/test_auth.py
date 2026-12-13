@@ -273,3 +273,23 @@ def test_only_admins_issue_ids_and_only_in_their_own_tenant(
     assert _sign_in(client, login_id_for(admin_email)).status_code == 200
     resp = client.post(f"/users/{other.user_id}/employee-id")
     assert resp.status_code == 404 and resp.json()["error"]["code"] == "user_not_found"
+
+
+def test_admins_list_people_with_only_the_id_hint(
+    client: TestClient, tenant: Seeded, owner: psycopg.Connection
+) -> None:
+    assert _sign_in(client, tenant).status_code == 200  # a QE cannot list people
+    assert client.get("/users").status_code == 403
+
+    other = seed_tenant(owner)  # someone in another company stays out of the list
+    _, admin_email = _add_person(owner, tenant, "admin")
+    client.cookies.clear()
+    assert _sign_in(client, login_id_for(admin_email)).status_code == 200
+    resp = client.get("/users")
+    assert resp.status_code == 200, resp.text
+    items = {p["id"]: p for p in resp.json()["items"]}
+    assert str(other.user_id) not in items
+    qe = items[str(tenant.user_id)]
+    assert qe["login_id_hint"] == login_id_for(tenant.email)[-4:]
+    assert [p["plant_code"] for p in qe["plants"]] == ["MNS"]
+    assert login_id_for(tenant.email) not in resp.text  # the full ID is never sent back

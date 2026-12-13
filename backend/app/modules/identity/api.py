@@ -13,6 +13,9 @@ from app.modules.identity import repository
 from app.modules.identity.schemas import (
     IssuedEmployeeId,
     Me,
+    PeopleOut,
+    PersonOut,
+    PersonPlant,
     PlantOut,
     SessionOut,
     SignInRequest,
@@ -86,6 +89,38 @@ async def post_sign_out(
 @router.get("/me", response_model=Me)
 async def get_me(session: CurrentSession, sessions: SessionsDep) -> Me:
     return await _me(sessions, session)
+
+
+@users_router.get("", response_model=PeopleOut)
+async def get_people(
+    actor: Annotated[Actor, Depends(require(Action.MANAGE_USERS, Access.VIEW))],
+    sessions: SessionsDep,
+) -> PeopleOut:
+    """Everyone in the plants the viewer manages (or may view), with their Employee ID status.
+    Memberships in other plants are left out."""
+    plant_ids = list(actor.plant_ids)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        by_user = await tenancy.members(s, plant_ids)
+        codes = {p.id: p.code for p in await tenancy.plants(s, plant_ids)}
+        users = await repository.list_by_ids(s, list(by_user))
+    return PeopleOut(
+        items=[
+            PersonOut(
+                id=u.id,
+                display_name=u.display_name,
+                email=u.email,
+                employee_id=u.employee_id,
+                state=u.state,
+                plants=[
+                    PersonPlant(plant_id=p, plant_code=codes[p], roles=sorted(r))
+                    for p, r in sorted(by_user[u.id].items(), key=lambda pr: codes[pr[0]])
+                ],
+                login_id_hint=u.login_id_hint,
+                login_id_issued_at=u.login_id_issued_at,
+            )
+            for u in users
+        ]
+    )
 
 
 @users_router.post("/{user_id}/employee-id", response_model=IssuedEmployeeId)

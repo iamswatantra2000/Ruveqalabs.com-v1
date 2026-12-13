@@ -18,6 +18,26 @@ export type Me = {
   session: { device_type: string; signed_with: string; created_at: string };
 };
 
+// ---- People and Employee IDs (backend/app/modules/identity/schemas.py) ----------------------
+
+export type Person = {
+  id: string;
+  display_name: string;
+  email: string | null;
+  /** The company badge number, not the sign-in ID. */
+  employee_id: string | null;
+  state: string;
+  plants: { plant_id: string; plant_code: string; roles: string[] }[];
+  /** Last 4 characters of the sign-in Employee ID; null when none was issued. */
+  login_id_hint: string | null;
+  login_id_issued_at: string | null;
+};
+
+export type People = { items: Person[] };
+
+/** Shown once, to the admin who issued it. */
+export type IssuedEmployeeId = { user_id: string; employee_id: string; hint: string; issued_at: string };
+
 export type NcrStatus = "draft" | "investigating" | "contained" | "in_review" | "approved" | "closed" | (string & {});
 
 export type Ncr = {

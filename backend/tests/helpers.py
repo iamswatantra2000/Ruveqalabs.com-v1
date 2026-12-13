@@ -89,9 +89,10 @@ def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS"
                 (pid, tid, code, f"Plant {code}"),
             )
         user_id = owner.execute(
-            "INSERT INTO users (tenant_id, email, display_name, state, login_id_hash) "
-            "VALUES (%s, %s, 'QE', 'active', %s) RETURNING id",
-            (tid, email, login_digest_for(email)),
+            "INSERT INTO users (tenant_id, email, display_name, state, login_id_hash, "
+            "login_id_hint, login_id_issued_at) "
+            "VALUES (%s, %s, 'QE', 'active', %s, %s, now()) RETURNING id",
+            (tid, email, login_digest_for(email), login_id_for(email)[-4:]),
         ).fetchone()[0]  # type: ignore[index]
         owner.execute(
             "INSERT INTO memberships (tenant_id, user_id, plant_id, roles) "

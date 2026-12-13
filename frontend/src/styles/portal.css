@@ -157,6 +157,37 @@
   .pt-id-input:focus { border-color: var(--accent-fg); background: var(--bg-surface); box-shadow: var(--shadow-focus); }
   .pt-id-input[aria-invalid="true"] { border-color: var(--danger-solid); }
 
+
+  /* Smaller button for rows (still 44 px: a tablet finger target). */
+  .pt-btn-sm { height: 44px; padding-inline: 18px; font-size: 14px; }
+
+  /* Plain text field (search). */
+  .pt-field {
+    height: 48px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border-default);
+    background: color-mix(in oklab, var(--bg-sunken) 80%, transparent);
+    padding-inline: 16px;
+    color: var(--fg-primary);
+  }
+  .pt-field::placeholder { color: var(--fg-muted); }
+  .pt-field:hover { border-color: var(--border-strong); }
+  .pt-field:focus { border-color: var(--accent-fg); background: var(--bg-surface); box-shadow: var(--shadow-focus); }
+
+  /* Modal (native <dialog>: focus trap and Esc for free). */
+  .pt-dialog {
+    margin: auto;
+    width: min(520px, calc(100vw - 48px));
+    border-radius: 20px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-raised);
+    color: var(--fg-primary);
+    padding: 32px;
+    box-shadow: var(--shadow-overlay);
+  }
+  .pt-dialog::backdrop { background: color-mix(in oklab, var(--bg-canvas) 70%, transparent); backdrop-filter: blur(4px); }
+
   .pt :where(a, button, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 
   /* Entrance: one short rise, so the screen reads as one step (Doherty: < 400 ms). */

@@ -1,10 +1,9 @@
-import { ChartLine, ClipboardList, DatabaseZap, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
+import { ChartLine, ClipboardList, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
 
 import type { Section, ToolId } from "./catalog";
 
 const TOOL: Record<ToolId, LucideIcon> = {
   "ncr-8d": ClipboardList,
-  "mes-data": DatabaseZap,
   "trace-qa": MessagesSquare,
   "spc-drift": ChartLine,
   supplier: Truck,

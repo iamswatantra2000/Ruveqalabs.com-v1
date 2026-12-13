@@ -42,6 +42,16 @@ function useAt() {
     base && href.startsWith("#") ? `${base}${href}` : href;
 }
 
+/** Where each product card lands when the app is open: sign-in (skipped if already signed in),
+ *  then straight into that tool. Products not built yet land on the Quality hub, which lists them
+ *  as "Coming next". While site-only, cards keep pointing at the landing page's #products. */
+const APP_ROUTE: Record<string, string> = { "ncr-8d": "/home" };
+function useProducts(): MenuItem[] {
+  const appOpen = useContext(AppOpen);
+  if (!appOpen) return PRODUCTS;
+  return PRODUCTS.map((p) => ({ ...p, href: `/sign-in?next=${encodeURIComponent(APP_ROUTE[p.id] ?? "/quality")}` }));
+}
+
 export function Nav({ base = "", appOpen = false }: { base?: "" | "/"; appOpen?: boolean }) {
   return (
     <Base.Provider value={base}>
@@ -55,6 +65,7 @@ export function Nav({ base = "", appOpen = false }: { base?: "" | "/"; appOpen?:
 function NavBar() {
   const at = useAt();
   const appOpen = useContext(AppOpen);
+  const products = useProducts();
   const [scrolled, setScrolled] = useState(false);
   const [ctaVisible, setCtaVisible] = useState(true);
   const [openId, setOpenId] = useState<NavGroupId | null>(null);
@@ -301,7 +312,7 @@ function NavBar() {
                     />
                   </summary>
                   <ul className="flex flex-col gap-1 pb-3">
-                    {itemsFor(g.id).map((it) => (
+                    {itemsFor(g.id, products).map((it) => (
                       <li key={it.id}>
                         <MobileLink item={it} onPick={closeMenu} />
                       </li>
@@ -334,8 +345,8 @@ function NavBar() {
   );
 }
 
-function itemsFor(id: NavGroupId): (MenuItem | DocItem)[] {
-  return { products: PRODUCTS, solutions: SOLUTIONS, docs: DOCS, help: HELP }[
+function itemsFor(id: NavGroupId, products: MenuItem[]): (MenuItem | DocItem)[] {
+  return { products, solutions: SOLUTIONS, docs: DOCS, help: HELP }[
     id
   ];
 }
@@ -425,6 +436,7 @@ function MobileLink({
 
 function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
   const at = useAt();
+  const products = useProducts();
   if (id === "products") {
     return (
       <div className="lp-glass-solid grid w-[880px] grid-cols-[1fr_260px] gap-2 rounded-3xl p-2 shadow-[var(--shadow-overlay)]">
@@ -433,7 +445,7 @@ function Panel({ id, onPick }: { id: NavGroupId; onPick: () => void }) {
             Quality suite
           </p>
           <ul className="grid grid-cols-2 gap-1">
-            {PRODUCTS.map((p) => (
+            {products.map((p) => (
               <li key={p.id}>
                 <Row item={p} onPick={onPick} />
               </li>

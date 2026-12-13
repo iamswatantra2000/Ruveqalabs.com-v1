@@ -56,3 +56,26 @@ class Me(BaseModel):
     tenant: TenantOut
     plants: list[PlantOut]
     session: SessionOut
+
+
+class PersonPlant(BaseModel):
+    plant_id: uuid.UUID
+    plant_code: str
+    roles: list[str]
+
+
+class PersonOut(BaseModel):
+    """A person on the admin's Employee ID screen. Never the ID itself: only its last 4."""
+
+    id: uuid.UUID
+    display_name: str
+    email: str | None
+    employee_id: str | None  # the company badge number, not the sign-in ID
+    state: str
+    plants: list[PersonPlant]  # only plants the viewer manages
+    login_id_hint: str | None
+    login_id_issued_at: datetime | None
+
+
+class PeopleOut(BaseModel):
+    items: list[PersonOut]

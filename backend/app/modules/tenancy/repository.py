@@ -33,3 +33,15 @@ async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid
 async def plants_by_id(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Plant]:
     rows = await session.execute(select(Plant).where(Plant.id.in_(plant_ids)).order_by(Plant.code))
     return list(rows.scalars())
+
+
+async def members(
+    session: AsyncSession, plant_ids: list[uuid.UUID]
+) -> list[tuple[uuid.UUID, uuid.UUID, list[str]]]:
+    """(user, plant, roles) for every membership in these plants."""
+    rows = await session.execute(
+        select(Membership.user_id, Membership.plant_id, Membership.roles).where(
+            Membership.plant_id.in_(plant_ids)
+        )
+    )
+    return [(u, p, list(r)) for u, p, r in rows]

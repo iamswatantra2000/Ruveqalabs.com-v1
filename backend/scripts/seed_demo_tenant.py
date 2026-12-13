@@ -37,6 +37,8 @@ class DemoUser:
     employee_id: str | None
     display_name: str
     roles: list[str]
+    # False: a new joiner who has no Employee ID yet (the admin's People screen issues one).
+    issued: bool = True
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,9 @@ TENANTS = [
                 "Production supervisor",
                 ["production_supervisor"],
             ),
+            # Issues and replaces Employee IDs on the People screen (ADR-012).
+            DemoUser("admin@demo.example", "AD01", "Plant admin", ["admin"]),
+            DemoUser("newjoiner@demo.example", "QE11", "New joiner", QE, issued=False),
         ],
     ),
     DemoTenant(
@@ -105,12 +110,15 @@ def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, 
                 login_id = demo_employee_id(secret, u.email)
                 normalized = employee_ids.normalize(login_id)
                 assert normalized is not None
+                digest = employee_ids.digest(normalized, pepper) if u.issued else None
+                hint = employee_ids.hint(normalized) if u.issued else None
                 conn.execute(
                     "INSERT INTO users (id, tenant_id, email, employee_id, display_name, "
                     "login_id_hash, login_id_hint, login_id_issued_at, state) "
-                    "VALUES (%s, %s, %s, %s, %s, %s, %s, now(), 'active') "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, CASE WHEN %s THEN now() END, 'active') "
                     "ON CONFLICT (id) DO UPDATE SET login_id_hash = EXCLUDED.login_id_hash, "
                     "login_id_hint = EXCLUDED.login_id_hint, "
+                    "login_id_issued_at = EXCLUDED.login_id_issued_at, "
                     "employee_id = EXCLUDED.employee_id, display_name = EXCLUDED.display_name, "
                     "state = 'active', failed_attempts = 0, locked_until = NULL",
                     (
@@ -119,8 +127,9 @@ def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, 
                         u.email,
                         u.employee_id,
                         u.display_name,
-                        employee_ids.digest(normalized, pepper),
-                        employee_ids.hint(normalized),
+                        digest,
+                        hint,
+                        u.issued,
                     ),
                 )
                 for pid in plant_ids.values():
@@ -130,7 +139,8 @@ def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, 
                         "ON CONFLICT (user_id, plant_id) DO UPDATE SET roles = EXCLUDED.roles",
                         (tid, uid, pid, u.roles),
                     )
-                issued.append((t.slug, u.display_name, login_id))
+                if u.issued:
+                    issued.append((t.slug, u.display_name, login_id))
         print(f"seeded tenant '{t.slug}': {len(t.plants)} plant(s), {len(t.users)} user(s)")
     return issued
 

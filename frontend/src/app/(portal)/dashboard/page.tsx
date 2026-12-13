@@ -1,7 +1,8 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { peopleAccess } from "@/features/admin/people/access";
 import { openTools, SECTIONS } from "@/features/portal/catalog";
 import { SectionIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
@@ -62,6 +63,24 @@ export default async function Page() {
           })}
         </ul>
       </section>
+
+      {peopleAccess(me) && (
+        <section aria-labelledby="admin" className="pt-rise pt-rise-3 flex flex-col gap-4">
+          <h2 id="admin" className="type-label text-fg-muted">
+            Admin
+          </h2>
+          <Link href="/people" className="pt-glass pt-tile group flex-row items-center gap-5 px-6 py-5">
+            <span className="pt-icon size-11">
+              <UsersRound aria-hidden size={20} strokeWidth={1.75} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="type-body font-semibold text-fg-primary">People and Employee IDs</span>
+              <span className="type-body-sm text-fg-muted">Issue a sign-in ID for someone new, or replace a lost one.</span>
+            </span>
+            <ChevronRight aria-hidden size={18} strokeWidth={1.75} className="pt-arrow text-fg-muted" />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
