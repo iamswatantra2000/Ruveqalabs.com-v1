@@ -23,7 +23,6 @@ export function LeftRail({ data }: { data: RailData }) {
     { href: "/quality", label: "Quality tools", Icon: LayoutGrid },
     { href: "/home", label: "Home", Icon: House },
     { href: "/ncrs", label: "NCRs", Icon: ClipboardList, count: data.openNcrs },
-    { href: "/imports", label: "Imports", Icon: DatabaseZap },
   ];
   const latest = data.mes.map((m) => m.lastAt).filter(Boolean).sort().at(-1) ?? null;
   return (
