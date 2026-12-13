@@ -3,7 +3,7 @@
 import { Play, X } from "lucide-react";
 import { useRef } from "react";
 
-/** "See it work": opens the 40 s teaser in a modal player (native <dialog>: focus trap,
+/** "See it work": opens the 60 s intro film in a modal player (native <dialog>: focus trap,
  *  Esc and backdrop click close it). The video loads only when opened, starts playing,
  *  and pauses when the dialog closes. */
 export function WatchButton() {
@@ -26,12 +26,12 @@ export function WatchButton() {
           <Play aria-hidden size={10} className="fill-fg-primary" />
         </span>
         See it work
-        <span className="text-caption font-medium text-fg-muted">0:40</span>
+        <span className="text-caption font-medium text-fg-muted">1:00</span>
       </button>
 
       <dialog
         ref={dialog}
-        aria-label="Ruveqalabs teaser, 40 seconds"
+        aria-label="Ruveqalabs intro, 60 seconds"
         className="lp-video"
         onClose={() => video.current?.pause()}
         onClick={(e) => {
@@ -48,7 +48,7 @@ export function WatchButton() {
             playsInline
             className="block aspect-video w-full bg-sunken"
           >
-            The teaser shows how Ruveqalabs finds the signal in MES data and drafts the 8D.
+            The intro shows how Ruveqalabs traces suspect parts from MES data and drafts a cited 8D for your engineer to sign.
           </video>
           <button
             type="button"
