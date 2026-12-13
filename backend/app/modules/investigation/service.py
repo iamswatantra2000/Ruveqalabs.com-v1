@@ -117,6 +117,30 @@ async def check_serials(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class DefectRejects:
+    import_id: uuid.UUID | None
+    defect_code: str
+    total: int
+    rejects: list[mes.Reject]
+
+
+async def defect_rejects(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    defect_code: str,
+    *,
+    import_id: uuid.UUID | None = None,
+    limit: int = 500,
+) -> DefectRejects:
+    """The parts the plant's own inspections rejected for this defect: the serials to start an
+    NCR from when the person has just added the MES export."""
+    job, total, rows = await mes.rejects(
+        session, plant_id, defect_code, import_job_id=import_id, limit=limit
+    )
+    return DefectRejects(import_id=job, defect_code=defect_code, total=total, rejects=rows)
+
+
 def _label(run: mes.Run) -> str:
     if run.kind == "tool":
         return f"Tool {run.value} at {run.key}"

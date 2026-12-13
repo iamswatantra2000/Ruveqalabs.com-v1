@@ -26,3 +26,8 @@
 - A fixed `z-index:-1` background sits under the body's own `bg-canvas`. Wrap the shell in `relative isolate` so the wash paints above the body fill.
 - A server component can't read a value (`TABS`) exported from a `"use client"` module: it arrives as a client reference. Shared config goes in a plain module (`features/ncr/queue.ts`).
 - `color-mix(in oklab, var(--token) N%, transparent)` doesn't trip the raw-colour lint (it matches `color(`, not `color-mix(`). It is the safe way to tint a token.
+
+## Raise NCR · auto-extract rejects (13 Dec)
+- In-house rejects are not customer escapes. Week 47 has 164 CRK-01 rejects: 154 on 21 Nov and 10 spread over 16–20 Nov. The outliers can widen the trace, so the list shows date and time for unticking. The "cracked" free text from the QC tablet is already matched to CRK-01 at import.
+- `react-hooks/set-state-in-effect`: derive "loading" from a result keyed by the request (`rejects.key !== rejectsKey`) instead of setting it inside the effect.
+- `make web-check` fails while another session's `next dev` holds stale `.next/dev/types`. Run `tsc` and lint on their own, or stop that dev server before building.

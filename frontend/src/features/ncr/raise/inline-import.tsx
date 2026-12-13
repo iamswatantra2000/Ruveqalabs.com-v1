@@ -18,9 +18,22 @@ type State =
   | { at: "loaded"; job: ImportDetail };
 
 /** The MES import inside the NCR flow (ADR-013): drop the export, it is checked row by row,
- *  then one button adds it to the plant data. Same API and rules as the Imports page; the
+ *  then one button adds it to the plant data (with `autoAdd`, a file with no errors is added
+ *  at once, so nobody moves on with a checked file that never reached the plant data). Same API and rules as the Imports page; the
  *  person never leaves the NCR. Errors show the first few fixes and the full list as CSV. */
-export function InlineImport({ plantId, maxMb, onLoaded }: { plantId: string; maxMb: number; onLoaded: (job: ImportJob) => void }) {
+export function InlineImport({
+  plantId,
+  maxMb,
+  onLoaded,
+  onBusy,
+  autoAdd,
+}: {
+  plantId: string;
+  maxMb: number;
+  onLoaded: (job: ImportJob) => void;
+  onBusy?: (busy: boolean) => void;
+  autoAdd?: boolean;
+}) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ at: "choose" });
@@ -34,12 +47,17 @@ export function InlineImport({ plantId, maxMb, onLoaded }: { plantId: string; ma
     const form = new FormData();
     form.set("plant_id", plantId);
     form.set("file", file);
+    onBusy?.(true);
     try {
       const job = await apiUpload<ImportJob>("/imports", form);
-      setState({ at: "checked", job: await apiGetClient<ImportDetail>(`/imports/${job.id}`) });
+      const detail = await apiGetClient<ImportDetail>(`/imports/${job.id}`);
+      if (autoAdd && detail.summary.errors === 0) await load(detail);
+      else setState({ at: "checked", job: detail });
     } catch (err) {
       if (input.current) input.current.value = "";
       setState({ at: "choose", problem: err instanceof ApiError ? err.message : "Something went wrong. Try again." });
+    } finally {
+      onBusy?.(false);
     }
   }
 

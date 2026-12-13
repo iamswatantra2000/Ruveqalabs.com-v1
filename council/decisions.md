@@ -26,3 +26,6 @@
 **Out of v1:** syncing agent briefs to plugin files, human access to customer tenants, performance and cost tracking.
 **Why:** useful operating tool for a one-person company that grows into the org chart, but it earns no revenue, so it must not delay Gate 4.
 **Next actions:** Design Squad screens → 13 Dec · Dev Squad C0 gate + C1 schema, then C2 API and C3 UI → 13–15 Dec.
+
+### 13 Dec · Raise NCR: where "affected parts" come from after an MES upload (Vikram, Kiran, Elena)
+**Decision:** step 3 offers the uploaded file's inspection rejects that match the step 1 defect code. They're pre-ticked, and the user confirms them before they become the NCR's serials. Complaint serials can still be typed. **Disagreement kept visible:** these are parts the plant caught in house, not the customer's returned parts. Ingrid's caveat stands: the list shows when each was found, so outliers can be unticked. **Owner:** developers-team (built 13 Dec).

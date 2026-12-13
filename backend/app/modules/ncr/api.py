@@ -13,12 +13,15 @@ from app.modules.investigation.service import to_json
 from app.modules.ncr import service
 from app.modules.ncr.schemas import (
     ConfirmIn,
+    DefectRejectsIn,
+    DefectRejectsOut,
     FloorTaskList,
     FloorTaskOut,
     NcrCreate,
     NcrDetailOut,
     NcrList,
     NcrOut,
+    RejectOut,
     SerialCheckIn,
     SerialCheckOut,
     TaskOut,
@@ -77,6 +80,25 @@ async def serial_check(body: SerialCheckIn, actor: Raiser, sessions: SessionsDep
         sessions, actor, plant_id=body.plant_id, serials=body.serials
     )
     return SerialCheckOut(**asdict(check))
+
+
+@router.post("/defect-rejects")
+async def defect_rejects(
+    body: DefectRejectsIn, actor: Raiser, sessions: SessionsDep
+) -> DefectRejectsOut:
+    found = await service.defect_rejects(
+        sessions,
+        actor,
+        plant_id=body.plant_id,
+        defect_code=body.defect_code,
+        import_id=body.import_id,
+    )
+    return DefectRejectsOut(
+        import_id=found.import_id,
+        defect_code=found.defect_code,
+        total=found.total,
+        rejects=[RejectOut(**asdict(r)) for r in found.rejects],
+    )
 
 
 @router.get("")

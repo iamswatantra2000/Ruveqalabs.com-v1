@@ -41,6 +41,30 @@ class SerialCheckOut(BaseModel):
     last_at: datetime | None
 
 
+class DefectRejectsIn(BaseModel):
+    plant_id: uuid.UUID
+    defect_code: Short
+    import_id: uuid.UUID | None = None
+
+
+class RejectOut(BaseModel):
+    serial_no: str
+    line: str
+    station: str
+    at: datetime
+    raw_value: str | None
+
+
+class DefectRejectsOut(BaseModel):
+    """Parts the plant's own inspections rejected for the defect, from one import (the newest
+    unless `import_id` was given); `rejects` holds the first 500, oldest first."""
+
+    import_id: uuid.UUID | None
+    defect_code: str
+    total: int
+    rejects: list[RejectOut]
+
+
 class NcrOut(BaseModel):
     id: uuid.UUID
     number: str
