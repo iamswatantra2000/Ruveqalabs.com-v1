@@ -75,7 +75,10 @@ TENANTS = [
         "other",
         "Other Tenant (fake)",
         [("PUN", "Plant 2")],
-        [DemoUser("qe@other.example", None, "Quality engineer", QE)],
+        [
+            DemoUser("qe@other.example", None, "Quality engineer", QE),
+            DemoUser("head@other.example", "QH03", "Quality head", ["quality_head"]),
+        ],
     ),
 ]
 
