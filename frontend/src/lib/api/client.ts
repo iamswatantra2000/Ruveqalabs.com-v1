@@ -46,6 +46,17 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   return readResponse<T>(resp);
 }
 
+/** DELETE (same errors as apiPost). */
+export async function apiDelete<T>(path: string): Promise<T> {
+  let resp: Response;
+  try {
+    resp = await fetch(`/api${path}`, { method: "DELETE", headers: { accept: "application/json" }, credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, "offline", OFFLINE);
+  }
+  return readResponse<T>(resp);
+}
+
 async function readResponse<T>(resp: Response): Promise<T> {
   if (resp.status === 204) return undefined as T;
   if (resp.ok) return (await resp.json()) as T;

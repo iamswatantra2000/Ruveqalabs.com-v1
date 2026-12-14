@@ -38,3 +38,8 @@
 - After a state change the workspace must drop `?step=` (`router.replace(pathname)`), or it stays on the old step.
 - `test_migrations` keeps a hard-coded table list, so add new tables there. `test_import_validate` was already failing on main before this work (index 27: row 8801 vs 8802) and is not touched by it.
 - For a smaller AI bill, the cheaper models are Sonnet 5.5 ($2/$10) and Haiku 5.5 ($0.10/$0.50). Opus 4.5 is dearer than Opus 5.5 ($5/$25 vs $4/$20) and deprecated (retires 22 Jan 2027). Models are set in `.env` (LLM_MODEL, LLM_MODEL_FAST).
+
+## NCR and 8D experience (14 Dec)
+- NCR-MNS-2026-003 is a demo copy of 002 set back to "Writing 8D" (made with SQL as superuser) to test the new screens. It is now with the approver.
+- Haiku 5.5 read a sample complaint in about 3 s, with every field correct. The keep-quoted guard is what makes AI extraction safe to put in front of the QE.
+- `read_page` shows some buttons without names (the step tracker, the paste toggle) even though they have visible text. Check this with a screen reader before calling it an accessibility bug.

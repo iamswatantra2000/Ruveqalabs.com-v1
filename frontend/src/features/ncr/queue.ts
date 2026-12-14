@@ -1,10 +1,23 @@
 /** Work-queue rules shared by Home and the NCR list. Only real API fields: no invented due dates
  *  or owners (they join with their slices). */
 import { defectName } from "./ui";
-import type { Ncr } from "@/lib/api/types";
+import type { Me, Ncr } from "@/lib/api/types";
+
+/** What the signed-in person can move: QE work (investigate) and/or approvals. */
+export type Who = { investigate: boolean; approve: boolean; meId: string };
+
+export function whoFrom(me: Me): Who {
+  return {
+    investigate: me.plants.some((p) => p.permissions.investigate_8d === "do" || p.permissions.raise_ncr === "do"),
+    approve: me.plants.some((p) => p.permissions.approve_8d === "do"),
+    meId: me.user.id,
+  };
+}
+
+const QE_WORK = new Set(["draft", "investigating", "contained", "drafting", "approved"]);
 
 /** Lower is more urgent: an uncontained NCR first, then drafts, then contained ones. */
-const URGENCY: Record<string, number> = { investigating: 0, draft: 1, contained: 2, in_review: 3, approved: 4, closed: 9 };
+const URGENCY: Record<string, number> = { investigating: 0, draft: 1, contained: 2, drafting: 3, in_review: 4, approved: 5, closed: 9 };
 
 export type Urgency = "danger" | "warning" | "none";
 
@@ -14,9 +27,14 @@ export function urgencyOf(n: Ncr): Urgency {
   return "none";
 }
 
-/** NCRs whose next move is the quality engineer's. */
-export function needsMe(n: Ncr): boolean {
-  return n.status === "draft" || n.status === "investigating" || n.status === "contained" || n.status === "approved";
+/** An 8D waiting for this person's approval (never one they sent themselves). */
+function toApprove(n: Ncr, who: Who): boolean {
+  return who.approve && n.status === "in_review" && n.submitted_by !== who.meId;
+}
+
+/** NCRs whose next move is this person's: QE work, or an 8D to approve. */
+export function needsMe(n: Ncr, who: Who): boolean {
+  return (who.investigate && QE_WORK.has(n.status)) || toApprove(n, who);
 }
 
 export function byUrgency(a: Ncr, b: Ncr): number {
@@ -24,7 +42,8 @@ export function byUrgency(a: Ncr, b: Ncr): number {
 }
 
 /** The one next step, phrased as a verb. */
-export function nextAction(n: Ncr): string {
+export function nextAction(n: Ncr, who?: Who): string {
+  if (who && toApprove(n, who)) return "Approve the 8D";
   switch (n.status) {
     case "draft":
       return "Finish the draft";
@@ -32,6 +51,8 @@ export function nextAction(n: Ncr): string {
       return "Confirm containment";
     case "contained":
       return "Close out containment";
+    case "drafting":
+      return "Write the 8D";
     case "in_review":
       return "With the approver";
     case "approved":
@@ -58,13 +79,15 @@ export const TABS = [
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 
-export const TAB_FILTER: Record<TabId, (n: Ncr) => boolean> = {
-  me: needsMe,
-  open: (n) => n.status !== "closed",
-  waiting: (n) => n.status === "in_review",
-  closed: (n) => n.status === "closed",
-  all: () => true,
-};
+export function tabFilter(who: Who): Record<TabId, (n: Ncr) => boolean> {
+  return {
+    me: (n) => needsMe(n, who),
+    open: (n) => n.status !== "closed",
+    waiting: (n) => n.status !== "closed" && !needsMe(n, who),
+    closed: (n) => n.status === "closed",
+    all: () => true,
+  };
+}
 
 const MIN = 60_000;
 /** "just now", "12 min ago", "3 h ago", "2 days ago". */

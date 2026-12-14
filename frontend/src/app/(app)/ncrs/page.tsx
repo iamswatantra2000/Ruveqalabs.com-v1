@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { NcrListView } from "@/features/ncr/ncr-list";
-import { TABS, type TabId } from "@/features/ncr/queue";
+import { TABS, whoFrom, type TabId } from "@/features/ncr/queue";
 import { apiGet } from "@/lib/api/server";
 import type { Me, NcrList } from "@/lib/api/types";
 
@@ -25,6 +25,7 @@ export default async function Page({ searchParams }: Props) {
       tab={tabId}
       q={q ?? ""}
       peek={peek ?? null}
+      who={whoFrom(me)}
     />
   );
 }

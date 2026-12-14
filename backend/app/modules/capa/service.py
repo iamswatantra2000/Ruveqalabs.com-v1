@@ -26,6 +26,7 @@ class ActionInfo:
     title: str
     owner: str
     due_on: date
+    check: str | None
     status: str
     evidence: str | None
     done_by: uuid.UUID | None
@@ -40,6 +41,7 @@ def _info(a: CapaAction) -> ActionInfo:
         a.title,
         a.owner,
         a.due_on,
+        a.check,
         a.status,
         a.evidence,
         a.done_by,
@@ -61,6 +63,7 @@ async def add(
     title: str,
     owner: str,
     due_on: date,
+    check: str | None = None,
     created_by: uuid.UUID,
 ) -> ActionInfo:
     if kind not in KINDS:
@@ -76,6 +79,7 @@ async def add(
             title=title,
             owner=owner,
             due_on=due_on,
+            check=check,
             created_by=created_by,
         ),
     )
@@ -97,3 +101,15 @@ async def mark_done(
         raise AppError(409, "action_done", "That action is already done.")
     a.status, a.evidence, a.done_by, a.done_at = "done", evidence, by, datetime.now(UTC)
     return _info(a)
+
+
+async def remove(
+    s: AsyncSession, action_id: uuid.UUID, *, ncr_id: uuid.UUID, plant_ids: tuple[uuid.UUID, ...]
+) -> None:
+    """Delete an open action (only while the 8D is being written; the caller checks that)."""
+    a = await repository.get(s, action_id, lock=True)
+    if a is None or a.ncr_id != ncr_id or a.plant_id not in plant_ids:
+        raise NOT_FOUND
+    if a.status == "done":
+        raise AppError(409, "action_done", "A done action stays on the record.")
+    await repository.delete(s, a)

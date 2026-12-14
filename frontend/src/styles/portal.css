@@ -13,29 +13,47 @@
     overflow-x: clip;
   }
 
-  /* Stage: the landing hero's two cobalt glows over the canvas, fixed behind everything. */
+  /* Stage: a dotted field (18 px accent dots) fading out from the top-left, the one decorative
+     gradient on portal screens. On first load the dots fade in and one band of light sweeps
+     across them, then it all stays still: a factory screen must not keep moving. It lives in
+     the layout, so moving between portal pages never replays it. */
   .pt-stage {
+    --pt-fade: radial-gradient(78% 100% at 26% 0%, black, color-mix(in srgb, black 45%, transparent) 50%, transparent 100%);
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(48% 42% at 12% -6%, color-mix(in oklab, var(--accent-bg) 22%, transparent), transparent 72%),
-      radial-gradient(40% 38% at 96% 4%, color-mix(in oklab, var(--ai-border) 46%, transparent), transparent 74%),
-      linear-gradient(180deg, transparent 55%, color-mix(in oklab, var(--accent-subtle) 40%, transparent) 100%),
-      var(--bg-canvas);
+    background: var(--bg-canvas);
   }
-  /* A faint grid under the glow, like the landing hero art; fades out by mid-screen. */
+  .pt-stage::before,
   .pt-stage::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklab, var(--border-subtle) 55%, transparent) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(70% 55% at 50% 0%, black, transparent 75%);
+    inset: 0 0 auto 0;
+    height: 560px;
+    /* Built here, not on .pt-stage: --pt-dot is set per pseudo-element. */
+    background-image: radial-gradient(circle, var(--pt-dot) 1.2px, transparent 1.7px);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
   }
+  .pt-stage::before {
+    --pt-dot: color-mix(in oklab, var(--accent-bg) 42%, transparent);
+    mask-image: var(--pt-fade);
+    animation: pt-dots-in 900ms var(--pt-ease) both;
+  }
+  /* The sweep: brighter dots seen only through a moving diagonal band (and the same fade). */
+  .pt-stage::after {
+    --pt-dot: var(--accent-bg);
+    mask-image: linear-gradient(105deg, transparent 42%, black 50%, transparent 58%), var(--pt-fade);
+    mask-composite: intersect;
+    mask-size: 300% 100%, 100% 100%;
+    mask-repeat: no-repeat;
+    mask-position: 100% 0, 0 0;
+    opacity: 0;
+    animation: pt-sweep 2200ms cubic-bezier(0.4, 0, 0.2, 1) 350ms both;
+  }
+  @keyframes pt-dots-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pt-sweep { from { opacity: 0.9; mask-position: 100% 0, 0 0; } to { opacity: 0.9; mask-position: 0% 0, 0 0; } }
 
   /* Type. */
   .pt-eyebrow {
@@ -194,12 +212,16 @@
   .pt-rise { animation: pt-rise 360ms var(--pt-ease) both; }
   .pt-rise-2 { animation-delay: 60ms; }
   .pt-rise-3 { animation-delay: 120ms; }
+  .pt-rise-4 { animation-delay: 180ms; }
+  .pt-rise-5 { animation-delay: 240ms; }
   @keyframes pt-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 }
 
 /* Device gate: the app is for plant desktops and tablets, never phones (factory rule). Below
    768 px the app hides and one calm notice shows instead. Pure CSS: right on first paint. */
-.device-only { display: contents; }
+/* A real box, not display: contents: a moving layout's view transition snapshots this element,
+   and an element without a box can't be captured. The body is a block, so nothing shifts. */
+.device-only { display: block; }
 .device-notice { display: none; }
 @media (max-width: 767.98px) {
   .device-only { display: none; }
@@ -207,6 +229,85 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-rise { animation: none; }
+  .pt-rise, .pt-stage::before, .qi-bar, .qi-row { animation: none; }
+  .pt-stage::after { display: none; }
   .pt-btn, .pt-tile, .pt-btn .pt-arrow { transition: none; }
+}
+
+/* ── Quality Intelligence · Briefing (design-squad/quality-intelligence-dashboard) ── */
+@layer components {
+  /* Solid cards (not glass): numbers need a steady tone over the dots. */
+  .qi-card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 16px; overflow: hidden; }
+  .qi-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .qi-kpi { display: flex; flex-direction: column; gap: 8px; padding: 24px 28px; min-width: 0; }
+  .qi-kpi + .qi-kpi { border-left: 1px solid var(--border-subtle); }
+  .qi-value { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
+  @media (max-width: 1023.98px) {
+    .qi-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qi-kpi:nth-child(3) { border-left: 0; }
+    .qi-kpi:nth-child(n + 3) { border-top: 1px solid var(--border-subtle); }
+  }
+
+  /* Sparkline: bars grow from the baseline one after another, once, on arrival. */
+  .qi-spark { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+  .qi-bar {
+    width: 5px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    transform-origin: bottom;
+    animation: qi-grow 520ms var(--pt-ease) both;
+    animation-delay: calc(220ms + var(--i) * 40ms);
+  }
+  .qi-bar[data-last] { background: var(--accent-bg); }
+  @keyframes qi-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  /* Needs-you rows: a rail coloured by urgency; rows rise in turn. */
+  .qi-row {
+    display: grid;
+    grid-template-columns: 4px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+    min-height: 80px;
+    transition: background-color 160ms var(--pt-ease);
+    animation: pt-rise 360ms var(--pt-ease) both;
+    animation-delay: calc(160ms + var(--i) * 60ms);
+  }
+  li + li > .qi-row { border-top: 1px solid var(--border-subtle); }
+  .qi-row:hover { background: var(--bg-sunken); }
+  .qi-rail { align-self: stretch; border-radius: 4px; background: var(--border-strong); }
+  .qi-rail[data-tone="danger"] { background: var(--danger-solid); }
+  .qi-rail[data-tone="warning"] { background: var(--warning-solid); }
+  .qi-rail[data-tone="info"] { background: var(--info-solid); }
+  .qi-row .pt-arrow { transition: transform 160ms var(--pt-ease); }
+  .qi-row:hover .pt-arrow { transform: translateX(3px); }
+}
+
+/* ── Screen transitions (React <ViewTransition>, features/portal/page-transition.tsx) ──
+   Forward (deeper: dashboard → Quality → a tool): old content leaves left, new comes from the
+   right. Back reverses it. "Quality Intelligence" morphs from the dashboard tile into the
+   breadcrumb. The portal top bar never moves. Literal curves: these pseudo-elements hang off
+   <html>, where the .pt variables (--pt-ease) are not defined. */
+::view-transition { pointer-events: none; }
+::view-transition-group(portal-bar) { animation: none; z-index: 100; }
+::view-transition-old(portal-bar) { display: none; }
+::view-transition-new(portal-bar) { animation: none; }
+
+::view-transition-old(.nav-forward) { --pt-slide: -48px; animation: 140ms ease-in both pt-vt-fade reverse, 380ms cubic-bezier(0.2, 0, 0, 1) both pt-vt-slide reverse; }
+::view-transition-new(.nav-forward) { --pt-slide: 48px; animation: 220ms ease-out 120ms both pt-vt-fade, 380ms cubic-bezier(0.2, 0, 0, 1) both pt-vt-slide; }
+::view-transition-old(.nav-back) { --pt-slide: 48px; animation: 140ms ease-in both pt-vt-fade reverse, 380ms cubic-bezier(0.2, 0, 0, 1) both pt-vt-slide reverse; }
+::view-transition-new(.nav-back) { --pt-slide: -48px; animation: 220ms ease-out 120ms both pt-vt-fade, 380ms cubic-bezier(0.2, 0, 0, 1) both pt-vt-slide; }
+::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-image-pair(.morph) { animation-name: pt-vt-blur; }
+@keyframes pt-vt-fade { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: blur(0); } }
+@keyframes pt-vt-slide { from { translate: var(--pt-slide) 0; } to { translate: 0 0; } }
+@keyframes pt-vt-blur { 35% { filter: blur(2px); } }
+
+/* Reduced motion: no sliding; page changes become a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation-duration: 120ms !important;
+    animation-delay: 0s !important;
+    translate: none !important;
+  }
 }

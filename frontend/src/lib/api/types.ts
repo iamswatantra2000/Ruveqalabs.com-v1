@@ -57,9 +57,26 @@ export type Ncr = {
   created_by: string;
   created_at: string;
   contained_at: string | null;
+  submitted_by: string | null;
 };
 
 export type NcrList = { items: Ncr[]; limit: number };
+
+/** GET /ncrs/pulse: plant numbers for the Quality Intelligence dashboard (ncr/schemas.py PulseOut). */
+export type Pulse = {
+  open: number;
+  raised_this_week: number;
+  /** NCRs raised per week, 8 weeks, oldest first. */
+  raised_weekly: number[];
+  /** NCRs still in draft or investigating. */
+  not_contained: number;
+  parts_to_sort: number;
+  parts_to_sort_ncr: string | null;
+  median_days_to_close: number | null;
+  closed_90d: number;
+  complaints_30d: number;
+  escaped_items_30d: number;
+};
 
 /** The backend's error body (backend/app/core/errors.py). */
 export type ApiErrorBody = { error?: { code?: string; message?: string; request_id?: string; [extra: string]: unknown } };
@@ -140,6 +157,17 @@ export type DataHealth = { plants: PlantHealth[] };
 
 /** POST /ncrs/defect-rejects: parts the plant's own inspections rejected for the defect, from
  *  one import (the newest unless import_id is given); `rejects` is the first 500, oldest first. */
+/** POST /ncrs/read-complaint: fields copied from a pasted complaint ("" when not found). */
+export type ComplaintRead = {
+  customer: string;
+  complaint_ref: string;
+  part_no: string;
+  defect_code: string;
+  description: string;
+  serials: string[];
+  model: string;
+};
+
 export type DefectRejects = {
   import_id: string | null;
   defect_code: string;
@@ -225,6 +253,8 @@ export type NcrDetail = Ncr & {
   approved_at: string | null;
   closed_at: string | null;
   ai_available: boolean;
+  /** Who can approve this 8D (labels), never the sender. Empty: nobody can. */
+  approvers: string[];
 };
 
 // ---- 8D workflow (backend/app/modules/ncr/schemas.py, investigation/causes.py) --------------
@@ -260,7 +290,7 @@ export type Findings = {
 export type Sentence = { text: string; cites: string[]; part?: "occurrence" | "escape" | "ruled_out" };
 
 export type Section = {
-  source: "ai" | "ai_edited" | "person" | "code";
+  source: "ai" | "ai_edited" | "person" | "code" | "actions";
   text: string;
   accepted: boolean;
   model?: string;
@@ -281,6 +311,7 @@ export type CapaAction = {
   title: string;
   owner: string;
   due_on: string;
+  check: string | null;
   status: "open" | "done";
   evidence: string | null;
   done_by: string | null;

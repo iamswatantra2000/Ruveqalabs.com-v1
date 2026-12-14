@@ -1,13 +1,13 @@
 "use client";
 
-import { Check, CircleAlert, CircleCheck, Download, FileText, LoaderCircle, Pencil, Printer, RotateCcw, X } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, Download, FileText, Trash2, LoaderCircle, Pencil, Printer, RotateCcw, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { Cite } from "./preview-parts";
 import { AiSparkle, Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import { dayTime, field, num } from "@/features/ncr/ui";
-import { apiPost, apiPut } from "@/lib/api/client";
+import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
 import { ApiError, type CapaAction, type Factor, type NcrDetail, type Section } from "@/lib/api/types";
 
 /** Steps 2–5 of the NCR workspace (Figma 25:1637 Find cause, 26:1741 Write 8D; Approve and Act
@@ -33,6 +33,7 @@ const SECTION_HINT: Record<string, string> = {
   D8: "Who closed it, what was learned, who to thank.",
 };
 const AI_SECTIONS = ["D2", "D4"];
+const FROM_ACTIONS = ["D5", "D6"];
 
 /** POST/PUT helper: busy flag, error text, refresh on success. */
 function useAct() {
@@ -285,6 +286,67 @@ function Score({ value }: { value: number }) {
 
 /* ---- Step 3 · Write 8D ---------------------------------------------------------------------- */
 
+/** D5 + D6 as one list: each action with its owner, due date and how we'll know it worked.
+ *  The D5 and D6 text in the report is built from this list, so nothing is typed twice. */
+function ActionsCard({ ncr, live }: { ncr: NcrDetail; live: boolean }) {
+  const { busy, problem, run } = useAct();
+  return (
+    <section aria-labelledby="d5-h" className="app-card flex flex-col gap-3 p-5">
+      <header className="flex flex-wrap items-center gap-2">
+        <span className="font-mono type-caption text-fg-muted">D5 · D6</span>
+        <h3 id="d5-h" className="type-title-3 text-fg-primary">
+          Actions and how you&apos;ll check them
+        </h3>
+      </header>
+      <p className="type-body-sm text-fg-secondary">
+        One fix for each confirmed cause (why it happened and why it wasn&apos;t caught), who owns it, by when, and the check that
+        will prove it worked. D5 and D6 in the report are written from this list.
+      </p>
+      {ncr.actions.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-subtle">
+          {ncr.actions.map((a) => (
+            <li key={a.id} className="flex flex-col gap-1 py-2.5">
+              <div className="flex flex-wrap items-center gap-3">
+                <KindChip kind={a.kind} />
+                <span className="min-w-0 flex-1 type-body text-fg-primary">{a.title}</span>
+                <span className="type-body-sm text-fg-secondary">{a.owner}</span>
+                <span className="type-body-sm tnum text-fg-secondary">due {a.due_on}</span>
+                {live && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Remove ${a.title}`}
+                    disabled={!!busy}
+                    icon={<Trash2 aria-hidden size={14} />}
+                    onClick={() => run(`rm-${a.id}`, () => apiDelete(`/ncrs/${ncr.id}/actions/${a.id}`))}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
+              <p className={`pl-1 type-caption ${a.check ? "text-fg-muted" : "text-warning-fg"}`}>
+                Check: {a.check ?? "not set yet"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="type-body-sm text-fg-muted">No actions yet. Start with the fix for the main cause.</p>
+      )}
+      <Problem text={problem} />
+      {live && <NewAction ncrId={ncr.id} needCheck />}
+    </section>
+  );
+}
+
+function KindChip({ kind }: { kind: CapaAction["kind"] }) {
+  return (
+    <span className={`rounded-full border px-2 py-0.5 type-caption ${kind === "corrective" ? "border-accent-border bg-accent-subtle text-accent-fg" : "border-default bg-sunken text-fg-secondary"}`}>
+      {kind === "corrective" ? "Corrective" : "Preventive"}
+    </span>
+  );
+}
+
 export function Write8D({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
   const { busy, problem, run } = useAct();
   const live = ncr.status === "drafting" && canAct;
@@ -293,8 +355,11 @@ export function Write8D({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
   const missing = keys.filter((k) => !report[k as keyof typeof report]?.text);
   const pending = keys.filter((k) => {
     const s = report[k as keyof typeof report];
-    return s && !s.accepted;
+    return s && !s.accepted && !FROM_ACTIONS.includes(k);
   });
+  const noCorrective = !ncr.actions.some((a) => a.kind === "corrective");
+  const noCheck = ncr.actions.some((a) => !a.check);
+  const todo = missing.filter((k) => !FROM_ACTIONS.includes(k));
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-1">
@@ -321,23 +386,36 @@ export function Write8D({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
           shown next to them.
         </p>
       )}
-      {keys.map((k) => (
-        <SectionCard key={k} id={k} ncr={ncr} section={report[k as keyof typeof report]} live={live} />
-      ))}
+      {keys.map((k) =>
+        k === "D5" ? (
+          <ActionsCard key={k} ncr={ncr} live={live} />
+        ) : k === "D6" ? null : (
+          <SectionCard key={k} id={k} ncr={ncr} section={report[k as keyof typeof report]} live={live} />
+        ),
+      )}
       {live && (
         <Bar>
           <Problem text={problem} />
           <span className="type-body-sm text-fg-secondary">
-            {missing.length
-              ? `To write: ${missing.join(", ")}`
-              : pending.length
-                ? `Accept or edit the AI draft in ${pending.join(", ")}`
-                : "Ready for approval"}
+            {todo.length
+              ? `To write: ${todo.join(", ")}`
+              : noCorrective
+                ? "Add at least one corrective action (D5)"
+                : noCheck
+                  ? "Say how each action will be checked (D6)"
+                  : pending.length
+                    ? `Accept or edit the AI draft in ${pending.join(", ")}`
+                    : "Ready for approval"}
           </span>
           <span className="flex-1" />
+          {ncr.approvers.length ? (
+            <span className="type-caption text-fg-muted">Goes to {ncr.approvers.join(" or ")}</span>
+          ) : (
+            <span className="type-caption text-warning-fg">No one else in this plant can approve 8Ds yet. Ask your plant admin.</span>
+          )}
           <Button
             onClick={() => run("submit", () => apiPost(`/ncrs/${ncr.id}/submit`), true)}
-            disabled={!!busy || missing.length > 0 || pending.length > 0}
+            disabled={!!busy || todo.length > 0 || noCorrective || noCheck || pending.length > 0 || ncr.approvers.length === 0}
             icon={<Spin on={busy === "submit"} />}
           >
             Send for approval
@@ -353,6 +431,7 @@ const SOURCE: Record<string, { label: string; tone: string }> = {
   ai_edited: { label: "AI draft, edited", tone: "border-ai-border bg-ai-bg text-ai-fg" },
   person: { label: "Written by a person", tone: "border-default bg-sunken text-fg-secondary" },
   code: { label: "From containment", tone: "border-info-border bg-info-bg text-info-fg" },
+  actions: { label: "From the actions list", tone: "border-info-border bg-info-bg text-info-fg" },
 };
 
 function SectionCard({ id, ncr, section, live }: { id: string; ncr: NcrDetail; section?: Section; live: boolean }) {
@@ -673,7 +752,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
             <ActionRow key={a.id} a={a} ncr={ncr} live={live && canAct} />
           ))}
         </ul>
-        {(live || ncr.status === "in_review") && canAct && <NewAction ncrId={ncr.id} />}
+        {live && canAct && <NewAction ncrId={ncr.id} />}
       </section>
       {live && (
         <Bar>
@@ -703,9 +782,7 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
   return (
     <li className="flex flex-col gap-2 py-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-full border px-2 py-0.5 type-caption ${a.kind === "corrective" ? "border-accent-border bg-accent-subtle text-accent-fg" : "border-default bg-sunken text-fg-secondary"}`}>
-          {a.kind === "corrective" ? "Corrective" : "Preventive"}
-        </span>
+        <KindChip kind={a.kind} />
         <span className="min-w-0 flex-1 type-body text-fg-primary">{a.title}</span>
         <span className="type-body-sm text-fg-secondary">{a.owner}</span>
         <span className={`type-body-sm tnum ${late ? "text-danger-fg" : "text-fg-secondary"}`}>due {a.due_on}</span>
@@ -722,16 +799,17 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
           )
         )}
       </div>
+      {a.check && a.status !== "done" && <p className="pl-1 type-caption text-fg-muted">Check planned: {a.check}</p>}
       {a.status === "done" && a.evidence && (
         <p className="pl-1 type-caption text-fg-muted">
-          Checked: {a.evidence}
+          {a.check ? `Planned: ${a.check} · ` : ""}Result: {a.evidence}
           {ncr.people[a.id] ? ` · ${ncr.people[a.id]}` : ""}
           {a.done_at ? ` · ${dayTime(a.done_at)}` : ""}
         </p>
       )}
       {finishing && (
         <div className="flex flex-wrap gap-2">
-          <input aria-label="How was it checked" value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="How was it checked? e.g. first 50 parts after the fix all in limit" className={`h-9 min-w-72 flex-1 ${field}`} />
+          <input aria-label="How was it checked" value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder={a.check ? `Result of: ${a.check}` : "How was it checked? e.g. first 50 parts after the fix all in limit"} className={`h-9 min-w-72 flex-1 ${field}`} />
           <Button size="sm" variant="ghost" onClick={() => setFinishing(false)}>
             Cancel
           </Button>
@@ -745,18 +823,20 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
   );
 }
 
-function NewAction({ ncrId }: { ncrId: string }) {
+function NewAction({ ncrId, needCheck = false }: { ncrId: string; needCheck?: boolean }) {
   const { busy, problem, run } = useAct();
   const [kind, setKind] = useState<"corrective" | "preventive">("corrective");
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("");
   const [due, setDue] = useState("");
+  const [check, setCheck] = useState("");
   async function add() {
-    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, due_on: due }));
+    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, due_on: due, check: check.trim() || null }));
     if (ok) {
       setTitle("");
       setOwner("");
       setDue("");
+      setCheck("");
     }
   }
   return (
@@ -770,7 +850,17 @@ function NewAction({ ncrId }: { ncrId: string }) {
         <input aria-label="Action" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Add press-force alarm at 192 kN on ST20" className={`h-9 min-w-72 flex-1 ${field}`} />
         <input aria-label="Owner" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Owner" className={`h-9 w-40 ${field}`} />
         <input aria-label="Due date" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`h-9 ${field}`} />
-        <Button size="sm" onClick={add} disabled={!!busy || title.trim().length < 3 || !owner.trim() || !due} icon={<Spin on={busy === "add"} />}>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input
+          aria-label="How you'll check it worked"
+          value={check}
+          onChange={(e) => setCheck(e.target.value)}
+          placeholder={`How you'll check it worked${needCheck ? "" : " (optional)"}, e.g. first 500 parts after the fix all 160–190 kN`}
+          className={`h-9 min-w-72 flex-1 ${field}`}
+          maxLength={500}
+        />
+        <Button size="sm" onClick={add} disabled={!!busy || title.trim().length < 3 || !owner.trim() || !due || (needCheck && check.trim().length < 3)} icon={<Spin on={busy === "add"} />}>
           Add
         </Button>
       </div>

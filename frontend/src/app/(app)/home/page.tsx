@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ago, byUrgency, metaLine, needsMe, nextAction, urgencyOf } from "@/features/ncr/queue";
+import { ago, byUrgency, metaLine, needsMe, nextAction, urgencyOf, whoFrom, type Who } from "@/features/ncr/queue";
 import { STAGES, StageTrack, stageOf, type Stage } from "@/features/ncr/stage";
 import { StatusChip } from "@/features/ncr/status-chip";
+import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, Me, Ncr, NcrList } from "@/lib/api/types";
 
@@ -31,8 +32,9 @@ export default async function Page() {
   ]);
   const now = new Date();
   const canRaise = me.plants.some((p) => p.permissions.raise_ncr === "do");
-  const mine = list.items.filter(needsMe).sort(byUrgency);
-  const waiting = list.items.filter((n) => n.status === "in_review");
+  const who = whoFrom(me);
+  const mine = list.items.filter((n) => needsMe(n, who)).sort(byUrgency);
+  const waiting = list.items.filter((n) => n.status === "in_review" && !needsMe(n, who));
   const [upNext, ...rest] = mine;
   const plants = me.plants.map((p) => p.name).join(", ");
 
@@ -53,6 +55,7 @@ export default async function Page() {
   ];
 
   return (
+    <PageTransition>
     <div className="mx-auto flex max-w-[1160px] flex-col gap-9">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
@@ -95,13 +98,13 @@ export default async function Page() {
         <div className="flex flex-col gap-5">
           {upNext ? (
             <>
-              <UpNext ncr={upNext} />
+              <UpNext ncr={upNext} who={who} />
               {rest.length > 0 && (
                 <section className="flex flex-col gap-3">
                   <h2 className="type-label text-fg-muted">Then</h2>
                   <ul className="app-card divide-y divide-subtle">
                     {rest.slice(0, 4).map((n) => (
-                      <QueueRow key={n.id} ncr={n} />
+                      <QueueRow key={n.id} ncr={n} who={who} />
                     ))}
                   </ul>
                   {rest.length > 4 && (
@@ -199,10 +202,11 @@ export default async function Page() {
         </aside>
       </div>
     </div>
+    </PageTransition>
   );
 }
 
-function UpNext({ ncr }: { ncr: Ncr }) {
+function UpNext({ ncr, who }: { ncr: Ncr; who: Who }) {
   const urgency = urgencyOf(ncr);
   return (
     <section aria-labelledby="up-next" className="app-card relative flex flex-col gap-4 overflow-hidden border-accent-bg/40 p-6">
@@ -218,7 +222,7 @@ function UpNext({ ncr }: { ncr: Ncr }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <h2 className="font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-fg-primary">
-          {nextAction(ncr)}: {ncr.title}
+          {nextAction(ncr, who)}: {ncr.title}
         </h2>
         <p className="type-body-sm text-fg-secondary">
           <span className="font-mono text-fg-primary">{ncr.number}</span>
@@ -232,7 +236,7 @@ function UpNext({ ncr }: { ncr: Ncr }) {
       </div>
       <div className="flex items-center gap-2 pt-1">
         <ButtonLink href={`/ncrs/${ncr.id}`} icon={<ArrowRight aria-hidden size={16} strokeWidth={2} />}>
-          {nextAction(ncr)}
+          {nextAction(ncr, who)}
         </ButtonLink>
         <ButtonLink variant="ghost" href={`/ncrs?peek=${ncr.id}`}>
           Peek
@@ -242,7 +246,7 @@ function UpNext({ ncr }: { ncr: Ncr }) {
   );
 }
 
-function QueueRow({ ncr }: { ncr: Ncr }) {
+function QueueRow({ ncr, who }: { ncr: Ncr; who: Who }) {
   const urgency = urgencyOf(ncr);
   return (
     <li className="relative flex items-center gap-4 px-5 py-3.5">
@@ -255,7 +259,7 @@ function QueueRow({ ncr }: { ncr: Ncr }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate type-body font-medium text-fg-primary">{ncr.title}</span>
         <span className="truncate font-mono text-[11px] leading-4 text-fg-muted">
-          {ncr.number} · {nextAction(ncr)} · {ago(ncr.created_at)}
+          {ncr.number} · {nextAction(ncr, who)} · {ago(ncr.created_at)}
         </span>
       </div>
       <StageTrack stage={stageOf(ncr.status)} className="hidden md:inline-flex" />

@@ -13,7 +13,7 @@ function initials(name: string): string {
  *  the portal pages carry one decision each (Hick). */
 export function PortalBar({ me, theme }: { me: Me; theme: Theme }) {
   return (
-    <header className="pt-bar sticky top-0 z-10">
+    <header className="pt-bar sticky top-0 z-10" style={{ viewTransitionName: "portal-bar" }}>
       <div className="mx-auto flex h-[72px] max-w-[1120px] items-center gap-5 px-8">
         <Logo />
         <span aria-hidden className="h-6 w-px bg-default" />

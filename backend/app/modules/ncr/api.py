@@ -16,6 +16,8 @@ from app.modules.ncr.schemas import (
     ActionDoneIn,
     ActionIn,
     ActionOut,
+    ComplaintIn,
+    ComplaintOut,
     ConfirmIn,
     DecisionIn,
     DefectRejectsIn,
@@ -26,6 +28,7 @@ from app.modules.ncr.schemas import (
     NcrDetailOut,
     NcrList,
     NcrOut,
+    PulseOut,
     RejectOut,
     ReviewIn,
     SectionIn,
@@ -72,6 +75,7 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
         approved_at=d.approved_at,
         closed_at=d.closed_at,
         ai_available=d.ai_available,
+        approvers=d.approvers,
     )
 
 
@@ -104,6 +108,13 @@ async def serial_check(body: SerialCheckIn, actor: Raiser, sessions: SessionsDep
     return SerialCheckOut(**asdict(check))
 
 
+@router.post("/read-complaint")
+async def read_complaint(body: ComplaintIn, actor: Raiser, sessions: SessionsDep) -> ComplaintOut:
+    return ComplaintOut(
+        **await service.read_complaint(sessions, actor, plant_id=body.plant_id, text=body.text)
+    )
+
+
 @router.post("/defect-rejects")
 async def defect_rejects(
     body: DefectRejectsIn, actor: Raiser, sessions: SessionsDep
@@ -129,6 +140,12 @@ async def list_ncrs(
 ) -> NcrList:
     items = await service.list_ncrs(sessions, actor, limit=limit)
     return NcrList(items=[_out(i) for i in items], limit=limit)
+
+
+@router.get("/pulse")
+async def get_pulse(actor: Viewer, sessions: SessionsDep) -> PulseOut:
+    """Plant numbers for the Quality Intelligence dashboard. Declared before /{ncr_id}."""
+    return PulseOut(**asdict(await service.pulse(sessions, actor)))
 
 
 @router.get("/{ncr_id}")
@@ -255,9 +272,21 @@ async def add_action(
         title=body.title,
         owner=body.owner,
         due_on=body.due_on,
+        check=body.check or None,
         ip=ip,
     )
     return _detail(detail)
+
+
+@router.delete("/{ncr_id}/actions/{action_id}")
+async def remove_action(
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    actor: Actioner,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    return _detail(await service.remove_action(sessions, actor, ncr_id, action_id, ip=ip))
 
 
 @router.post("/{ncr_id}/actions/{action_id}/done")

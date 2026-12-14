@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { TAB_FILTER as FILTER, TABS, ago, byUrgency, metaLine, needsMe, nextAction, urgencyOf, type TabId } from "./queue";
+import { TABS, ago, byUrgency, metaLine, needsMe, nextAction, tabFilter, urgencyOf, type TabId, type Who } from "./queue";
 import { STAGES, StageTrack, stageIndex, stageOf } from "./stage";
 import { StatusChip } from "./status-chip";
 import { dayTime, defectName, num } from "./ui";
@@ -20,12 +20,14 @@ type Props = {
   tab: TabId;
   q: string;
   peek: string | null;
+  who: Who;
 };
 
 /** NCR list v2 (Figma 22:1188): tabs, rows grouped by who holds the next move, a stage track
  *  per row, a peek panel (23:1346) and the caught-up state (23:1702). ↑↓ move, Space peeks,
  *  Enter opens. */
-export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q: initialQ, peek: initialPeek }: Props) {
+export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q: initialQ, peek: initialPeek, who }: Props) {
+  const FILTER = useMemo(() => tabFilter(who), [who]);
   const router = useRouter();
   const pathname = usePathname();
   const [tab, setTab] = useState<TabId>(initialTab);
@@ -42,18 +44,18 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
     );
   }, [ncrs, q]);
 
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, matches.filter(FILTER[t.id]).length])) as Record<TabId, number>, [matches]);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, matches.filter(FILTER[t.id]).length])) as Record<TabId, number>, [matches, FILTER]);
 
   const groups = useMemo(() => {
     const shown = matches.filter(FILTER[tab]).sort(byUrgency);
     if (tab === "closed" || tab === "waiting") return [{ title: null, items: shown }];
-    const mine = shown.filter(needsMe);
-    const others = shown.filter((n) => !needsMe(n));
+    const mine = shown.filter((n) => needsMe(n, who));
+    const others = shown.filter((n) => !needsMe(n, who));
     return [
       { title: "Needs you", hint: "most urgent first", items: mine },
       { title: tab === "all" ? "Waiting on others and closed" : "Waiting on others", items: others },
     ].filter((g) => g.items.length);
-  }, [matches, tab]);
+  }, [matches, tab, FILTER, who]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const peek = peekId ? (ncrs.find((n) => n.id === peekId) ?? null) : null;
 
@@ -166,7 +168,7 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
                         {g.items.map((n) => {
                           const i = flat.indexOf(n);
                           return (
-                            <Row
+                            <Row who={who}
                               key={n.id}
                               ncr={n}
                               ref={(el) => {
@@ -196,7 +198,7 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
                 <span className="ml-auto">{ncrs.length >= limit ? `Showing the newest ${limit} NCRs` : `${ncrs.length} NCR${ncrs.length === 1 ? "" : "s"} in all`}</span>
               </p>
             </div>
-            {peek && <Peek ncr={peek} onClose={() => setPeekId(null)} onOpen={() => router.push(`/ncrs/${peek.id}`)} />}
+            {peek && <Peek who={who} ncr={peek} onClose={() => setPeekId(null)} onOpen={() => router.push(`/ncrs/${peek.id}`)} />}
           </div>
         </>
       )}
@@ -212,7 +214,7 @@ type RowProps = {
   onPeek: () => void;
 };
 
-function Row({ ncr: n, ref, selected, onFocus, onPeek }: RowProps) {
+function Row({ ncr: n, ref, selected, onFocus, onPeek, who }: RowProps & { who: Who }) {
   const urgency = urgencyOf(n);
   const stage = stageOf(n.status);
   return (
@@ -236,7 +238,7 @@ function Row({ ncr: n, ref, selected, onFocus, onPeek }: RowProps) {
         <span className="flex flex-col gap-1.5">
           <StageTrack stage={stage} />
           <span className={`type-caption ${urgency === "danger" ? "text-danger-fg" : "text-fg-secondary"}`}>
-            {stage === "Closed" ? "Closed" : `${stage} · ${nextAction(n).toLowerCase()}`}
+            {stage === "Closed" ? "Closed" : `${stage} · ${nextAction(n, who).toLowerCase()}`}
           </span>
         </span>
         <span className="text-right type-body-sm text-fg-muted tnum max-lg:text-left">
@@ -259,7 +261,7 @@ function Row({ ncr: n, ref, selected, onFocus, onPeek }: RowProps) {
 }
 
 /** Peek panel (Figma 23:1346), 420 wide: enough to decide without leaving the list. */
-function Peek({ ncr: n, onClose, onOpen }: { ncr: Ncr; onClose: () => void; onOpen: () => void }) {
+function Peek({ ncr: n, onClose, onOpen, who }: { ncr: Ncr; onClose: () => void; onOpen: () => void; who: Who }) {
   const at = stageIndex(stageOf(n.status));
   const urgency = urgencyOf(n);
   return (
@@ -305,7 +307,7 @@ function Peek({ ncr: n, onClose, onOpen }: { ncr: Ncr; onClose: () => void; onOp
               </span>
               <span className={`type-body-sm ${current ? "font-semibold text-fg-primary" : done ? "text-fg-secondary" : "text-fg-muted"}`}>
                 {s}
-                {current && <span className="font-normal text-fg-muted"> · {nextAction(n).toLowerCase()}</span>}
+                {current && <span className="font-normal text-fg-muted"> · {nextAction(n, who).toLowerCase()}</span>}
               </span>
             </li>
           );
@@ -344,7 +346,7 @@ function Peek({ ncr: n, onClose, onOpen }: { ncr: Ncr; onClose: () => void; onOp
 
       <div className="flex items-center gap-2 border-t border-subtle pt-4">
         <ButtonLink href={`/ncrs/${n.id}`} icon={<ArrowRight aria-hidden size={16} strokeWidth={2} />} className="flex-1">
-          {n.status === "closed" ? "Open NCR" : `Continue · ${nextAction(n).toLowerCase()}`}
+          {n.status === "closed" ? "Open NCR" : `Continue · ${nextAction(n, who).toLowerCase()}`}
         </ButtonLink>
       </div>
     </aside>
