@@ -90,3 +90,61 @@ Source: Figma xDBuhKqFlWOUsk0iHNofk7, page "8D Copilot · v2 rework" (21:1167); 
 
 ### Data rule
 Real screens show only real API fields. Stage comes from status: draft/investigating → Contain, contained → Find cause, in_review → Approve, approved → Act and close, closed → Closed. We don't fabricate a due date or an owner; those columns join with their slices.
+
+## Slice 3 · Find cause (code only) — planned 14 Dec (D-003)
+
+Aman frames: **for a confirmed NCR, rank the factors that separate the bad parts from the good ones,
+with every number reproducible and every row traceable to its source.** No AI in this slice; it is the
+evidence the AI D4 draft (Slice 4a) will cite.
+
+### Done when (from `evals/cases/001-brk220-crack-die-t42.json`)
+1. On NCR-MNS-2026-014 the Find cause step shows, in order: `press_force@ST20` (529 above 195 kN USL in
+   the range, 0 before the change), `tool_id=T-42@ST20`, `inspector=OP29@ST30`.
+2. Coil ML-8815, shift C, nut lot CL-31xx, the ST30 P-3 change and the ST10 slug alarm are **not** in
+   the top 3; ML-8815 is shown as "ruled out" with the reason (same coil before the T-42 change ran clean).
+3. Every factor opens an evidence drawer with the source rows (table, row, import) it was computed from.
+4. Findings are stored once per NCR (frozen like `containment`), so a later re-import doesn't change
+   what the 8D cites. Re-run is explicit and audited.
+5. Known-answer test green in `backend/tests`; RLS suite green; `make web-check` green; browser check.
+
+### Method (Aman + Sara; numbers from code)
+- **Groups:** bad = returned serials + in-house rejects with the NCR's defect code; good = other parts
+  on the same line in the comparison window (the range plus the same length before it).
+- **Numeric parameters** (process_parameters): share above/below limit bad vs good, mean shift, and
+  a step-change test at known events. **Categorical** (tool per station, material lot, inspector,
+  shift): defect rate with vs without, as lift with a minimum-count floor.
+- **Confound check:** for each candidate, re-test inside the strata of a stronger factor (e.g. coil
+  ML-8815 split by before/after the T-42 change). If the effect vanishes, it is "ruled out", with the
+  reason stored. This is what keeps ML-8815 out.
+- **Escape factors** (why it wasn't caught) ranked separately from occurrence factors: inspector pass
+  rate on parts later found bad, at the detecting station.
+- Score = effect size × coverage of bad parts; ties broken by time proximity to the range start.
+
+### Gap found: two sources the eval cites are not in the database
+The case cites `change_log CHG-L3-2026-0412` and `operator_certification OP29 … valid_to 31-10-2026`.
+Today only the 5 MES tables load; the change register and training matrix files are in the seed but
+not imported. **Decision for Swatantra** (see the reply): add both now (two small tenant tables +
+import of the two seed files), or rank OP29 from quality_results alone and add them in Slice 4a.
+
+### API contract (Aman + Ravi; to `docs/api/find-cause.md` before build)
+- `POST /ncrs/{id}/findings` → runs the ranking, stores it, returns `Findings` (QE, IMPORT/INVESTIGATE right).
+- `GET /ncrs/{id}/findings` → stored findings: `occurrence[]`, `escape[]`, `ruled_out[]`, `timeline[]`,
+  each factor `{key, label, kind, score, stats{…}, evidence[{table, source_row, import_job_id, summary}]}`.
+- `POST /ncrs/{id}/findings/{key}/decision` → confirm / dismiss with a comment (audited). Doesn't move NCR state.
+
+### Tasks (WIP = 1)
+| # | Owner | Task | Done when |
+|---|---|---|---|
+| 3.1 | Sara | migration: `ncr_findings` (tenant_id, forced RLS, policy), + change_log / operator_certs if chosen | RLS suite green |
+| 3.2 | Aman | `investigation.service.rank_factors()` via `mesdata.service` only; known-answer test on BRK-220 | test reproduces the eval's top 3 + not-a-cause |
+| 3.3 | Aman | findings API + audit; contract in `docs/api/find-cause.md` | API tests green |
+| 3.4 | Naina | factor card, evidence drawer, ruled-out row, from the preview parts | Signal tokens only, web-check green |
+| 3.5 | Ravi | NCR workspace step 2 wired to the API (replaces `/preview/8d/find-cause` sample data) | browser: BRK-220 shows the right top 3 |
+
+### After Slice 3 (outline)
+- **4a AI D4:** `ai_gateway` pipeline (Anthropic API, model from config), masking of operator IDs and
+  customer names, JSON-schema output, citation check against `ncr_findings` evidence, `llm_calls`
+  table (tokens, cost, model), per-tenant cost cap + AI-off switch, fake provider for tests, eval runner.
+- **4b AI D2:** problem statement words over code-filled 5W2H numbers, same pipeline.
+- **5:** approve / return (no self-approval), CAPA tasks, close, Word + PDF export. D5–D8 by people.
+- **6:** Ask the MES, if time allows.

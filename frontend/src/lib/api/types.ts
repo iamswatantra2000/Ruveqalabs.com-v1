@@ -38,7 +38,7 @@ export type People = { items: Person[] };
 /** Shown once, to the admin who issued it. */
 export type IssuedEmployeeId = { user_id: string; employee_id: string; hint: string; issued_at: string };
 
-export type NcrStatus = "draft" | "investigating" | "contained" | "in_review" | "approved" | "closed" | (string & {});
+export type NcrStatus = "draft" | "investigating" | "contained" | "drafting" | "in_review" | "approved" | "closed" | (string & {});
 
 export type Ncr = {
   id: string;
@@ -216,6 +216,75 @@ export type NcrDetail = Ncr & {
   containment: SuspectRange | null;
   contained_by: string | null;
   tasks: ContainmentTask[];
+  findings: Findings | null;
+  report: Report | null;
+  actions: CapaAction[];
+  people: Record<string, string | null>;
+  review_note: string | null;
+  submitted_at: string | null;
+  approved_at: string | null;
+  closed_at: string | null;
+  ai_available: boolean;
+};
+
+// ---- 8D workflow (backend/app/modules/ncr/schemas.py, investigation/causes.py) --------------
+
+export type Evidence = { id: string; table: string; source_row: number; import_job_id: string; summary: string };
+
+export type Factor = {
+  id: string;
+  key: string;
+  kind: "parameter" | "tool" | "lot" | "operator" | "inspector";
+  group: "occurrence" | "escape";
+  label: string;
+  station: string | null;
+  score: number;
+  why: string;
+  stats: Record<string, number>;
+  evidence: Evidence[];
+  decision: "confirmed" | "dismissed" | null;
+  note?: string | null;
+};
+
+export type RuledOut = { key: string; kind: string; label: string; score: number; why: string };
+
+export type Findings = {
+  factors: Factor[];
+  ruled_out: RuledOut[];
+  timeline: { at: string; label: string; station: string; source_row: number }[];
+  counts: { parts: number; returned: number; bad: number; good: number };
+  window: { from_ts: string; to_ts: string };
+  computed_at: string;
+};
+
+export type Sentence = { text: string; cites: string[]; part?: "occurrence" | "escape" | "ruled_out" };
+
+export type Section = {
+  source: "ai" | "ai_edited" | "person" | "code";
+  text: string;
+  accepted: boolean;
+  model?: string;
+  drafted_at?: string;
+  sentences?: Sentence[];
+  whys?: { part: string; why: string; because: string; cites: string[] }[];
+  gaps?: string[];
+  removed?: { text: string; reason: string }[];
+  sources?: Record<string, string>;
+};
+
+export type Report = Partial<Record<"D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8", Section>>;
+
+export type CapaAction = {
+  id: string;
+  ncr_id: string;
+  kind: "corrective" | "preventive";
+  title: string;
+  owner: string;
+  due_on: string;
+  status: "open" | "done";
+  evidence: string | null;
+  done_by: string | null;
+  done_at: string | null;
 };
 
 export type FloorTask = {

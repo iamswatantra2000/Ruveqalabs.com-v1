@@ -56,6 +56,16 @@ class Settings(BaseSettings):
     lockout_attempts: int = 5
     lockout_minutes: int = 15
 
+    # AI gateway (ADR-005, D-003). Provider "anthropic" calls the Anthropic Messages API; "fake"
+    # returns canned drafts (tests, evals offline); empty = AI off (the 8D shows "AI unavailable").
+    llm_provider: Literal["", "anthropic", "fake"] = ""
+    llm_api_key: str | None = None
+    llm_model: str = "claude-sonnet-5-5"  # reasoning: D4 root cause (Sonnet for cost, 14 Dec)
+    llm_model_fast: str = "claude-haiku-5-5"  # wording: D2 problem statement
+    llm_timeout_seconds: int = 120
+    # Per-tenant guard: LLM tokens (in + out) allowed per calendar month.
+    llm_monthly_token_cap: int = 2_000_000
+
     @model_validator(mode="after")
     def _real_pepper_outside_local(self) -> "Settings":
         if self.app_env in ("staging", "prod") and self.login_id_pepper.startswith("local-only"):

@@ -1,1 +1,357 @@
-"""Public interface of the eightd module; the only thing other modules may import."""
+"""Public interface of the eightd module; the only thing other modules may import.
+
+AI drafts of the two 8D sections where judgement is needed (D-003): D4 root cause (strong model)
+and D2 problem statement (fast model). Rules, enforced here in code, not trusted to the model:
+- The model sees only facts and findings that code computed, each with an id (N…, F…, R…).
+- Operator / inspector IDs and the customer name are masked before the call, unmasked after.
+- Every sentence must cite at least one known id, and every number in it must appear in what it
+  cites; anything else is removed and listed as removed, never shown as fact.
+- The draft is stored as AI-sourced and needs a person's Accept before the 8D can go for review.
+"""
+
+import re
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+from app.core.db import Sessions
+from app.core.tenancy import TenantContext
+from app.modules.ai_gateway import service as ai
+
+SECTIONS = {
+    "D1": "Team",
+    "D2": "Problem description",
+    "D3": "Containment",
+    "D4": "Root cause",
+    "D5": "Corrective actions",
+    "D6": "Implement and verify",
+    "D7": "Prevent recurrence",
+    "D8": "Close and recognise",
+}
+AI_SECTIONS = ("D2", "D4")
+PERSON_ID = re.compile(r"\b(?:OP|QE|SV|AD|QH)\d{2,}\b")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+SYSTEM = """You are a senior automotive quality engineer drafting one section of a customer 8D
+report. You write for the customer's supplier-quality engineer: short, plain, factual sentences.
+
+Hard rules:
+- Use only the facts and findings given. Never add a fact, number, date, name or cause that is
+  not in them.
+- Every sentence cites one or more ids from the lists (N…, F…, F….E…, R…), in "cites".
+- Copy numbers exactly as written in what you cite. Do not compute new numbers.
+- People are masked as [P1], [P2]…; keep the masks as they are. Describe how the system let a
+  person's step fail (training, check method, certification), never blame the person.
+- If something an auditor would expect is not in the evidence, put it in "gaps" as a short
+  question; do not guess it into a sentence."""
+
+D4_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "sentences": {
+            "type": "array",
+            "description": "The root-cause statement, occurrence first, then escape.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "part": {"type": "string", "enum": ["occurrence", "escape", "ruled_out"]},
+                    "text": {"type": "string"},
+                    "cites": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["part", "text", "cites"],
+                "additionalProperties": False,
+            },
+        },
+        "whys": {
+            "type": "array",
+            "description": "5-Why chain for occurrence and for escape, 3-5 steps each.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "part": {"type": "string", "enum": ["occurrence", "escape"]},
+                    "why": {"type": "string"},
+                    "because": {"type": "string"},
+                    "cites": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["part", "why", "because", "cites"],
+                "additionalProperties": False,
+            },
+        },
+        "gaps": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["sentences", "whys", "gaps"],
+    "additionalProperties": False,
+}
+
+D2_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "sentences": {
+            "type": "array",
+            "description": "Problem statement: what, where, when, how many, how found (3-6).",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "text": {"type": "string"},
+                    "cites": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["text", "cites"],
+                "additionalProperties": False,
+            },
+        },
+        "gaps": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["sentences", "gaps"],
+    "additionalProperties": False,
+}
+
+
+def _num(n: int | float) -> str:
+    return f"{n:,}"
+
+
+def _local(iso: str) -> str:
+    from zoneinfo import ZoneInfo
+
+    return (
+        datetime.fromisoformat(iso).astimezone(ZoneInfo("Asia/Kolkata")).strftime("%-d %b %Y %H:%M")
+    )
+
+
+def facts(ncr: dict[str, Any]) -> dict[str, str]:
+    """N-ids: what code knows about the NCR, as short sentences the model may cite."""
+    out: dict[str, str] = {}
+    out["N1"] = (
+        f"Complaint {ncr.get('complaint_ref') or '(no reference)'} from "
+        f"{ncr.get('customer') or 'the customer'}: {ncr.get('description') or ncr['title']}."
+    )
+    out["N2"] = (
+        f"Part {ncr.get('part_no') or '?'}, line {ncr.get('line') or '?'}, defect "
+        f"{ncr.get('defect_code') or '?'}."
+    )
+    serials = ncr.get("serials") or []
+    if serials:
+        out["N3"] = (
+            f"{len(serials)} affected parts on this NCR, serials {serials[0]} to {serials[-1]}."
+        )
+    rng = ncr.get("containment")
+    if rng:
+        c = rng["candidate"]
+        out["N4"] = (
+            f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
+            f"{c['last_serial']}, made {_local(c['from_ts'])} to {_local(c['to_ts'])} "
+            f"({c['label']})."
+        )
+        for i, lim in enumerate(rng.get("limits", [])[:3], start=5):
+            out[f"N{i}"] = (
+                f"{_num(lim['parts'])} parts in the range had {lim['parameter'].replace('_', ' ')} "
+                f"at {lim['station']} {lim['side']} {lim['lim']:g}"
+                f"{' ' + lim['unit'] if lim.get('unit') else ''}."
+            )
+        out["N8"] = f"{_num(rng['caught_in_house'])} parts in the range were caught in house."
+        where = ", ".join(f"{k} {_num(v)}" for k, v in rng.get("locations", {}).items())
+        out["N9"] = f"Where the suspect parts were when blocked: {where}."
+    tasks = ncr.get("tasks") or []
+    if tasks:
+        done = sum(1 for t in tasks if t["status"] == "done")
+        titles = "; ".join(t["title"] for t in tasks)
+        out["N10"] = f"Containment tasks: {done} of {len(tasks)} done ({titles})."
+    return out
+
+
+def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dict[str, str]:
+    """F/F.E/R ids from the stored findings, with the text the model may cite."""
+    out: dict[str, str] = {}
+    if not findings:
+        return out
+    for f in findings.get("factors", []):
+        if confirmed_only and f.get("decision") == "dismissed":
+            continue
+        tag = "why it escaped" if f["group"] == "escape" else "why it happened"
+        out[f["id"]] = f"{f['label']} ({tag}, score {f['score']}): {f['why']}"
+        for e in f.get("evidence", []):
+            out[e["id"]] = f"{e['table']} row {e['source_row']}: {e['summary']}"
+    for i, r in enumerate(findings.get("ruled_out", []), start=1):
+        out[f"R{i}"] = f"Ruled out: {r['label']}. {r['why']}"
+    for f in findings.get("factors", []):
+        if f.get("decision") == "dismissed":
+            out[f"{f['id']}-dismissed"] = f"Dismissed by the QE: {f['label']}."
+    return out
+
+
+class _Mask:
+    """Replaces person IDs and the customer name with tokens, and puts them back."""
+
+    def __init__(self, customer: str | None) -> None:
+        self.to_token: dict[str, str] = {}
+        self.customer = customer
+
+    def __call__(self, text: str) -> str:
+        if self.customer:
+            text = text.replace(self.customer, "[CUSTOMER]")
+
+        def sub(m: re.Match[str]) -> str:
+            return self.to_token.setdefault(m.group(0), f"[P{len(self.to_token) + 1}]")
+
+        return PERSON_ID.sub(sub, text)
+
+    def undo(self, text: str) -> str:
+        for real, token in self.to_token.items():
+            text = text.replace(token, real)
+        if self.customer:
+            text = text.replace("[CUSTOMER]", self.customer)
+        return text
+
+
+def _numbers(text: str) -> set[str]:
+    return {n.replace(",", "") for n in NUMBER.findall(text)}
+
+
+def check(
+    items: list[dict[str, Any]], sources: dict[str, str], always: str, text_keys: tuple[str, ...]
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """Keep items that cite known ids and whose numbers all appear in what they cite."""
+    allowed_always = _numbers(always) | {str(i) for i in range(11)}
+    kept, removed = [], []
+    for it in items:
+        text = " ".join(str(it.get(k, "")) for k in text_keys)
+        cites = [c for c in it.get("cites", []) if isinstance(c, str)]
+        unknown = [c for c in cites if c not in sources]
+        if not cites or unknown:
+            removed.append({"text": text, "reason": f"cites {', '.join(unknown) or 'nothing'}"})
+            continue
+        allowed = allowed_always.union(*(_numbers(sources[c]) for c in cites))
+        stray = sorted(_numbers(text) - allowed)
+        if stray:
+            removed.append(
+                {"text": text, "reason": f"number not in its sources: {', '.join(stray)}"}
+            )
+            continue
+        kept.append({**it, "cites": cites})
+    return kept, removed
+
+
+def render(section: dict[str, Any]) -> str:
+    """Plain text of an AI section, for the report export and for editing."""
+    lines: list[str] = []
+    parts = [
+        ("occurrence", "Why it happened"),
+        ("escape", "Why it wasn't caught"),
+        ("ruled_out", "Ruled out"),
+    ]
+    sentences = section.get("sentences", [])
+    if any("part" in s for s in sentences):
+        for key, head in parts:
+            ss = [s["text"] for s in sentences if s.get("part") == key]
+            if ss:
+                lines += [head, " ".join(ss), ""]
+            ws = [w for w in section.get("whys", []) if w.get("part") == key]
+            if ws:
+                lines += [f"{i}. {w['why']} {w['because']}" for i, w in enumerate(ws, start=1)]
+                lines.append("")
+    else:
+        lines.append(" ".join(s["text"] for s in sentences))
+    return "\n".join(lines).strip()
+
+
+def _fake_d4(sources: dict[str, str]) -> dict[str, Any]:
+    occ = [k for k, v in sources.items() if re.fullmatch(r"F\d+", k) and "why it happened" in v]
+    esc = [k for k, v in sources.items() if re.fullmatch(r"F\d+", k) and "why it escaped" in v]
+    sentences = [
+        {"part": "occurrence", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in occ
+    ] + [{"part": "escape", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in esc]
+    return {"sentences": sentences, "whys": [], "gaps": ["Fake provider: no reasoning was run."]}
+
+
+def _fake_d2(sources: dict[str, str]) -> dict[str, Any]:
+    return {
+        "sentences": [
+            {"text": sources[k], "cites": [k]} for k in ("N1", "N2", "N3", "N4") if k in sources
+        ],
+        "gaps": [],
+    }
+
+
+async def draft(
+    sessions: Sessions,
+    ctx: TenantContext,
+    *,
+    section: str,
+    ncr: dict[str, Any],
+    findings: dict[str, Any] | None,
+    user_id: uuid.UUID,
+) -> dict[str, Any]:
+    """Draft D2 or D4 for one NCR; returns the section to store (source "ai", not accepted)."""
+    mask = _Mask(ncr.get("customer"))
+    sources = facts(ncr) | (finding_ids(findings, confirmed_only=True) if section == "D4" else {})
+    masked = {k: mask(v) for k, v in sources.items()}
+    listing = "\n".join(f"{k}: {v}" for k, v in masked.items())
+    if section == "D4":
+        prompt = (
+            f"Draft D4 Root cause for this NCR.\n\nFacts and findings:\n{listing}\n\n"
+            "Write: (1) why it happened, from the 'why it happened' findings, as a cause chain "
+            "(what changed, what it did to the process, how that made the defect); (2) why it "
+            "wasn't caught, from the 'why it escaped' findings; (3) one sentence on each ruled-"
+            "out factor (R…) saying why it isn't a cause. Then a 5-Why chain for occurrence and "
+            "for escape. Put what still needs checking (for example a change record, a first-off "
+            "approval, an inspector certificate) in gaps."
+        )
+        schema, fast, fake = D4_SCHEMA, False, lambda: _fake_d4(masked)
+    else:
+        prompt = (
+            f"Draft D2 Problem description for this NCR (what, where, when, how many, how it "
+            f"was found).\n\nFacts:\n{listing}"
+        )
+        schema, fast, fake = D2_SCHEMA, True, lambda: _fake_d2(masked)
+    answer = await ai.structured(
+        sessions,
+        ctx,
+        plant_id=ncr["plant_id"],
+        user_id=user_id,
+        entity_id=ncr["id"],
+        purpose=f"8d.{section}",
+        system=SYSTEM,
+        prompt=prompt,
+        schema=schema,
+        fast=fast,
+        fake=fake,
+    )
+    always = sources.get("N2", "")
+    sentences, removed = check(
+        list(answer.data.get("sentences", [])), masked, mask(always), ("text",)
+    )
+    whys, removed_w = check(
+        list(answer.data.get("whys", [])), masked, mask(always), ("why", "because")
+    )
+
+    def un(x: Any) -> Any:
+        if isinstance(x, str):
+            return mask.undo(x)
+        if isinstance(x, list):
+            return [un(v) for v in x]
+        if isinstance(x, dict):
+            return {k: un(v) for k, v in x.items()}
+        return x
+
+    out = un(
+        {
+            "source": "ai",
+            "model": answer.model,
+            "drafted_at": datetime.now(UTC).isoformat(),
+            "sentences": sentences,
+            "whys": whys,
+            "gaps": [g for g in answer.data.get("gaps", []) if isinstance(g, str)],
+            "removed": removed + removed_w,
+            "accepted": False,
+        }
+    )
+    used = {c for item in out["sentences"] + out["whys"] for c in item["cites"]}
+    out["sources"] = {k: v for k, v in sources.items() if k in used}
+    out["text"] = render(out)
+    return dict(out)
+
+
+def d3_text(ncr: dict[str, Any]) -> str:
+    """D3 from code: the frozen range and the containment tasks (no AI)."""
+    f = facts(ncr)
+    return " ".join(f[k] for k in ("N4", "N9", "N10") if k in f)

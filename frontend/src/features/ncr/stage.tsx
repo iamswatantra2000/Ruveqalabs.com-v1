@@ -4,11 +4,13 @@ import type { Ncr, NcrStatus } from "@/lib/api/types";
 export const STAGES = ["Contain", "Find cause", "Write 8D", "Approve", "Act and close"] as const;
 export type Stage = (typeof STAGES)[number] | "Closed";
 
-/** Stage from today's statuses. Write 8D has no status yet; it joins with the 8D slice. */
+/** Stage from the NCR status. */
 export function stageOf(status: NcrStatus): Stage {
   switch (status) {
     case "contained":
       return "Find cause";
+    case "drafting":
+      return "Write 8D";
     case "in_review":
       return "Approve";
     case "approved":

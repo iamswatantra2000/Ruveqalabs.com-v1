@@ -191,3 +191,11 @@ async def range_profile(
         to_ts=run.to_ts,
         defect_code=defect_code,
     )
+
+
+async def window(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+) -> dict[str, list[dict[str, Any]]]:
+    """Parts completed on `line` in [from_ts, to_ts] with their passes, parameters, lots,
+    inspections, and the line's equipment events (see trace.window)."""
+    return await trace.window(session, plant_id, line, from_ts, to_ts)

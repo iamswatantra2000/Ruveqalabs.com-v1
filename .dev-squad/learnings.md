@@ -31,3 +31,10 @@
 - In-house rejects are not customer escapes. Week 47 has 164 CRK-01 rejects: 154 on 21 Nov and 10 spread over 16–20 Nov. The outliers can widen the trace, so the list shows date and time for unticking. The "cracked" free text from the QC tablet is already matched to CRK-01 at import.
 - `react-hooks/set-state-in-effect`: derive "loading" from a result keyed by the request (`rejects.key !== rejectsKey`) instead of setting it inside the effect.
 - `make web-check` fails while another session's `next dev` holds stale `.next/dev/types`. Run `tsc` and lint on their own, or stop that dev server before building.
+
+## 8D rest + AI (14 Dec)
+- Claude Opus 5.5 rejects `tool_choice` `{type:"tool"}` / `"any"` with HTTP 400. Use `output_config.format` (json_schema), with `additionalProperties: false` on every object. Opus 5.5 effort defaults to medium, so set it explicitly. Thinking can't be disabled.
+- Settings are `lru_cache`d. A new `.env` key needs a full API restart, not a reload.
+- After a state change the workspace must drop `?step=` (`router.replace(pathname)`), or it stays on the old step.
+- `test_migrations` keeps a hard-coded table list, so add new tables there. `test_import_validate` was already failing on main before this work (index 27: row 8801 vs 8802) and is not touched by it.
+- For a smaller AI bill, the cheaper models are Sonnet 5.5 ($2/$10) and Haiku 5.5 ($0.10/$0.50). Opus 4.5 is dearer than Opus 5.5 ($5/$25 vs $4/$20) and deprecated (retires 22 Jan 2027). Models are set in `.env` (LLM_MODEL, LLM_MODEL_FAST).

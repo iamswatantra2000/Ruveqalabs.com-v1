@@ -22,6 +22,9 @@ class Ncr(Base):
         ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
         ForeignKeyConstraint(["tenant_id", "created_by"], ["users.tenant_id", "users.id"]),
         ForeignKeyConstraint(["tenant_id", "contained_by"], ["users.tenant_id", "users.id"]),
+        ForeignKeyConstraint(["tenant_id", "submitted_by"], ["users.tenant_id", "users.id"]),
+        ForeignKeyConstraint(["tenant_id", "approved_by"], ["users.tenant_id", "users.id"]),
+        ForeignKeyConstraint(["tenant_id", "closed_by"], ["users.tenant_id", "users.id"]),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -41,6 +44,17 @@ class Ncr(Base):
     containment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     contained_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     contained_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Find cause: the ranked factors, frozen when computed, plus the QE's confirm/dismiss.
+    findings: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # The 8D report: {"D1": {"text", "source", "citations", "model"}, ...}.
+    report: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    submitted_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)  # why the approver returned it
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = updated_at_col()

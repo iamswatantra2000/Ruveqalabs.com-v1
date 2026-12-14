@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.investigation import causes
 from app.modules.mesdata import service as mes
 
 PLANT_TZ = ZoneInfo("Asia/Kolkata")  # plant settings will carry their own zone later
@@ -258,3 +259,28 @@ def to_json(value: Any) -> Any:
     if isinstance(value, datetime):
         return value.isoformat()
     return value
+
+
+DEFECT_NAMES = {"CRK-01": "a crack", "DIM-03": "a dimension fault", "SCR-02": "a scratch"}
+
+
+async def find_causes(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    serials: list[str],
+    defect_code: str | None,
+    containment: dict[str, Any],
+) -> dict[str, Any]:
+    """Slice 3: rank the factors that separate the bad parts from the good ones (causes.rank),
+    comparing the confirmed suspect range with the same length of production before it."""
+    c = containment["candidate"]
+    start, end = datetime.fromisoformat(c["from_ts"]), datetime.fromisoformat(c["to_ts"])
+    win_from = start - (end - start)
+    rows = await mes.window(session, plant_id, line, win_from, end)
+    found = causes.rank(
+        rows, serials, defect_code, DEFECT_NAMES.get(defect_code or "", "the defect")
+    )
+    found["window"] = {"from_ts": win_from.isoformat(), "to_ts": end.isoformat()}
+    found["range"] = {"from_ts": c["from_ts"], "to_ts": c["to_ts"], "label": c.get("label")}
+    return found

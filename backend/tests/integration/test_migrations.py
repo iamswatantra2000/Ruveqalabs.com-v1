@@ -19,6 +19,8 @@ CORE_TABLES = {
     "ncr_items",
     "containment_tasks",
     "audit_events",
+    "capa_actions",
+    "llm_calls",
     "waitlist_entries",
     "import_jobs",
     "production_events",

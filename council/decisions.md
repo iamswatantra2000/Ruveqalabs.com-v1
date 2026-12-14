@@ -29,3 +29,12 @@
 
 ### 13 Dec · Raise NCR: where "affected parts" come from after an MES upload (Vikram, Kiran, Elena)
 **Decision:** step 3 offers the uploaded file's inspection rejects that match the step 1 defect code. They're pre-ticked, and the user confirms them before they become the NCR's serials. Complaint serials can still be typed. **Disagreement kept visible:** these are parts the plant caught in house, not the customer's returned parts. Ingrid's caveat stands: the list shows when each was found, so outliers can be unticked. **Owner:** developers-team (built 13 Dec).
+
+## D-003 The rest of the 8D app, and where AI thinks — 2026-12-14
+**Decision (by Swatantra):** Architects' order; Anthropic API direct behind `ai_gateway`; v1 AI = D4 root cause + D2 problem statement only.
+**Council recommendation:** as decided (session `sessions/2026-12-14-8d-rest-and-ai.md`).
+**Order:** Slice 3 Find cause (code only) → 4a AI D4 root cause (cited, eval-gated) → 4b AI D2 → Slice 5 approve / CAPA / export → Slice 6 Ask the MES (may slip).
+**Out of v1 (Swatantra chose not to):** AI D5 corrective actions, AI reviewer before approval, AI D7 prevent recurrence. D5–D8 are written by people.
+**Kept (Elena):** IDs and customer names masked before any call; no-retention provider terms; per-tenant cost cap and AI-off switch; every accept/edit/delete of an AI sentence audited with the model name; AI never changes a record's state.
+**Disagreement kept visible:** Elena preferred an India-region provider; the gateway keeps that a config change before the first pilot.
+**Next actions:** Developers team build plan for Slice 3 → 14 Dec · Swatantra adds `LLM_API_KEY` to `.env` before Slice 4a.

@@ -1,0 +1,278 @@
+"""The 8D report as a PDF, built from the NCR detail (the same JSON the web report reads).
+
+Layout (simple for the QE, familiar to a customer's supplier-quality engineer):
+1. Header: NCR, customer, complaint, part, line, defect, dates.
+2. "8D at a glance": the problem, how it was contained, why it happened, why it wasn't caught,
+   actions and their state. One box a reader can stop at.
+3. D1-D8 in order, each with where its text came from (person, AI draft checked by a person,
+   containment data). D5/D6 carry the actions table with owner, due date and verification.
+4. Evidence: the plant rows behind each confirmed cause (traceability for the customer audit).
+5. Sign-off: written, approved, closed, by whom and when.
+"""
+
+from __future__ import annotations
+
+import io
+from datetime import datetime
+from typing import Any
+from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    KeepTogether,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+from app.modules.eightd.service import SECTIONS, facts
+
+TZ = ZoneInfo("Asia/Kolkata")
+INK = colors.HexColor("#1B1F2A")
+MUTED = colors.HexColor("#5B6273")
+LINE = colors.HexColor("#D9DDE5")
+WASH = colors.HexColor("#F3F5F9")
+ACCENT = colors.HexColor("#2F55D4")
+
+SOURCE = {
+    "ai": "AI draft, accepted by the QE",
+    "ai_edited": "AI draft, edited by the QE",
+    "person": "Written by the QE",
+    "code": "From the containment record",
+}
+
+
+def _style(name: str, **kw: Any) -> ParagraphStyle:
+    base: dict[str, Any] = {
+        "fontName": "Helvetica",
+        "fontSize": 9.5,
+        "leading": 13,
+        "textColor": INK,
+        "alignment": TA_LEFT,
+    }
+    return ParagraphStyle(name, **(base | kw))
+
+
+BODY = _style("body")
+SMALL = _style("small", fontSize=8, leading=10.5, textColor=MUTED)
+LABEL = _style("label", fontName="Helvetica-Bold", fontSize=8, leading=10.5, textColor=MUTED)
+TITLE = _style("title", fontName="Helvetica-Bold", fontSize=17, leading=21)
+H2 = _style("h2", fontName="Helvetica-Bold", fontSize=11.5, leading=15, spaceBefore=10)
+CELL = _style("cell", fontSize=8.5, leading=11)
+CELL_B = _style("cellb", fontName="Helvetica-Bold", fontSize=8.5, leading=11)
+
+
+def _p(text: str | None, style: ParagraphStyle = BODY) -> Paragraph:
+    return Paragraph(escape(text or "—").replace("\n", "<br/>"), style)
+
+
+def _when(iso: str | None) -> str:
+    if not iso:
+        return "—"
+    return datetime.fromisoformat(iso).astimezone(TZ).strftime("%-d %b %Y %H:%M")
+
+
+def _day(iso: str | None) -> str:
+    return datetime.fromisoformat(iso).strftime("%-d %b %Y") if iso else "—"
+
+
+def _grid(rows: list[list[Any]], widths: list[float], *, head: bool = False) -> Table:
+    t = Table(rows, colWidths=widths, hAlign="LEFT")
+    style: list[Any] = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+    ]
+    if head:
+        style += [("BACKGROUND", (0, 0), (-1, 0), WASH), ("LINEBELOW", (0, 0), (-1, 0), 0.8, MUTED)]
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def _first_sentences(text: str | None, n: int = 2) -> str | None:
+    if not text:
+        return None
+    parts = text.replace("\n", " ").split(". ")
+    out = ". ".join(parts[:n]).strip()
+    return out if out.endswith(".") else out + "."
+
+
+def _confirmed(findings: dict[str, Any] | None, group: str) -> list[dict[str, Any]]:
+    return [
+        f
+        for f in (findings or {}).get("factors", [])
+        if f.get("decision") == "confirmed" and f.get("group") == group
+    ]
+
+
+def _glance(ncr: dict[str, Any]) -> Table:
+    report = ncr.get("report") or {}
+    f = facts(ncr)
+    occ = _confirmed(ncr.get("findings"), "occurrence")
+    esc = _confirmed(ncr.get("findings"), "escape")
+    actions = ncr.get("actions") or []
+    done = sum(1 for a in actions if a["status"] == "done")
+    contained = " ".join(f[k] for k in ("N4", "N9", "N10") if k in f) or None
+    rows: list[tuple[str, str | None]] = [
+        ("Problem", _first_sentences((report.get("D2") or {}).get("text")) or f.get("N1")),
+        ("Contained", contained),
+        ("Why it happened", "; ".join(x["label"] for x in occ) or None),
+        ("Why it wasn't caught", "; ".join(x["label"] for x in esc) or None),
+        (
+            "Actions",
+            f"{done} of {len(actions)} done"
+            + (": " + "; ".join(a["title"] for a in actions) if actions else ""),
+        ),
+        ("Status", ncr["status"].replace("_", " ").capitalize()),
+    ]
+    t = Table(
+        [[_p(k, CELL_B), _p(v, CELL)] for k, v in rows],
+        colWidths=[38 * mm, 136 * mm],
+        hAlign="LEFT",
+    )
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), WASH),
+                ("BOX", (0, 0), (-1, -1), 0.8, ACCENT),
+                ("LINEBELOW", (0, 0), (-1, -2), 0.3, LINE),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+            ]
+        )
+    )
+    return t
+
+
+def _actions(ncr: dict[str, Any]) -> Table | None:
+    actions = ncr.get("actions") or []
+    if not actions:
+        return None
+    head = [_p(h, LABEL) for h in ("Kind", "Action", "Owner", "Due", "Verified by")]
+    rows = [
+        [
+            _p(a["kind"].capitalize(), CELL),
+            _p(a["title"], CELL),
+            _p(a["owner"], CELL),
+            _p(_day(a["due_on"]), CELL),
+            _p(a["evidence"] if a["status"] == "done" else "Open", CELL),
+        ]
+        for a in actions
+    ]
+    return _grid([head, *rows], [20 * mm, 58 * mm, 26 * mm, 22 * mm, 48 * mm], head=True)
+
+
+def _evidence(ncr: dict[str, Any]) -> list[Any]:
+    out: list[Any] = []
+    for f in (ncr.get("findings") or {}).get("factors", []):
+        if f.get("decision") != "confirmed":
+            continue
+        rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(f["why"], CELL)]]
+        rows += [
+            [_p(f"{e['id']} · {e['table']} row {e['source_row']}", SMALL), _p(e["summary"], SMALL)]
+            for e in f.get("evidence", [])
+        ]
+        out.append(KeepTogether(_grid(rows, [50 * mm, 124 * mm])))
+    return out
+
+
+def build(ncr: dict[str, Any]) -> bytes:
+    """Render the 8D for one NCR (a NcrDetailOut as JSON) into PDF bytes."""
+    buf = io.BytesIO()
+    stamp = datetime.now(TZ).strftime("%-d %b %Y %H:%M")
+
+    def footer(canvas: Any, doc: Any) -> None:
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(18 * mm, 10 * mm, f"{ncr['number']} · 8D report · generated {stamp}")
+        canvas.drawRightString(192 * mm, 10 * mm, f"Page {doc.page}")
+        canvas.restoreState()
+
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=18 * mm,
+        title=f"8D report {ncr['number']}",
+        author="Ruveqalabs",
+    )
+    defect = " ".join(x for x in (ncr.get("defect_code"),) if x)
+    info = [
+        ("NCR", ncr["number"]),
+        ("Customer", ncr.get("customer")),
+        ("Complaint", ncr.get("complaint_ref")),
+        ("Part", ncr.get("part_no")),
+        ("Line", ncr.get("line")),
+        ("Defect", defect or None),
+        ("Opened", _when(ncr.get("created_at"))),
+        ("Parts returned", str(ncr.get("returned", len(ncr.get("serials") or [])))),
+    ]
+    cells = [[_p(k, LABEL), _p(v, CELL)] for k, v in info]
+    pairs = [cells[i] + cells[i + 1] for i in range(0, len(cells), 2)]
+    story: list[Any] = [
+        _p("8D REPORT", LABEL),
+        _p(ncr["title"], TITLE),
+        Spacer(1, 4),
+        _grid(pairs, [24 * mm, 63 * mm, 24 * mm, 63 * mm]),
+        Spacer(1, 10),
+        _p("8D at a glance", H2),
+        Spacer(1, 3),
+        _glance(ncr),
+    ]
+    report = ncr.get("report") or {}
+    for key, title in SECTIONS.items():
+        s = report.get(key) or {}
+        block: list[Any] = [_p(f"{key}  {title}", H2)]
+        if s.get("source") in SOURCE:
+            block.append(_p(SOURCE[s["source"]], SMALL))
+        block.append(Spacer(1, 3))
+        block.append(_p(s.get("text") or "Not written.", BODY if s.get("text") else SMALL))
+        story.append(KeepTogether(block[:3]) if len(block) > 3 else KeepTogether(block))
+        if len(block) > 3:
+            story.extend(block[3:])
+        if key == "D5" and (t := _actions(ncr)):
+            story += [Spacer(1, 6), _p("Actions and how each was verified", LABEL), Spacer(1, 2), t]
+    ev = _evidence(ncr)
+    if ev:
+        story += [_p("Evidence behind the confirmed causes", H2), Spacer(1, 3), *ev]
+    people = ncr.get("people") or {}
+    sign = [
+        [_p(h, LABEL) for h in ("", "Name", "When")],
+        [
+            _p("Written", CELL_B),
+            _p(people.get("submitted_by"), CELL),
+            _p(_when(ncr.get("submitted_at")), CELL),
+        ],
+        [
+            _p("Approved", CELL_B),
+            _p(people.get("approved_by"), CELL),
+            _p(_when(ncr.get("approved_at")), CELL),
+        ],
+        [
+            _p("Closed", CELL_B),
+            _p(people.get("closed_by"), CELL),
+            _p(_when(ncr.get("closed_at")), CELL),
+        ],
+    ]
+    story += [
+        KeepTogether(
+            [_p("Sign-off", H2), Spacer(1, 3), _grid(sign, [30 * mm, 80 * mm, 64 * mm], head=True)]
+        )
+    ]
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    return buf.getvalue()
