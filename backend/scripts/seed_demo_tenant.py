@@ -66,6 +66,8 @@ TENANTS = [
             ),
             # Issues and replaces Employee IDs on the People screen (ADR-012).
             DemoUser("admin@demo.example", "AD01", "Plant admin", ["admin"]),
+            # Approves the 8D and closes the NCR (Slice 5); can't approve their own 8D.
+            DemoUser("head@demo.example", "QH02", "Quality head", ["quality_head"]),
             DemoUser("newjoiner@demo.example", "QE11", "New joiner", QE, issued=False),
         ],
     ),

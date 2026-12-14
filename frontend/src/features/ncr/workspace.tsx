@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { StatusChip } from "./status-chip";
+import { ActClose, Approve, FindCause, Write8D } from "@/features/eightd/stages";
 import {
   dayTime,
   defectName,
@@ -44,12 +45,19 @@ type Props = {
   trace: Trace | null;
   canBlock: boolean;
   canTick: boolean;
+  canInvestigate: boolean;
+  canApprove: boolean;
+  meId: string;
+  view: number | null;
 };
+
+const CURRENT: Record<string, number> = { draft: 0, investigating: 0, contained: 1, drafting: 2, in_review: 3, approved: 4, closed: 5 };
 
 /** NCR workspace (Figma 4:2): header, the 5-step bar, and step 1 Contain. Later steps arrive
  *  with their slices. */
-export function Workspace({ ncr, trace, canBlock, canTick }: Props) {
-  const contained = ncr.status === "contained";
+export function Workspace({ ncr, trace, canBlock, canTick, canInvestigate, canApprove, meId, view }: Props) {
+  const current = CURRENT[ncr.status] ?? 0;
+  const shown = view !== null && view <= Math.min(current, 4) ? view : Math.min(current, 4);
   const subtitle = [
     ncr.complaint_ref && `Customer complaint ${ncr.complaint_ref}`,
     ncr.customer,
@@ -76,10 +84,18 @@ export function Workspace({ ncr, trace, canBlock, canTick }: Props) {
         </h1>
         <p className="type-body-sm text-fg-secondary">{subtitle.join(" · ")}</p>
       </div>
-      <Steps current={contained ? 1 : 0} />
-      {ncr.status === "draft" ? (
+      <Steps current={current} shown={shown} />
+      {shown === 1 ? (
+        <FindCause ncr={ncr} canAct={canInvestigate} />
+      ) : shown === 2 ? (
+        <Write8D ncr={ncr} canAct={canInvestigate} />
+      ) : shown === 3 ? (
+        <Approve ncr={ncr} canApprove={canApprove} meId={meId} />
+      ) : shown === 4 ? (
+        <ActClose ncr={ncr} canAct={canInvestigate || canApprove} canApprove={canApprove} />
+      ) : ncr.status === "draft" ? (
         <Draft ncr={ncr} />
-      ) : contained && ncr.containment ? (
+      ) : ncr.containment ? (
         <Contained ncr={ncr} range={ncr.containment} canTick={canTick} />
       ) : (
         <Contain ncr={ncr} trace={trace} canBlock={canBlock} />
@@ -89,14 +105,25 @@ export function Workspace({ ncr, trace, canBlock, canTick }: Props) {
 }
 
 /** Stage nav v2 (Figma 21:1272): a 3 px bar per stage, number or check, label and state. */
-function Steps({ current }: { current: number }) {
+function Steps({ current, shown }: { current: number; shown: number }) {
+  const pathname = usePathname();
   return (
     <ol aria-label="Investigation steps" className="grid grid-cols-5 gap-3">
       {STEPS.map((label, i) => {
         const done = i < current;
         const active = i === current;
+        const reachable = i <= current;
+        const Wrap = ({ children }: { children: React.ReactNode }) =>
+          reachable ? (
+            <Link href={i === Math.min(current, 4) ? pathname : `${pathname}?step=${i}`} scroll={false} className={`flex flex-col gap-2.5 rounded-input outline-offset-4 ${i === shown ? "" : "opacity-80 hover:opacity-100"}`}>
+              {children}
+            </Link>
+          ) : (
+            <span className="flex flex-col gap-2.5">{children}</span>
+          );
         return (
-          <li key={label} aria-current={active ? "step" : undefined} className="flex flex-col gap-2.5">
+          <li key={label} aria-current={i === shown ? "step" : undefined}>
+            <Wrap>
             <span aria-hidden className={`h-[3px] rounded-full ${done ? "bg-success-solid" : active ? "bg-accent-bg" : "bg-strong"}`} />
             <span className="flex items-center gap-2">
               <span
@@ -114,6 +141,7 @@ function Steps({ current }: { current: number }) {
                 <span className="type-caption text-fg-muted">{done ? "Done" : active ? "Now" : "Later"}</span>
               </span>
             </span>
+            </Wrap>
           </li>
         );
       })}
@@ -502,9 +530,13 @@ function Contained({
         <section className="flex flex-col gap-1 app-card p-4">
           <h2 className="type-label text-fg-muted">Next · Find cause</h2>
           <p className="type-body-sm text-fg-secondary">
-            Ranking the factors that differ between good and bad parts is the
-            next step. It isn&apos;t in this build yet.
+            Rank the factors that differ between the good and the bad parts.
           </p>
+          {ncr.status === "contained" && (
+            <Link href={`/ncrs/${ncr.id}?step=1`} className="mt-1 self-start type-body-sm font-medium text-accent-fg hover:underline">
+              Go to Find cause →
+            </Link>
+          )}
         </section>
       </div>
     </div>

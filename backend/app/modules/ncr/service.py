@@ -3,7 +3,10 @@
 Raise an NCR (number per plant and year), trace it, confirm the suspect range (D3) and tick the
 containment tasks. Status moves only through TRANSITIONS:
 
-    draft -> investigating -> contained        (later slices: -> in_review -> ... -> closed)
+    draft -> investigating -> contained -> drafting -> in_review -> approved -> closed
+                                                  ^-- returned --'
+
+contained = Find cause, drafting = Write 8D, in_review = Approve, approved = Act and close.
 """
 
 import uuid
@@ -15,7 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
+from app.modules.ai_gateway import service as ai
 from app.modules.audit import service as audit
+from app.modules.capa import service as capa
+from app.modules.eightd import service as eightd
 from app.modules.identity.service import Actor, context_of, user_labels
 from app.modules.investigation import service as investigation
 from app.modules.ncr import repository
@@ -26,7 +32,15 @@ NOT_FOUND = AppError(404, "ncr_not_found", "That NCR doesn't exist or isn't in y
 TASK_NOT_FOUND = AppError(404, "task_not_found", "That task doesn't exist or isn't in your plants.")
 
 TRANSITIONS: frozenset[tuple[str, str]] = frozenset(
-    {("draft", "investigating"), ("investigating", "contained")}
+    {
+        ("draft", "investigating"),
+        ("investigating", "contained"),
+        ("contained", "drafting"),
+        ("drafting", "in_review"),
+        ("in_review", "drafting"),
+        ("in_review", "approved"),
+        ("approved", "closed"),
+    }
 )
 MAX_SERIALS = 500
 
@@ -72,6 +86,15 @@ class NcrDetail:
     containment: dict[str, Any] | None
     contained_by: str | None
     tasks: list[TaskInfo] = field(default_factory=list)
+    findings: dict[str, Any] | None = None
+    report: dict[str, Any] | None = None
+    actions: list[capa.ActionInfo] = field(default_factory=list)
+    people: dict[str, str | None] = field(default_factory=dict)  # submitted_by, approved_by, …
+    review_note: str | None = None
+    submitted_at: datetime | None = None
+    approved_at: datetime | None = None
+    closed_at: datetime | None = None
+    ai_available: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -310,8 +333,17 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
         (plant,) = await tenancy.plants(s, [ncr.plant_id])
         serials = await repository.items(s, ncr.id)
         tasks = await repository.tasks(s, ncr.id)
-        people = [t.done_by for t in tasks if t.done_by] + (
-            [ncr.contained_by] if ncr.contained_by else []
+        actions = await capa.for_ncr(s, ncr.id)
+        roles = {
+            "submitted_by": ncr.submitted_by,
+            "approved_by": ncr.approved_by,
+            "closed_by": ncr.closed_by,
+        }
+        people = (
+            [t.done_by for t in tasks if t.done_by]
+            + ([ncr.contained_by] if ncr.contained_by else [])
+            + [u for u in roles.values() if u]
+            + [a.done_by for a in actions if a.done_by]
         )
         labels = await user_labels(s, people)
     return NcrDetail(
@@ -321,6 +353,17 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
         containment=ncr.containment,
         contained_by=labels.get(ncr.contained_by) if ncr.contained_by else None,
         tasks=[_task(t, labels) for t in tasks],
+        findings=ncr.findings,
+        report=ncr.report,
+        actions=actions,
+        people={k: labels.get(v) if v else None for k, v in roles.items()}
+        | {str(a.id): labels.get(a.done_by) for a in actions if a.done_by}
+        | {"submitted_by_id": str(ncr.submitted_by) if ncr.submitted_by else None},
+        review_note=ncr.review_note,
+        submitted_at=ncr.submitted_at,
+        approved_at=ncr.approved_at,
+        closed_at=ncr.closed_at,
+        ai_available=ai.available(),
     )
 
 
@@ -470,3 +513,361 @@ async def tick_task(
         )
         labels = await user_labels(s, [actor.user_id])
     return _task(task, labels)
+
+
+# ---- Slice 3 · Find cause --------------------------------------------------------------------
+
+
+def _need(ncr: Ncr, *statuses: str, what: str) -> None:
+    if ncr.status not in statuses:
+        raise AppError(
+            409,
+            "wrong_step",
+            f"You can only {what} while the NCR is {' or '.join(statuses)}.",
+            {"status": ncr.status},
+        )
+
+
+async def find_causes(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    """Rank the factors (code only) and freeze them on the NCR. Re-running replaces them and
+    drops earlier confirm/dismiss decisions; both are audited."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="find causes")
+        if not ncr.containment or not ncr.line:
+            raise AppError(409, "no_range", "Confirm the suspect range first.")
+        serials = await repository.items(s, ncr.id)
+        found = await investigation.find_causes(
+            s, ncr.plant_id, ncr.line, serials, ncr.defect_code, ncr.containment
+        )
+        found["computed_at"] = datetime.now(UTC).isoformat()
+        ncr.findings = found
+        ncr.updated_at = datetime.now(UTC)
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "ncr.causes_ranked",
+            {
+                "top": [f["key"] for f in found["factors"][:3]],
+                "ruled_out": [r["key"] for r in found["ruled_out"]],
+                "counts": found["counts"],
+            },
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def decide_factor(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    factor_id: str,
+    *,
+    decision: str,
+    note: str | None,
+    ip: str | None,
+) -> NcrDetail:
+    """The QE confirms or dismisses one ranked factor (None clears it)."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="confirm causes")
+        findings = dict(ncr.findings or {})
+        factors = [dict(f) for f in findings.get("factors", [])]
+        hit = next((f for f in factors if f["id"] == factor_id), None)
+        if hit is None:
+            raise AppError(404, "factor_not_found", "That factor isn't in this NCR's findings.")
+        hit["decision"], hit["note"] = (decision or None), note
+        findings["factors"] = factors
+        ncr.findings = findings
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "ncr.factor_decided",
+            {"factor": hit["key"], "decision": decision, "note": note},
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def confirm_causes(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    """Find cause → Write 8D. Needs at least one confirmed factor and none left undecided.
+    D3 is filled from the frozen containment (code, not AI)."""
+    detail = await get_detail(sessions, actor, ncr_id)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="confirm causes")
+        factors = (ncr.findings or {}).get("factors", [])
+        if not any(f.get("decision") == "confirmed" for f in factors):
+            raise AppError(409, "no_cause", "Confirm at least one cause before writing the 8D.")
+        if any(not f.get("decision") for f in factors):
+            raise AppError(409, "undecided", "Confirm or dismiss every ranked factor first.")
+        report = dict(ncr.report or {})
+        report.setdefault(
+            "D3",
+            {"source": "code", "text": eightd.d3_text(_facts_input(detail)), "accepted": True},
+        )
+        ncr.report = report
+        before = _move(ncr, "drafting")
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "ncr.causes_confirmed",
+            {"confirmed": [f["key"] for f in factors if f.get("decision") == "confirmed"]},
+            ip,
+        )
+        await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
+    return await get_detail(sessions, actor, ncr_id)
+
+
+# ---- Slice 4 · Write 8D (AI drafts D2 and D4; people write the rest) --------------------------
+
+
+def _facts_input(d: NcrDetail) -> dict[str, Any]:
+    return {
+        "id": d.ncr.id,
+        "plant_id": d.ncr.plant_id,
+        "title": d.ncr.title,
+        "customer": d.ncr.customer,
+        "complaint_ref": d.ncr.complaint_ref,
+        "part_no": d.ncr.part_no,
+        "line": d.ncr.line,
+        "defect_code": d.ncr.defect_code,
+        "description": d.description,
+        "serials": d.serials,
+        "containment": d.containment,
+        "tasks": [{"title": t.title, "status": t.status} for t in d.tasks],
+    }
+
+
+async def draft_section(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, section: str, *, ip: str | None
+) -> NcrDetail:
+    """AI draft of D2 or D4. The model runs outside any DB transaction; the result is stored
+    as an unaccepted AI draft."""
+    if section not in eightd.AI_SECTIONS:
+        raise AppError(422, "not_ai", f"{section} is written by people.")
+    detail = await get_detail(sessions, actor, ncr_id)
+    if detail.ncr.status != "drafting":
+        raise AppError(409, "wrong_step", "AI drafts are made while writing the 8D.")
+    drafted = await eightd.draft(
+        sessions,
+        context_of(actor.session),
+        section=section,
+        ncr=_facts_input(detail),
+        findings=detail.findings,
+        user_id=actor.user_id,
+    )
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "drafting", what="draft the 8D")
+        ncr.report = {**(ncr.report or {}), section: drafted}
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "8d.ai_drafted",
+            {
+                "section": section,
+                "model": drafted["model"],
+                "sentences": len(drafted["sentences"]),
+                "removed": len(drafted["removed"]),
+            },
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def save_section(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    section: str,
+    *,
+    text: str | None,
+    accept: bool,
+    ip: str | None,
+) -> NcrDetail:
+    """A person writes a section, edits an AI draft, or accepts it as it is."""
+    if section not in eightd.SECTIONS:
+        raise AppError(422, "bad_section", "Sections are D1 to D8.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "drafting", what="write the 8D")
+        cur = dict((ncr.report or {}).get(section) or {})
+        was_ai = cur.get("source") in ("ai", "ai_edited")
+        if text is not None and text.strip() != (cur.get("text") or "").strip():
+            cur["text"] = text.strip()
+            cur["source"] = "ai_edited" if was_ai else "person"
+        if not (cur.get("text") or "").strip():
+            raise AppError(422, "empty", "Write something before saving.")
+        cur["accepted"] = bool(accept or not was_ai)
+        cur["by"] = str(actor.user_id)
+        ncr.report = {**(ncr.report or {}), section: cur}
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "8d.section_saved",
+            {
+                "section": section,
+                "source": cur.get("source"),
+                "accepted": cur["accepted"],
+                "model": cur.get("model"),
+            },
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def submit(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    """Write 8D → Approve: every section written, every AI draft accepted by a person."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "drafting", what="send the 8D for approval")
+        report = ncr.report or {}
+        missing = [k for k in eightd.SECTIONS if not (report.get(k) or {}).get("text")]
+        if missing:
+            raise AppError(
+                409, "sections_missing", f"Write {', '.join(missing)} first.", {"missing": missing}
+            )
+        pending = [k for k, v in report.items() if not v.get("accepted")]
+        if pending:
+            raise AppError(
+                409, "not_accepted", f"Accept or edit the AI draft in {', '.join(pending)}."
+            )
+        ncr.submitted_by, ncr.submitted_at, ncr.review_note = actor.user_id, datetime.now(UTC), None
+        before = _move(ncr, "in_review")
+        await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
+    return await get_detail(sessions, actor, ncr_id)
+
+
+# ---- Slice 5 · Approve, act and close ----------------------------------------------------------
+
+
+async def review(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    approve: bool,
+    note: str | None,
+    ip: str | None,
+) -> NcrDetail:
+    """Quality head approves, or returns with a reason. Whoever sent it can't approve it."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "in_review", what="review the 8D")
+        if approve:
+            if ncr.submitted_by == actor.user_id:
+                raise AppError(
+                    403, "self_approval", "You sent this 8D, so someone else approves it."
+                )
+            ncr.approved_by, ncr.approved_at = actor.user_id, datetime.now(UTC)
+            before = _move(ncr, "approved")
+        else:
+            if not (note or "").strip():
+                raise AppError(422, "note_needed", "Say what needs changing.")
+            ncr.review_note = note
+            before = _move(ncr, "drafting")
+            # Reopened sections need a fresh accept? No: the author edits what was asked.
+        await _audit(s, actor, ncr, "ncr.reviewed", {"approved": approve, "note": note}, ip)
+        await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def add_action(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    kind: str,
+    title: str,
+    owner: str,
+    due_on: Any,
+    ip: str | None,
+) -> NcrDetail:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "drafting", "in_review", "approved", what="plan actions")
+        a = await capa.add(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=ncr.plant_id,
+            ncr_id=ncr.id,
+            kind=kind,
+            title=title,
+            owner=owner,
+            due_on=due_on,
+            created_by=actor.user_id,
+        )
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "capa.action_added",
+            {
+                "action_id": str(a.id),
+                "kind": kind,
+                "title": title,
+                "owner": owner,
+                "due_on": str(due_on),
+            },
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def finish_action(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    *,
+    evidence: str,
+    ip: str | None,
+) -> NcrDetail:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id)
+        _need(ncr, "approved", what="finish actions")
+        a = await capa.mark_done(
+            s, action_id, plant_ids=(ncr.plant_id,), by=actor.user_id, evidence=evidence
+        )
+        if a.ncr_id != ncr.id:
+            raise capa.NOT_FOUND
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "capa.action_done",
+            {"action_id": str(a.id), "title": a.title, "evidence": evidence},
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def close(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    """Quality head closes once every action is done."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "approved", what="close the NCR")
+        actions = await capa.for_ncr(s, ncr.id)
+        if not actions:
+            raise AppError(409, "no_actions", "Add at least one corrective action before closing.")
+        open_ = [a.title for a in actions if a.status != "done"]
+        if open_:
+            raise AppError(409, "actions_open", f"{len(open_)} action(s) still open.")
+        ncr.closed_by, ncr.closed_at = actor.user_id, datetime.now(UTC)
+        before = _move(ncr, "closed")
+        await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
+    return await get_detail(sessions, actor, ncr_id)

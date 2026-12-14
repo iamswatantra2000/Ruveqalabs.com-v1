@@ -1,8 +1,8 @@
 """Pydantic request/response models for the ncr module."""
 
 import uuid
-from datetime import datetime
-from typing import Annotated, Any
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -109,6 +109,58 @@ class NcrDetailOut(NcrOut):
     )
     contained_by: str | None
     tasks: list[TaskOut]
+    findings: dict[str, Any] | None = Field(
+        None, description="Find cause: ranked factors, ruled-out factors, timeline (frozen)."
+    )
+    report: dict[str, Any] | None = Field(None, description="8D sections D1-D8.")
+    actions: list["ActionOut"] = Field(default_factory=list)
+    people: dict[str, str | None] = Field(default_factory=dict)
+    review_note: str | None = None
+    submitted_at: datetime | None = None
+    approved_at: datetime | None = None
+    closed_at: datetime | None = None
+    ai_available: bool = False
+
+
+class ActionOut(BaseModel):
+    id: uuid.UUID
+    ncr_id: uuid.UUID
+    kind: str
+    title: str
+    owner: str
+    due_on: date
+    status: str
+    evidence: str | None
+    done_by: uuid.UUID | None
+    done_at: datetime | None
+
+
+class DecisionIn(BaseModel):
+    decision: Literal["confirmed", "dismissed", ""]
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+
+
+class SectionIn(BaseModel):
+    text: Annotated[str, StringConstraints(max_length=12000)] | None = None
+    accept: bool = False
+
+
+class ReviewIn(BaseModel):
+    approve: bool
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
+
+
+class ActionIn(BaseModel):
+    kind: Literal["corrective", "preventive"]
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+    owner: Short
+    due_on: date
+
+
+class ActionDoneIn(BaseModel):
+    evidence: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=2000)
+    ]
 
 
 class ChangeOut(BaseModel):
@@ -182,3 +234,6 @@ class FloorTaskOut(BaseModel):
 
 class FloorTaskList(BaseModel):
     items: list[FloorTaskOut]
+
+
+NcrDetailOut.model_rebuild()

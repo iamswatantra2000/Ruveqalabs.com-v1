@@ -250,3 +250,61 @@ async def range_profile(
         "limits": [dict(r._mapping) for r in limits],
         "locations": {r[0]: int(r[1]) for r in places},
     }
+
+
+async def window(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+) -> dict[str, list[dict[str, Any]]]:
+    """Every fact about the parts completed on `line` between from_ts and to_ts, for the
+    good-vs-bad comparison: station passes, parameters, lots, inspections, tool changes.
+    Each row keeps its source_row and import_job_id so a finding can cite it."""
+    params = {"plant": plant_id, "line": line, "from_ts": from_ts, "to_ts": to_ts}
+    parts = """
+        parts AS (
+            SELECT DISTINCT serial_no FROM production_events
+            WHERE plant_id = :plant AND line = :line AND event_type = 'completed'
+              AND ts BETWEEN :from_ts AND :to_ts
+        )
+    """
+    queries = {
+        "parts": f"WITH {parts} SELECT serial_no FROM parts",  # noqa: S608
+        "passes": f"""
+            WITH {parts}
+            SELECT p.serial_no, p.station, p.tool_id, p.operator_id, p.ts
+            FROM production_events p JOIN parts USING (serial_no)
+            WHERE p.plant_id = :plant AND p.event_type = 'station_pass'
+        """,  # noqa: S608
+        "params": f"""
+            WITH {parts}
+            SELECT pp.serial_no, pp.station, pp.parameter, pp.value, pp.unit, pp.lsl, pp.usl,
+                   pp.ts, pp.source_row, pp.import_job_id
+            FROM process_parameters pp JOIN parts USING (serial_no)
+            WHERE pp.plant_id = :plant
+        """,  # noqa: S608
+        "lots": f"""
+            WITH {parts}
+            SELECT m.serial_no, m.material_type, m.lot_no, m.ts, m.source_row, m.import_job_id
+            FROM material_consumption m JOIN parts USING (serial_no)
+            WHERE m.plant_id = :plant
+        """,  # noqa: S608
+        "checks": f"""
+            WITH {parts}
+            SELECT q.serial_no, q.station, q.check_code, q.result, q.defect_code,
+                   q.inspector_id, q.ts, q.source_row, q.import_job_id
+            FROM quality_results q JOIN parts USING (serial_no)
+            WHERE q.plant_id = :plant
+        """,  # noqa: S608
+        "events": """
+            SELECT station, event_type, ts_start, ts_end, tool_out, tool_in, code, text,
+                   operator_id, source_row, import_job_id
+            FROM equipment_events
+            WHERE plant_id = :plant AND line = :line
+              AND ts_start BETWEEN CAST(:from_ts AS timestamptz) - interval '7 days' AND :to_ts
+            ORDER BY ts_start
+        """,
+    }
+    out: dict[str, list[dict[str, Any]]] = {}
+    for name, sql in queries.items():
+        rows = await session.execute(text(sql), params)  # constant SQL, values bound
+        out[name] = [dict(r._mapping) for r in rows]
+    return out

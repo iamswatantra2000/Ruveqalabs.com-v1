@@ -4,15 +4,20 @@ import uuid
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.core.deps import ClientIpDep, SessionsDep
-from app.core.permissions import TICK_CONTAINMENT, VIEW_NCRS, Action
+from app.core.permissions import TICK_CONTAINMENT, VIEW_NCRS, Access, Action
+from app.modules.eightd import pdf
 from app.modules.identity.service import Actor, require, require_any
 from app.modules.investigation.service import to_json
 from app.modules.ncr import service
 from app.modules.ncr.schemas import (
+    ActionDoneIn,
+    ActionIn,
+    ActionOut,
     ConfirmIn,
+    DecisionIn,
     DefectRejectsIn,
     DefectRejectsOut,
     FloorTaskList,
@@ -22,6 +27,8 @@ from app.modules.ncr.schemas import (
     NcrList,
     NcrOut,
     RejectOut,
+    ReviewIn,
+    SectionIn,
     SerialCheckIn,
     SerialCheckOut,
     TaskOut,
@@ -36,6 +43,12 @@ Raiser = Annotated[Actor, Depends(require(Action.RAISE_NCR))]
 Viewer = Annotated[Actor, Depends(require_any(*VIEW_NCRS))]
 Blocker = Annotated[Actor, Depends(require(Action.BLOCK_STOCK))]
 Ticker = Annotated[Actor, Depends(require_any(*TICK_CONTAINMENT))]
+Investigator = Annotated[Actor, Depends(require(Action.INVESTIGATE_8D))]
+Approver = Annotated[Actor, Depends(require(Action.APPROVE_8D))]
+Actioner = Annotated[
+    Actor,
+    Depends(require_any((Action.INVESTIGATE_8D, Access.DO), (Action.APPROVE_8D, Access.DO))),
+]
 
 
 def _out(info: service.NcrInfo) -> NcrOut:
@@ -50,6 +63,15 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
         containment=d.containment,
         contained_by=d.contained_by,
         tasks=[TaskOut(**asdict(t)) for t in d.tasks],
+        findings=d.findings,
+        report=d.report,
+        actions=[ActionOut(**asdict(a)) for a in d.actions],
+        people=d.people,
+        review_note=d.review_note,
+        submitted_at=d.submitted_at,
+        approved_at=d.approved_at,
+        closed_at=d.closed_at,
+        ai_available=d.ai_available,
     )
 
 
@@ -114,6 +136,18 @@ async def get_ncr(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Nc
     return _detail(await service.get_detail(sessions, actor, ncr_id))
 
 
+@router.get("/{ncr_id}/report.pdf")
+async def get_report_pdf(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Response:
+    detail = _detail(await service.get_detail(sessions, actor, ncr_id))
+    body = pdf.build(detail.model_dump(mode="json"))
+    name = f"8D-{detail.number}.pdf"
+    return Response(
+        body,
+        media_type="application/pdf",
+        headers={"content-disposition": f'attachment; filename="{name}"'},
+    )
+
+
 @router.get("/{ncr_id}/trace")
 async def get_trace(
     ncr_id: uuid.UUID,
@@ -130,6 +164,123 @@ async def confirm_containment(
 ) -> NcrDetailOut:
     detail = await service.confirm_containment(sessions, actor, ncr_id, pick=body.pick, ip=ip)
     return _detail(detail)
+
+
+@router.post("/{ncr_id}/findings")
+async def find_causes(
+    ncr_id: uuid.UUID, actor: Investigator, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Find cause: rank the factors (code only) and freeze them on the NCR."""
+    return _detail(await service.find_causes(sessions, actor, ncr_id, ip=ip))
+
+
+@router.post("/{ncr_id}/findings/{factor_id}/decision")
+async def decide_factor(
+    ncr_id: uuid.UUID,
+    factor_id: Annotated[str, Path(max_length=16)],
+    body: DecisionIn,
+    actor: Investigator,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    detail = await service.decide_factor(
+        sessions, actor, ncr_id, factor_id, decision=body.decision, note=body.note, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/causes/confirm")
+async def confirm_causes(
+    ncr_id: uuid.UUID, actor: Investigator, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Find cause -> Write 8D."""
+    return _detail(await service.confirm_causes(sessions, actor, ncr_id, ip=ip))
+
+
+@router.post("/{ncr_id}/report/{section}/draft")
+async def draft_section(
+    ncr_id: uuid.UUID,
+    section: Annotated[str, Path(pattern="^D[1-8]$")],
+    actor: Investigator,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """AI draft of D2 or D4, cited to the findings; stored unaccepted."""
+    return _detail(await service.draft_section(sessions, actor, ncr_id, section, ip=ip))
+
+
+@router.put("/{ncr_id}/report/{section}")
+async def save_section(
+    ncr_id: uuid.UUID,
+    section: Annotated[str, Path(pattern="^D[1-8]$")],
+    body: SectionIn,
+    actor: Investigator,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    detail = await service.save_section(
+        sessions, actor, ncr_id, section, text=body.text, accept=body.accept, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/submit")
+async def submit(
+    ncr_id: uuid.UUID, actor: Investigator, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Write 8D -> Approve."""
+    return _detail(await service.submit(sessions, actor, ncr_id, ip=ip))
+
+
+@router.post("/{ncr_id}/review")
+async def review(
+    ncr_id: uuid.UUID, body: ReviewIn, actor: Approver, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Approve, or return with a reason. The sender can't approve."""
+    detail = await service.review(
+        sessions, actor, ncr_id, approve=body.approve, note=body.note, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/actions")
+async def add_action(
+    ncr_id: uuid.UUID, body: ActionIn, actor: Actioner, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    detail = await service.add_action(
+        sessions,
+        actor,
+        ncr_id,
+        kind=body.kind,
+        title=body.title,
+        owner=body.owner,
+        due_on=body.due_on,
+        ip=ip,
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/actions/{action_id}/done")
+async def finish_action(
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    body: ActionDoneIn,
+    actor: Actioner,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    detail = await service.finish_action(
+        sessions, actor, ncr_id, action_id, evidence=body.evidence, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/close")
+async def close(
+    ncr_id: uuid.UUID, actor: Approver, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Act and close -> Closed, once every action is done."""
+    return _detail(await service.close(sessions, actor, ncr_id, ip=ip))
 
 
 @floor_router.get("/floor/tasks")
