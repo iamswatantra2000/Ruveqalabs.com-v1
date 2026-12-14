@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { peopleAccess } from "@/features/admin/people/access";
 import { openTools, SECTIONS } from "@/features/portal/catalog";
+import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { SectionIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
@@ -23,6 +24,7 @@ export default async function Page() {
   const me = await apiGet<Me>("/auth/me");
   const first = me.user.display_name.trim().split(/\s+/)[0];
   return (
+    <PageTransition>
     <div className="flex flex-col gap-12">
       <header className="pt-rise flex flex-col gap-3">
         <p className="pt-eyebrow text-accent-fg">{me.plants.map((p) => p.name).join(" · ")}</p>
@@ -41,12 +43,14 @@ export default async function Page() {
             const ready = openTools(s, me).length;
             return (
               <li key={s.id}>
-                <Link href={s.href} className="pt-glass pt-tile group min-h-[248px] gap-8 p-8">
+                <Link href={s.href} transitionTypes={["nav-forward"]} className="pt-glass pt-tile group min-h-[248px] gap-8 p-8">
                   <span className="pt-icon size-14">
                     <SectionIcon id={s.id} />
                   </span>
                   <span className="flex flex-col gap-2">
-                    <span className="pt-h2 text-fg-primary">{s.title}</span>
+                    <Shared name={`section-${s.id}`}>
+                      <span className="pt-h2 self-start text-fg-primary">{s.title}</span>
+                    </Shared>
                     <span className="type-body text-fg-secondary">{s.body}</span>
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-4">
@@ -69,7 +73,7 @@ export default async function Page() {
           <h2 id="admin" className="type-label text-fg-muted">
             Admin
           </h2>
-          <Link href="/people" className="pt-glass pt-tile group flex-row items-center gap-5 px-6 py-5">
+          <Link href="/people" transitionTypes={["nav-forward"]} className="pt-glass pt-tile group flex-row items-center gap-5 px-6 py-5">
             <span className="pt-icon size-11">
               <UsersRound aria-hidden size={20} strokeWidth={1.75} />
             </span>
@@ -82,5 +86,6 @@ export default async function Page() {
         </section>
       )}
     </div>
+    </PageTransition>
   );
 }

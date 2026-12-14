@@ -1,6 +1,8 @@
 """SQL for the ncr module's own tables (tenant-scoped)."""
 
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from sqlalchemy import Integer, cast, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -98,3 +100,72 @@ async def floor_tasks(
         .limit(limit)
     )
     return [(r[0], r[1]) for r in rows]
+
+
+# ---- Pulse (Quality Intelligence dashboard) -------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class PulseRows:
+    open: int
+    not_contained: int
+    complaints_30d: int
+    created: list[datetime]  # created_at of NCRs raised in the last 8 weeks
+    closed: list[tuple[datetime, datetime]]  # (created_at, closed_at), closed in the last 90 days
+    to_sort: list[tuple[str, int]]  # (NCR number, open sort parts), most first
+    escaped_items_30d: int
+
+
+async def pulse_rows(session: AsyncSession, plant_ids: list[uuid.UUID], now: datetime) -> PulseRows:
+    """Raw numbers behind GET /ncrs/pulse, for the given plants. Read-only."""
+    in_plants = Ncr.plant_id.in_(plant_ids)
+    open_ = Ncr.status != "closed"
+    weeks_from = now - timedelta(weeks=8)
+    counts = (
+        await session.execute(
+            select(
+                func.count().filter(open_),
+                func.count().filter(Ncr.status.in_(("draft", "investigating"))),
+                func.count().filter(
+                    Ncr.customer.is_not(None), Ncr.created_at >= now - timedelta(days=30)
+                ),
+            ).where(in_plants)
+        )
+    ).one()
+    created = (
+        await session.execute(select(Ncr.created_at).where(in_plants, Ncr.created_at >= weeks_from))
+    ).scalars()
+    closed = (
+        await session.execute(
+            select(Ncr.created_at, Ncr.closed_at).where(
+                in_plants, Ncr.closed_at.is_not(None), Ncr.closed_at >= now - timedelta(days=90)
+            )
+        )
+    ).all()
+    to_sort = (
+        await session.execute(
+            select(Ncr.number, func.sum(ContainmentTask.parts))
+            .join(ContainmentTask, ContainmentTask.ncr_id == Ncr.id)
+            .where(
+                in_plants, open_, ContainmentTask.kind == "sort", ContainmentTask.status == "open"
+            )
+            .group_by(Ncr.number)
+            .order_by(func.sum(ContainmentTask.parts).desc(), Ncr.number)
+        )
+    ).all()
+    escaped = (
+        await session.execute(
+            select(func.count(NcrItem.id))
+            .join(Ncr, Ncr.id == NcrItem.ncr_id)
+            .where(in_plants, Ncr.customer.is_not(None), Ncr.created_at >= now - timedelta(days=30))
+        )
+    ).scalar_one()
+    return PulseRows(
+        open=int(counts[0]),
+        not_contained=int(counts[1]),
+        complaints_30d=int(counts[2]),
+        created=list(created),
+        closed=[(c, d) for c, d in closed if d is not None],
+        to_sort=[(n, int(p)) for n, p in to_sort],
+        escaped_items_30d=int(escaped),
+    )

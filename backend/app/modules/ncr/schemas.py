@@ -84,6 +84,21 @@ class NcrOut(BaseModel):
     submitted_by: uuid.UUID | None = None
 
 
+class PulseOut(BaseModel):
+    """Plant numbers for the Quality Intelligence dashboard, across the caller's plants."""
+
+    open: int
+    raised_this_week: int
+    raised_weekly: list[int] = Field(description="NCRs raised per week, 8 weeks, oldest first.")
+    not_contained: int = Field(description="NCRs still in draft or investigating.")
+    parts_to_sort: int = Field(description="Parts on open sort tasks of NCRs not closed.")
+    parts_to_sort_ncr: str | None = Field(description="The NCR holding the most of them.")
+    median_days_to_close: float | None = Field(description="NCRs closed in the last 90 days.")
+    closed_90d: int
+    complaints_30d: int = Field(description="NCRs with a customer, raised in the last 30 days.")
+    escaped_items_30d: int
+
+
 class NcrList(BaseModel):
     items: list[NcrOut]
     limit: int = Field(description="Newest first; at most this many.")

@@ -11,6 +11,7 @@ export function Logo({ href = "/dashboard" }: { href?: string }) {
   return (
     <Link
       href={href}
+      transitionTypes={["nav-back"]}
       aria-label="Ruveqalabs, all products"
       className="flex items-center rounded-button p-1 duration-fast hover:bg-sunken active:ring-1 active:ring-subtle"
     >

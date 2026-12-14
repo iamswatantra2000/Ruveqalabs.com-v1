@@ -28,6 +28,7 @@ from app.modules.ncr.schemas import (
     NcrDetailOut,
     NcrList,
     NcrOut,
+    PulseOut,
     RejectOut,
     ReviewIn,
     SectionIn,
@@ -139,6 +140,12 @@ async def list_ncrs(
 ) -> NcrList:
     items = await service.list_ncrs(sessions, actor, limit=limit)
     return NcrList(items=[_out(i) for i in items], limit=limit)
+
+
+@router.get("/pulse")
+async def get_pulse(actor: Viewer, sessions: SessionsDep) -> PulseOut:
+    """Plant numbers for the Quality Intelligence dashboard. Declared before /{ncr_id}."""
+    return PulseOut(**asdict(await service.pulse(sessions, actor)))
 
 
 @router.get("/{ncr_id}")

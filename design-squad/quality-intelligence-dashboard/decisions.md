@@ -1,0 +1,47 @@
+# Decisions · Quality Intelligence dashboard (14 Dec 2026)
+
+1. **`/quality` becomes a dashboard, not a menu.** Why: today it answers "which tool?" while the
+   person's question is "is my plant OK?". The tool launcher moves to one quiet row at the bottom.
+2. **Recommend A · Briefing.** Why: it answers status, risk and next step on one screen with five
+   groups. B (Line view) suits a Quality head who thinks in lines; C (One focus) is the calmest but
+   hides everything except one NCR, which breaks down when two risks are equal.
+3. **Gradient budget = 2.** A dotted gradient (18 px accent dot grid fading from the top-left,
+   Swatantra's call mid-build) and Signal's AI draft tint. Why: "some gradient but very little";
+   no gradient buttons, tiles or text.
+4. **Solid cards, not glass.** Why: numbers need a stable tone to read; glass under the dot wash
+   would shimmer.
+5. **KPI values in Funnel Display, not Bitcount.** Why: Bitcount's double stroke made "529" read
+   as struck through at 28 px.
+6. **One primary per view.** In C the header's "Open NCRs and 8D" drops to ghost so "Continue
+   containment" is the only primary.
+7. **Needs-you capped at 3 rows**, rail colour = chip tone. Why: Hick; the rest is one click away.
+8. **B drops the "Last NCR" column.** Why: the top-defect column was truncating; fewer columns, calmer.
+9. **Figma file has its own copy of Signal's semantic colours** as a Light/Dark variable collection
+   (values copied unchanged). Why: the new file had no library; Signal itself is not edited.
+
+## Build (14 Dec)
+10. **Numbers come from one new read-only endpoint, `GET /ncrs/pulse`**, inside `tenant_transaction`,
+    scoped to the caller's plants. Why: the four KPIs are counts over NCR data the ncr module owns;
+    no new table, no cross-module import.
+11. **No AI pattern card yet; a quiet "Patterns · Coming next" note sits in its place.** Why: Signal
+    forbids an AI claim without its evidence, and the pattern finder isn't built.
+12. **"Ask the MES" button left out.** Why: Traceability Q&A isn't built; a button that goes nowhere
+    breaks "nothing that can't be opened looks like it can". One primary action remains.
+13. **KPIs say "Suspect parts to sort", not "not contained".** Why: the data holds open sort-task
+    parts, not a containment verdict; the label says exactly what is counted.
+14. **Background: a dotted field with one light sweep on first load, then still.** Why: a factory
+    screen sits open all shift; anything that keeps moving pulls the eye from the work. The stage
+    lives in the layout, so moving between portal pages never replays it.
+15. **Motion is "arrive once": sections rise in turn, numbers count up (700 ms), trend bars grow.**
+    Server renders final values, so it reads right with no JS and screen readers get the real number.
+16. **Screen transitions use React `<ViewTransition>` (no library).** Forward (deeper) slides left,
+    back slides right, the top bar stays put, and "Quality Intelligence" morphs from the dashboard
+    tile into the breadcrumb. Why: direction says where you are in dashboard → Quality → tool.
+17. **Reduced motion: no rise, sweep, count or bar growth; page changes become a 120 ms fade.**
+18. **The header button always sits on the right** (Swatantra, 14 Dec). The header never wraps;
+    the headline takes the room left and wraps itself, with `text-wrap: balance` so no single
+    word is left on its own line. Checked at 768, 1024, 1280 and 1440 px.
+19. **Breathing room** (Swatantra: "keep it breathable and comfortable"): 40 px between sections,
+    roomier KPI cells (24/28 px) and rows (80 px tall). Each Needs-you row shows only the number
+    and age, with no status chip, because the rail colour and the button verb already say it. Why: the full meta and
+    the chip were truncating into noise at laptop widths.

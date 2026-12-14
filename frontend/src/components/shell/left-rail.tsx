@@ -85,6 +85,8 @@ function RailLink({ item: { href, label, Icon, count }, active }: { item: NavIte
     <li>
       <Link
         href={href}
+        // Up to the hub slides back; moves inside the app need no slide.
+        transitionTypes={href === "/quality" ? ["nav-back"] : undefined}
         aria-current={active ? "page" : undefined}
         className="flex h-[38px] items-center gap-3 rounded-[8px] px-[9px] type-body text-fg-secondary duration-fast hover:bg-surface hover:text-fg-primary aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-fg-primary aria-[current=page]:shadow-[0_1px_2px_var(--border-default)]"
       >

@@ -344,6 +344,52 @@ async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[Ncr
     return [_info(n, codes, counts.get(n.id, 0)) for n in ncrs]
 
 
+@dataclass(frozen=True, slots=True)
+class PulseInfo:
+    """The plant numbers on the Quality Intelligence dashboard (all from NCR data)."""
+
+    open: int
+    raised_this_week: int
+    raised_weekly: list[int]  # 8 weeks, oldest first; the last is the current 7 days
+    not_contained: int  # NCRs still in draft or investigating
+    parts_to_sort: int  # open sort tasks on NCRs that are not closed
+    parts_to_sort_ncr: str | None  # the NCR holding the most of them
+    median_days_to_close: float | None  # NCRs closed in the last 90 days
+    closed_90d: int
+    complaints_30d: int  # NCRs with a customer, raised in the last 30 days
+    escaped_items_30d: int
+
+
+async def pulse(sessions: Sessions, actor: Actor, *, now: datetime | None = None) -> PulseInfo:
+    """Plant numbers across the plants where `actor` may view NCRs. Read-only."""
+    now = now or datetime.now(UTC)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        raw = await repository.pulse_rows(s, list(actor.plant_ids), now)
+    weekly = [0] * 8
+    for created in raw.created:
+        age = (now - created).days // 7
+        if 0 <= age < 8:
+            weekly[7 - age] += 1
+    days = sorted((closed - created).total_seconds() / 86400 for created, closed in raw.closed)
+    median = None
+    if days:
+        mid = len(days) // 2
+        median = round(days[mid] if len(days) % 2 else (days[mid - 1] + days[mid]) / 2, 1)
+    to_sort = raw.to_sort
+    return PulseInfo(
+        open=raw.open,
+        raised_this_week=weekly[-1],
+        raised_weekly=weekly,
+        not_contained=raw.not_contained,
+        parts_to_sort=sum(p for _, p in to_sort),
+        parts_to_sort_ncr=to_sort[0][0] if to_sort else None,
+        median_days_to_close=median,
+        closed_90d=len(days),
+        complaints_30d=raw.complaints_30d,
+        escaped_items_30d=raw.escaped_items_30d,
+    )
+
+
 async def _load(s: AsyncSession, actor: Actor, ncr_id: uuid.UUID, *, lock: bool = False) -> Ncr:
     """404, never 403, for an NCR outside the actor's plants: don't confirm it exists."""
     ncr = await repository.get(s, ncr_id, lock=lock)  # RLS already hides other tenants/plants

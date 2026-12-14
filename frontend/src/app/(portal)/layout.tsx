@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { DeviceGate } from "@/components/shell/device-gate";
+import { PageTransition } from "@/features/portal/page-transition";
 import { PortalBar } from "@/components/shell/portal-bar";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
@@ -12,6 +13,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const me = await apiGet<Me>("/auth/me");
   return (
+    <PageTransition>
     <DeviceGate>
       <div className="pt">
         <div aria-hidden className="pt-stage" />
@@ -27,5 +29,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
         </main>
       </div>
     </DeviceGate>
+    </PageTransition>
   );
 }

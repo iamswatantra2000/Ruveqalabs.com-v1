@@ -62,6 +62,22 @@ export type Ncr = {
 
 export type NcrList = { items: Ncr[]; limit: number };
 
+/** GET /ncrs/pulse: plant numbers for the Quality Intelligence dashboard (ncr/schemas.py PulseOut). */
+export type Pulse = {
+  open: number;
+  raised_this_week: number;
+  /** NCRs raised per week, 8 weeks, oldest first. */
+  raised_weekly: number[];
+  /** NCRs still in draft or investigating. */
+  not_contained: number;
+  parts_to_sort: number;
+  parts_to_sort_ncr: string | null;
+  median_days_to_close: number | null;
+  closed_90d: number;
+  complaints_30d: number;
+  escaped_items_30d: number;
+};
+
 /** The backend's error body (backend/app/core/errors.py). */
 export type ApiErrorBody = { error?: { code?: string; message?: string; request_id?: string; [extra: string]: unknown } };
 

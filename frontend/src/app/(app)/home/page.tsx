@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ago, byUrgency, metaLine, needsMe, nextAction, urgencyOf, whoFrom, type Who } from "@/features/ncr/queue";
 import { STAGES, StageTrack, stageOf, type Stage } from "@/features/ncr/stage";
 import { StatusChip } from "@/features/ncr/status-chip";
+import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, Me, Ncr, NcrList } from "@/lib/api/types";
 
@@ -54,6 +55,7 @@ export default async function Page() {
   ];
 
   return (
+    <PageTransition>
     <div className="mx-auto flex max-w-[1160px] flex-col gap-9">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
@@ -200,6 +202,7 @@ export default async function Page() {
         </aside>
       </div>
     </div>
+    </PageTransition>
   );
 }
 
