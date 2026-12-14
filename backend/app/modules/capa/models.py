@@ -35,6 +35,7 @@ class CapaAction(Base):
     title: Mapped[str] = mapped_column(Text, nullable=False)
     owner: Mapped[str] = mapped_column(Text, nullable=False)
     due_on: Mapped[date] = mapped_column(Date, nullable=False)
+    check: Mapped[str | None] = mapped_column(Text)  # D6 plan: how we'll know it worked
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="open")  # open | done
     evidence: Mapped[str | None] = mapped_column(Text)  # how it was checked, when done
     done_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))

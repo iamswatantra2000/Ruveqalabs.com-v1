@@ -29,6 +29,7 @@ SECTIONS = {
     "D8": "Close and recognise",
 }
 AI_SECTIONS = ("D2", "D4")
+FROM_ACTIONS = ("D5", "D6")  # built from the actions list, never typed
 PERSON_ID = re.compile(r"\b(?:OP|QE|SV|AD|QH)\d{2,}\b")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
@@ -355,3 +356,34 @@ def d3_text(ncr: dict[str, Any]) -> str:
     """D3 from code: the frozen range and the containment tasks (no AI)."""
     f = facts(ncr)
     return " ".join(f[k] for k in ("N4", "N9", "N10") if k in f)
+
+
+def _due(d: Any) -> str:
+    return d.strftime("%-d %b %Y") if hasattr(d, "strftime") else str(d)
+
+
+def action_sections(actions: list[Any]) -> dict[str, dict[str, Any]]:
+    """D5 and D6 from the CAPA actions (objects with kind, title, owner, due_on, check).
+
+    D5 is the actions themselves, D6 how each will be checked. A section is "accepted" when it is
+    complete enough to send: D5 needs a corrective action, D6 a check on every action."""
+
+    def line(i: int, a: Any) -> str:
+        return f"{i}. {a.title}. Owner: {a.owner}. Due: {_due(a.due_on)}."
+
+    corrective = [a for a in actions if a.kind == "corrective"]
+    preventive = [a for a in actions if a.kind == "preventive"]
+    d5: list[str] = []
+    if corrective:
+        d5 += ["Corrective actions:", *(line(i, a) for i, a in enumerate(corrective, 1))]
+    if preventive:
+        d5 += ["Preventive actions:", *(line(i, a) for i, a in enumerate(preventive, 1))]
+    d6 = [f"{a.title}: {a.check}" if a.check else f"{a.title}: check not set yet" for a in actions]
+    return {
+        "D5": {"source": "actions", "text": "\n".join(d5), "accepted": bool(corrective)},
+        "D6": {
+            "source": "actions",
+            "text": "\n".join(d6),
+            "accepted": bool(actions) and all(a.check for a in actions),
+        },
+    }

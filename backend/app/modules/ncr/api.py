@@ -16,6 +16,8 @@ from app.modules.ncr.schemas import (
     ActionDoneIn,
     ActionIn,
     ActionOut,
+    ComplaintIn,
+    ComplaintOut,
     ConfirmIn,
     DecisionIn,
     DefectRejectsIn,
@@ -72,6 +74,7 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
         approved_at=d.approved_at,
         closed_at=d.closed_at,
         ai_available=d.ai_available,
+        approvers=d.approvers,
     )
 
 
@@ -102,6 +105,13 @@ async def serial_check(body: SerialCheckIn, actor: Raiser, sessions: SessionsDep
         sessions, actor, plant_id=body.plant_id, serials=body.serials
     )
     return SerialCheckOut(**asdict(check))
+
+
+@router.post("/read-complaint")
+async def read_complaint(body: ComplaintIn, actor: Raiser, sessions: SessionsDep) -> ComplaintOut:
+    return ComplaintOut(
+        **await service.read_complaint(sessions, actor, plant_id=body.plant_id, text=body.text)
+    )
 
 
 @router.post("/defect-rejects")
@@ -255,9 +265,21 @@ async def add_action(
         title=body.title,
         owner=body.owner,
         due_on=body.due_on,
+        check=body.check or None,
         ip=ip,
     )
     return _detail(detail)
+
+
+@router.delete("/{ncr_id}/actions/{action_id}")
+async def remove_action(
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    actor: Actioner,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    return _detail(await service.remove_action(sessions, actor, ncr_id, action_id, ip=ip))
 
 
 @router.post("/{ncr_id}/actions/{action_id}/done")

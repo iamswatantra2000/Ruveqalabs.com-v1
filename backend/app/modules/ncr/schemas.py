@@ -81,6 +81,7 @@ class NcrOut(BaseModel):
     created_by: uuid.UUID
     created_at: datetime
     contained_at: datetime | None
+    submitted_by: uuid.UUID | None = None
 
 
 class NcrList(BaseModel):
@@ -120,6 +121,9 @@ class NcrDetailOut(NcrOut):
     approved_at: datetime | None = None
     closed_at: datetime | None = None
     ai_available: bool = False
+    approvers: list[str] = Field(
+        default_factory=list, description="Who can approve the 8D, never the sender."
+    )
 
 
 class ActionOut(BaseModel):
@@ -129,6 +133,7 @@ class ActionOut(BaseModel):
     title: str
     owner: str
     due_on: date
+    check: str | None
     status: str
     evidence: str | None
     done_by: uuid.UUID | None
@@ -155,6 +160,7 @@ class ActionIn(BaseModel):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
     owner: Short
     due_on: date
+    check: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
 
 class ActionDoneIn(BaseModel):
@@ -237,3 +243,18 @@ class FloorTaskList(BaseModel):
 
 
 NcrDetailOut.model_rebuild()
+
+
+class ComplaintIn(BaseModel):
+    plant_id: uuid.UUID
+    text: Annotated[str, StringConstraints(max_length=20_000)]
+
+
+class ComplaintOut(BaseModel):
+    customer: str
+    complaint_ref: str
+    part_no: str
+    defect_code: str
+    description: str
+    serials: list[str]
+    model: str

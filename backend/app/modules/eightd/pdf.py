@@ -46,6 +46,7 @@ SOURCE = {
     "ai_edited": "AI draft, edited by the QE",
     "person": "Written by the QE",
     "code": "From the containment record",
+    "actions": "From the actions list",
 }
 
 
@@ -160,14 +161,21 @@ def _actions(ncr: dict[str, Any]) -> Table | None:
     actions = ncr.get("actions") or []
     if not actions:
         return None
-    head = [_p(h, LABEL) for h in ("Kind", "Action", "Owner", "Due", "Verified by")]
+    head = [_p(h, LABEL) for h in ("Kind", "Action", "Owner", "Due", "Check · result")]
     rows = [
         [
             _p(a["kind"].capitalize(), CELL),
             _p(a["title"], CELL),
             _p(a["owner"], CELL),
             _p(_day(a["due_on"]), CELL),
-            _p(a["evidence"] if a["status"] == "done" else "Open", CELL),
+            _p(
+                " · ".join(
+                    x
+                    for x in (a.get("check"), a["evidence"] if a["status"] == "done" else "Open")
+                    if x
+                ),
+                CELL,
+            ),
         ]
         for a in actions
     ]

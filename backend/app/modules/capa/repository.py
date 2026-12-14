@@ -33,3 +33,8 @@ async def insert(session: AsyncSession, action: CapaAction) -> CapaAction:
     await session.flush()
     await session.refresh(action)
     return action
+
+
+async def delete(session: AsyncSession, action: CapaAction) -> None:
+    await session.delete(action)
+    await session.flush()

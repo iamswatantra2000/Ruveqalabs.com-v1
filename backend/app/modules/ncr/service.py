@@ -18,13 +18,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
+from app.core.permissions import Action, allows, parse_roles
 from app.modules.ai_gateway import service as ai
 from app.modules.audit import service as audit
 from app.modules.capa import service as capa
 from app.modules.eightd import service as eightd
 from app.modules.identity.service import Actor, context_of, user_labels
 from app.modules.investigation import service as investigation
-from app.modules.ncr import repository
+from app.modules.ncr import intake, repository
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
 from app.modules.tenancy import service as tenancy
 
@@ -62,6 +63,7 @@ class NcrInfo:
     created_by: uuid.UUID
     created_at: datetime
     contained_at: datetime | None
+    submitted_by: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +97,7 @@ class NcrDetail:
     approved_at: datetime | None = None
     closed_at: datetime | None = None
     ai_available: bool = False
+    approvers: list[str] = field(default_factory=list)  # who can approve, never the sender
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +127,7 @@ def _info(ncr: Ncr, codes: dict[uuid.UUID, str], returned: int) -> NcrInfo:
         ncr.created_by,
         ncr.created_at,
         ncr.contained_at,
+        ncr.submitted_by,
     )
 
 
@@ -211,6 +215,31 @@ async def defect_rejects(
         return await investigation.defect_rejects(
             s, plant_id, defect_code, import_id=import_id, limit=MAX_SERIALS
         )
+
+
+async def read_complaint(
+    sessions: Sessions, actor: Actor, *, plant_id: uuid.UUID, text: str
+) -> dict[str, Any]:
+    """Raise NCR step 1: the pasted complaint read into fields for the person to check."""
+    actor.check_plant(plant_id)
+    text = text.strip()[: intake.MAX_TEXT]
+    if len(text) < 20:
+        raise AppError(422, "too_short", "Paste the complaint text: the email or message body.")
+    answer = await ai.structured(
+        sessions,
+        context_of(actor.session),
+        plant_id=plant_id,
+        user_id=actor.user_id,
+        entity_id=None,
+        purpose="ncr.read_complaint",
+        system=intake.SYSTEM,
+        prompt=f"<complaint>\n{text}\n</complaint>",
+        schema=intake.SCHEMA,
+        fast=True,
+        fake=lambda: intake.fake(text),
+        max_tokens=4000,
+    )
+    return intake.keep_quoted(answer.data, text) | {"model": answer.model}
 
 
 async def raise_ncr(
@@ -346,6 +375,7 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
             + [a.done_by for a in actions if a.done_by]
         )
         labels = await user_labels(s, people)
+        approvers = await _approvers(s, ncr.plant_id, exclude=ncr.submitted_by or actor.user_id)
     return NcrDetail(
         ncr=_info(ncr, {plant.id: plant.code}, len(serials)),
         description=ncr.description,
@@ -364,7 +394,20 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
         approved_at=ncr.approved_at,
         closed_at=ncr.closed_at,
         ai_available=ai.available(),
+        approvers=approvers,
     )
+
+
+async def _approvers(s: AsyncSession, plant_id: uuid.UUID, *, exclude: uuid.UUID) -> list[str]:
+    """Labels of the people in this plant who may approve an 8D, minus the sender."""
+    members = await tenancy.members(s, [plant_id])
+    ids = [
+        u
+        for u, plants in members.items()
+        if u != exclude and allows(parse_roles(plants.get(plant_id, [])), Action.APPROVE_8D)
+    ]
+    labels = await user_labels(s, ids)
+    return sorted(labels.values())
 
 
 async def trace(
@@ -697,6 +740,12 @@ async def save_section(
     """A person writes a section, edits an AI draft, or accepts it as it is."""
     if section not in eightd.SECTIONS:
         raise AppError(422, "bad_section", "Sections are D1 to D8.")
+    if section in eightd.FROM_ACTIONS:
+        raise AppError(
+            409,
+            "from_actions",
+            "D5 and D6 come from the actions list. Add or change actions there.",
+        )
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "drafting", what="write the 8D")
@@ -743,6 +792,13 @@ async def submit(
         if pending:
             raise AppError(
                 409, "not_accepted", f"Accept or edit the AI draft in {', '.join(pending)}."
+            )
+        if not await _approvers(s, ncr.plant_id, exclude=actor.user_id):
+            raise AppError(
+                409,
+                "no_approver",
+                "No one else in this plant can approve 8Ds. Ask your plant admin to give a "
+                "quality head access to this plant.",
             )
         ncr.submitted_by, ncr.submitted_at, ncr.review_note = actor.user_id, datetime.now(UTC), None
         before = _move(ncr, "in_review")
@@ -793,11 +849,12 @@ async def add_action(
     title: str,
     owner: str,
     due_on: Any,
+    check: str | None = None,
     ip: str | None,
 ) -> NcrDetail:
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
-        _need(ncr, "drafting", "in_review", "approved", what="plan actions")
+        _need(ncr, "drafting", "approved", what="plan actions")
         a = await capa.add(
             s,
             tenant_id=actor.tenant_id,
@@ -807,8 +864,10 @@ async def add_action(
             title=title,
             owner=owner,
             due_on=due_on,
+            check=check,
             created_by=actor.user_id,
         )
+        await _sync_actions(s, ncr)
         await _audit(
             s,
             actor,
@@ -820,9 +879,30 @@ async def add_action(
                 "title": title,
                 "owner": owner,
                 "due_on": str(due_on),
+                "check": check,
             },
             ip,
         )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def _sync_actions(s: AsyncSession, ncr: Ncr) -> None:
+    """While the 8D is being written, D5 and D6 mirror the actions list."""
+    if ncr.status != "drafting":
+        return
+    sections = eightd.action_sections(await capa.for_ncr(s, ncr.id))
+    ncr.report = {**(ncr.report or {}), **sections}
+
+
+async def remove_action(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, action_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "drafting", what="change the actions")
+        await capa.remove(s, action_id, ncr_id=ncr.id, plant_ids=(ncr.plant_id,))
+        await _sync_actions(s, ncr)
+        await _audit(s, actor, ncr, "capa.action_removed", {"action_id": str(action_id)}, ip)
     return await get_detail(sessions, actor, ncr_id)
 
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { ComplaintReader } from "./complaint-reader";
 import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
 import { DEFECTS, day, dayRange, dayTime, field, ghost, num, primary, secondary, splitSerials } from "@/features/ncr/ui";
@@ -233,6 +234,22 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
           </p>
         )}
 
+        {step === 0 && (
+          <ComplaintReader
+            plantId={form.plantId}
+            onFill={(c) =>
+              setForm((f) => ({
+                ...f,
+                customer: c.customer || f.customer,
+                complaint: c.complaint_ref || f.complaint,
+                part: c.part_no || f.part,
+                defect: c.defect_code || f.defect,
+                description: c.description || f.description,
+                serialText: c.serials.length ? c.serials.join("\n") : f.serialText,
+              }))
+            }
+          />
+        )}
         {step === 0 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Text id={`${id}-c`} label="Customer" value={form.customer} onChange={set("customer")} placeholder="OEM-A" autoFocus />
