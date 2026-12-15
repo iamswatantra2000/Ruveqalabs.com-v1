@@ -48,9 +48,9 @@ export function nextAction(n: Ncr, who?: Who): string {
     case "draft":
       return "Finish the draft";
     case "investigating":
-      return "Confirm containment";
+      return "Contain the parts";
     case "contained":
-      return "Close out containment";
+      return "Find the cause";
     case "drafting":
       return "Write the 8D";
     case "in_review":
@@ -71,9 +71,9 @@ export function metaLine(n: Ncr): string {
 
 /** NCR list tabs (Figma 22:1188). */
 export const TABS = [
-  { id: "me", label: "Needs me" },
-  { id: "open", label: "Open" },
-  { id: "waiting", label: "Waiting on others" },
+  { id: "open", label: "All open" },
+  { id: "me", label: "Needs you" },
+  { id: "waiting", label: "Waiting" },
   { id: "closed", label: "Closed" },
   { id: "all", label: "All" },
 ] as const;

@@ -6,6 +6,7 @@ import { dayTime, fileSize, num } from "@/features/imports/format";
 import { ImportStatusChip } from "@/features/imports/import-status";
 import { Stepper } from "@/features/imports/stepper";
 import { UploadCard } from "@/features/imports/upload-card";
+import { FlowHeader } from "@/features/ncr/flow-ui";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, ImportList, Me } from "@/lib/api/types";
 
@@ -23,15 +24,13 @@ export default async function Page() {
   const importPlants = me.plants.filter((p) => p.permissions.import_data === "do").map(({ id, name }) => ({ id, name }));
   const last = list.items.find((i) => i.status === "loaded");
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <p className="type-label text-fg-muted">Data · Import</p>
-        <h1 className="type-title-1 text-fg-primary">Import MES data</h1>
-        <p className="mt-1 type-body-sm text-fg-secondary">
-          {me.plants.map((p) => p.name).join(", ")}
-          {last?.loaded_at ? ` · last import ${dayTime(last.loaded_at)}` : " · nothing imported yet"}
-        </p>
-      </div>
+    <div className="flex flex-col gap-10">
+      <FlowHeader
+        crumbs={[{ label: "MES data" }]}
+        eyebrow={me.plants.map((p) => p.name).join(" · ")}
+        lead="Import MES data."
+        rest={last?.loaded_at ? `Last import ${dayTime(last.loaded_at)}.` : "Nothing imported yet."}
+      />
       {importPlants.length > 0 && <Stepper current={0} />}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">

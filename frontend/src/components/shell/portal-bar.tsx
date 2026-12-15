@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 import { ThemeSwitch } from "./theme-switch";
@@ -9,7 +11,7 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase() || "?";
 }
 
-/** Portal top bar: logo (to the dashboard) | company | theme, person, sign out. Nothing else:
+/** Portal top bar: logo (to the dashboard) | company | docs, theme, person, sign out. Nothing else:
  *  the portal pages carry one decision each (Hick). */
 export function PortalBar({ me, theme }: { me: Me; theme: Theme }) {
   return (
@@ -19,6 +21,9 @@ export function PortalBar({ me, theme }: { me: Me; theme: Theme }) {
         <span aria-hidden className="h-6 w-px bg-default" />
         <span className="truncate type-body-sm text-fg-secondary">{me.tenant.name}</span>
         <div className="ml-auto flex items-center gap-4">
+          <Link href="/docs" className="flex min-h-11 items-center px-2 type-body-sm text-fg-secondary duration-fast hover:text-fg-primary">
+            Docs
+          </Link>
           <ThemeSwitch initial={theme} />
           <span aria-hidden className="h-6 w-px bg-default" />
           <span className="flex items-center gap-2.5" title={me.user.display_name}>

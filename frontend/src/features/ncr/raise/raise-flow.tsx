@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Database, FileSpreadsheet, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -8,13 +8,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ComplaintReader } from "./complaint-reader";
 import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
-import { DEFECTS, day, dayRange, dayTime, field, ghost, num, primary, secondary, splitSerials } from "@/features/ncr/ui";
+import { btn, Card, Cols, FlowHeader, Note, Problem, Source, Spin, StepBar, Tag } from "@/features/ncr/flow-ui";
+import { DEFECTS, day, dayRange, dayTime, num, splitSerials } from "@/features/ncr/ui";
 import { apiGetClient, apiPost } from "@/lib/api/client";
 import { ApiError, type DataHealth, type DefectRejects, type Ncr, type PlantHealth, type SerialCheck } from "@/lib/api/types";
 
 export type RaisePlant = { id: string; code: string; name: string; canImport: boolean };
 
-const STEPS = ["Complaint", "Plant data", "Affected parts", "Review"] as const;
+const STEPS = ["Complaint", "Plant data", "Affected parts", "Check"] as const;
 type StepIndex = 0 | 1 | 2 | 3;
 const STORE = "rq.raise-ncr.v1";
 const STALE_MS = 2 * 86_400_000;
@@ -49,7 +50,7 @@ function freshness(h: PlantHealth | undefined): "missing" | "stale" | "fresh" {
  *  reopened, and the answers survive a refresh (sessionStorage) until the NCR is created. */
 export function RaiseFlow(props: { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number }) {
   // The saved answers live in sessionStorage, so the flow renders after hydration only.
-  return useHydrated() ? <Flow {...props} /> : <div aria-busy className="h-[420px] max-w-[880px] app-card" />;
+  return useHydrated() ? <Flow {...props} /> : <div aria-busy className="qi-card h-[420px]" />;
 }
 
 type Saved = { form: Form; step: StepIndex; reached: StepIndex };
@@ -200,65 +201,66 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
     }
   }
 
-  const label = "type-label text-fg-secondary";
+  const label = "type-caption text-fg-secondary";
   const defect = DEFECTS.find((d) => d.code === form.defect);
+  const [lead, rest] = headlineFor(step, fresh, serials.length, current);
+  const areaCls = "pt-field";
 
   return (
-    <div className="flex max-w-[880px] flex-col gap-8">
-      <Tracker step={step} reached={reached} onPick={go} />
-
-      <section aria-labelledby={`${id}-h`} className="app-card flex flex-col gap-6 p-8">
-        <div className="flex flex-col gap-1.5">
-          <p className="type-label text-accent-fg">
-            Step {step + 1} of {STEPS.length}
-          </p>
-          <h2 ref={heading} tabIndex={-1} id={`${id}-h`} className="font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-fg-primary outline-none">
-            {["What did the customer report?", "Is the plant's MES data up to date?", "Which parts are affected?", "Check and create"][step]}
-          </h2>
-          <p className="type-body text-fg-secondary">
-            {
-              [
-                "The basics from the complaint. You can change any of it later.",
-                "The investigation traces parts through this data. Add the latest export if it's missing or old.",
-                "Paste the serials from the complaint. Each one is looked up in the plant data.",
-                "This is what the NCR will say. Creating it starts the investigation.",
-              ][step]
-            }
-          </p>
-        </div>
-
-        {problem && (
-          <p role="alert" className="flex items-start gap-2.5 rounded-[12px] border border-danger-border bg-danger-bg px-4 py-3 type-body-sm text-danger-fg">
-            <OctagonX aria-hidden size={18} strokeWidth={1.5} className="mt-px shrink-0" />
-            {problem}
-          </p>
+    <div className="flex flex-col gap-10">
+      <FlowHeader crumbs={[{ label: "Raise an NCR" }]} eyebrow="Raise an NCR" lead={lead} rest={rest} headingRef={heading}>
+        <button type="button" className={btn.ghost} disabled={Boolean(sending)} onClick={() => void submit(false)}>
+          {sending === "draft" ? "Saving…" : "Save as draft"}
+        </button>
+        {step < 3 ? (
+          <button type="button" className={btn.primary} disabled={!canLeave[step]} onClick={() => go((step + 1) as StepIndex)}>
+            Continue <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />
+          </button>
+        ) : (
+          <button type="button" className={btn.primary} disabled={!partsOk || Boolean(sending)} onClick={() => void submit(true)}>
+            <Spin on={sending === "investigate"} />
+            {sending === "investigate" ? "Creating…" : "Create and investigate"}
+          </button>
         )}
+      </FlowHeader>
 
-        {step === 0 && (
-          <ComplaintReader
-            plantId={form.plantId}
-            onFill={(c) =>
-              setForm((f) => ({
-                ...f,
-                customer: c.customer || f.customer,
-                complaint: c.complaint_ref || f.complaint,
-                part: c.part_no || f.part,
-                defect: c.defect_code || f.defect,
-                description: c.description || f.description,
-                serialText: c.serials.length ? c.serials.join("\n") : f.serialText,
-              }))
-            }
-          />
-        )}
-        {step === 0 && (
-          <div className="grid gap-5 sm:grid-cols-2">
+      <StepBar
+        label="Steps to raise an NCR"
+        current={step}
+        shown={step}
+        steps={STEPS.map((name, i) => ({ label: name, onPick: i <= reached && i !== step ? () => go(i as StepIndex) : undefined }))}
+      />
+
+      <Problem text={problem} />
+
+      {step === 0 && (
+        <Cols
+          side={
+            <ComplaintReader
+              plantId={form.plantId}
+              onFill={(c) =>
+                setForm((f) => ({
+                  ...f,
+                  customer: c.customer || f.customer,
+                  complaint: c.complaint_ref || f.complaint,
+                  part: c.part_no || f.part,
+                  defect: c.defect_code || f.defect,
+                  description: c.description || f.description,
+                  serialText: c.serials.length ? c.serials.join("\n") : f.serialText,
+                }))
+              }
+            />
+          }
+        >
+          <div className="qi-card grid gap-7 p-8 sm:grid-cols-2">
             <Text id={`${id}-c`} label="Customer" value={form.customer} onChange={set("customer")} placeholder="OEM-A" autoFocus />
             <Text id={`${id}-r`} label="Complaint reference" value={form.complaint} onChange={set("complaint")} placeholder="CC-2026-118" mono />
+            <Text id={`${id}-p`} label="Part number (optional)" value={form.part} onChange={set("part")} placeholder="BRK-220" mono />
             <div className="flex flex-col gap-2">
               <label htmlFor={`${id}-d`} className={label}>
                 Defect
               </label>
-              <select id={`${id}-d`} value={form.defect} onChange={(e) => set("defect")(e.target.value)} className={`h-12 ${field}`}>
+              <select id={`${id}-d`} value={form.defect} onChange={(e) => set("defect")(e.target.value)} className="pt-field">
                 {DEFECTS.map((d) => (
                   <option key={d.code} value={d.code}>
                     {d.name} ({d.code})
@@ -266,12 +268,12 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
                 ))}
               </select>
             </div>
-            {plants.length > 1 ? (
-              <div className="flex flex-col gap-2">
+            {plants.length > 1 && (
+              <div className="flex flex-col gap-2 sm:col-span-2">
                 <label htmlFor={`${id}-pl`} className={label}>
                   Plant
                 </label>
-                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => set("plantId")(e.target.value)} className={`h-12 ${field}`}>
+                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => set("plantId")(e.target.value)} className="pt-field">
                   {plants.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.code})
@@ -279,232 +281,206 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
                   ))}
                 </select>
               </div>
-            ) : (
-              <div />
             )}
             <div className="flex flex-col gap-2 sm:col-span-2">
               <label htmlFor={`${id}-x`} className={label}>
-                What did the customer see? <span className="font-normal text-fg-muted">(optional)</span>
+                What the customer saw (optional)
               </label>
-              <textarea id={`${id}-x`} value={form.description} rows={3} maxLength={4000} placeholder="Hairline cracks at the bend, found at incoming inspection" onChange={(e) => set("description")(e.target.value)} className={`py-3 ${field}`} />
+              <textarea
+                id={`${id}-x`}
+                value={form.description}
+                rows={4}
+                maxLength={4000}
+                placeholder="Hairline cracks at the bend, found at incoming inspection"
+                onChange={(e) => set("description")(e.target.value)}
+                className={areaCls}
+              />
             </div>
           </div>
-        )}
+        </Cols>
+      )}
 
-        {step === 1 && plant && (
-          <div className="flex flex-col gap-5">
-            <DataStatus plantName={plant.name} health={plantHealth} fresh={fresh} />
-            {plant.canImport ? (
-              importOpen || fresh === "missing" ? (
-                <InlineImport
-                  plantId={plant.id}
-                  maxMb={maxMb}
-                  autoAdd
-                  onBusy={setImportBusy}
-                  onLoaded={(job) => {
-                    setForm((f) => ({ ...f, importId: job.id, importFile: job.file_name }));
-                    void refreshHealth();
-                  }}
-                />
-              ) : (
-                <button type="button" className={`${secondary} self-start`} onClick={() => setImportOpen(true)}>
-                  <Database aria-hidden size={16} strokeWidth={1.75} /> Add a newer export
-                </button>
-              )
-            ) : (
-              fresh !== "fresh" && (
-                <p className="flex items-start gap-2.5 rounded-[12px] border border-warning-border bg-warning-bg px-4 py-3 type-body-sm text-warning-fg">
-                  <TriangleAlert aria-hidden size={18} strokeWidth={1.5} className="mt-px shrink-0" />
-                  Your role can&apos;t add MES data. Ask a quality engineer to add the latest export, or save this NCR as a draft and come back.
-                </p>
-              )
+      {step === 1 && plant && (
+        <div className="pt-rise pt-rise-3 flex flex-col gap-6">
+          <div className="qi-card flex flex-wrap items-center gap-5 px-8 py-7">
+            <span aria-hidden className={`size-2.5 rounded-full ${fresh === "fresh" ? "bg-success-solid" : fresh === "stale" ? "bg-warning-solid" : "bg-danger-solid"}`} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="type-body font-semibold text-fg-primary">{plant.name}</span>
+              <span className="type-body-sm text-fg-secondary">
+                {plantHealth?.last_at && plantHealth.first_at
+                  ? `MES data from ${dayRange(plantHealth.first_at, plantHealth.last_at)} · ${num(plantHealth.parts)} parts`
+                  : "No MES data yet"}
+              </span>
+            </div>
+            <Tag tone={fresh === "fresh" ? "success" : fresh === "stale" ? "warning" : "danger"}>
+              {fresh === "fresh" ? "Up to date" : fresh === "stale" ? "Older than 2 days" : "Missing"}
+            </Tag>
+            {plant.canImport && !importOpen && fresh !== "missing" && (
+              <button type="button" className={btn.ghostSm} onClick={() => setImportOpen(true)}>
+                Add a newer export
+              </button>
             )}
           </div>
-        )}
-
-        {step === 2 && offer && defect && (
-          <RejectsOffer
-            offer={offer}
-            defect={`${defect.name} (${defect.code})`}
-            file={form.importId && form.importId === offer.import_id ? form.importFile : undefined}
-            picked={picked}
-            onToggle={(serial) =>
-              setPicked((p) => {
-                const next = new Set(p);
-                if (next.has(serial)) next.delete(serial);
-                else next.add(serial);
-                return next;
-              })
-            }
-            onUse={() => applyRejects(offer.rejects.map((r) => r.serial_no).filter((sn) => picked.has(sn)))}
-            onSkip={() => set("rejectsAnswered")(rejectsKey)}
-          />
-        )}
-        {step === 2 && wantRejects && rejects.key !== rejectsKey && (
-          <p className="flex items-center gap-2 type-body-sm text-fg-muted">
-            <LoaderCircle aria-hidden size={15} className="animate-spin" /> Looking for {defect?.name.toLowerCase() ?? "defect"} rejects in the MES data…
-          </p>
-        )}
-
-        {step === 2 && (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-s`} className={label}>
-              Affected serials
-            </label>
-            <textarea
-              id={`${id}-s`}
-              value={form.serialText}
-              rows={6}
-              autoFocus
-              placeholder="One per line, or separated by commas"
-              aria-invalid={unknown.length ? true : undefined}
-              aria-describedby={`${id}-s-status`}
-              onChange={(e) => set("serialText")(e.target.value)}
-              className={`py-3 font-mono type-body ${field}`}
+          {plant.canImport && (importOpen || fresh === "missing") && (
+            <InlineImport
+              plantId={plant.id}
+              maxMb={maxMb}
+              autoAdd
+              onBusy={setImportBusy}
+              onLoaded={(job) => {
+                setForm((f) => ({ ...f, importId: job.id, importFile: job.file_name }));
+                void refreshHealth();
+              }}
             />
-            <div id={`${id}-s-status`} aria-live="polite" className="min-h-6 type-body-sm">
-              {serials.length === 0 ? (
-                <span className="text-fg-muted">Needed to investigate. You can save a draft without them.</span>
-              ) : check.state === "checking" || (check.state === "done" && !current) ? (
-                <span className="flex items-center gap-2 text-fg-muted">
-                  <LoaderCircle aria-hidden size={15} className="animate-spin" /> Looking up {num(serials.length)} serials…
-                </span>
-              ) : check.state === "failed" ? (
-                <span className="text-danger-fg">Couldn&apos;t look up the serials. Try again.</span>
-              ) : current && unknown.length > 0 ? (
-                <span className="flex flex-col gap-2 text-danger-fg">
-                  <span className="flex items-center gap-2">
-                    <TriangleAlert aria-hidden size={15} className="shrink-0" />
-                    {num(unknown.length)} of {num(serials.length)} aren&apos;t in {plant?.name}&apos;s data yet: <span className="font-mono">{unknown.join(", ")}</span>
+          )}
+          {!plant.canImport && fresh !== "fresh" && (
+            <Note tone="warning" title="Your role can't add MES data">
+              Ask a quality engineer to add the latest export, or save this NCR as a draft and come back.
+            </Note>
+          )}
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="flex flex-col gap-6">
+          {unknown.length > 0 && (
+            <Note
+              tone="danger"
+              title={`${num(current?.found.length ?? 0)} of ${num(serials.length)} found. ${unknown.length === 1 ? "This one isn't" : "These aren't"} in the plant data`}
+              action={
+                plant?.canImport && (
+                  <button
+                    type="button"
+                    className={btn.ghostSm}
+                    onClick={() => {
+                      setImportOpen(true);
+                      go(1);
+                    }}
+                  >
+                    Add an export
+                  </button>
+                )
+              }
+            >
+              <span className="font-mono">{unknown.join(", ")}</span>. Fix a typo, or add a newer export if{" "}
+              {unknown.length === 1 ? "it was" : "they were"} made after {plantHealth?.last_at ? day(plantHealth.last_at) : "the last export"}.
+            </Note>
+          )}
+          <Cols
+            side={
+              offer && defect ? (
+                <RejectsOffer
+                  offer={offer}
+                  defect={defect.name.toLowerCase()}
+                  file={form.importId && form.importId === offer.import_id ? form.importFile : undefined}
+                  picked={picked}
+                  onToggle={(serial) =>
+                    setPicked((p) => {
+                      const next = new Set(p);
+                      if (next.has(serial)) next.delete(serial);
+                      else next.add(serial);
+                      return next;
+                    })
+                  }
+                  onUse={() => applyRejects(offer.rejects.map((r) => r.serial_no).filter((sn) => picked.has(sn)))}
+                  onSkip={() => set("rejectsAnswered")(rejectsKey)}
+                />
+              ) : (
+                <Card title="Where to find them">
+                  <p className="type-body-sm text-fg-secondary">The customer&apos;s complaint usually lists them. You can paste them with commas, spaces or line breaks.</p>
+                  {wantRejects && rejects.key !== rejectsKey && (
+                    <p className="flex items-center gap-2 type-body-sm text-fg-muted">
+                      <Spin /> Looking for {defect?.name.toLowerCase() ?? "defect"} rejects in the plant data…
+                    </p>
+                  )}
+                </Card>
+              )
+            }
+          >
+            <div className="qi-card flex flex-col gap-3 p-8">
+              <label htmlFor={`${id}-s`} className={label}>
+                Affected serials, one per line
+              </label>
+              <textarea
+                id={`${id}-s`}
+                value={form.serialText}
+                rows={9}
+                autoFocus
+                placeholder="One per line, or separated by commas"
+                aria-invalid={unknown.length ? true : undefined}
+                aria-describedby={`${id}-s-status`}
+                onChange={(e) => set("serialText")(e.target.value)}
+                className={`${areaCls} font-mono type-body-sm`}
+              />
+              <div id={`${id}-s-status`} aria-live="polite" className="min-h-6 type-body-sm">
+                {serials.length === 0 ? (
+                  <span className="text-fg-muted">Needed to investigate. You can save a draft without them.</span>
+                ) : check.state === "checking" || (check.state === "done" && !current) ? (
+                  <span className="flex items-center gap-2 text-fg-muted">
+                    <Spin /> Looking up {num(serials.length)} serials…
                   </span>
-                  <span className="text-fg-secondary">
-                    Correct them, or if they were made after{" "}
-                    {plantHealth?.last_at ? day(plantHealth.last_at) : "the last export"}, add a newer export.{" "}
-                    {plant?.canImport && (
-                      <button
-                        type="button"
-                        className="font-semibold text-accent-fg underline-offset-2 hover:underline"
-                        onClick={() => {
-                          setImportOpen(true);
-                          go(1);
-                        }}
-                      >
-                        Add MES data
-                      </button>
-                    )}
+                ) : check.state === "failed" ? (
+                  <span className="text-danger-fg">Couldn&apos;t look up the serials. Try again.</span>
+                ) : current && unknown.length > 0 ? (
+                  <span className="text-danger-fg">
+                    {num(unknown.length)} of {num(serials.length)} not found.
                   </span>
-                </span>
-              ) : current && current.lines.length > 1 ? (
-                <span className="text-danger-fg">These serials come from lines {current.lines.join(", ")}. Raise one NCR per line.</span>
-              ) : current ? (
-                <span className="flex items-center gap-2 text-success-fg">
-                  <CircleCheck aria-hidden size={15} className="shrink-0" />
-                  All {num(current.found.length)} found · {current.lines[0]}
-                  {suggestedPart ? ` · ${suggestedPart}` : ""}
-                  {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at)}` : ""}
-                </span>
-              ) : null}
+                ) : current && current.lines.length > 1 ? (
+                  <span className="text-danger-fg">These serials come from lines {current.lines.join(", ")}. Raise one NCR per line.</span>
+                ) : current ? (
+                  <span className="flex items-center gap-2 text-success-fg">
+                    <CircleCheck aria-hidden size={15} className="shrink-0" />
+                    {num(current.found.length)} found · {current.lines[0]}
+                    {suggestedPart ? ` · ${suggestedPart}` : ""}
+                    {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at)}` : ""}
+                  </span>
+                ) : null}
+              </div>
             </div>
-          </div>
-        )}
+          </Cols>
+        </div>
+      )}
 
-        {step === 3 && (
-          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            <Row k="NCR" v={`${defect?.adjective ?? "Defective"} ${form.part.trim() || suggestedPart || "parts"}`} />
-            <Row k="Plant" v={plant ? `${plant.name} (${plant.code})` : "—"} />
-            <Row k="Customer" v={form.customer.trim() || "—"} />
-            <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
-            <Row k="Defect" v={defect ? `${defect.name} (${defect.code})` : form.defect} />
-            <Row k="Affected parts" v={current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
-            {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} wide />}
-          </dl>
-        )}
-      </section>
+      {step === 3 && (
+        <dl className="qi-card fl-list pt-rise pt-rise-3">
+          <Row k="NCR" v={`${defect?.adjective ?? "Defective"} ${form.part.trim() || suggestedPart || "parts"}`} />
+          <Row k="Plant" v={plant ? `${plant.name} (${plant.code})` : "—"} />
+          <Row k="Customer" v={form.customer.trim() || "—"} />
+          <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
+          <Row k="Defect" v={defect ? `${defect.name} (${defect.code})` : form.defect} />
+          <Row k="Affected parts" v={current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
+          {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}
+        </dl>
+      )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div>
         {step > 0 ? (
-          <button type="button" className={ghost} onClick={() => go((step - 1) as StepIndex)} disabled={Boolean(sending)}>
-            <ArrowLeft aria-hidden size={16} strokeWidth={2} /> Back
+          <button type="button" className={btn.ghostSm} onClick={() => go((step - 1) as StepIndex)} disabled={Boolean(sending)}>
+            Back
           </button>
         ) : (
-          <Link href="/ncrs" className={ghost}>
+          <Link href="/ncrs" transitionTypes={["nav-back"]} className={btn.ghostSm}>
             Cancel
           </Link>
         )}
-        <span className="flex-1" />
-        <button type="button" className={secondary} disabled={Boolean(sending)} onClick={() => void submit(false)}>
-          {sending === "draft" ? "Saving…" : "Save as draft"}
-        </button>
-        {step < 3 ? (
-          <button type="button" className={primary} disabled={!canLeave[step]} onClick={() => go((step + 1) as StepIndex)}>
-            Continue <ArrowRight aria-hidden size={16} strokeWidth={2} />
-          </button>
-        ) : (
-          <button type="button" className={primary} disabled={!partsOk || Boolean(sending)} onClick={() => void submit(true)}>
-            {sending === "investigate" && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
-            {sending === "investigate" ? "Creating…" : "Create and investigate"}
-          </button>
-        )}
       </div>
     </div>
   );
 }
 
-/** Workflow tracker: numbered steps joined by a line; done steps get a tick and can be reopened. */
-function Tracker({ step, reached, onPick }: { step: StepIndex; reached: StepIndex; onPick: (s: StepIndex) => void }) {
-  return (
-    <ol aria-label="Steps to raise an NCR" className="flex items-center gap-3">
-      {STEPS.map((name, i) => {
-        const done = i < step || (i <= reached && i !== step && i < reached);
-        const active = i === step;
-        const open = i <= reached && !active;
-        return (
-          <li key={name} className="flex flex-1 items-center gap-3 last:flex-none" aria-current={active ? "step" : undefined}>
-            <button
-              type="button"
-              disabled={!open}
-              onClick={() => onPick(i as StepIndex)}
-              className="flex min-h-12 items-center gap-3 rounded-[10px] pr-2 text-left duration-fast enabled:hover:bg-sunken disabled:cursor-default"
-            >
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-full border type-body-sm font-semibold ${
-                  active ? "border-accent-fg bg-accent-bg text-fg-on-accent" : done ? "border-success-border bg-success-bg text-success-fg" : "border-default text-fg-muted"
-                }`}
-              >
-                {done ? <Check aria-hidden size={16} strokeWidth={2.5} /> : i + 1}
-              </span>
-              <span className={`type-body-sm whitespace-nowrap ${active ? "font-semibold text-fg-primary" : done ? "text-fg-primary" : "text-fg-muted"}`}>
-                {name}
-                {done && <span className="sr-only"> (done)</span>}
-              </span>
-            </button>
-            {i < STEPS.length - 1 && <span aria-hidden className={`h-px flex-1 ${i < step ? "bg-success-solid" : "bg-default"}`} />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function DataStatus({ plantName, health, fresh }: { plantName: string; health: PlantHealth | undefined; fresh: "missing" | "stale" | "fresh" }) {
-  const tone =
-    fresh === "fresh" ? "border-success-border bg-success-bg text-success-fg" : fresh === "stale" ? "border-warning-border bg-warning-bg text-warning-fg" : "border-danger-border bg-danger-bg text-danger-fg";
-  return (
-    <div className="flex items-center gap-4 rounded-[14px] border border-subtle bg-sunken px-5 py-4">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-fg-secondary">
-        <Database aria-hidden size={18} strokeWidth={1.75} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="type-body font-medium text-fg-primary">{plantName}</span>
-        <span className="type-body-sm text-fg-secondary">
-          {health?.last_at && health.first_at
-            ? `MES data from ${dayRange(health.first_at, health.last_at)} · ${num(health.parts)} parts`
-            : "No MES data yet. Add the plant's export to investigate."}
-        </span>
-      </div>
-      <span className={`rounded-full border px-2.5 py-0.5 type-caption font-medium ${tone}`}>{fresh === "fresh" ? "Up to date" : fresh === "stale" ? "Older than 2 days" : "Missing"}</span>
-    </div>
-  );
+/** The step's headline: what the person has to do, or what was just found. */
+function headlineFor(step: StepIndex, fresh: "missing" | "stale" | "fresh", typed: number, check: SerialCheck | null): [string, string] {
+  if (step === 0) return ["What did the customer report?", "You can change it later."];
+  if (step === 3) return ["Ready to create.", "Check it once more."];
+  if (step === 1) {
+    if (fresh === "fresh") return ["Your plant data is up to date.", "Nothing to add."];
+    return [fresh === "stale" ? "Plant data is out of date." : "Plant data is missing.", "Add the latest export."];
+  }
+  if (!typed || !check) return ["Which parts are affected?", "Paste their serials."];
+  const n = check.unknown.length;
+  if (n) return [n === 1 ? "1 serial wasn't found." : `${num(n)} serials weren't found.`, n === 1 ? "Check it once." : "Check them once."];
+  if (check.lines.length > 1) return [`These come from ${check.lines.length} lines.`, "Raise one NCR per line."];
+  return [typed === 1 ? "The serial was found." : `All ${num(typed)} serials were found.`, typed === 1 ? "" : "They come from one line."];
 }
 
 /** The plant's own rejects for the defect, ticked: confirm them as the affected parts, untick
@@ -526,77 +502,68 @@ function RejectsOffer({
   onUse: () => void;
   onSkip: () => void;
 }) {
-  const id = useId();
+  const [open, setOpen] = useState(false);
   const n = offer.rejects.filter((r) => picked.has(r.serial_no)).length;
-  const first = offer.rejects[0]?.at;
-  const last = offer.rejects.at(-1)?.at;
   return (
-    <section aria-labelledby={`${id}-t`} className="flex flex-col gap-4 rounded-[14px] border border-subtle bg-accent-subtle px-5 py-4">
-      <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-accent-fg">
-          <FileSpreadsheet aria-hidden size={18} strokeWidth={1.75} />
-        </span>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 id={`${id}-t`} className="type-body font-semibold text-fg-primary">
-            {num(offer.total)} {offer.total === 1 ? "part was" : "parts were"} rejected for {defect}
-            {file ? (
-              <>
-                {" "}
-                in <span className="font-mono">{file}</span>
-              </>
-            ) : (
-              " in the latest MES data"
-            )}
-          </h3>
-          <p className="type-body-sm text-fg-secondary">
-            Found at the plant&apos;s own inspection{first && last ? `, ${dayRange(first, last)}` : ""}. Are these the affected parts? Untick any that aren&apos;t.
-            {offer.total > offer.rejects.length ? ` The first ${num(offer.rejects.length)} are shown.` : ""}
-          </p>
-        </div>
+    <Card title={`${num(offer.total)} ${offer.total === 1 ? "part was" : "parts were"} rejected in-house`}>
+      <p className="type-body-sm text-fg-secondary">
+        The plant&apos;s own inspection rejected {offer.total === 1 ? "it" : "them"} for a {defect}. Add {offer.total === 1 ? "it" : "them"} if {offer.total === 1 ? "it belongs" : "they belong"}.
+        {offer.total > offer.rejects.length ? ` The first ${num(offer.rejects.length)} are shown.` : ""}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Source>{file ?? "latest MES data"} · inspections</Source>
       </div>
-      <ul className="flex max-h-56 flex-col overflow-y-auto rounded-[10px] border border-subtle bg-surface">
-        {offer.rejects.map((r) => (
-          <li key={r.serial_no} className="border-b border-subtle last:border-b-0">
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-sunken">
-              <input type="checkbox" checked={picked.has(r.serial_no)} onChange={() => onToggle(r.serial_no)} className="size-4 accent-accent-bg" />
-              <span className="font-mono type-body-sm text-fg-primary">{r.serial_no}</span>
-              <span className="flex-1" />
-              <span className="type-caption text-fg-muted tnum">
-                {r.line} · {r.station} · {dayTime(r.at)}
-                {r.raw_value ? ` · “${r.raw_value}”` : ""}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={primary} disabled={n === 0} onClick={onUse}>
-          <Check aria-hidden size={16} strokeWidth={2} /> Use {n === 1 ? "this part" : `these ${num(n)} parts`}
+      {open ? (
+        <>
+          <ul className="-mx-7 max-h-72 overflow-y-auto border-y border-subtle">
+            {offer.rejects.map((r) => (
+              <li key={r.serial_no} className="border-b border-subtle last:border-b-0">
+                <label className="flex min-h-14 cursor-pointer items-center gap-3 px-7 py-2 hover:bg-sunken">
+                  <input type="checkbox" checked={picked.has(r.serial_no)} onChange={() => onToggle(r.serial_no)} className="size-5 accent-accent-bg" />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-mono type-body-sm text-fg-primary">{r.serial_no}</span>
+                    <span className="truncate type-caption text-fg-muted tnum">
+                      {r.station} · {dayTime(r.at)}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btn.primarySm} disabled={n === 0} onClick={onUse}>
+              Add {n === 1 ? "1 part" : `${num(n)} parts`}
+            </button>
+            <button type="button" className={btn.ghostSm} onClick={onSkip}>
+              Not these
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" className={`${btn.ghostSm} self-start`} onClick={() => setOpen(true)}>
+          Review {offer.total === 1 ? "the part" : `the ${num(offer.total)} parts`}
         </button>
-        <button type="button" className={ghost} onClick={onSkip}>
-          Not these, I&apos;ll type the serials
-        </button>
-      </div>
-    </section>
+      )}
+    </Card>
   );
 }
 
 function Text({ id, label, value, onChange, placeholder, mono, autoFocus }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean; autoFocus?: boolean }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="type-label text-fg-secondary">
+      <label htmlFor={id} className="type-caption text-fg-secondary">
         {label}
       </label>
-      <input id={id} value={value} maxLength={120} placeholder={placeholder} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} className={`h-12 ${mono ? "font-mono" : ""} ${field}`} />
+      <input id={id} value={value} maxLength={120} placeholder={placeholder} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} className={`pt-field ${mono ? "font-mono" : ""}`} />
     </div>
   );
 }
 
-function Row({ k, v, mono, wide }: { k: string; v: string; mono?: boolean; wide?: boolean }) {
+function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div className={`flex flex-col gap-1 ${wide ? "sm:col-span-2" : ""}`}>
-      <dt className="type-label text-fg-muted">{k}</dt>
-      <dd className={`type-body text-fg-primary ${mono ? "font-mono" : ""}`}>{v}</dd>
+    <div className="flex items-baseline justify-between gap-10 px-7 py-4">
+      <dt className="shrink-0 type-body text-fg-muted">{k}</dt>
+      <dd className={`text-right type-body font-medium text-fg-primary ${mono ? "font-mono" : ""}`}>{v}</dd>
     </div>
   );
 }

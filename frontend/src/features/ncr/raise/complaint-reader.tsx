@@ -1,10 +1,8 @@
 "use client";
 
-import { ChevronDown, ClipboardPaste } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { field } from "@/features/ncr/ui";
+import { btn, Card, Spin, Tag } from "@/features/ncr/flow-ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type ComplaintRead } from "@/lib/api/types";
 
@@ -12,7 +10,7 @@ import { ApiError, type ComplaintRead } from "@/lib/api/types";
  *  Only values found word for word in the text come back (the API drops the rest), and the
  *  person checks every field before going on. */
 export function ComplaintReader({ plantId, onFill }: { plantId: string; onFill: (c: ComplaintRead) => void }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
@@ -37,13 +35,13 @@ export function ComplaintReader({ plantId, onFill }: { plantId: string; onFill: 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] border border-ai-border bg-ai-bg p-4">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-2 text-left">
-        <ClipboardPaste aria-hidden size={18} className="text-ai-fg" />
-        <span className="flex-1 type-body font-medium text-ai-fg">Paste the complaint and let AI fill this in</span>
-        <ChevronDown aria-hidden size={16} className={`text-ai-fg transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
+    <Card ai>
+      <div>
+        <Tag tone="ai">AI</Tag>
+      </div>
+      <h2 className="fl-h3 text-fg-primary">Paste the email instead</h2>
+      <p className="type-body-sm text-fg-secondary">The AI copies the customer, part, defect and serials out of it. You check every field before you continue.</p>
+      {open ? (
         <>
           <label htmlFor="complaint-text" className="sr-only">
             Complaint text
@@ -52,24 +50,32 @@ export function ComplaintReader({ plantId, onFill }: { plantId: string; onFill: 
             id="complaint-text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={5}
+            rows={7}
             maxLength={20000}
-            placeholder="Paste the customer's email, portal message or report text here"
-            className={`py-3 ${field}`}
+            autoFocus
+            placeholder="The customer's email, portal message or report"
+            className="pt-field type-body-sm"
           />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="ai" size="sm" onClick={read} disabled={busy || text.trim().length < 20}>
-              {busy ? "Reading…" : "Fill from complaint"}
-            </Button>
-            <span className="type-caption text-fg-muted">Only what the text says is copied. Nothing is saved until you create the NCR.</span>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btn.primarySm} onClick={read} disabled={busy || text.trim().length < 20}>
+              <Spin on={busy} />
+              {busy ? "Reading…" : "Fill the fields"}
+            </button>
+            <button type="button" className={btn.ghostSm} onClick={() => setOpen(false)} disabled={busy}>
+              Cancel
+            </button>
           </div>
         </>
+      ) : (
+        <button type="button" className={`${btn.ghostSm} self-start`} onClick={() => setOpen(true)}>
+          Paste the complaint
+        </button>
       )}
       {note && (
         <p role="status" className={`type-body-sm ${note.tone === "ok" ? "text-ai-fg" : "text-danger-fg"}`}>
           {note.text}
         </p>
       )}
-    </div>
+    </Card>
   );
 }

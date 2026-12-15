@@ -1,6 +1,6 @@
 /** Server only (reads next/headers cookies). */
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { ApiError, type ApiErrorBody } from "./types";
@@ -22,4 +22,15 @@ export async function apiGet<T>(path: string): Promise<T> {
     throw new ApiError(resp.status, body?.error?.code ?? "error", body?.error?.message ?? `API ${resp.status}`);
   }
   return (await resp.json()) as T;
+}
+
+/** apiGet for the record a page is about: a missing one (404) or a malformed id (422) shows the
+ *  not-found page instead of "we couldn't load this page". */
+export async function apiGetOr404<T>(path: string): Promise<T> {
+  try {
+    return await apiGet<T>(path);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 422)) notFound();
+    throw err;
+  }
 }

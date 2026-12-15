@@ -1,78 +1,81 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PdfLink, ReportView } from "@/features/eightd/stages";
-import { StatusChip } from "@/features/ncr/status-chip";
+import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES } from "@/features/eightd/report-parts";
+import { btn, FlowHeader } from "@/features/ncr/flow-ui";
 import { dayTime, defectName } from "@/features/ncr/ui";
-import { apiGet } from "@/lib/api/server";
+import { PageTransition } from "@/features/portal/page-transition";
+import { apiGetOr404 } from "@/lib/api/server";
 import type { NcrDetail } from "@/lib/api/types";
 
 export const metadata: Metadata = { title: "8D report" };
 
 type Props = { params: Promise<{ ncrId: string }> };
 
-/** The 8D as one printable page (browser print → PDF). Word export to the customer's template
- *  comes later (D-001). */
+/** The 8D as one printable page (Figma 12; browser print → PDF). Word export to the customer's
+ *  template comes later (D-001). */
 export default async function Page({ params }: Props) {
   const { ncrId } = await params;
-  const ncr = await apiGet<NcrDetail>(`/ncrs/${ncrId}`);
-  const meta = [
-    ncr.complaint_ref && `Complaint ${ncr.complaint_ref}`,
-    ncr.customer,
-    ncr.part_no && `Part ${ncr.part_no}`,
-    ncr.line && `Line ${ncr.line}`,
-    ncr.defect_code && `${ncr.defect_code} ${defectName(ncr.defect_code)}`,
-  ].filter(Boolean);
+  const ncr = await apiGetOr404<NcrDetail>(`/ncrs/${ncrId}`);
+  const facts: [string, string | null][] = [
+    ["Customer", ncr.customer],
+    ["Complaint", ncr.complaint_ref],
+    ["Part", ncr.part_no],
+    ["Line", ncr.line],
+    ["Defect", defectName(ncr.defect_code)],
+    ["Written by", ncr.submitted_at ? (ncr.people.submitted_by ?? null) : null],
+    ["Approved by", ncr.approved_at ? (ncr.people.approved_by ?? null) : null],
+  ];
   return (
-    <article className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href={`/ncrs/${ncr.id}`} className="type-body-sm text-fg-muted hover:text-fg-primary hover:underline">
-          ← Back to {ncr.number}
-        </Link>
-        <PdfLink id={ncr.id} />
-      </div>
-      <header className="flex flex-col gap-2 border-b border-default pb-4">
-        <p className="type-label text-fg-muted">8D report</p>
-        <div className="flex items-center gap-2">
-          <span className="type-id text-fg-secondary">{ncr.number}</span>
-          <StatusChip status={ncr.status} />
-        </div>
-        <h1 className="font-display text-[26px] leading-9 font-semibold text-fg-primary">{ncr.title}</h1>
-        <p className="type-body-sm text-fg-secondary">{meta.join(" · ")}</p>
-        <p className="type-caption text-fg-muted">
-          {ncr.submitted_at && `Written by ${ncr.people.submitted_by ?? "—"} · ${dayTime(ncr.submitted_at)}`}
-          {ncr.approved_at && ` · Approved by ${ncr.people.approved_by ?? "—"} · ${dayTime(ncr.approved_at)}`}
-          {ncr.closed_at && ` · Closed ${dayTime(ncr.closed_at)}`}
-        </p>
-      </header>
-      <ReportView ncr={ncr} />
-      {ncr.actions.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="type-title-3 text-fg-primary">Actions</h2>
-          <table className="w-full type-body-sm">
-            <thead className="text-left text-fg-muted">
-              <tr>
-                <th className="py-1 pr-3 font-medium">Kind</th>
-                <th className="py-1 pr-3 font-medium">Action</th>
-                <th className="py-1 pr-3 font-medium">Owner</th>
-                <th className="py-1 pr-3 font-medium">Due</th>
-                <th className="py-1 font-medium">Done / checked</th>
-              </tr>
-            </thead>
-            <tbody className="text-fg-primary">
+    <PageTransition>
+      <article className="flex flex-col gap-10">
+        <FlowHeader
+          crumbs={[{ label: "NCRs", href: "/ncrs" }, { label: ncr.number, href: `/ncrs/${ncr.id}` }, { label: "8D report" }]}
+          eyebrow={`8D report · ${ncr.number}`}
+          lead={`${ncr.title}.`}
+          rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at)}.` : "Not approved yet."}
+        >
+          <Link href={`/ncrs/${ncr.id}`} transitionTypes={["nav-back"]} className={btn.ghost}>
+            Back to the NCR
+          </Link>
+          <PdfLink id={ncr.id} primary />
+        </FlowHeader>
+        <dl className="pt-rise pt-rise-2 flex flex-wrap gap-x-12 gap-y-5">
+          {facts
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-1">
+                <dt className="type-caption text-fg-muted">{k}</dt>
+                <dd className="type-body font-semibold text-fg-primary">{v}</dd>
+              </div>
+            ))}
+        </dl>
+        <div className="pt-rise pt-rise-3 flex flex-col gap-6">
+          <Glance ncr={ncr} />
+          <div className="qi-card fl-list">
+            {Object.keys(SECTION_TITLES).map((id) => (
+              <div key={id} className="px-8 py-8 sm:px-12">
+                <ReportSection ncr={ncr} id={id} />
+              </div>
+            ))}
+          </div>
+          {ncr.actions.length > 0 && (
+            <ul aria-label="Actions" className="qi-card fl-list">
               {ncr.actions.map((a) => (
-                <tr key={a.id} className="border-t border-subtle align-top">
-                  <td className="py-1.5 pr-3 capitalize">{a.kind}</td>
-                  <td className="py-1.5 pr-3">{a.title}</td>
-                  <td className="py-1.5 pr-3">{a.owner}</td>
-                  <td className="py-1.5 pr-3 tnum">{a.due_on}</td>
-                  <td className="py-1.5">{a.status === "done" ? a.evidence : "Open"}</td>
-                </tr>
+                <li key={a.id} className="flex items-start justify-between gap-6 px-8 py-6 sm:px-12">
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <span className="type-body font-semibold text-fg-primary">{a.title}</span>
+                    <span className="type-body-sm text-fg-muted">
+                      {a.owner} · due {dueDay(a.due_on)} · {a.status === "done" ? `Result: ${a.evidence}` : "Open"}
+                    </span>
+                  </div>
+                  <KindTag kind={a.kind} />
+                </li>
               ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-    </article>
+            </ul>
+          )}
+        </div>
+      </article>
+    </PageTransition>
   );
 }
