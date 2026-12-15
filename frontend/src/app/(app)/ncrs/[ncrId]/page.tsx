@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 
 import { Workspace } from "@/features/ncr/workspace";
-import { apiGet } from "@/lib/api/server";
+import { PageTransition } from "@/features/portal/page-transition";
+import { apiGet, apiGetOr404 } from "@/lib/api/server";
 import type { Me, NcrDetail, Trace } from "@/lib/api/types";
 
 export const metadata: Metadata = { title: "NCR" };
 
 type Props = { params: Promise<{ ncrId: string }>; searchParams: Promise<{ pick?: string; step?: string }> };
 
-/** NCR workspace (Figma 4:2). While investigating, the trace is computed live (and `?pick=`
+/** NCR workspace (Figma 07–11). While investigating, the trace is computed live (and `?pick=`
  *  shows another candidate range); once contained, the frozen range comes with the NCR. */
 export default async function Page({ params, searchParams }: Props) {
   const [{ ncrId }, { pick, step }] = await Promise.all([params, searchParams]);
-  const [me, ncr] = await Promise.all([apiGet<Me>("/auth/me"), apiGet<NcrDetail>(`/ncrs/${ncrId}`)]);
+  const [me, ncr] = await Promise.all([apiGet<Me>("/auth/me"), apiGetOr404<NcrDetail>(`/ncrs/${ncrId}`)]);
   const trace = ncr.status === "investigating" ? await apiGet<Trace>(`/ncrs/${ncrId}/trace${pick ? `?pick=${encodeURIComponent(pick)}` : ""}`) : null;
   const perms = me.plants.find((p) => p.id === ncr.plant_id)?.permissions ?? {};
   return (
+    <PageTransition>
     <Workspace
       ncr={ncr}
       trace={trace}
@@ -26,5 +28,6 @@ export default async function Page({ params, searchParams }: Props) {
       meId={me.user.id}
       view={step && /^[0-4]$/.test(step) ? Number(step) : null}
     />
+    </PageTransition>
   );
 }

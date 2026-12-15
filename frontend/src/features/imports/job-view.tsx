@@ -9,6 +9,7 @@ import { TABLE_LABEL, dayTime, fileSize, groupIssues, issuesCsv, num, splitMessa
 import { ImportStatusChip } from "./import-status";
 import { Stepper } from "./stepper";
 import { buttonClass } from "@/components/ui/button";
+import { Crumbs } from "@/features/ncr/flow-ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type ImportDetail } from "@/lib/api/types";
 
@@ -42,13 +43,8 @@ export function JobView({ job, canImport }: { job: ImportDetail; canImport: bool
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="type-label text-fg-muted">
-            <Link href="/imports" className="hover:text-fg-primary">
-              Data · Import
-            </Link>{" "}
-            · {job.number}
-          </p>
-          <h1 className="type-title-1 text-fg-primary">{loaded ? "Import complete" : closed ? job.number : "Check the file"}</h1>
+          <Crumbs items={[{ label: "MES data", href: "/imports" }, { label: job.number }]} />
+          <h1 className="mt-3 fl-h1 text-fg-primary">{loaded ? "Import complete" : closed ? job.number : "Check the file"}</h1>
           <p className="mt-1 type-body-sm text-fg-secondary">
             <span className="font-mono">{job.file_name}</span> · {fileSize(job.file_size)} · {job.plant_code} · uploaded {dayTime(job.created_at)}
           </p>

@@ -311,3 +311,34 @@
     translate: none !important;
   }
 }
+
+/* ── The 8D flow (Figma "8D flow · all steps"): same language as the Briefing. ── */
+@layer components {
+  .fl-h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.18; letter-spacing: -0.025em; }
+  .fl-h3 { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 24px; letter-spacing: -0.01em; }
+  .qi-card[data-ai] { border-color: var(--ai-border); }
+  .qi-kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .fl-list > * + * { border-top: 1px solid var(--border-subtle); }
+  .fl-step-line { height: 3px; width: 100%; border-radius: 2px; background: var(--border-default); }
+  .fl-step-line[data-state="done"] { background: var(--success-solid); }
+  .fl-step-line[data-state="now"] { background: var(--accent-bg); }
+  .fl-step-dot { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 9999px; font-size: 11px; font-weight: 600; color: var(--fg-muted); border: 1px solid var(--border-default); background: var(--bg-canvas); }
+  .fl-step-dot[data-state="done"] { border-color: transparent; background: var(--success-bg); color: var(--success-fg); }
+  .fl-step-dot[data-state="now"] { border-color: transparent; background: var(--accent-bg); color: var(--fg-on-accent); }
+  /* Text fields share the portal field; a textarea grows instead of being 48 px. */
+  textarea.pt-field { height: auto; padding-block: 14px; resize: vertical; }
+  .pt-field:disabled { opacity: 0.6; }
+  .pt-field[aria-invalid="true"] { border-color: var(--danger-solid); }
+  .pt-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+  .fl-skeleton { display: block; border-radius: 9999px; background: var(--border-default); animation: fl-pulse 1600ms ease-in-out infinite alternate; }
+  @keyframes fl-pulse { from { opacity: 1; } to { opacity: 0.5; } }
+  .qi-row.fl-row { grid-template-columns: 4px minmax(0, 1fr) 150px 20px; }
+  .qi-row[data-selected] { background: var(--accent-subtle); }
+  @media (max-width: 1023.98px) {
+    .qi-kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .qi-kpis-5 .qi-kpi { padding: 20px 16px; border-top: 0; }
+    .qi-kpis-5 .qi-kpi:nth-child(3) { border-left: 1px solid var(--border-subtle); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .fl-skeleton { animation: none; } }
+@media print { .pt-stage, .pt-bar { display: none; } .qi-card { border: 0; overflow: visible; } }

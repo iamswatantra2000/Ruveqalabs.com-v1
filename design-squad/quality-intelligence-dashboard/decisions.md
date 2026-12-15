@@ -45,3 +45,22 @@
     roomier KPI cells (24/28 px) and rows (80 px tall). Each Needs-you row shows only the number
     and age, with no status chip, because the rail colour and the button verb already say it. Why: the full meta and
     the chip were truncating into noise at laptop widths.
+
+## The 8D flow redesign (15 Dec, Figma page "8D flow · all steps", approved and built 15 Dec)
+
+20. **Every step opens with one sentence and one primary button on the right**, as on `/quality`.
+    The step's main action moves from a bottom bar to the header. Why: same place on every screen.
+21. **Write 8D shows one section at a time**, with the section list beside it. Why: eight stacked
+    editors is the longest page in the app; the list still shows what is left.
+22. **Approve opens on "8D at a glance"**; full sections are one click away. Why: the approver needs
+    the story and its evidence first.
+23. **Return, adjust range and record a result reuse the same header and cards**, no dialogs.
+24. **Needs new backend work if approved:** the ranking progress list (S8). Ranking is one request
+    today, so the first build shows a plain "Comparing the parts" state instead.
+25. **The 8D app uses the hub's bar and a breadcrumb; the left rail and top bar are removed.** Why: one
+    shell from sign-in to closed NCR. Docs moved into the bar, Imports stays on the freshness card, and
+    the ⌘K box is gone because the NCR list has its own search.
+26. **Each step owns its headline and its buttons** (`StepPage`), instead of a shared workspace header.
+    Why: only the step knows what is left to do.
+27. **Not found is its own page**, separate from "we couldn't load this page". Why: "check your
+    connection" is wrong advice for a mistyped link.

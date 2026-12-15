@@ -30,3 +30,10 @@
   literal values (or `:root` variables) in view-transition rules.
 - Prettier isn't set up in this repo; running it reformatted whole files (400 lines of noise).
   Edit in the file's own style and don't run a formatter the repo doesn't use.
+- Demo data has to agree across steps: a first draft listed a shift as a possible range in Contain
+  and ruled the same shift out in Find cause. Check the numbers through the whole flow, not per screen.
+- Read limits from config before writing them in a mockup (import is 50 MB, not the 200 first drawn).
+- Walk the flow on a copy, not the demo database: the Mac's backend also serves the live site. Copy
+  the database, run the API on another port with `LLM_PROVIDER=fake`, and drive it with Playwright.
+- Removing navigation can strand pages that aren't in the design (Imports had no way back). List
+  every page the old shell wrapped before dropping it.

@@ -4,7 +4,7 @@ import { CircleCheck, Download, LoaderCircle, OctagonX, TriangleAlert, Upload } 
 import { useId, useRef, useState } from "react";
 
 import { groupIssues, issuesCsv, num, splitMessage, where } from "@/features/imports/format";
-import { primary, secondary } from "@/features/ncr/ui";
+import { btn } from "@/features/ncr/flow-ui";
 import { apiGetClient, apiPost, apiUpload } from "@/lib/api/client";
 import { ApiError, type ImportDetail, type ImportJob } from "@/lib/api/types";
 
@@ -116,10 +116,10 @@ export function InlineImport({
             })}
           </ul>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={primary} onClick={() => setState({ at: "choose" })}>
+            <button type="button" className={btn.primarySm} onClick={() => setState({ at: "choose" })}>
               <Upload aria-hidden size={16} strokeWidth={1.75} /> Upload the fixed file
             </button>
-            <button type="button" className={secondary} onClick={() => download(job)}>
+            <button type="button" className={btn.ghostSm} onClick={() => download(job)}>
               <Download aria-hidden size={16} strokeWidth={1.75} /> All {num(job.issues.length)} problems (CSV)
             </button>
           </div>
@@ -141,11 +141,11 @@ export function InlineImport({
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className={primary} disabled={state.at === "loading"} onClick={() => void load(job)}>
+          <button type="button" className={btn.primarySm} disabled={state.at === "loading"} onClick={() => void load(job)}>
             {state.at === "loading" && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
             {state.at === "loading" ? "Adding…" : "Add to plant data"}
           </button>
-          <button type="button" className={secondary} disabled={state.at === "loading"} onClick={() => setState({ at: "choose" })}>
+          <button type="button" className={btn.ghostSm} disabled={state.at === "loading"} onClick={() => setState({ at: "choose" })}>
             Choose another file
           </button>
         </div>
@@ -170,19 +170,19 @@ export function InlineImport({
         data-over={over || undefined}
         aria-busy={checking || undefined}
         aria-labelledby={`${id}-t`}
-        className="flex flex-col items-center gap-3 rounded-[16px] border border-dashed border-strong px-6 py-10 text-center duration-fast data-over:border-accent-fg data-over:bg-accent-subtle"
+        className="flex flex-col items-center gap-3 rounded-[16px] border border-dashed border-strong bg-surface px-6 py-14 text-center duration-fast data-over:border-accent-fg data-over:bg-accent-subtle"
       >
         <span className="flex size-11 items-center justify-center rounded-full bg-sunken text-fg-secondary">
           {checking ? <LoaderCircle aria-hidden size={20} strokeWidth={1.5} className="animate-spin" /> : <Upload aria-hidden size={20} strokeWidth={1.5} />}
         </span>
-        <p id={`${id}-t`} className="type-title-3 text-fg-primary">
+        <p id={`${id}-t`} className="pt-h2 text-fg-primary">
           {checking ? `Checking ${state.file}…` : "Drop the MES export here"}
         </p>
         <p className="max-w-md type-body-sm text-fg-secondary">
           {checking ? "Every row is checked. A week's export takes a few seconds." : "The plant's Excel export: parts, process results, genealogy, tool changes, inspections."}
         </p>
         {!checking && (
-          <button type="button" className={primary} onClick={() => input.current?.click()}>
+          <button type="button" className={btn.primarySm} onClick={() => input.current?.click()}>
             Choose file
           </button>
         )}
