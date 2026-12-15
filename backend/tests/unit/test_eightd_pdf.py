@@ -1,6 +1,7 @@
 """The 8D PDF builds from a minimal NCR and from one with findings, report and actions."""
 
 from app.modules.eightd import pdf
+from app.modules.eightd.service import SECTIONS
 
 BASE = {
     "number": "NCR-T-1",
@@ -23,7 +24,7 @@ def test_minimal_ncr_builds_a_pdf() -> None:
 
 def test_full_ncr_builds_a_pdf() -> None:
     ncr = BASE | {
-        "report": {k: {"text": f"{k} text", "source": "person"} for k in pdf.SECTIONS},
+        "report": {k: {"text": f"{k} text", "source": "person"} for k in SECTIONS},
         "findings": {
             "factors": [
                 {

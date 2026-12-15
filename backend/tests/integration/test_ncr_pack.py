@@ -40,7 +40,7 @@ def _load(client: TestClient, t: Seeded, path: Path) -> dict[str, Any]:
         files={"file": (path.name, path.read_bytes())},
     )
     assert job.status_code in (200, 201), job.text
-    body = job.json()
+    body: dict[str, Any] = job.json()
     assert client.post(f"/imports/{body['id']}/load").status_code == 200
     return body
 
