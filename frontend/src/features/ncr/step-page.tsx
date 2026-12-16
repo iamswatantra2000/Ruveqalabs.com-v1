@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { FlowHeader, Problem, StepBar } from "./flow-ui";
 import { History } from "./history";
 import { STAGES } from "./stage";
+import { stageProgress } from "./stage-progress";
 import type { NcrDetail } from "@/lib/api/types";
 
 const CURRENT: Record<string, number> = { draft: 0, investigating: 0, contained: 1, drafting: 2, in_review: 3, approved: 4, closed: 5 };
@@ -34,6 +35,7 @@ export function StepPage({
 }) {
   const pathname = usePathname();
   const current = currentStep(ncr);
+  const progress = stageProgress(ncr, current);
   return (
     <div className="flex flex-col gap-10">
       <FlowHeader
@@ -50,6 +52,7 @@ export function StepPage({
         shown={shown}
         steps={STAGES.map((label, i) => ({
           label,
+          ...progress[i]!,
           href: i <= current && i !== shown ? (i === Math.min(current, 4) ? pathname : `${pathname}?step=${i}`) : undefined,
         }))}
       />

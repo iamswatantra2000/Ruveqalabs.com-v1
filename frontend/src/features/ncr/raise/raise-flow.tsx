@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowRight, CircleCheck, Database, ListChecks, MessageSquareText, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -231,6 +231,18 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const [lead, rest] = existing && step === 3 ? (running ? ["Ready to save.", "The suspect range is worked out again."] : ["Ready to investigate.", "Check it once more."]) : headlineFor(step, fresh, serials.length, current);
   const back = existing ? `/ncrs/${existing.id}` : "/ncrs";
   const areaCls = "pt-field";
+  // What each step holds so far, for the step bar.
+  const told = [form.customer.trim(), form.complaint.trim()].filter(Boolean);
+  const progress = [
+    { icon: MessageSquareText, note: told.join(" · ") || "What the customer reported", progress: told.length / 2 },
+    { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at)}` : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
+    {
+      icon: ScanLine,
+      note: serials.length === 0 ? "Add the serial numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} serial${serials.length === 1 ? "" : "s"} found`,
+      progress: current && serials.length ? current.found.length / serials.length : 0,
+    },
+    { icon: ListChecks, note: "Look it over once", progress: 0 },
+  ];
 
   return (
     <div className="flex flex-col gap-10">
@@ -262,7 +274,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         label="Steps to raise an NCR"
         current={step}
         shown={step}
-        steps={STEPS.map((name, i) => ({ label: name, onPick: i <= reached && i !== step ? () => go(i as StepIndex) : undefined }))}
+        steps={STEPS.map((name, i) => ({ label: name, ...progress[i]!, onPick: i <= reached && i !== step ? () => go(i as StepIndex) : undefined }))}
       />
 
       <Problem text={problem} />

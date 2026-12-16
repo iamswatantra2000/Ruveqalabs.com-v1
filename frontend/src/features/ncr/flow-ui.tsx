@@ -1,7 +1,7 @@
 /** Shared parts of the 8D flow (Figma page "8D flow · all steps"), matching the Quality
  *  Intelligence screen: one sentence and the step's one primary action on the right, solid
  *  cards over the dotted stage. Works in server and client components. */
-import { Check, ChevronRight, CircleAlert, LoaderCircle } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode, Ref } from "react";
 
@@ -60,47 +60,86 @@ export function FlowHeader({ crumbs = [], eyebrow, lead, rest, headingRef, child
   );
 }
 
-export type BarStep = { label: string; href?: string; onPick?: () => void };
+export type BarStep = {
+  label: string;
+  /** What this step found, or what it is for ("3 of 8 sections"). Shown when the step is open. */
+  note: string;
+  icon: LucideIcon;
+  /** How far the step itself is, 0–1, for the ring. Finished steps are always full. */
+  progress?: number;
+  href?: string;
+  onPick?: () => void;
+};
 
-/** The step bar: a 3 px line per step, a tick when done. `shown` is the step on screen, which
- *  differs from `current` when a person looks back at a finished step. */
+const RING = 2 * Math.PI * 22.5;
+
+/** The step bar (Figma "Step bar · round 2", Island): one capsule, the step on screen open with
+ *  its ring and result, the others as icons. `shown` is the step on screen, which differs from
+ *  `current` when a person looks back at a finished step. */
 export function StepBar({ label, steps, current, shown }: { label: string; steps: BarStep[]; current: number; shown: number }) {
+  // Looking back: point at where the work is. Otherwise: at what comes next.
+  const back = shown < current;
+  const beside = back ? steps[current] : steps[shown + 1];
   return (
-    <ol aria-label={label} className="pt-rise pt-rise-2 flex gap-4 print:hidden">
-      {steps.map((s, i) => {
-        const state = i < current ? "done" : i === current ? "now" : "later";
-        const inner = (
-          <>
-            <span aria-hidden className="fl-step-line" data-state={state} />
-            <span className="flex items-center gap-2.5">
-              <span className="fl-step-dot tnum" data-state={state}>
-                {state === "done" ? <Check aria-hidden size={14} strokeWidth={3} /> : i + 1}
+    <div className="pt-rise pt-rise-2 fl-island-row print:hidden">
+      <ol aria-label={label} className="fl-island">
+        {steps.map((s, i) => {
+          const state = i < current ? "done" : i === current ? "now" : "later";
+          const open = i === shown;
+          const Icon = state === "done" ? Check : s.icon;
+          const part = state === "done" ? 1 : Math.min(1, Math.max(0, s.progress ?? 0));
+          const inner = (
+            <>
+              <span aria-hidden className="fl-isle-dot">
+                <svg className="fl-isle-ring" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="22.5" className="fl-isle-track" />
+                  {part > 0 && <circle cx="24" cy="24" r="22.5" className="fl-isle-part" strokeDasharray={RING} strokeDashoffset={RING * (1 - part)} />}
+                </svg>
+                <Icon size={20} strokeWidth={state === "done" ? 2.5 : 1.75} />
               </span>
-              <span className={`truncate type-body-sm ${i === shown ? "font-semibold text-fg-primary" : state === "later" ? "text-fg-muted" : "text-fg-secondary"}`}>
+              <span aria-hidden className="fl-isle-more">
+                <span className="fl-isle-text">
+                  <span className="fl-isle-name">{s.label}</span>
+                  <span className="fl-isle-note tnum">{s.note}</span>
+                </span>
+              </span>
+              <span className="sr-only">
                 {s.label}
-                {state === "done" && <span className="sr-only"> (done)</span>}
+                {state === "done" ? " (done)" : ""}
+                {open ? `: ${s.note}` : ""}
               </span>
-            </span>
-          </>
-        );
-        const cls = "flex w-full min-h-11 flex-col gap-3 rounded-[6px] text-left";
-        return (
-          <li key={s.label} className="min-w-0 flex-1" aria-current={i === shown ? "step" : undefined}>
-            {s.href ? (
-              <Link href={s.href} scroll={false} className={cls}>
-                {inner}
-              </Link>
-            ) : s.onPick ? (
-              <button type="button" onClick={s.onPick} className={cls}>
-                {inner}
-              </button>
-            ) : (
-              <span className={cls}>{inner}</span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              {!open && (
+                <span aria-hidden className="fl-isle-tip">
+                  {s.label}
+                </span>
+              )}
+            </>
+          );
+          const attrs = { className: "fl-isle", "data-state": state, "data-open": open || undefined };
+          return (
+            <li key={s.label} aria-current={open ? "step" : undefined}>
+              {s.href ? (
+                <Link href={s.href} scroll={false} {...attrs}>
+                  {inner}
+                </Link>
+              ) : s.onPick ? (
+                <button type="button" onClick={s.onPick} {...attrs}>
+                  {inner}
+                </button>
+              ) : (
+                <span {...attrs}>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {beside && (
+        <p className="flex flex-col gap-0.5">
+          <span className="type-caption text-fg-muted">{back ? "Now" : "Next"}</span>
+          <span className="type-body-sm font-medium text-fg-secondary">{beside.label}</span>
+        </p>
+      )}
+    </div>
   );
 }
 
