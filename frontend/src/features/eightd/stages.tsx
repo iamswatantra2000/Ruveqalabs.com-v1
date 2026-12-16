@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
 import { TABLE_LABEL } from "@/features/imports/format";
 import { btn, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
+import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progress";
 import { StepPage } from "@/features/ncr/step-page";
 import { dayTime, num } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
@@ -316,7 +317,6 @@ function Score({ value }: { value: number }) {
 /* ---- Step 3 · Write 8D ---------------------------------------------------------------------- */
 
 /** The rows of the section list. D5 and D6 are one: both are written from the actions list. */
-const ITEMS = ["D1", "D2", "D3", "D4", "D5", "D7", "D8"];
 const itemCode = (id: string) => (id === "D5" ? "D5 · D6" : id);
 const itemTitle = (id: string) => (id === "D5" ? "Actions and checks" : (SECTION_TITLES[id] ?? id));
 
@@ -324,7 +324,7 @@ function SectionList({ open, onOpen, right }: { open: string | null; onOpen: (id
   return (
     <nav aria-label="8D sections" className="qi-card">
       <ul className="fl-list">
-        {ITEMS.map((id) => (
+        {WRITE_ITEMS.map((id) => (
           <li key={id}>
             <button
               type="button"
@@ -347,10 +347,10 @@ export function Write8D({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
   const { busy, problem, run } = useAct();
   const [picked, setPicked] = useState<string | null>(null);
   const live = ncr.status === "drafting" && canAct;
-  const actionsDone = ncr.actions.some((a) => a.kind === "corrective") && ncr.actions.every((a) => a.check);
-  const isDone = (id: string) => (id === "D5" ? actionsDone : Boolean(sectionOf(ncr, id)?.text && sectionOf(ncr, id)?.accepted));
-  const todo = ITEMS.filter((id) => !isDone(id));
-  const done = ITEMS.filter(isDone).reduce((sum, id) => sum + (id === "D5" ? 2 : 1), 0);
+  const isDone = (id: string) => isWritten(ncr, id);
+  const actionsDone = isDone("D5");
+  const todo = WRITE_ITEMS.filter((id) => !isDone(id));
+  const done = writtenCount(ncr);
   // With nothing picked, the first section still to do is open, so accepting one moves on.
   const open = picked ?? todo[0] ?? "D1";
   const back = Boolean(ncr.review_note) && ncr.status === "drafting";

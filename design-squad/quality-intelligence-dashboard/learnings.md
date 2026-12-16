@@ -37,3 +37,12 @@
   the database, run the API on another port with `LLM_PROVIDER=fake`, and drive it with Playwright.
 - Removing navigation can strand pages that aren't in the design (Imports had no way back). List
   every page the old shell wrapped before dropping it.
+
+## Step bar redesign (16 Dec)
+- Restyling a standard pattern isn't a redesign. Start from what the component could tell the user,
+  then style it, and show it in a real screen from the first round.
+- Nodes cloned from a dark board into a light frame can keep dark paints. Clone from the board in the
+  same theme, then check the picture.
+- `.pt-rise` leaves a stacking context behind, so a tooltip inside one section sits under the next.
+  Give the section that owns the tooltip `position: relative; z-index: 1`.
+- `grid-template-columns: 0fr → 1fr` animates a label open to its natural width with no measuring.

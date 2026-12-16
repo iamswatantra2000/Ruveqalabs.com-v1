@@ -64,3 +64,18 @@
     Why: only the step knows what is left to do.
 27. **Not found is its own page**, separate from "we couldn't load this page". Why: "check your
     connection" is wrong advice for a mistyped link.
+
+## Step bar redesign (16 Dec, Figma pages "Step bar · redesign" and "Step bar · round 2"; not approved yet)
+
+28. **Round 1 (Track, Path, One line) was rejected by Swatantra.** Why it likely missed: all three were
+    ordinary steppers with nicer styling.
+29. **Round 2: each step shows what it found, not only its name** (Live line, Island, Scoreboard). Why:
+    a step bar that carries real facts earns its space. Live line is the recommendation: one continuous
+    piece, no box, every step named. Build only after he picks one.
+30. **Island approved by Swatantra and built** (16 Dec), in the shared `StepBar`, so Raise an NCR and
+    the 8D flow both have it. The step on screen opens with its ring and result; the rest are icons.
+31. **Ring and text come from the NCR's own records** (`features/ncr/stage-progress.ts`): parts blocked,
+    causes decided, sections written, actions done. Steps with nothing to count (Approve, Check) keep an
+    empty ring. Why: a made-up percentage would break trust.
+32. **Icon names show on hover and keyboard focus, and "Next" (or "Now", when looking back) is written
+    beside the capsule.** Why: icons alone have to be learned.
