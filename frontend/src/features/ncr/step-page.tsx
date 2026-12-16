@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { FlowHeader, Problem, StepBar } from "./flow-ui";
+import { History } from "./history";
 import { STAGES } from "./stage";
 import type { NcrDetail } from "@/lib/api/types";
 
@@ -54,6 +55,7 @@ export function StepPage({
       />
       <Problem text={problem} />
       {children}
+      <History ncr={ncr} />
     </div>
   );
 }

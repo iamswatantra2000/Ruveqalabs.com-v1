@@ -195,7 +195,7 @@ export type ToolChangeInfo = {
 
 export type Candidate = {
   id: string;
-  kind: "tool" | "lot";
+  kind: "tool" | "lot" | "manual";
   key: string;
   value: string;
   label: string;
@@ -264,7 +264,8 @@ export type Evidence = { id: string; table: string; source_row: number; import_j
 export type Factor = {
   id: string;
   key: string;
-  kind: "parameter" | "tool" | "lot" | "operator" | "inspector";
+  /** "person": added by the engineer, with no score and no plant rows. */
+  kind: "parameter" | "tool" | "lot" | "operator" | "inspector" | "person";
   group: "occurrence" | "escape";
   label: string;
   station: string | null;
@@ -317,6 +318,10 @@ export type CapaAction = {
   done_by: string | null;
   done_at: string | null;
 };
+
+/** GET /ncrs/{id}/history, newest first. */
+export type HistoryItem = { at: string; who: string | null; action: string; data: Record<string, unknown> };
+export type History = { items: HistoryItem[] };
 
 export type FloorTask = {
   task: ContainmentTask;

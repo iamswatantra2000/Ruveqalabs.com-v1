@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import AppError
 from app.modules.investigation import causes
 from app.modules.mesdata import service as mes
 
@@ -246,6 +247,92 @@ async def trace(
         else None
     )
     return Trace(check=check, line=line, candidates=candidates, suggested=suggested)
+
+
+@dataclass(frozen=True, slots=True)
+class ManualRange:
+    """Where a person says the suspect range starts and ends: two serials or two times."""
+
+    from_serial: str | None = None
+    to_serial: str | None = None
+    from_ts: datetime | None = None
+    to_ts: datetime | None = None
+    reason: str = ""
+
+
+async def manual_range(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    serials: list[str],
+    defect_code: str | None,
+    spec: ManualRange,
+) -> Range:
+    """The range a person set, for when no tool run or lot fits. It is every part that finished
+    the line between the two ends, and it must hold every affected part: a range that leaves a
+    known bad part out would let suspect stock ship."""
+    check = await check_serials(session, plant_id, serials)
+    if check.unknown or len(check.lines) != 1:
+        raise AppError(
+            409, "not_traceable", "Every affected serial must be in the plant data, on one line."
+        )
+    line = check.lines[0]
+    if spec.from_serial and spec.to_serial:
+        ends = normalise([spec.from_serial, spec.to_serial])
+        known = {
+            f.serial_no: f.completed_at
+            for f in await mes.find_serials(session, plant_id, ends)
+            if f.line == line
+        }
+        missing = [e for e in ends if e not in known]
+        if missing:
+            raise AppError(
+                422,
+                "unknown_serials",
+                f"{' and '.join(missing)} not found on line {line}.",
+                {"unknown": missing},
+            )
+        # Serials given the wrong way round still name the same two ends.
+        start, end = min(known.values()), max(known.values())
+    elif spec.from_ts and spec.to_ts:
+        start, end = spec.from_ts, spec.to_ts
+        if start > end:
+            raise AppError(422, "bad_range", "The range ends before it starts.")
+    else:
+        raise AppError(422, "bad_range", "Give both ends: two serials, or two times.")
+    outside = [
+        f.serial_no
+        for f in await mes.find_serials(session, plant_id, check.found)
+        if not start <= f.completed_at <= end
+    ]
+    if outside:
+        shown = ", ".join(sorted(outside)[:5]) + (" …" if len(outside) > 5 else "")
+        raise AppError(
+            422,
+            "range_misses_parts",
+            f"{len(outside)} affected part{'s are' if len(outside) != 1 else ' is'} outside this "
+            f"range: {shown}. Make it wider.",
+            {"outside": outside},
+        )
+    run = await mes.completed_run(session, plant_id, line, start, end)
+    if run is None:  # can't happen while the affected parts are inside; keeps the type honest
+        raise AppError(422, "bad_range", "No parts were made in that range.")
+    reason = spec.reason.strip()
+    cand = Candidate(
+        id="manual",
+        kind=run.kind,
+        key=run.key,
+        value=run.value,
+        label="Set by hand",
+        reason=f"Set by hand: {reason.rstrip('.')}." if reason else "Set by hand.",
+        parts=run.parts,
+        from_ts=run.from_ts,
+        to_ts=run.to_ts,
+        first_serial=run.first_serial,
+        last_serial=run.last_serial,
+        started_by=None,
+        open_end=False,
+    )
+    return await _profile(session, plant_id, line, cand, len(check.found), defect_code)
 
 
 def to_json(value: Any) -> Any:

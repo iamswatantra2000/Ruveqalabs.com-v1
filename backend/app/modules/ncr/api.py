@@ -8,14 +8,15 @@ from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.core.deps import ClientIpDep, SessionsDep
 from app.core.permissions import TICK_CONTAINMENT, VIEW_NCRS, Access, Action
-from app.modules.eightd import pdf
+from app.modules.eightd import pdf, word
 from app.modules.identity.service import Actor, require, require_any
-from app.modules.investigation.service import to_json
+from app.modules.investigation.service import ManualRange, to_json
 from app.modules.ncr import service
 from app.modules.ncr.schemas import (
     ActionDoneIn,
     ActionIn,
     ActionOut,
+    CauseIn,
     ComplaintIn,
     ComplaintOut,
     ConfirmIn,
@@ -24,11 +25,16 @@ from app.modules.ncr.schemas import (
     DefectRejectsOut,
     FloorTaskList,
     FloorTaskOut,
+    HistoryItemOut,
+    HistoryOut,
+    ManualRangeIn,
     NcrCreate,
     NcrDetailOut,
     NcrList,
     NcrOut,
+    NcrUpdate,
     PulseOut,
+    RangeOut,
     RejectOut,
     ReviewIn,
     SectionIn,
@@ -153,6 +159,31 @@ async def get_ncr(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Nc
     return _detail(await service.get_detail(sessions, actor, ncr_id))
 
 
+@router.put("/{ncr_id}")
+async def update_ncr(
+    ncr_id: uuid.UUID, body: NcrUpdate, actor: Raiser, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrOut:
+    """Finish a draft, or fix the complaint and serials before the range is confirmed."""
+    return _out(await service.update_ncr(sessions, actor, ncr_id, ip=ip, **body.model_dump()))
+
+
+@router.get("/{ncr_id}/history")
+async def get_history(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> HistoryOut:
+    items = await service.history(sessions, actor, ncr_id)
+    return HistoryOut(items=[HistoryItemOut(**asdict(i)) for i in items])
+
+
+@router.get("/{ncr_id}/report.docx")
+async def get_report_word(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Response:
+    """The same 8D as an editable Word file, to paste into a customer's own form."""
+    detail = _detail(await service.get_detail(sessions, actor, ncr_id))
+    return Response(
+        word.build(detail.model_dump(mode="json")),
+        media_type=word.MEDIA_TYPE,
+        headers={"content-disposition": f'attachment; filename="8D-{detail.number}.docx"'},
+    )
+
+
 @router.get("/{ncr_id}/report.pdf")
 async def get_report_pdf(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Response:
     detail = _detail(await service.get_detail(sessions, actor, ncr_id))
@@ -175,11 +206,25 @@ async def get_trace(
     return TraceOut.model_validate(to_json(await service.trace(sessions, actor, ncr_id, pick)))
 
 
+@router.post("/{ncr_id}/range-check")
+async def check_range(
+    ncr_id: uuid.UUID, body: ManualRangeIn, actor: Blocker, sessions: SessionsDep
+) -> RangeOut:
+    """What a range set by hand would block. Changes nothing."""
+    manual = ManualRange(**body.model_dump())
+    return RangeOut.model_validate(
+        to_json(await service.check_range(sessions, actor, ncr_id, manual))
+    )
+
+
 @router.post("/{ncr_id}/containment")
 async def confirm_containment(
     ncr_id: uuid.UUID, body: ConfirmIn, actor: Blocker, sessions: SessionsDep, ip: ClientIpDep
 ) -> NcrDetailOut:
-    detail = await service.confirm_containment(sessions, actor, ncr_id, pick=body.pick, ip=ip)
+    manual = ManualRange(**body.manual.model_dump()) if body.manual else None
+    detail = await service.confirm_containment(
+        sessions, actor, ncr_id, pick=body.pick, manual=manual, ip=ip
+    )
     return _detail(detail)
 
 
@@ -202,6 +247,17 @@ async def decide_factor(
 ) -> NcrDetailOut:
     detail = await service.decide_factor(
         sessions, actor, ncr_id, factor_id, decision=body.decision, note=body.note, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/findings/causes")
+async def add_cause(
+    ncr_id: uuid.UUID, body: CauseIn, actor: Investigator, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """Add a cause by hand next to the ranked ones; it counts as confirmed."""
+    detail = await service.add_cause(
+        sessions, actor, ncr_id, group=body.group, label=body.label, why=body.why, ip=ip
     )
     return _detail(detail)
 

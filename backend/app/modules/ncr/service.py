@@ -242,6 +242,39 @@ async def read_complaint(
     return intake.keep_quoted(answer.data, text) | {"model": answer.model}
 
 
+async def _placed(
+    s: AsyncSession, plant_id: uuid.UUID, serials: list[str], part_no: str | None, *, strict: bool
+) -> tuple[str | None, str | None]:
+    """(line, part_no) the serials point to. `strict` (the NCR is or will be investigating) needs
+    every serial known and all from one line."""
+    if not serials:
+        return None, part_no
+    check = await investigation.check_serials(s, plant_id, serials)
+    if strict and check.unknown:
+        raise _unknown_error(check.unknown)
+    if strict and len(check.lines) > 1:
+        raise AppError(
+            422,
+            "several_lines",
+            f"These serials come from lines {', '.join(check.lines)}. Raise one NCR per line.",
+        )
+    line = check.lines[0] if len(check.lines) == 1 else None
+    return line, part_no or (check.part_nos[0] if len(check.part_nos) == 1 else None)
+
+
+def _items(ncr: Ncr, serials: list[str]) -> list[NcrItem]:
+    return [
+        NcrItem(
+            tenant_id=ncr.tenant_id,
+            plant_id=ncr.plant_id,
+            ncr_id=ncr.id,
+            position=i,
+            serial_no=sn,
+        )
+        for i, sn in enumerate(serials)
+    ]
+
+
 async def raise_ncr(
     sessions: Sessions,
     actor: Actor,
@@ -265,20 +298,7 @@ async def raise_ncr(
         raise AppError(422, "serials_required", "Add at least one affected serial to investigate.")
     year = datetime.now(UTC).year  # UTC year; plant time zones arrive with plant settings
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
-        line = None
-        if serials:
-            check = await investigation.check_serials(s, plant_id, serials)
-            if check.unknown and investigate:
-                raise _unknown_error(check.unknown)
-            if investigate and len(check.lines) > 1:
-                raise AppError(
-                    422,
-                    "several_lines",
-                    f"These serials come from lines {', '.join(check.lines)}. "
-                    "Raise one NCR per line.",
-                )
-            line = check.lines[0] if len(check.lines) == 1 else None
-            part_no = part_no or (check.part_nos[0] if len(check.part_nos) == 1 else None)
+        line, part_no = await _placed(s, plant_id, serials, part_no, strict=investigate)
         (plant,) = await tenancy.plants(s, [plant_id])
         prefix = number_prefix(plant.code, year)
         await repository.lock_number_series(s, f"ncr:{actor.tenant_id}:{plant_id}:{year}")
@@ -300,19 +320,7 @@ async def raise_ncr(
             ),
         )
         if serials:
-            await repository.add_all(
-                s,
-                [
-                    NcrItem(
-                        tenant_id=actor.tenant_id,
-                        plant_id=plant_id,
-                        ncr_id=ncr.id,
-                        position=i,
-                        serial_no=sn,
-                    )
-                    for i, sn in enumerate(serials)
-                ],
-            )
+            await repository.add_all(s, _items(ncr, serials))
         await _audit(
             s,
             actor,
@@ -333,6 +341,74 @@ async def raise_ncr(
                 s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
             )
     return _info(ncr, {plant.id: plant.code}, len(serials))
+
+
+async def update_ncr(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    title: str,
+    ip: str | None,
+    customer: str | None = None,
+    complaint_ref: str | None = None,
+    part_no: str | None = None,
+    defect_code: str | None = None,
+    description: str | None = None,
+    serials: list[str] | None = None,
+    investigate: bool = False,
+) -> NcrInfo:
+    """Finish a draft, or correct an NCR whose range isn't confirmed yet (a mistyped serial).
+    After containment the facts are frozen: the range was computed from these serials."""
+    serials = investigation.normalise(serials or [])[:MAX_SERIALS]
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "draft", "investigating", what="change the complaint and serials")
+        strict = investigate or ncr.status == "investigating"
+        if strict and not serials:
+            raise AppError(
+                422, "serials_required", "Add at least one affected serial to investigate."
+            )
+        line, part_no = await _placed(s, ncr.plant_id, serials, part_no, strict=strict)
+        new = {
+            "title": title,
+            "customer": customer,
+            "complaint_ref": complaint_ref,
+            "part_no": part_no,
+            "line": line,
+            "defect_code": defect_code,
+            "description": description,
+        }
+        changed = [k for k, v in new.items() if getattr(ncr, k) != v]
+        for k in changed:
+            setattr(ncr, k, new[k])
+        before_serials = await repository.items(s, ncr.id)
+        if before_serials != serials:
+            await repository.clear_items(s, ncr.id)
+            await repository.add_all(s, _items(ncr, serials))
+            changed.append("serials")
+        if changed:
+            ncr.updated_at = datetime.now(UTC)
+            await _audit(
+                s,
+                actor,
+                ncr,
+                "ncr.updated",
+                {
+                    "changed": changed,
+                    "serials": len(serials),
+                    "serials_added": [x for x in serials if x not in set(before_serials)],
+                    "serials_removed": [x for x in before_serials if x not in set(serials)],
+                },
+                ip,
+            )
+        if ncr.status == "draft" and investigate:
+            before = _move(ncr, "investigating")
+            await _audit(
+                s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
+            )
+        (plant,) = await tenancy.plants(s, [ncr.plant_id])
+        return _info(ncr, {plant.id: plant.code}, len(serials))
 
 
 async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[NcrInfo]:
@@ -444,6 +520,26 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
     )
 
 
+@dataclass(frozen=True, slots=True)
+class HistoryItem:
+    at: datetime
+    who: str | None
+    action: str
+    data: dict[str, Any]
+
+
+async def history(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> list[HistoryItem]:
+    """Everything recorded on this NCR, newest first. Same plant check as the NCR itself."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id)
+        events = await audit.for_entity(s, "ncr", ncr.id)
+        labels = await user_labels(s, [e.actor_id for e in events if e.actor_id])
+    return [
+        HistoryItem(e.at, labels.get(e.actor_id) if e.actor_id else None, e.action, e.data)
+        for e in events
+    ]
+
+
 async def _approvers(s: AsyncSession, plant_id: uuid.UUID, *, exclude: uuid.UUID) -> list[str]:
     """Labels of the people in this plant who may approve an 8D, minus the sender."""
     members = await tenancy.members(s, [plant_id])
@@ -493,8 +589,25 @@ def _plan_tasks(ncr: Ncr, rng: investigation.Range) -> list[tuple[str, str, str,
     return plan
 
 
+async def check_range(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, manual: investigation.ManualRange
+) -> investigation.Range:
+    """Preview a range set by hand: the same numbers the suggestion shows. Read-only."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id)
+        _need(ncr, "investigating", what="set the range")
+        serials = await repository.items(s, ncr.id)
+        return await investigation.manual_range(s, ncr.plant_id, serials, ncr.defect_code, manual)
+
+
 async def confirm_containment(
-    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, pick: str | None, ip: str | None
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    pick: str | None,
+    ip: str | None,
+    manual: investigation.ManualRange | None = None,
 ) -> NcrDetail:
     """D3: freeze the chosen suspect range on the NCR, create the containment tasks and move
     it to contained. `actor` comes from require(Action.BLOCK_STOCK)."""
@@ -503,12 +616,22 @@ async def confirm_containment(
         if ncr.status != "investigating":
             _move(ncr, "contained")  # raises the 409 with the current status
         serials = await repository.items(s, ncr.id)
-        tr = await investigation.trace(s, ncr.plant_id, serials, ncr.defect_code, pick)
-        rng = tr.suggested
-        if rng is None or (pick and rng.candidate.id != pick):
-            raise AppError(
-                409, "no_range", "No run holds every affected part, so there's no range to block."
+        rng: investigation.Range | None
+        if manual:
+            if len(manual.reason.strip()) < 5:
+                raise AppError(422, "reason_needed", "Say why you chose this range.")
+            rng = await investigation.manual_range(
+                s, ncr.plant_id, serials, ncr.defect_code, manual
             )
+        else:
+            tr = await investigation.trace(s, ncr.plant_id, serials, ncr.defect_code, pick)
+            rng = tr.suggested
+            if rng is None or (pick and rng.candidate.id != pick):
+                raise AppError(
+                    409,
+                    "no_range",
+                    "No run holds every affected part. Set the range by hand instead.",
+                )
         now = datetime.now(UTC)
         ncr.containment = investigation.to_json(rng)
         ncr.contained_by, ncr.contained_at = actor.user_id, now
@@ -544,6 +667,7 @@ async def confirm_containment(
                 "parts": rng.parts,
                 "locations": rng.locations,
                 "tasks": len(plan),
+                "reason": manual.reason.strip() if manual else None,
             },
             ip,
         )
@@ -601,7 +725,27 @@ async def tick_task(
             ip=ip,
         )
         labels = await user_labels(s, [actor.user_id])
-    return _task(task, labels)
+        info = _task(task, labels)
+        # D3 states how many tasks are done, so it follows each tick until the NCR is closed.
+        ncr = await _load(s, actor, task.ncr_id, lock=True)
+        await _sync_d3(s, ncr)
+    return info
+
+
+async def _sync_d3(s: AsyncSession, ncr: Ncr) -> None:
+    """Rebuild D3 from the frozen range and today's tasks, unless a person rewrote it."""
+    d3 = (ncr.report or {}).get("D3") or {}
+    if ncr.status == "closed" or d3.get("source") != "code":
+        return
+    tasks = await repository.tasks(s, ncr.id)
+    text = eightd.d3_text(
+        {
+            "title": ncr.title,
+            "containment": ncr.containment,
+            "tasks": [{"title": t.title, "status": t.status} for t in tasks],
+        }
+    )
+    ncr.report = {**(ncr.report or {}), "D3": {**d3, "text": text}}
 
 
 # ---- Slice 3 · Find cause --------------------------------------------------------------------
@@ -621,7 +765,7 @@ async def find_causes(
     sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
 ) -> NcrDetail:
     """Rank the factors (code only) and freeze them on the NCR. Re-running replaces them and
-    drops earlier confirm/dismiss decisions; both are audited."""
+    drops earlier confirm/dismiss decisions; both are audited. Causes added by hand stay."""
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "contained", what="find causes")
@@ -631,6 +775,9 @@ async def find_causes(
         found = await investigation.find_causes(
             s, ncr.plant_id, ncr.line, serials, ncr.defect_code, ncr.containment
         )
+        by_hand = [f for f in (ncr.findings or {}).get("factors", []) if f["kind"] == "person"]
+        ranked = len(found["factors"])
+        found["factors"] += [{**f, "id": f"F{i}"} for i, f in enumerate(by_hand, start=ranked + 1)]
         found["computed_at"] = datetime.now(UTC).isoformat()
         ncr.findings = found
         ncr.updated_at = datetime.now(UTC)
@@ -678,6 +825,48 @@ async def decide_factor(
             "ncr.factor_decided",
             {"factor": hit["key"], "decision": decision, "note": note},
             ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def add_cause(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    group: str,
+    label: str,
+    why: str,
+    ip: str | None,
+) -> NcrDetail:
+    """A cause the plant data can't show. The data is compared first, so the engineer sees what
+    it does say; the cause is marked as a person's everywhere, with no score or plant rows."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="add causes")
+        if not ncr.findings:
+            raise AppError(409, "not_ranked", "Rank the causes first.")
+        factors = list(ncr.findings.get("factors", []))
+        n = len(factors) + 1
+        factors.append(
+            {
+                "id": f"F{n}",
+                "key": f"person:{uuid.uuid4().hex[:8]}",
+                "kind": "person",
+                "group": group,
+                "label": label,
+                "station": None,
+                "score": 0.0,
+                "why": why,
+                "stats": {},
+                "evidence": [],
+                "decision": "confirmed",
+            }
+        )
+        ncr.findings = {**ncr.findings, "factors": factors}
+        ncr.updated_at = datetime.now(UTC)
+        await _audit(
+            s, actor, ncr, "ncr.cause_added", {"group": group, "label": label, "why": why}, ip
         )
     return await get_detail(sessions, actor, ncr_id)
 
@@ -983,7 +1172,7 @@ async def finish_action(
 async def close(
     sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, *, ip: str | None
 ) -> NcrDetail:
-    """Quality head closes once every action is done."""
+    """Quality head closes once every action and every containment task is done."""
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "approved", what="close the NCR")
@@ -993,6 +1182,14 @@ async def close(
         open_ = [a.title for a in actions if a.status != "done"]
         if open_:
             raise AppError(409, "actions_open", f"{len(open_)} action(s) still open.")
+        unsorted = [t for t in await repository.tasks(s, ncr.id) if t.status != "done"]
+        if unsorted:
+            raise AppError(
+                409,
+                "containment_open",
+                f"{len(unsorted)} containment task(s) still open. Suspect parts must be sorted "
+                "before the NCR closes.",
+            )
         ncr.closed_by, ncr.closed_at = actor.user_id, datetime.now(UTC)
         before = _move(ncr, "closed")
         await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)

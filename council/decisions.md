@@ -38,3 +38,19 @@
 **Kept (Elena):** IDs and customer names masked before any call; no-retention provider terms; per-tenant cost cap and AI-off switch; every accept/edit/delete of an AI sentence audited with the model name; AI never changes a record's state.
 **Disagreement kept visible:** Elena preferred an India-region provider; the gateway keeps that a config change before the first pilot.
 **Next actions:** Developers team build plan for Slice 3 → 14 Dec · Swatantra adds `LLM_API_KEY` to `.env` before Slice 4a.
+
+## D-004 What "complete" means for NCR and 8D v1 — 2026-12-16
+**Asked by Swatantra:** check whether the 8D app is complete and finish what is missing. Seats: Vikram, Kiran, Elena.
+**Built:** finish a saved draft, and fix the complaint or serials until the range is confirmed (same guided flow, same NCR number) · D3 follows the containment tasks · History on every step, read from the audit trail · Word download next to the PDF · a test of the whole flow from draft to closed.
+**New rule (Elena):** an NCR can't close while a containment task is open. Why: the 8D would tell the customer the parts are contained while suspect stock is still unsorted. D-001 only asked for every action to be done.
+**After containment the complaint and serials are frozen.** Why: the suspect range and the causes were computed from them.
+**Word is our own layout, not a customer's template.** Why: no customer has given us one yet; it comes with the first pilot.
+**Still open:** an LLM key (without it AI drafting is off and people write D2 and D4) · the eval set has 1 of 30 cases and no runner · an NCR whose parts share no tool or lot couldn't be contained (done the same day: D-005).
+
+## D-005 Set the suspect range by hand — 2026-12-16
+**Decision (by Swatantra):** build it, first of the eight suggested additions.
+**Built:** when no tool run or lot holds every affected part (or none of the suggested ranges is right), the engineer sets the range by two times or two serials, sees what it would block, gives a reason and blocks it. The numbers still come from code.
+**A range that leaves an affected part out is refused.** Why: it would let suspect stock ship.
+**The reason is required and goes into D3, the History and the audit trail.** Why: with no tool or lot behind the range, the customer will ask.
+**Also built: a cause added by hand in Find cause.** Why: parts with nothing in common often have no factor in the plant data, so without it the dead end only moved one step. The data is ranked first, the cause is marked "Added by hand" and never gets a score, and ranking again keeps it.
+**Still open:** affected parts from two lines still need one NCR per line.

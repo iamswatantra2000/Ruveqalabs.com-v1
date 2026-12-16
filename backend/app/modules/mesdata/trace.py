@@ -162,6 +162,26 @@ async def tool_changes(
     return [dict(r._mapping) for r in rows]
 
 
+async def completed_run(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+) -> dict[str, Any] | None:
+    """The parts that finished the line between two times, as one run; None if there are none."""
+    row = (
+        await session.execute(
+            text(f"""
+                SELECT {_RUN_COLS} FROM (
+                    SELECT serial_no, min(ts) AS ts FROM production_events
+                    WHERE plant_id = :plant AND line = :line AND event_type = 'completed'
+                      AND ts BETWEEN :from_ts AND :to_ts
+                    GROUP BY serial_no
+                ) c
+            """),  # noqa: S608
+            {"plant": plant_id, "line": line, "from_ts": from_ts, "to_ts": to_ts},
+        )
+    ).one()
+    return dict(row._mapping) if row.parts else None
+
+
 def _members(kind: str) -> str:
     """SQL for the serials of one run (params :plant :line :key :value :from_ts :to_ts)."""
     if kind == "tool":
@@ -169,6 +189,12 @@ def _members(kind: str) -> str:
             SELECT DISTINCT serial_no FROM production_events
             WHERE plant_id = :plant AND line = :line AND event_type = 'station_pass'
               AND station = :key AND ts BETWEEN :from_ts AND :to_ts
+        """
+    if kind == "manual":
+        return """
+            SELECT DISTINCT serial_no FROM production_events
+            WHERE plant_id = :plant AND line = :line AND event_type = 'completed'
+              AND ts BETWEEN :from_ts AND :to_ts
         """
     return """
         SELECT DISTINCT serial_no FROM material_consumption

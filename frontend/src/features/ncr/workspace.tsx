@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { btn, Calm, Card, Cols, Group, Source, Spin, Tag } from "./flow-ui";
+import { ManualRange } from "./manual-range";
+import { Numbers, Where } from "./range-parts";
 import { currentStep, StepPage } from "./step-page";
 import { ActClose, Approve, FindCause, Write8D } from "@/features/eightd/stages";
 import { dayTime, num, time } from "./ui";
@@ -17,6 +19,7 @@ const POLL_MS = 5000;
 type Props = {
   ncr: NcrDetail;
   trace: Trace | null;
+  canRaise: boolean;
   canBlock: boolean;
   canTick: boolean;
   canInvestigate: boolean;
@@ -27,16 +30,16 @@ type Props = {
 
 /** NCR workspace (Figma 07–11): one step on screen at a time. `?step=` looks back at a
  *  finished step. */
-export function Workspace({ ncr, trace, canBlock, canTick, canInvestigate, canApprove, meId, view }: Props) {
+export function Workspace({ ncr, trace, canRaise, canBlock, canTick, canInvestigate, canApprove, meId, view }: Props) {
   const current = Math.min(currentStep(ncr), 4);
   const shown = view !== null && view <= current ? view : current;
   if (shown === 1) return <FindCause ncr={ncr} canAct={canInvestigate} />;
   if (shown === 2) return <Write8D ncr={ncr} canAct={canInvestigate} />;
   if (shown === 3) return <Approve ncr={ncr} canApprove={canApprove} meId={meId} />;
   if (shown === 4) return <ActClose ncr={ncr} canAct={canInvestigate || canApprove} canApprove={canApprove} />;
-  if (ncr.status === "draft") return <Draft ncr={ncr} />;
+  if (ncr.status === "draft") return <Draft ncr={ncr} canRaise={canRaise} />;
   if (ncr.containment) return <Contained ncr={ncr} range={ncr.containment} canTick={canTick} canInvestigate={canInvestigate} />;
-  return <Contain ncr={ncr} trace={trace} canBlock={canBlock} />;
+  return <Contain ncr={ncr} trace={trace} canRaise={canRaise} canBlock={canBlock} />;
 }
 
 /** The first serials, enough to recognise the batch; a full list of hundreds is a wall. */
@@ -54,11 +57,23 @@ function SerialList({ serials }: { serials: string[] }) {
   );
 }
 
-function Draft({ ncr }: { ncr: NcrDetail }) {
+function Draft({ ncr, canRaise }: { ncr: NcrDetail; canRaise: boolean }) {
   return (
-    <StepPage ncr={ncr} shown={0} lead="This NCR is a draft." rest="It needs its serials.">
+    <StepPage
+      ncr={ncr}
+      shown={0}
+      lead="This NCR is a draft."
+      rest={ncr.serials.length ? "Check its serials." : "It needs its serials."}
+      actions={
+        canRaise && (
+          <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={btn.primary}>
+            Finish the draft <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />
+          </Link>
+        )
+      }
+    >
       <Calm title="The investigation hasn't started">
-        It starts once every affected serial is found in the plant&apos;s data. Raise a new NCR with the serials from the complaint to investigate.
+        It starts once every affected serial is found in the plant&apos;s data.
         {ncr.serials.length > 0 && <SerialList serials={ncr.serials} />}
       </Calm>
     </StepPage>
@@ -66,55 +81,6 @@ function Draft({ ncr }: { ncr: NcrDetail }) {
 }
 
 /* ---- Step 1 · Contain (suggested range, adjust, confirm) ---------------------------------- */
-
-function Numbers({ range }: { range: SuspectRange }) {
-  const top = range.limits[0];
-  const cells: { label: string; value: string; note: string; danger?: boolean }[] = [
-    { label: "Suspect parts", value: num(range.parts), note: range.candidate.label },
-    {
-      label: top ? `${top.side === "above" ? "Above" : "Below"} ${num(top.lim)}${top.unit ? ` ${top.unit}` : ""}` : "Outside a limit",
-      value: num(range.out_of_limit),
-      note: top ? `${top.parameter.replace(/_/g, " ")} at ${top.station}` : "no process limit broken",
-      danger: range.out_of_limit > 0,
-    },
-    { label: "Affected on this NCR", value: num(range.returned), note: "all inside the range" },
-    { label: "Range starts", value: dayTime(range.candidate.from_ts), note: `to ${dayTime(range.candidate.to_ts)}` },
-  ];
-  return (
-    <section aria-label="The suspect range" className="qi-card qi-kpis pt-rise pt-rise-3">
-      {cells.map((c) => (
-        <div key={c.label} className="qi-kpi">
-          <span className="type-caption text-fg-muted">{c.label}</span>
-          <span className={`qi-value tnum ${c.value.length > 9 ? "text-[21px]!" : ""} ${c.danger ? "text-danger-fg" : "text-fg-primary"}`}>{c.value}</span>
-          <span className={`type-caption ${c.danger ? "text-danger-fg" : "text-fg-muted"}`}>{c.note}</span>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-const PLACE: Record<string, string> = {
-  CUST: "At the customer",
-  SCRAP: "Already scrapped in-house",
-  unknown: "No recorded location",
-};
-
-function Where({ range }: { range: SuspectRange }) {
-  const rows = Object.entries(range.locations).sort((a, b) => b[1] - a[1]);
-  return (
-    <Group title="Where they are now">
-      <ul className="qi-card fl-list">
-        {rows.map(([loc, n]) => (
-          <li key={loc} className="flex items-center gap-5 px-7 py-4">
-            <span className="w-20 shrink-0 truncate font-mono text-[12.5px] text-fg-muted">{loc}</span>
-            <span className="min-w-0 flex-1 type-body text-fg-primary">{PLACE[loc] ?? "In stock, sort and hold"}</span>
-            <span className="type-body font-semibold text-fg-primary tnum">{num(n)}</span>
-          </li>
-        ))}
-      </ul>
-    </Group>
-  );
-}
 
 function Why({ range }: { range: SuspectRange }) {
   const c = range.candidate;
@@ -125,7 +91,7 @@ function Why({ range }: { range: SuspectRange }) {
         {c.first_serial} → {c.last_serial}
       </p>
       <div className="flex flex-col items-start gap-2">
-        <Source>trace · genealogy</Source>
+        <Source>{c.kind === "manual" ? "production · finished parts" : "trace · genealogy"}</Source>
         {c.started_by && (
           <Source>
             ToolChanges · row {c.started_by.source_row} · {c.started_by.tool_out} → {c.started_by.tool_in}
@@ -142,10 +108,11 @@ function Why({ range }: { range: SuspectRange }) {
   );
 }
 
-function Contain({ ncr, trace, canBlock }: { ncr: NcrDetail; trace: Trace | null; canBlock: boolean }) {
+function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Trace | null; canRaise: boolean; canBlock: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [confirming, setConfirming] = useState(false);
+  const [byHand, setByHand] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const range = trace?.suggested ?? null;
@@ -169,24 +136,40 @@ function Contain({ ncr, trace, canBlock }: { ncr: NcrDetail; trace: Trace | null
     }
   }
 
+  if (byHand && trace) return <ManualRange ncr={ncr} check={trace.check} onCancel={() => setByHand(false)} />;
+
   if (!trace || !range) {
     const missing = trace?.check.unknown.length ?? 0;
+    const canSet = canBlock && trace !== null && missing === 0 && trace.line !== null;
     return (
       <StepPage
         ncr={ncr}
         shown={0}
         lead={missing ? `${num(missing)} serial${missing === 1 ? " isn't" : "s aren't"} in the plant data.` : "No single range holds every part."}
-        rest={missing ? "Add the missing days." : "Check the serials."}
+        rest={missing ? "Add the missing days." : canSet ? "Set it yourself." : "Check the serials."}
         actions={
-          <Link href="/imports" transitionTypes={["nav-forward"]} className={btn.primary}>
-            Add plant data
-          </Link>
+          <>
+            {canRaise && (
+              <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={btn.ghost}>
+                Change the serials
+              </Link>
+            )}
+            {canSet ? (
+              <button type="button" className={btn.primary} onClick={() => setByHand(true)}>
+                Set the range
+              </button>
+            ) : (
+              <Link href="/imports" transitionTypes={["nav-forward"]} className={btn.primary}>
+                Add plant data
+              </Link>
+            )}
+          </>
         }
       >
         <Calm title={missing ? "There's nothing to trace yet" : "These parts don't share a tool or a lot"}>
           {missing
             ? "Import the period these parts were made in, then come back to this NCR."
-            : "No run of one tool or one material lot holds every affected part, so there's no safe range to suggest. A serial may be wrong, or some production data may be missing."}
+            : "No run of one tool or one material lot holds every affected part, so there's no range to suggest. If the serials are right, choose where the suspect parts start and end."}
           <SerialList serials={missing ? trace!.check.unknown : ncr.serials} />
         </Calm>
       </StepPage>
@@ -245,6 +228,9 @@ function Contain({ ncr, trace, canBlock }: { ncr: NcrDetail; trace: Trace | null
               })}
             </fieldset>
           </Group>
+          <button type="button" className={`${btn.ghostSm} self-start`} onClick={() => setByHand(true)} disabled={busy}>
+            None of these? Set the range yourself
+          </button>
         </Cols>
       </StepPage>
     );
@@ -272,7 +258,18 @@ function Contain({ ncr, trace, canBlock }: { ncr: NcrDetail; trace: Trace | null
       }
     >
       <Numbers range={range} />
-      <Cols side={<Why range={range} />}>
+      <Cols
+        side={
+          <>
+            <Why range={range} />
+            {canRaise && (
+              <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={`${btn.ghostSm} self-start`}>
+                Change the complaint or serials
+              </Link>
+            )}
+          </>
+        }
+      >
         <Where range={range} />
         {!canBlock && <p className="type-body-sm text-fg-muted">A quality engineer, quality head or plant head confirms containment.</p>}
       </Cols>

@@ -141,8 +141,10 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
         out["N4"] = (
             f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
             f"{c['last_serial']}, made {_local(c['from_ts'])} to {_local(c['to_ts'])} "
-            f"({c['label']})."
+            f"({c['label'].lower() if c.get('kind') == 'manual' else c['label']})."
         )
+        if c.get("kind") == "manual":  # the customer should see why, as no tool or lot says it
+            out["N4"] += f" Why this range: {c['reason'].removeprefix('Set by hand: ')}"
         for i, lim in enumerate(rng.get("limits", [])[:3], start=5):
             out[f"N{i}"] = (
                 f"{_num(lim['parts'])} parts in the range had {lim['parameter'].replace('_', ' ')} "
@@ -169,7 +171,8 @@ def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dic
         if confirmed_only and f.get("decision") == "dismissed":
             continue
         tag = "why it escaped" if f["group"] == "escape" else "why it happened"
-        out[f["id"]] = f"{f['label']} ({tag}, score {f['score']}): {f['why']}"
+        basis = "found by the engineer" if f["kind"] == "person" else f"score {f['score']}"
+        out[f["id"]] = f"{f['label']} ({tag}, {basis}): {f['why']}"
         for e in f.get("evidence", []):
             out[e["id"]] = f"{e['table']} row {e['source_row']}: {e['summary']}"
     for i, r in enumerate(findings.get("ruled_out", []), start=1):

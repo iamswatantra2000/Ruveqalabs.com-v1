@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import Integer, cast, func, select, text
+from sqlalchemy import Integer, cast, delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
@@ -59,6 +59,10 @@ async def items(session: AsyncSession, ncr_id: uuid.UUID) -> list[str]:
         select(NcrItem.serial_no).where(NcrItem.ncr_id == ncr_id).order_by(NcrItem.position)
     )
     return list(rows.scalars())
+
+
+async def clear_items(session: AsyncSession, ncr_id: uuid.UUID) -> None:
+    await session.execute(delete(NcrItem).where(NcrItem.ncr_id == ncr_id))
 
 
 async def item_counts(session: AsyncSession, ncr_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:

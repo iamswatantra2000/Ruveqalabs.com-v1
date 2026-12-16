@@ -4,3 +4,5 @@
 - 2026-12-07 · The v1 spec was written for a team pace (~37 h/week). Plans for a part-time founder need a scope check against hours, not only against features.
 - 2026-12-07 · Data residency must be stated precisely: client production data stays in India; the waitlist lives in Neon US East.
 - 2026-12-07 · Time saved alone barely pays for the product in the ROI example; repeat defects avoided is the real value and must be measured in pilots.
+- 2026-12-16 · "Built" and "complete" are different checks: every 8D step existed, but no test or person had gone from a saved draft to a closed NCR, and both ends had dead ends. Walk the whole record once before calling a module done.
+- 2026-12-16 · Removing a dead end can just move it one step on. Test an escape route to the end of the flow, not to the next screen.

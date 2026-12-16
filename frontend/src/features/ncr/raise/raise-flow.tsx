@@ -10,8 +10,8 @@ import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
 import { btn, Card, Cols, FlowHeader, Note, Problem, Source, Spin, StepBar, Tag } from "@/features/ncr/flow-ui";
 import { DEFECTS, day, dayRange, dayTime, num, splitSerials } from "@/features/ncr/ui";
-import { apiGetClient, apiPost } from "@/lib/api/client";
-import { ApiError, type DataHealth, type DefectRejects, type Ncr, type PlantHealth, type SerialCheck } from "@/lib/api/types";
+import { apiGetClient, apiPost, apiPut } from "@/lib/api/client";
+import { ApiError, type DataHealth, type DefectRejects, type Ncr, type NcrDetail, type PlantHealth, type SerialCheck } from "@/lib/api/types";
 
 export type RaisePlant = { id: string; code: string; name: string; canImport: boolean };
 
@@ -47,8 +47,11 @@ function freshness(h: PlantHealth | undefined): "missing" | "stale" | "fresh" {
 /** Raise an NCR as a guided flow (ADR-013): Complaint → Plant data → Affected parts → Review.
  *  MES data is checked, and imported if needed, inside the flow, never on another page. One
  *  step on screen at a time (Hick), the tracker shows where the person is, finished steps can be
- *  reopened, and the answers survive a refresh (sessionStorage) until the NCR is created. */
-export function RaiseFlow(props: { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number }) {
+ *  reopened, and the answers survive a refresh (sessionStorage) until the NCR is created.
+ *  With `ncr` the same flow finishes a draft, or corrects an NCR that isn't contained yet. */
+type Props = { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number; ncr?: NcrDetail };
+
+export function RaiseFlow(props: Props) {
   // The saved answers live in sessionStorage, so the flow renders after hydration only.
   return useHydrated() ? <Flow {...props} /> : <div aria-busy className="qi-card h-[420px]" />;
 }
@@ -64,9 +67,28 @@ function restore(plants: RaisePlant[]): Saved | null {
   }
 }
 
-function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number }) {
+function fromNcr(ncr: NcrDetail): Saved {
+  return {
+    form: {
+      plantId: ncr.plant_id,
+      customer: ncr.customer ?? "",
+      complaint: ncr.complaint_ref ?? "",
+      part: ncr.part_no ?? "",
+      defect: DEFECTS.some((d) => d.code === ncr.defect_code) ? ncr.defect_code! : DEFECTS[0].code,
+      description: ncr.description ?? "",
+      serialText: ncr.serials.join("\n"),
+    },
+    // A draft starts at the top; a running NCR opens on its serials, the usual thing to fix.
+    step: ncr.status === "draft" ? 0 : 2,
+    reached: 3,
+  };
+}
+
+function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const id = useId();
-  const [saved] = useState(() => restore(plants));
+  // An existing NCR always opens as the server has it, so an old tab can't bring back old answers.
+  const [saved] = useState(() => (existing ? fromNcr(existing) : restore(plants)));
+  const running = existing !== undefined && existing.status !== "draft";
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<StepIndex>(saved?.step ?? 0);
@@ -89,9 +111,10 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
   const [sending, setSending] = useState<"investigate" | "draft" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   // Save on every change, so a refresh keeps the answers.
+  const isNew = existing === undefined;
   useEffect(() => {
-    sessionStorage.setItem(STORE, JSON.stringify({ form, step, reached }));
-  }, [form, step, reached]);
+    if (isNew) sessionStorage.setItem(STORE, JSON.stringify({ form, step, reached }));
+  }, [isNew, form, step, reached]);
 
   const set = <K extends keyof Form>(k: K) => (v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const plant = plants.find((p) => p.id === form.plantId) ?? plants[0];
@@ -181,10 +204,11 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
     setProblem(null);
     const partNo = form.part.trim() || suggestedPart || "";
     const adjective = DEFECTS.find((d) => d.code === form.defect)?.adjective ?? "Defective";
+    // Keep the title the NCR already has unless what it names has changed.
+    const sameTitle = existing && existing.defect_code === form.defect && (existing.part_no ?? "") === partNo;
     try {
-      const ncr = await apiPost<Ncr>("/ncrs", {
-        plant_id: form.plantId,
-        title: partNo ? `${adjective} ${partNo}` : form.complaint.trim() || `${adjective} parts`,
+      const body = {
+        title: sameTitle ? existing.title : partNo ? `${adjective} ${partNo}` : form.complaint.trim() || `${adjective} parts`,
         customer: form.customer.trim() || null,
         complaint_ref: form.complaint.trim() || null,
         part_no: partNo || null,
@@ -192,8 +216,9 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
         description: form.description.trim() || null,
         serials,
         investigate,
-      });
-      sessionStorage.removeItem(STORE);
+      };
+      const ncr = existing ? await apiPut<Ncr>(`/ncrs/${existing.id}`, body) : await apiPost<Ncr>("/ncrs", { plant_id: form.plantId, ...body });
+      if (!existing) sessionStorage.removeItem(STORE);
       router.push(`/ncrs/${ncr.id}`);
     } catch (err) {
       setSending(null);
@@ -203,15 +228,24 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
 
   const label = "type-caption text-fg-secondary";
   const defect = DEFECTS.find((d) => d.code === form.defect);
-  const [lead, rest] = headlineFor(step, fresh, serials.length, current);
+  const [lead, rest] = existing && step === 3 ? (running ? ["Ready to save.", "The suspect range is worked out again."] : ["Ready to investigate.", "Check it once more."]) : headlineFor(step, fresh, serials.length, current);
+  const back = existing ? `/ncrs/${existing.id}` : "/ncrs";
   const areaCls = "pt-field";
 
   return (
     <div className="flex flex-col gap-10">
-      <FlowHeader crumbs={[{ label: "Raise an NCR" }]} eyebrow="Raise an NCR" lead={lead} rest={rest} headingRef={heading}>
-        <button type="button" className={btn.ghost} disabled={Boolean(sending)} onClick={() => void submit(false)}>
-          {sending === "draft" ? "Saving…" : "Save as draft"}
-        </button>
+      <FlowHeader
+        crumbs={existing ? [{ label: "NCRs", href: "/ncrs" }, { label: existing.number, href: back }, { label: running ? "Change" : "Finish the draft" }] : [{ label: "Raise an NCR" }]}
+        eyebrow={existing ? existing.number : "Raise an NCR"}
+        lead={lead}
+        rest={rest}
+        headingRef={heading}
+      >
+        {!running && (
+          <button type="button" className={btn.ghost} disabled={Boolean(sending)} onClick={() => void submit(false)}>
+            {sending === "draft" ? "Saving…" : existing ? "Save draft" : "Save as draft"}
+          </button>
+        )}
         {step < 3 ? (
           <button type="button" className={btn.primary} disabled={!canLeave[step]} onClick={() => go((step + 1) as StepIndex)}>
             Continue <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />
@@ -219,7 +253,7 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
         ) : (
           <button type="button" className={btn.primary} disabled={!partsOk || Boolean(sending)} onClick={() => void submit(true)}>
             <Spin on={sending === "investigate"} />
-            {sending === "investigate" ? "Creating…" : "Create and investigate"}
+            {running ? (sending ? "Saving…" : "Save changes") : existing ? (sending === "investigate" ? "Starting…" : "Investigate") : sending === "investigate" ? "Creating…" : "Create and investigate"}
           </button>
         )}
       </FlowHeader>
@@ -459,7 +493,7 @@ function Flow({ plants, health: initialHealth, maxMb }: { plants: RaisePlant[]; 
             Back
           </button>
         ) : (
-          <Link href="/ncrs" transitionTypes={["nav-back"]} className={btn.ghostSm}>
+          <Link href={back} transitionTypes={["nav-back"]} className={btn.ghostSm}>
             Cancel
           </Link>
         )}

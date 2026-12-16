@@ -21,6 +21,7 @@ export default async function Page({ params, searchParams }: Props) {
     <Workspace
       ncr={ncr}
       trace={trace}
+      canRaise={perms.raise_ncr === "do"}
       canBlock={perms.block_stock === "do"}
       canTick={perms.block_stock === "do" || perms.sign_handover === "do"}
       canInvestigate={perms.investigate_8d === "do"}
