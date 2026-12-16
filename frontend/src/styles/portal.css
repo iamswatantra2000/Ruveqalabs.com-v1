@@ -189,6 +189,8 @@
     padding-inline: 16px;
     color: var(--fg-primary);
   }
+  /* Native pickers draw their own icon; without this it is black on black. */
+  [data-theme="dark"] .pt-field { color-scheme: dark; }
   .pt-field::placeholder { color: var(--fg-muted); }
   .pt-field:hover { border-color: var(--border-strong); }
   .pt-field:focus { border-color: var(--accent-fg); background: var(--bg-surface); box-shadow: var(--shadow-focus); }

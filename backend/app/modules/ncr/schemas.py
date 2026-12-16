@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -12,11 +12,10 @@ Long = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 Serial = Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)]
 
 
-class NcrCreate(BaseModel):
-    """The New NCR form (S09). With `investigate` the NCR starts investigating at once, which
-    needs at least one serial, all known in the plant's data; otherwise it's saved as a draft."""
+class NcrUpdate(BaseModel):
+    """The same form on an existing NCR (draft or investigating). The plant can't change: the
+    number belongs to it."""
 
-    plant_id: uuid.UUID
     title: Title
     customer: Short | None = None
     complaint_ref: Short | None = None
@@ -25,6 +24,24 @@ class NcrCreate(BaseModel):
     description: Long | None = None
     serials: list[Serial] = Field(default_factory=list, max_length=500)
     investigate: bool = False
+
+
+class NcrCreate(NcrUpdate):
+    """The New NCR form (S09). With `investigate` the NCR starts investigating at once, which
+    needs at least one serial, all known in the plant's data; otherwise it's saved as a draft."""
+
+    plant_id: uuid.UUID
+
+
+class HistoryItemOut(BaseModel):
+    at: datetime
+    who: str | None
+    action: str = Field(description="e.g. ncr.status_changed; the UI phrases it.")
+    data: dict[str, Any]
+
+
+class HistoryOut(BaseModel):
+    items: list[HistoryItemOut] = Field(description="Newest first.")
 
 
 class SerialCheckIn(BaseModel):
@@ -160,6 +177,14 @@ class DecisionIn(BaseModel):
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
 
 
+class CauseIn(BaseModel):
+    """A cause the engineer found outside the plant data (a lab result, a Gemba walk)."""
+
+    group: Literal["occurrence", "escape"]
+    label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
+    why: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=1000)]
+
+
 class SectionIn(BaseModel):
     text: Annotated[str, StringConstraints(max_length=12000)] | None = None
     accept: bool = False
@@ -236,8 +261,21 @@ class TraceOut(BaseModel):
     suggested: RangeOut | None
 
 
+class ManualRangeIn(BaseModel):
+    """Two serials or two times; every part finished between them is suspect."""
+
+    from_serial: Serial | None = None
+    to_serial: Serial | None = None
+    from_ts: AwareDatetime | None = None
+    to_ts: AwareDatetime | None = None
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
 class ConfirmIn(BaseModel):
     pick: str | None = Field(None, description="Candidate id to block instead of the suggestion.")
+    manual: ManualRangeIn | None = Field(
+        None, description="A range set by hand instead; `reason` is then required."
+    )
 
 
 class TickIn(BaseModel):

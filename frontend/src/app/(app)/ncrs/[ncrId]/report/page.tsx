@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES } from "@/features/eightd/report-parts";
+import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, WordLink } from "@/features/eightd/report-parts";
 import { btn, FlowHeader } from "@/features/ncr/flow-ui";
 import { dayTime, defectName } from "@/features/ncr/ui";
 import { PageTransition } from "@/features/portal/page-transition";
@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "8D report" };
 
 type Props = { params: Promise<{ ncrId: string }> };
 
-/** The 8D as one printable page (Figma 12; browser print → PDF). Word export to the customer's
- *  template comes later (D-001). */
+/** The 8D as one printable page (Figma 12), with PDF and Word downloads. Filling a
+ *  customer's own template comes with the first pilot (D-001). */
 export default async function Page({ params }: Props) {
   const { ncrId } = await params;
   const ncr = await apiGetOr404<NcrDetail>(`/ncrs/${ncrId}`);
@@ -38,6 +38,7 @@ export default async function Page({ params }: Props) {
           <Link href={`/ncrs/${ncr.id}`} transitionTypes={["nav-back"]} className={btn.ghost}>
             Back to the NCR
           </Link>
+          <WordLink id={ncr.id} />
           <PdfLink id={ncr.id} primary />
         </FlowHeader>
         <dl className="pt-rise pt-rise-2 flex flex-wrap gap-x-12 gap-y-5">

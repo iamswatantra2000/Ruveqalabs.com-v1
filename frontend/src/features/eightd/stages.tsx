@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources } from "./report-parts";
+import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
 import { TABLE_LABEL } from "@/features/imports/format";
 import { btn, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
 import { StepPage } from "@/features/ncr/step-page";
@@ -54,6 +54,7 @@ function useAct() {
 
 export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
   const { busy, problem, run } = useAct();
+  const [adding, setAdding] = useState(false);
   const f = ncr.findings;
   const live = ncr.status === "contained" && canAct;
   const rank = () => run("rank", () => apiPost(`/ncrs/${ncr.id}/findings`));
@@ -100,7 +101,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
     );
   }
 
-  const n = f.factors.length;
+  const n = f.factors.filter((x) => x.kind !== "person").length;
   const confirmed = f.factors.filter((x) => x.decision === "confirmed").length;
   const undecided = f.factors.filter((x) => !x.decision).length;
   const decide = (x: Factor, decision: string) =>
@@ -114,7 +115,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
       ncr={ncr}
       shown={1}
       lead={n === 0 ? "Nothing sets the bad parts apart." : `${n} thing${n === 1 ? " sets" : "s set"} the bad parts apart.`}
-      rest={n === 0 ? "Check the plant data." : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
+      rest={f.factors.length === 0 ? "Add the cause yourself." : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
       problem={problem}
       actions={
         live && (
@@ -160,7 +161,9 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
         }
       >
         {n === 0 && (
-          <Calm title="No factor separates the bad parts from the good ones">Check the plant data covers the range, then rank again.</Calm>
+          <Calm title="No factor separates the bad parts from the good ones">
+            Check the plant data covers the range, then rank again. If the cause is something the data can&apos;t show, such as a lab result, add it below.
+          </Calm>
         )}
         {groups.map(
           ([title, factors]) =>
@@ -174,11 +177,63 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
               </Group>
             ),
         )}
+        {live &&
+          (adding ? (
+            <NewCause ncrId={ncr.id} onDone={() => setAdding(false)} />
+          ) : (
+            <button type="button" className={`${btn.ghostSm} self-start`} onClick={() => setAdding(true)}>
+              Add a cause yourself
+            </button>
+          ))}
         <p className="type-body-sm text-fg-muted">
           {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at)}.
         </p>
       </Cols>
     </StepPage>
+  );
+}
+
+/** A cause the plant data can't show. It sits with the ranked ones, marked as a person's. */
+function NewCause({ ncrId, onDone }: { ncrId: string; onDone: () => void }) {
+  const { busy, problem, run } = useAct();
+  const [group, setGroup] = useState("occurrence");
+  const [title, setTitle] = useState("");
+  const [why, setWhy] = useState("");
+  const label = "flex min-w-0 flex-col gap-2 type-caption text-fg-secondary";
+  return (
+    <Card title="Add a cause yourself">
+      <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
+        <label className={label}>
+          It explains
+          <select value={group} onChange={(e) => setGroup(e.target.value)} className="pt-field type-body">
+            <option value="occurrence">Why it happened</option>
+            <option value="escape">Why it wasn&apos;t caught</option>
+          </select>
+        </label>
+        <label className={label}>
+          The cause
+          <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="e.g. Wrong coolant mix at ST20" className="pt-field type-body" />
+        </label>
+        <label className={`${label} sm:col-span-2`}>
+          How you know
+          <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={3} maxLength={1000} placeholder="e.g. Lab report 221 shows 2% concentration, the limit is 5%" className="pt-field type-body" />
+        </label>
+      </div>
+      <Problem text={problem} />
+      <div className="flex justify-end gap-3 pt-1">
+        <button type="button" className={btn.ghostSm} onClick={onDone} disabled={!!busy}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className={btn.primarySm}
+          disabled={!!busy || title.trim().length < 3 || why.trim().length < 10}
+          onClick={() => void run("add", () => apiPost(`/ncrs/${ncrId}/findings/causes`, { group, label: title, why })).then((ok) => ok && onDone())}
+        >
+          <Spin on={busy === "add"} /> Add
+        </button>
+      </div>
+    </Card>
   );
 }
 
@@ -190,7 +245,7 @@ function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean; busy: 
           <h3 className="fl-h3 text-fg-primary">{x.label}</h3>
           <p className="type-body text-fg-secondary">{x.why}</p>
         </div>
-        <Score value={x.score} />
+        {x.kind === "person" ? <Tag>Added by hand</Tag> : <Score value={x.score} />}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {x.evidence.length > 0 ? (
@@ -798,6 +853,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
   const [adding, setAdding] = useState(false);
   const closed = ncr.status === "closed";
   const live = ncr.status === "approved";
+  const unsorted = ncr.tasks.filter((t) => t.status !== "done").length;
   const total = ncr.actions.length;
   const open = ncr.actions.filter((a) => a.status !== "done");
   const next = open.map((a) => a.due_on).sort()[0];
@@ -809,7 +865,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
       shown={4}
       lead={closed ? "This NCR is closed." : total ? `${total - open.length} of ${total} fix${total === 1 ? "" : "es"} ${total === 1 || total - open.length === 1 ? "is" : "are"} done.` : "No fixes are planned yet."}
       rest={
-        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : next ? `The next is due ${dueDay(next)}.` : total ? (canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
+        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : next ? `The next is due ${dueDay(next)}.` : total ? (unsorted ? "Containment is still open." : canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
       }
       problem={problem}
       actions={
@@ -818,7 +874,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
         ) : (
           live &&
           canApprove && (
-            <button type="button" className={btn.primary} onClick={() => void run("close", () => apiPost(`/ncrs/${ncr.id}/close`))} disabled={!!busy || open.length > 0 || total === 0}>
+            <button type="button" className={btn.primary} onClick={() => void run("close", () => apiPost(`/ncrs/${ncr.id}/close`))} disabled={!!busy || open.length > 0 || total === 0 || unsorted > 0}>
               <Spin on={busy === "close"} /> Close the NCR
             </button>
           )
@@ -838,6 +894,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
                   Read it
                 </Link>
                 {!closed && <PdfLink id={ncr.id} small />}
+                <WordLink id={ncr.id} small />
               </div>
             </Card>
             {closed && learned && (
@@ -848,6 +905,19 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
           </>
         }
       >
+        {live && unsorted > 0 && (
+          <Note
+            tone="warning"
+            title={`${unsorted} containment task${unsorted === 1 ? " is" : "s are"} still open`}
+            action={
+              <Link href={`/ncrs/${ncr.id}?step=0`} className={btn.ghostSm}>
+                See the tasks
+              </Link>
+            }
+          >
+            The suspect parts have to be sorted before this NCR can close.
+          </Note>
+        )}
         {total > 0 && (
           <ul className="qi-card fl-list">
             {ncr.actions.map((a) => (

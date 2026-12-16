@@ -64,6 +64,14 @@ def _style(name: str, **kw: Any) -> ParagraphStyle:
 BODY = _style("body")
 SMALL = _style("small", fontSize=8, leading=10.5, textColor=MUTED)
 LABEL = _style("label", fontName="Helvetica-Bold", fontSize=8, leading=10.5, textColor=MUTED)
+LABEL_NEXT = _style(  # never left alone at the foot of a page
+    "labelnext",
+    fontName="Helvetica-Bold",
+    fontSize=8,
+    leading=10.5,
+    textColor=MUTED,
+    keepWithNext=1,
+)
 TITLE = _style("title", fontName="Helvetica-Bold", fontSize=17, leading=21)
 H2 = _style("h2", fontName="Helvetica-Bold", fontSize=11.5, leading=15, spaceBefore=10)
 CELL = _style("cell", fontSize=8.5, leading=11)
@@ -74,13 +82,13 @@ def _p(text: str | None, style: ParagraphStyle = BODY) -> Paragraph:
     return Paragraph(escape(text or "—").replace("\n", "<br/>"), style)
 
 
-def _when(iso: str | None) -> str:
+def when(iso: str | None) -> str:
     if not iso:
         return "—"
     return datetime.fromisoformat(iso).astimezone(TZ).strftime("%-d %b %Y %H:%M")
 
 
-def _day(iso: str | None) -> str:
+def day(iso: str | None) -> str:
     return datetime.fromisoformat(iso).strftime("%-d %b %Y") if iso else "—"
 
 
@@ -108,23 +116,38 @@ def _first_sentences(text: str | None, n: int = 2) -> str | None:
     return out if out.endswith(".") else out + "."
 
 
-def _confirmed(findings: dict[str, Any] | None, group: str) -> list[dict[str, Any]]:
+def confirmed(findings: dict[str, Any] | None, group: str | None = None) -> list[dict[str, Any]]:
     return [
         f
         for f in (findings or {}).get("factors", [])
-        if f.get("decision") == "confirmed" and f.get("group") == group
+        if f.get("decision") == "confirmed" and group in (None, f.get("group"))
     ]
 
 
-def _glance(ncr: dict[str, Any]) -> Table:
+def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
+    """The header facts, shared by the PDF and the Word file."""
+    return [
+        ("NCR", ncr["number"]),
+        ("Customer", ncr.get("customer")),
+        ("Complaint", ncr.get("complaint_ref")),
+        ("Part", ncr.get("part_no")),
+        ("Line", ncr.get("line")),
+        ("Defect", ncr.get("defect_code") or None),
+        ("Opened", when(ncr.get("created_at"))),
+        ("Parts returned", str(ncr.get("returned", len(ncr.get("serials") or [])))),
+    ]
+
+
+def glance_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
+    """The 8D at a glance, shared by the PDF and the Word file."""
     report = ncr.get("report") or {}
     f = facts(ncr)
-    occ = _confirmed(ncr.get("findings"), "occurrence")
-    esc = _confirmed(ncr.get("findings"), "escape")
+    occ = confirmed(ncr.get("findings"), "occurrence")
+    esc = confirmed(ncr.get("findings"), "escape")
     actions = ncr.get("actions") or []
     done = sum(1 for a in actions if a["status"] == "done")
     contained = " ".join(f[k] for k in ("N4", "N9", "N10") if k in f) or None
-    rows: list[tuple[str, str | None]] = [
+    return [
         ("Problem", _first_sentences((report.get("D2") or {}).get("text")) or f.get("N1")),
         ("Contained", contained),
         ("Why it happened", "; ".join(x["label"] for x in occ) or None),
@@ -136,8 +159,11 @@ def _glance(ncr: dict[str, Any]) -> Table:
         ),
         ("Status", ncr["status"].replace("_", " ").capitalize()),
     ]
+
+
+def _glance(ncr: dict[str, Any]) -> Table:
     t = Table(
-        [[_p(k, CELL_B), _p(v, CELL)] for k, v in rows],
+        [[_p(k, CELL_B), _p(v, CELL)] for k, v in glance_rows(ncr)],
         colWidths=[38 * mm, 136 * mm],
         hAlign="LEFT",
     )
@@ -167,7 +193,7 @@ def _actions(ncr: dict[str, Any]) -> Table | None:
             _p(a["kind"].capitalize(), CELL),
             _p(a["title"], CELL),
             _p(a["owner"], CELL),
-            _p(_day(a["due_on"]), CELL),
+            _p(day(a["due_on"]), CELL),
             _p(
                 " · ".join(
                     x
@@ -184,9 +210,7 @@ def _actions(ncr: dict[str, Any]) -> Table | None:
 
 def _evidence(ncr: dict[str, Any]) -> list[Any]:
     out: list[Any] = []
-    for f in (ncr.get("findings") or {}).get("factors", []):
-        if f.get("decision") != "confirmed":
-            continue
+    for f in confirmed(ncr.get("findings")):
         rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(f["why"], CELL)]]
         rows += [
             [_p(f"{e['id']} · {e['table']} row {e['source_row']}", SMALL), _p(e["summary"], SMALL)]
@@ -219,18 +243,7 @@ def build(ncr: dict[str, Any]) -> bytes:
         title=f"8D report {ncr['number']}",
         author="Ruveqalabs",
     )
-    defect = " ".join(x for x in (ncr.get("defect_code"),) if x)
-    info = [
-        ("NCR", ncr["number"]),
-        ("Customer", ncr.get("customer")),
-        ("Complaint", ncr.get("complaint_ref")),
-        ("Part", ncr.get("part_no")),
-        ("Line", ncr.get("line")),
-        ("Defect", defect or None),
-        ("Opened", _when(ncr.get("created_at"))),
-        ("Parts returned", str(ncr.get("returned", len(ncr.get("serials") or [])))),
-    ]
-    cells = [[_p(k, LABEL), _p(v, CELL)] for k, v in info]
+    cells = [[_p(k, LABEL), _p(v, CELL)] for k, v in info_rows(ncr)]
     pairs = [cells[i] + cells[i + 1] for i in range(0, len(cells), 2)]
     story: list[Any] = [
         _p("8D REPORT", LABEL),
@@ -254,7 +267,7 @@ def build(ncr: dict[str, Any]) -> bytes:
         if len(block) > 3:
             story.extend(block[3:])
         if key == "D5" and (t := _actions(ncr)):
-            story += [Spacer(1, 6), _p("Actions and how each was verified", LABEL), Spacer(1, 2), t]
+            story += [Spacer(1, 6), _p("Actions and how each was verified", LABEL_NEXT), t]
     ev = _evidence(ncr)
     if ev:
         story += [_p("Evidence behind the confirmed causes", H2), Spacer(1, 3), *ev]
@@ -264,17 +277,17 @@ def build(ncr: dict[str, Any]) -> bytes:
         [
             _p("Written", CELL_B),
             _p(people.get("submitted_by"), CELL),
-            _p(_when(ncr.get("submitted_at")), CELL),
+            _p(when(ncr.get("submitted_at")), CELL),
         ],
         [
             _p("Approved", CELL_B),
             _p(people.get("approved_by"), CELL),
-            _p(_when(ncr.get("approved_at")), CELL),
+            _p(when(ncr.get("approved_at")), CELL),
         ],
         [
             _p("Closed", CELL_B),
             _p(people.get("closed_by"), CELL),
-            _p(_when(ncr.get("closed_at")), CELL),
+            _p(when(ncr.get("closed_at")), CELL),
         ],
     ]
     story += [

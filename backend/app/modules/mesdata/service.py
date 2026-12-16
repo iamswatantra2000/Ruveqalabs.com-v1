@@ -108,7 +108,8 @@ class SerialFound:
 @dataclass(frozen=True, slots=True)
 class Run:
     """An unbroken stretch of parts: between two tool changes at one station (kind "tool",
-    key = station, value = tool) or one material lot (kind "lot", key = material type)."""
+    key = station, value = tool), one material lot (kind "lot", key = material type), or the
+    parts between two times a person set (kind "manual")."""
 
     kind: str
     key: str
@@ -169,6 +170,14 @@ async def runs_containing(
     tools = [Run("tool", **r) for r in await trace.tool_runs(session, plant_id, line, serials)]
     lots = [Run("lot", **r) for r in await trace.lot_runs(session, plant_id, line, serials)]
     return sorted(tools + lots, key=lambda r: (r.parts, r.kind != "tool", r.key))
+
+
+async def completed_run(
+    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+) -> Run | None:
+    """Every part that finished `line` between two times (kind "manual": a person set them)."""
+    row = await trace.completed_run(session, plant_id, line, from_ts, to_ts)
+    return Run("manual", "range", "", **row) if row else None
 
 
 async def tool_changes(session: AsyncSession, plant_id: uuid.UUID, line: str) -> list[ToolChange]:

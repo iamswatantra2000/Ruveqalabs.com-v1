@@ -116,11 +116,20 @@ export function ReportSection({ ncr, id }: { ncr: NcrDetail; id: string }) {
 
 /** The 8D as a PDF file, built by the API (same layout the customer gets). A plain link, so the
  *  browser downloads it with the session cookie. */
-export function PdfLink({ id, primary = false, small = false }: { id: string; primary?: boolean; small?: boolean }) {
+export function PdfLink(props: { id: string; primary?: boolean; small?: boolean }) {
+  return <FileLink {...props} file="report.pdf" label="Download PDF" />;
+}
+
+/** The same 8D as an editable Word file, for a customer who wants it in their own form. */
+export function WordLink(props: { id: string; small?: boolean }) {
+  return <FileLink {...props} file="report.docx" label="Download Word" />;
+}
+
+function FileLink({ id, file, label, primary = false, small = false }: { id: string; file: string; label: string; primary?: boolean; small?: boolean }) {
   return (
-    <a href={`/api/ncrs/${id}/report.pdf`} download className={`${primary ? btn.primary : small ? btn.ghostSm : btn.ghost} print:hidden`}>
+    <a href={`/api/ncrs/${id}/${file}`} download className={`${primary ? btn.primary : small ? btn.ghostSm : btn.ghost} print:hidden`}>
       <Download aria-hidden size={16} strokeWidth={2} />
-      Download PDF
+      {label}
     </a>
   );
 }
