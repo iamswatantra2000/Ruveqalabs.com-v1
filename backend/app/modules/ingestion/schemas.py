@@ -84,6 +84,7 @@ class ImportOut(BaseModel):
     rolled_back_at: datetime | None
     questions: list[QuestionOut]
     read_as: dict[str, str]
+    time_zone: str
 
 
 class ImportDetail(ImportOut):
@@ -106,6 +107,7 @@ class PlantHealthOut(BaseModel):
     stations: list[str]
     rows: dict[str, int]
     last_import: ImportOut | None
+    time_zone: str
 
 
 class DataHealth(BaseModel):

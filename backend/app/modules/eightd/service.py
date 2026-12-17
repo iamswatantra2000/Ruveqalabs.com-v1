@@ -16,6 +16,7 @@ from typing import Any
 
 from app.core.db import Sessions
 from app.core.tenancy import TenantContext
+from app.core.times import plant_time
 from app.modules.ai_gateway import service as ai
 
 SECTIONS = {
@@ -111,14 +112,6 @@ def _num(n: int | float) -> str:
     return f"{n:,}"
 
 
-def _local(iso: str) -> str:
-    from zoneinfo import ZoneInfo
-
-    return (
-        datetime.fromisoformat(iso).astimezone(ZoneInfo("Asia/Kolkata")).strftime("%-d %b %Y %H:%M")
-    )
-
-
 def _and(items: list[str]) -> str:
     return items[0] if len(items) < 2 else f"{', '.join(items[:-1])} and {items[-1]}"
 
@@ -176,13 +169,13 @@ def entered_by(
     return out
 
 
-def how_known(factor: dict[str, Any]) -> str:
+def how_known(factor: dict[str, Any], time_zone: str) -> str:
     """Why a cause is believed; for a typed change also when it happened and its proof."""
     c = factor.get("change")
     if not c:
         return str(factor["why"])
     ref = f" Proof: {c['reference']}." if c.get("reference") else ""
-    return f"Changed {_local(c['at'])}.{ref} {factor['why']}".strip()
+    return f"Changed {plant_time(c['at'], time_zone, year=True)}.{ref} {factor['why']}".strip()
 
 
 def facts(ncr: dict[str, Any]) -> dict[str, str]:
@@ -208,9 +201,10 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
         )
     if rng and not by_hand:
         c = rng["candidate"]
+        start, end = (plant_time(c[k], ncr["time_zone"], year=True) for k in ("from_ts", "to_ts"))
         out["N4"] = (
             f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
-            f"{c['last_serial']}, made {_local(c['from_ts'])} to {_local(c['to_ts'])} "
+            f"{c['last_serial']}, made {start} to {end} "
             f"({c['label'].lower() if c.get('kind') == 'manual' else c['label']})."
         )
         if c.get("kind") == "manual":  # the customer should see why, as no tool or lot says it
@@ -232,7 +226,9 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
     return out
 
 
-def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dict[str, str]:
+def finding_ids(
+    findings: dict[str, Any] | None, time_zone: str, *, confirmed_only: bool
+) -> dict[str, str]:
     """F/F.E/R ids from the stored findings, with the text the model may cite."""
     out: dict[str, str] = {}
     if not findings:
@@ -244,7 +240,7 @@ def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dic
         basis = (
             "entered by hand by the engineer" if f["kind"] == "person" else f"score {f['score']}"
         )
-        out[f["id"]] = f"{f['label']} ({tag}, {basis}): {how_known(f)}"
+        out[f["id"]] = f"{f['label']} ({tag}, {basis}): {how_known(f, time_zone)}"
         for e in f.get("evidence", []):
             out[e["id"]] = f"{e['table']} row {e['source_row']}: {e['summary']}"
     for i, r in enumerate(findings.get("ruled_out", []), start=1):
@@ -359,7 +355,9 @@ async def draft(
 ) -> dict[str, Any]:
     """Draft D2 or D4 for one NCR; returns the section to store (source "ai", not accepted)."""
     mask = _Mask(ncr.get("customer"))
-    sources = facts(ncr) | (finding_ids(findings, confirmed_only=True) if section == "D4" else {})
+    sources = facts(ncr)
+    if section == "D4":
+        sources |= finding_ids(findings, ncr["time_zone"], confirmed_only=True)
     masked = {k: mask(v) for k, v in sources.items()}
     listing = "\n".join(f"{k}: {v}" for k, v in masked.items())
     if section == "D4":

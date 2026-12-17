@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from app.core.times import clock_change
 from app.modules.ingestion.formats import DT_RE, Formats, find, read_number
 from app.modules.ingestion.issues import Issue, Level
 from app.modules.ingestion.reader import Sheet
@@ -77,9 +78,11 @@ def check(
     notes: list[Issue],
     *,
     now: datetime,
+    time_zone: str,
     read_as: dict[str, str] | None = None,
 ) -> Report:
-    """`read_as`: the person's answers to the report's questions ({"date_order": "dmy"})."""
+    """`time_zone`: the plant's, for times the file writes without one. `read_as`: the person's
+    answers to the report's questions ({"date_order": "dmy"})."""
     tpl = detect([s.name for s in sheets])
     if tpl is None:
         raise UnknownLayout
@@ -105,7 +108,7 @@ def check(
                 )
             )
             continue
-        _SheetCheck(tpl, spec, sheet, report, parts, now, fmt).run()
+        _SheetCheck(tpl, spec, sheet, report, parts, now, fmt, ZoneInfo(time_zone)).run()
     return report
 
 
@@ -119,9 +122,10 @@ class _SheetCheck:
         parts: dict[str, str],
         now: datetime,
         fmt: Formats,
+        tz: ZoneInfo,
     ) -> None:
         self.tpl, self.spec, self.sheet, self.report, self.parts = tpl, spec, sheet, report, parts
-        self.tz = ZoneInfo(tpl.time_zone)
+        self.tz = tz
         self.now = now
         self.fmt = fmt
         self.bad_rows: set[int] = set()
@@ -309,6 +313,13 @@ class _SheetCheck:
             local = self.parse_text_ts(str(v).strip(), name)
         if local is None:
             return None
+        if not local.tzinfo and (change := clock_change(local, self.tz)):
+            why = (
+                "The clocks went back, so this time happened twice. Read as the first one."
+                if change == "repeated"
+                else "The clocks went forward, so this time never existed. Read as an hour later."
+            )
+            self.issue("warning", "clock_change", why, column=name, value=v)
         at = (local if local.tzinfo else local.replace(tzinfo=self.tz)).astimezone(UTC)
         if at > self.now + timedelta(days=1):
             self.issue("error", "future_date", "Date is in the future.", column=name, value=v)

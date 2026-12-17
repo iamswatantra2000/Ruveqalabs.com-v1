@@ -99,7 +99,7 @@ export function History({ ncr }: { ncr: NcrDetail }) {
           <ol className="qi-card fl-list">
             {items.map((i, n) => (
               <li key={`${i.at}-${n}`} className="grid gap-x-8 gap-y-1 px-7 py-4 sm:grid-cols-[170px_minmax(0,1fr)_auto]">
-                <span className="type-body-sm text-fg-muted tnum">{dayTime(i.at)}</span>
+                <span className="type-body-sm text-fg-muted tnum">{dayTime(i.at, ncr.time_zone)}</span>
                 <span className="min-w-0 break-words type-body-sm text-fg-primary">{phrase(i, ncr)}</span>
                 <span className="type-body-sm text-fg-secondary">{i.who ?? "System"}</span>
               </li>

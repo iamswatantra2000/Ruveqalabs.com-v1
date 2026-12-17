@@ -55,3 +55,9 @@
 - Postgres JSONB does not keep key order. Never build a sentence from the order of `containment.locations`.
 - Screenshots in a background tab can catch the entrance animation half-way. Check the text before calling a screen empty.
 - For a browser test: throwaway database, ports 8020/3020, then drop it and remove the launch entries.
+
+## 8D for any plant, step 4a (17 Dec)
+- Making the zone a required argument let the type checker find the callers. A default would have hidden them.
+- The old code was right in India by luck: India has one offset all year. Test time with Berlin and Chicago, not only with a fixed-offset zone.
+- The staff ID mask for AI only knows the demo's ID format (`OP29`). At another plant, staff IDs would reach the AI provider. It is fixed in 4b, and must be before any real data.
+- "Stored in the Mumbai region" is fixed text on the import screen. It has to come from the hosting set-up before a client outside India sees it (Elena's gate).

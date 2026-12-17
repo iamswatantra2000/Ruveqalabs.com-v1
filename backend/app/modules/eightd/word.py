@@ -5,14 +5,15 @@ pilot customer gives us one."""
 from __future__ import annotations
 
 import io
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
-from app.modules.eightd.pdf import TZ, confirmed, day, glance_rows, info_rows, source_line, when
+from app.core.times import plant_time
+from app.modules.eightd.pdf import confirmed, day, glance_rows, info_rows, source_line, when
 from app.modules.eightd.service import SECTIONS, how_known
 
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -71,7 +72,8 @@ def build(ncr: dict[str, Any]) -> bytes:
                 fonts.attrib.pop(qn(f"w:{attr}"), None)
     doc.core_properties.title = f"8D report {ncr['number']}"
     doc.core_properties.author = "Ruveqalabs"
-    stamp = datetime.now(TZ).strftime("%-d %b %Y %H:%M")
+    zone = ncr["time_zone"]
+    stamp = f"{plant_time(datetime.now(UTC), zone, year=True)} · times in {zone}"
     page.footer.paragraphs[0].text = f"{ncr['number']} · 8D report · generated {stamp}"
 
     doc.add_heading(_clean(f"8D report · {ncr['title']}"), level=1)
@@ -94,7 +96,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     if causes:
         doc.add_heading("Evidence behind the confirmed causes", level=2)
         for f in causes:
-            rows = [[f"{f['id']} · {f['label']}", how_known(f)]]
+            rows = [[f"{f['id']} · {f['label']}", how_known(f, ncr["time_zone"])]]
             rows += [
                 [f"{e['id']} · {e['table']} row {e['source_row']}", e["summary"]]
                 for e in f.get("evidence", [])
@@ -104,7 +106,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     people = ncr.get("people") or {}
     doc.add_heading("Sign-off", level=2)
     sign = [
-        [label, people.get(f"{key}_by") or "—", when(ncr.get(f"{key}_at"))]
+        [label, people.get(f"{key}_by") or "—", when(ncr.get(f"{key}_at"), ncr["time_zone"])]
         for label, key in (("Written", "submitted"), ("Approved", "approved"), ("Closed", "closed"))
     ]
     _table(doc, [["", "Name", "When"], *sign], [30, 80, 64], head=True)

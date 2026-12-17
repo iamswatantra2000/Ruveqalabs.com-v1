@@ -1,21 +1,7 @@
 import type { ImportIssue } from "@/lib/api/types";
 
-const TZ = "Asia/Kolkata"; // plant time; plant settings will carry their own zone later
-
+export { day, dayTime } from "@/lib/plant-time";
 export const num = (n: number) => n.toLocaleString("en-IN");
-
-const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: TZ });
-const DAY_TIME = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: TZ,
-});
-
-export const day = (iso: string) => DAY.format(new Date(iso));
-export const dayTime = (iso: string) => DAY_TIME.format(new Date(iso));
 
 export function fileSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;

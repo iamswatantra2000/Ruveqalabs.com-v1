@@ -21,6 +21,7 @@ class PlantInfo:
     id: uuid.UUID
     code: str
     name: str
+    time_zone: str
 
 
 async def tenant_for_slug(session: AsyncSession, slug: str) -> uuid.UUID | None:
@@ -40,7 +41,8 @@ async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid
 
 async def plants(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[PlantInfo]:
     return [
-        PlantInfo(p.id, p.code, p.name) for p in await repository.plants_by_id(session, plant_ids)
+        PlantInfo(p.id, p.code, p.name, p.time_zone)
+        for p in await repository.plants_by_id(session, plant_ids)
     ]
 
 

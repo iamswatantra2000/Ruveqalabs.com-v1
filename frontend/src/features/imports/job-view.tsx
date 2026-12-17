@@ -47,7 +47,7 @@ export function JobView({ job, canImport }: { job: ImportDetail; canImport: bool
           <Crumbs items={[{ label: "MES data", href: "/imports" }, { label: job.number }]} />
           <h1 className="mt-3 fl-h1 text-fg-primary">{loaded ? "Import complete" : closed ? job.number : "Check the file"}</h1>
           <p className="mt-1 type-body-sm text-fg-secondary">
-            <span className="font-mono">{job.file_name}</span> · {fileSize(job.file_size)} · {job.plant_code} · uploaded {dayTime(job.created_at)}
+            <span className="font-mono">{job.file_name}</span> · {fileSize(job.file_size)} · {job.plant_code} · uploaded {dayTime(job.created_at, job.time_zone)}
           </p>
         </div>
         <ImportStatusChip status={job.status} />
@@ -300,7 +300,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
         <div className="flex items-center gap-2">
           <CircleCheck aria-hidden size={20} strokeWidth={1.5} className="text-success-fg" />
           <h2 id="loaded" className="type-title-3 text-fg-primary">
-            {num(total(job.loaded_counts))} rows loaded{job.loaded_at ? ` · ${dayTime(job.loaded_at)}` : ""}
+            {num(total(job.loaded_counts))} rows loaded{job.loaded_at ? ` · ${dayTime(job.loaded_at, job.time_zone)}` : ""}
           </h2>
         </div>
         <ul className="flex flex-col">
@@ -336,7 +336,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
 }
 
 function Closed({ job }: { job: ImportDetail }) {
-  const when = job.rolled_back_at ? dayTime(job.rolled_back_at) : null;
+  const when = job.rolled_back_at ? dayTime(job.rolled_back_at, job.time_zone) : null;
   return (
     <section className="flex flex-col gap-3 app-card p-4">
       <p className="type-body-sm text-fg-secondary">

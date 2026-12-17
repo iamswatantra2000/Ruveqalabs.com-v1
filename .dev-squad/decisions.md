@@ -83,3 +83,12 @@
 - **If an export later holds every typed serial, the NCR is traced instead.** *Why:* plant records beat typed ones (ADR-014).
 - **By hand is offered only while the plant has no data.** *Why:* it must not become a way round tracing. Lots next to plant data come with step 6.
 - **The floor view always uses the light logo.** *Why:* that page is always light, so the dark-theme logo had no visible name.
+
+## 8D for any plant, step 4a: plant time zone (17 Dec)
+- **A plant must have a time zone; there is no default** (migration 0013). Existing plants got India time. *Why:* a silent default is how every plant ended up on India time.
+- **The plant's zone replaces the template's, and a file that writes its own offset still wins.** *Why:* the same export layout can come from two countries.
+- **Clock-change nights warn and load.** A repeated time is read as the first one, a skipped time as an hour later. *Why:* one hour a year shouldn't block a file, but it can't be silent.
+- **A hand-set range covers both copies of a repeated hour.** *Why:* blocking too much costs sorting; blocking too little ships bad parts (Ingrid's rule).
+- **Screens show plant time, never the reader's.** *Why:* the log on the machine and the 8D must agree. The PDF and Word footers name the zone.
+- **Screens that cover several plants use the first plant's zone for the date and greeting.** *Why:* one date is enough; each NCR and import still shows its own plant's time.
+- **An action is late from the day after it is due, by the plant's calendar.** *Why:* in the Americas it turned late on the day it was due.

@@ -7,6 +7,7 @@ export type Plant = {
   id: string;
   code: string;
   name: string;
+  time_zone: string;
   roles: string[];
   permissions: Record<string, Access>;
 };
@@ -47,6 +48,8 @@ export type Ncr = {
   status: NcrStatus;
   plant_id: string;
   plant_code: string;
+  /** The plant's IANA time zone; show every time of this NCR in it. */
+  time_zone: string;
   customer: string | null;
   complaint_ref: string | null;
   part_no: string | null;
@@ -146,6 +149,7 @@ export type ImportJob = {
   rolled_back_at: string | null;
   questions: ImportQuestion[];
   read_as: Record<string, string>;
+  time_zone: string;
 };
 
 export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number };
@@ -162,6 +166,7 @@ export type PlantHealth = {
   stations: string[];
   rows: Record<string, number>;
   last_import: ImportJob | null;
+  time_zone: string;
 };
 
 export type DataHealth = { plants: PlantHealth[] };
@@ -375,6 +380,7 @@ export type History = { items: HistoryItem[] };
 
 export type FloorTask = {
   task: ContainmentTask;
+  time_zone: string;
   ncr_number: string;
   ncr_title: string;
   part_no: string | null;

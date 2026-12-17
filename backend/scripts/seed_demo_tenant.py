@@ -106,7 +106,8 @@ def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, 
             )
             for code, name in t.plants:
                 conn.execute(
-                    "INSERT INTO plants (id, tenant_id, code, name) VALUES (%s, %s, %s, %s) "
+                    "INSERT INTO plants (id, tenant_id, code, name, time_zone) "
+                    "VALUES (%s, %s, %s, %s, 'Asia/Kolkata') "
                     "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name",
                     (plant_ids[code], tid, code, name),
                 )

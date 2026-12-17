@@ -6,6 +6,8 @@ from typing import Any
 from app.modules.investigation import causes
 from app.modules.investigation.service import DEFECT_NAMES
 
+TZ = "Asia/Kolkata"
+
 
 def _checks(serials: list[str], result: str, who: str) -> list[dict[str, Any]]:
     return [
@@ -36,7 +38,7 @@ def test_escape_names_the_real_defect() -> None:
         + _checks(parts[5:15], "fail", "B2")
         + _checks(parts[15:], "pass", "B2"),
     }
-    (named,) = causes.rank(rows, parts[:5], "BUR-04", DEFECT_NAMES["BUR-04"])["factors"]
+    (named,) = causes.rank(rows, parts[:5], "BUR-04", TZ, DEFECT_NAMES["BUR-04"])["factors"]
     assert named["label"] == "Inspection by A1 at ST10 let parts with a burr through"
-    (other,) = causes.rank(rows, parts[:5], "BUR-04")["factors"]  # a code we have no words for
+    (other,) = causes.rank(rows, parts[:5], "BUR-04", TZ)["factors"]  # a code we have no words for
     assert other["label"] == "Inspection by A1 at ST10 let parts with the defect through"

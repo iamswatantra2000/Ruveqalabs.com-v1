@@ -127,6 +127,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const set = <K extends keyof Form>(k: K) => (v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const plant = plants.find((p) => p.id === form.plantId) ?? plants[0];
   const plantHealth = health.find((h) => h.plant_id === form.plantId);
+  const tz = plantHealth?.time_zone ?? "UTC"; // times only come from plant data, so health is there
   const fresh = freshness(plantHealth);
 
   // Serial check against the plant's MES data, 400 ms after typing stops.
@@ -259,7 +260,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         : "Add the serial numbers";
   const progress = [
     { icon: MessageSquareText, note: told.join(" · ") || "What the customer reported", progress: told.length / 2 },
-    { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at)}` : typed ? "Entered by hand" : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
+    { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at, tz)}` : typed ? "Entered by hand" : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
     {
       icon: ScanLine,
       note: typed ? typedNote : serials.length === 0 ? "Add the serial numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} serial${serials.length === 1 ? "" : "s"} found`,
@@ -417,7 +418,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
               <span className="type-body font-semibold text-fg-primary">{plant.name}</span>
               <span className="type-body-sm text-fg-secondary">
                 {plantHealth?.last_at && plantHealth.first_at
-                  ? `MES data from ${dayRange(plantHealth.first_at, plantHealth.last_at)} · ${num(plantHealth.parts)} parts`
+                  ? `MES data from ${dayRange(plantHealth.first_at, plantHealth.last_at, tz)} · ${num(plantHealth.parts)} parts`
                   : "No MES data yet"}
               </span>
             </div>
@@ -493,13 +494,14 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
               }
             >
               <span className="font-mono">{unknown.join(", ")}</span>. Fix a typo, or add a newer export if{" "}
-              {unknown.length === 1 ? "it was" : "they were"} made after {plantHealth?.last_at ? day(plantHealth.last_at) : "the last export"}.
+              {unknown.length === 1 ? "it was" : "they were"} made after {plantHealth?.last_at ? day(plantHealth.last_at, tz) : "the last export"}.
             </Note>
           )}
           <Cols
             side={
               offer && defect ? (
                 <RejectsOffer
+                tz={tz}
                   offer={offer}
                   defect={defect.name.toLowerCase()}
                   file={form.importId && form.importId === offer.import_id ? form.importFile : undefined}
@@ -562,7 +564,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                     <CircleCheck aria-hidden size={15} className="shrink-0" />
                     {num(current.found.length)} found · {current.lines[0]}
                     {suggestedPart ? ` · ${suggestedPart}` : ""}
-                    {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at)}` : ""}
+                    {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at, tz)}` : ""}
                   </span>
                 ) : null}
               </div>
@@ -617,6 +619,7 @@ function headlineFor(step: StepIndex, fresh: "missing" | "stale" | "fresh", type
 /** The plant's own rejects for the defect, ticked: confirm them as the affected parts, untick
  *  any that don't belong, or skip and type the complaint's serials. */
 function RejectsOffer({
+  tz,
   offer,
   defect,
   file,
@@ -625,6 +628,7 @@ function RejectsOffer({
   onUse,
   onSkip,
 }: {
+  tz: string;
   offer: DefectRejects;
   defect: string;
   file?: string;
@@ -654,7 +658,7 @@ function RejectsOffer({
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-mono type-body-sm text-fg-primary">{r.serial_no}</span>
                     <span className="truncate type-caption text-fg-muted tnum">
-                      {r.station} · {dayTime(r.at)}
+                      {r.station} · {dayTime(r.at, tz)}
                     </span>
                   </span>
                 </label>

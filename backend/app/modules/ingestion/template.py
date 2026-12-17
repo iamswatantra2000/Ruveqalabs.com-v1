@@ -49,7 +49,6 @@ class Limit:
 class Template:
     name: str
     line: str
-    time_zone: str
     serial_prefix: str
     serial_digits: int
     default_part: str
@@ -76,7 +75,6 @@ _CODES = {"CRK-01": "Crack", "SCR-02": "Scratch", "DIM-03": "Dimension", "BUR-04
 LINE3_EXPORT_V2 = Template(
     name="Line 3 export v2",
     line="L3",
-    time_zone="Asia/Kolkata",
     serial_prefix="BRK220-L3-",
     serial_digits=7,
     default_part="BRK-220",

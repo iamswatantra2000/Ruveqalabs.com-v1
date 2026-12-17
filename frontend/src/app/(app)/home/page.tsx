@@ -11,10 +11,10 @@ import { CountUp } from "@/features/portal/count-up";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, Me, Ncr, NcrList } from "@/lib/api/types";
+import { weekday } from "@/lib/plant-time";
 
 export const metadata: Metadata = { title: "NCRs and 8D" };
 
-const TODAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
 /** 8D home (Figma 04, S1): what needs you, the five stages, the next NCR, then the queue. */
 export default async function Page() {
@@ -45,7 +45,7 @@ export default async function Page() {
     <PageTransition>
       <div className="flex flex-col gap-10">
         <FlowHeader
-          eyebrow={`${TODAY.format(now)} · ${me.plants.map((p) => p.name).join(" · ")}`}
+          eyebrow={`${weekday(now, me.plants[0]?.time_zone ?? "UTC")} · ${me.plants.map((p) => p.name).join(" · ")}`}
           lead={mine.length ? `${mine.length} NCR${mine.length === 1 ? " needs" : "s need"} you.` : "You're all caught up."}
           rest={mine.length ? `Start with ${upNext?.title}.` : waiting.length ? `${waiting.length} ${waiting.length === 1 ? "is" : "are"} with others.` : "Nothing is open."}
         >

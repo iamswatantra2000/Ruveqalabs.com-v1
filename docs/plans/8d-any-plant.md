@@ -1,6 +1,6 @@
 # 8D for any plant: final plan
 
-17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (ADR-014) approved the same day; step 3 (screens approved) built the same day.**
+17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (ADR-014) approved the same day; step 3 (screens approved) built the same day; step 4 started (time zone built, ADR-015 approved).**
 Teams: Architects (Vikram, Kiran, Elena), Developers (Aman, Sara, Naina, Ravi), MES (Rohan, Sanjay, Priya, Tanvi, Ingrid, Kavya).
 Once approved, this sets the order of work after the 8D v1 flow in `8d-capa-v1.md`.
 
@@ -80,7 +80,17 @@ Hosting in the client's region · daily backups with a tested restore · error a
 | Fake plants are cleaner than real ones | Swatantra talks to 5 quality engineers while we build; their answers can reorder steps 6 to 8 |
 | Lots change the core tables | Design in step 2, before steps 3 to 6 depend on them |
 | Level 1 feels like a Word form | Step 5 can't slip: finding causes from data is why clients pay |
-| The 6 January target was written for the demo plant | Reset the date after step 3, when we know our real pace |
+| The 6 January target was written for the demo plant | Replaced by the two dates below |
+
+## Dates (approved by Swatantra on 17 Dec, replace 6 January)
+
+| Date | What is true |
+|---|---|
+| **Fri 8 Jan 2027** | Steps 4 to 8 done: three fake plants each take a complaint to a closed 8D |
+| **Fri 22 Jan 2027** | Elena's gate passed: the first real client file can be uploaded |
+
+Building isn't the slow part: steps 1 to 3 took a day. The dates allow for screen and design approvals,
+the 5 quality engineer interviews, and time to fix what they find. If interviews slip, the dates slip.
 
 ## What Swatantra approves
 

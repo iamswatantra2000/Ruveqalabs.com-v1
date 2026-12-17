@@ -14,7 +14,7 @@ NOW = datetime(2026, 12, 7, 10, tzinfo=UTC)  # the demo story's "today"
 
 def _check(data: bytes) -> Report:
     sheets, notes = read_workbook(data)
-    return check(sheets, notes, now=NOW)
+    return check(sheets, notes, now=NOW, time_zone="Asia/Kolkata")
 
 
 @needs_generated

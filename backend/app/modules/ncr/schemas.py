@@ -107,6 +107,7 @@ class NcrOut(BaseModel):
     status: str
     plant_id: uuid.UUID
     plant_code: str
+    time_zone: str = Field(description="The plant's IANA time zone; show every time in it.")
     customer: str | None
     complaint_ref: str | None
     part_no: str | None
@@ -360,6 +361,7 @@ class TickIn(BaseModel):
 
 class FloorTaskOut(BaseModel):
     task: TaskOut
+    time_zone: str
     ncr_number: str
     ncr_title: str
     part_no: str | None

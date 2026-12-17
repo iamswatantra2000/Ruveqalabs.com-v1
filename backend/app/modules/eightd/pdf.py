@@ -13,10 +13,9 @@ Layout (simple for the QE, familiar to a customer's supplier-quality engineer):
 from __future__ import annotations
 
 import io
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from xml.sax.saxutils import escape
-from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
@@ -32,9 +31,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from app.core.times import plant_time
 from app.modules.eightd.service import SECTIONS, facts, how_known
 
-TZ = ZoneInfo("Asia/Kolkata")
 INK = colors.HexColor("#1B1F2A")
 MUTED = colors.HexColor("#5B6273")
 LINE = colors.HexColor("#D9DDE5")
@@ -90,10 +89,8 @@ def _p(text: str | None, style: ParagraphStyle = BODY) -> Paragraph:
     return Paragraph(escape(text or "—").replace("\n", "<br/>"), style)
 
 
-def when(iso: str | None) -> str:
-    if not iso:
-        return "—"
-    return datetime.fromisoformat(iso).astimezone(TZ).strftime("%-d %b %Y %H:%M")
+def when(iso: str | None, time_zone: str) -> str:
+    return plant_time(iso, time_zone, year=True) if iso else "—"
 
 
 def day(iso: str | None) -> str:
@@ -144,7 +141,7 @@ def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
         ("Part", ncr.get("part_no")),
         place if ncr.get("by_hand") else ("Line", ncr.get("line")),
         ("Defect", ncr.get("defect_code") or None),
-        ("Opened", when(ncr.get("created_at"))),
+        ("Opened", when(ncr.get("created_at"), ncr["time_zone"])),
         (
             "Pieces returned" if lots else "Parts returned",
             str(ncr.get("returned", len(ncr.get("serials") or []))),
@@ -225,7 +222,7 @@ def _actions(ncr: dict[str, Any]) -> Table | None:
 def _evidence(ncr: dict[str, Any]) -> list[Any]:
     out: list[Any] = []
     for f in confirmed(ncr.get("findings")):
-        rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(how_known(f), CELL)]]
+        rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(how_known(f, ncr["time_zone"]), CELL)]]
         rows += [
             [_p(f"{e['id']} · {e['table']} row {e['source_row']}", SMALL), _p(e["summary"], SMALL)]
             for e in f.get("evidence", [])
@@ -237,7 +234,8 @@ def _evidence(ncr: dict[str, Any]) -> list[Any]:
 def build(ncr: dict[str, Any]) -> bytes:
     """Render the 8D for one NCR (a NcrDetailOut as JSON) into PDF bytes."""
     buf = io.BytesIO()
-    stamp = datetime.now(TZ).strftime("%-d %b %Y %H:%M")
+    zone = ncr["time_zone"]
+    stamp = f"{plant_time(datetime.now(UTC), zone, year=True)} · times in {zone}"
 
     def footer(canvas: Any, doc: Any) -> None:
         canvas.saveState()
@@ -291,17 +289,17 @@ def build(ncr: dict[str, Any]) -> bytes:
         [
             _p("Written", CELL_B),
             _p(people.get("submitted_by"), CELL),
-            _p(when(ncr.get("submitted_at")), CELL),
+            _p(when(ncr.get("submitted_at"), ncr["time_zone"]), CELL),
         ],
         [
             _p("Approved", CELL_B),
             _p(people.get("approved_by"), CELL),
-            _p(when(ncr.get("approved_at")), CELL),
+            _p(when(ncr.get("approved_at"), ncr["time_zone"]), CELL),
         ],
         [
             _p("Closed", CELL_B),
             _p(people.get("closed_by"), CELL),
-            _p(when(ncr.get("closed_at")), CELL),
+            _p(when(ncr.get("closed_at"), ncr["time_zone"]), CELL),
         ],
     ]
     story += [

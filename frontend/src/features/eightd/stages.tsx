@@ -10,7 +10,7 @@ import { TABLE_LABEL } from "@/features/imports/format";
 import { btn, ByHand, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
 import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progress";
 import { StepPage } from "@/features/ncr/step-page";
-import { dayTime, num } from "@/features/ncr/ui";
+import { dayTime, num, today } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
 import { ApiError, type CapaAction, type Factor, type NcrDetail, type Section } from "@/lib/api/types";
 
@@ -151,7 +151,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
                 <ol className="flex flex-col gap-4">
                   {f.timeline.map((t) => (
                     <li key={`${t.at}-${t.label}`} className="flex flex-col gap-0.5">
-                      <span className="font-mono text-[12.5px] text-fg-muted">{dayTime(t.at)}</span>
+                      <span className="font-mono text-[12.5px] text-fg-muted">{dayTime(t.at, ncr.time_zone)}</span>
                       <span className="type-body text-fg-primary">{t.label}</span>
                     </li>
                   ))}
@@ -188,7 +188,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
           ))}
         {f.counts && f.computed_at && (
           <p className="type-body-sm text-fg-muted">
-            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at)}.
+            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at, ncr.time_zone)}.
           </p>
         )}
       </Cols>
@@ -519,7 +519,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
             {aiDraft && !section?.accepted && !showEditor
               ? "It doesn't count until you accept it."
               : aiDraft && !showEditor && section?.drafted_at
-                ? `${section.model} · ${dayTime(section.drafted_at)}`
+                ? `${section.model} · ${dayTime(section.drafted_at, ncr.time_zone)}`
                 : ""}
           </span>
           {showEditor ? (
@@ -751,7 +751,7 @@ export function Approve({ ncr, canApprove, meId }: { ncr: NcrDetail; canApprove:
   const live = ncr.status === "in_review";
   const own = ncr.people.submitted_by_id === meId;
   const decides = live && canApprove && !own;
-  const sent = ncr.submitted_at ? dayTime(ncr.submitted_at) : null;
+  const sent = ncr.submitted_at ? dayTime(ncr.submitted_at, ncr.time_zone) : null;
 
   const list = (
     <SectionList
@@ -798,7 +798,7 @@ export function Approve({ ncr, canApprove, meId }: { ncr: NcrDetail; canApprove:
       ncr={ncr}
       shown={3}
       lead={decides ? "This 8D needs your approval." : live ? (own ? "Your 8D is with the quality head." : "This 8D is with the quality head.") : ncr.approved_at ? "This 8D is approved." : "Not sent yet."}
-      rest={decides ? (sent ? `Sent ${sent}.` : undefined) : live ? "Nothing to do." : ncr.approved_at ? `${dayTime(ncr.approved_at)}.` : undefined}
+      rest={decides ? (sent ? `Sent ${sent}.` : undefined) : live ? "Nothing to do." : ncr.approved_at ? `${dayTime(ncr.approved_at, ncr.time_zone)}.` : undefined}
       problem={problem}
       actions={
         decides ? (
@@ -894,7 +894,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
             <Card title="The approved 8D">
               <p className="type-body text-fg-secondary">
                 Approved by {ncr.people.approved_by ?? "the quality head"}
-                {ncr.approved_at ? `, ${dayTime(ncr.approved_at)}` : ""}.
+                {ncr.approved_at ? `, ${dayTime(ncr.approved_at, ncr.time_zone)}` : ""}.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/ncrs/${ncr.id}/report`} transitionTypes={["nav-forward"]} className={btn.ghostSm}>
@@ -951,14 +951,14 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
   const [finishing, setFinishing] = useState(false);
   const [evidence, setEvidence] = useState("");
   const done = a.status === "done";
-  const late = !done && new Date(a.due_on) < new Date(new Date().toDateString());
+  const late = !done && a.due_on < today(ncr.time_zone);
   return (
     <li className={`flex flex-col gap-5 px-7 py-6 ${finishing ? "bg-accent-subtle" : ""}`}>
       <div className="flex items-center justify-between gap-6">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="type-body font-semibold text-fg-primary">{a.title}</span>
           <span className={`type-body-sm ${late ? "text-danger-fg" : "text-fg-secondary"}`}>
-            {a.owner} · {done && a.done_at ? `done ${dayTime(a.done_at)}` : `due ${dueDay(a.due_on)}${late ? ", late" : ""}`}
+            {a.owner} · {done && a.done_at ? `done ${dayTime(a.done_at, ncr.time_zone)}` : `due ${dueDay(a.due_on)}${late ? ", late" : ""}`}
             {done && ncr.people[a.id] ? ` · ${ncr.people[a.id]}` : ""}
           </span>
           {(done ? a.evidence : a.check) && !finishing && (

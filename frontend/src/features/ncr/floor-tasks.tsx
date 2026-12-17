@@ -48,7 +48,7 @@ export function FloorTasks({ items }: { items: FloorTask[] }) {
                   <span className="type-floor-body text-fg-primary">{f.task.title}</span>
                   <span className="type-floor-caption text-fg-secondary">
                     {f.ncr_number} · checked by {f.task.done_by ?? "—"}
-                    {f.task.done_at ? ` · ${time(f.task.done_at)}` : ""}
+                    {f.task.done_at ? ` · ${time(f.task.done_at, f.time_zone)}` : ""}
                   </span>
                 </span>
                 <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 type-floor-caption font-medium text-success-fg">

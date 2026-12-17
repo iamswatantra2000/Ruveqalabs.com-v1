@@ -17,15 +17,9 @@ import { QUALITY } from "@/features/portal/catalog";
 import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, Me, NcrList, Pulse } from "@/lib/api/types";
+import { weekday } from "@/lib/plant-time";
 
 export const metadata: Metadata = { title: "Quality Intelligence" };
-
-const DAY = new Intl.DateTimeFormat("en-IN", {
-  weekday: "long",
-  day: "numeric",
-  month: "short",
-  timeZone: "Asia/Kolkata",
-});
 
 /** Quality Intelligence · Briefing (Direction A, design-squad/quality-intelligence-dashboard):
  *  one sentence on how the plant is, its four numbers, the NCRs that need this person, data
@@ -39,12 +33,13 @@ export default async function Page() {
     apiGet<DataHealth>("/imports/health").catch(() => null),
   ]);
   const now = new Date();
+  const tz = me.plants[0]?.time_zone ?? "UTC";
   const who = whoFrom(me);
   const mine = list
     ? list.items.filter((n) => needsMe(n, who)).sort(byUrgency)
     : [];
   const fresh = freshnessOf(health, now);
-  const stale = fresh?.at && fresh.stale ? DAY.format(fresh.at) : null;
+  const stale = fresh?.at && fresh.stale ? weekday(fresh.at, tz) : null;
   const [lead, rest] = headline(mine.length, pulse);
   const canOpen = list !== null;
 
@@ -76,7 +71,7 @@ export default async function Page() {
               </ol>
             </nav>
             <p className="pt-eyebrow text-fg-muted">
-              {DAY.format(now)} · {me.plants.map((p) => p.name).join(" · ")}
+              {weekday(now, tz)} · {me.plants.map((p) => p.name).join(" · ")}
             </p>
             <h1 className="pt-h1 text-balance text-fg-primary">
               {lead} <span className="text-fg-muted">{rest}</span>

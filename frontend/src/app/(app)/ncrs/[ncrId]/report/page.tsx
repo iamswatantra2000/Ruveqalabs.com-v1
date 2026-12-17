@@ -34,7 +34,7 @@ export default async function Page({ params }: Props) {
           crumbs={[{ label: "NCRs", href: "/ncrs" }, { label: ncr.number, href: `/ncrs/${ncr.id}` }, { label: "8D report" }]}
           eyebrow={`8D report · ${ncr.number}`}
           lead={`${ncr.title}.`}
-          rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at)}.` : "Not approved yet."}
+          rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at, ncr.time_zone)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at, ncr.time_zone)}.` : "Not approved yet."}
         >
           <Link href={`/ncrs/${ncr.id}`} transitionTypes={["nav-back"]} className={btn.ghost}>
             Back to the NCR

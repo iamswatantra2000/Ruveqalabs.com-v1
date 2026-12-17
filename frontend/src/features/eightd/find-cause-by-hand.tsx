@@ -64,7 +64,7 @@ export function FindCauseByHand({ ncr, canAct }: { ncr: NcrDetail; canAct: boole
     const noun = KINDS.find((k) => k.id === pending.kind)?.noun ?? "change";
     return (
       <StepPage ncr={ncr} shown={1} lead={`Did the new ${noun} cause the ${defect && !defect.includes(" ") ? defect : "defect"}?`} rest="One line is enough." problem={problem}>
-        <IsItTheCause
+        <IsItTheCause tz={ncr.time_zone}
           key={pending.id}
           change={pending}
           busy={busy}
@@ -82,7 +82,7 @@ export function FindCauseByHand({ ncr, canAct }: { ncr: NcrDetail; canAct: boole
           <NewCause ncrId={ncr.id} onDone={() => setAdding(false)} />
         ) : (
           <>
-            <WhatChanged
+            <WhatChanged tz={ncr.time_zone}
               key={draft?.id ?? "new"}
               from={draft}
               busy={busy === "change"}
@@ -129,9 +129,9 @@ export function FindCauseByHand({ ncr, canAct }: { ncr: NcrDetail; canAct: boole
   );
 }
 
-function WhatChanged({ from, busy, onAdd }: { from: TypedChange | null; busy: boolean; onAdd: (body: Record<string, string | null>) => void }) {
+function WhatChanged({ from, tz, busy, onAdd }: { tz: string; from: TypedChange | null; busy: boolean; onAdd: (body: Record<string, string | null>) => void }) {
   const [kind, setKind] = useState<ChangeKind | null>(from?.kind ?? null);
-  const [at, setAt] = useState(toLocal(from?.started_at ?? null));
+  const [at, setAt] = useState(toLocal(from?.started_at ?? null, tz));
   const [before, setBefore] = useState(from?.before ?? "");
   const [after, setAfter] = useState(from?.after ?? "");
   const [machine, setMachine] = useState(from?.equipment_id ?? "");
@@ -158,7 +158,7 @@ function WhatChanged({ from, busy, onAdd }: { from: TypedChange | null; busy: bo
           className="flex flex-col gap-6"
           onSubmit={(e) => {
             e.preventDefault();
-            if (ready) onAdd({ kind, started_at: fromLocal(at, false), before: before.trim() || null, after, equipment_id: machine.trim() || null, reference: proof.trim() || null });
+            if (ready) onAdd({ kind, started_at: fromLocal(at, false, tz), before: before.trim() || null, after, equipment_id: machine.trim() || null, reference: proof.trim() || null });
           }}
         >
           <div className="grid gap-5 sm:grid-cols-3">
@@ -205,7 +205,7 @@ function WhatChanged({ from, busy, onAdd }: { from: TypedChange | null; busy: bo
   );
 }
 
-function IsItTheCause({ change: c, busy, onFix, onAnswer }: { change: TypedChange; busy: string | null; onFix: () => void; onAnswer: (cause: boolean, why: string) => void }) {
+function IsItTheCause({ change: c, tz, busy, onFix, onAnswer }: { change: TypedChange; tz: string; busy: string | null; onFix: () => void; onAnswer: (cause: boolean, why: string) => void }) {
   const [why, setWhy] = useState("");
   const name = KINDS.find((k) => k.id === c.kind)?.label ?? "Change";
   return (
@@ -216,7 +216,7 @@ function IsItTheCause({ change: c, busy, onFix, onAnswer }: { change: TypedChang
             {name} {c.before ? `${c.before} → ${c.after}` : c.after}
             {c.equipment_id ? ` on ${c.equipment_id}` : ""}
           </h2>
-          <p className="type-body-sm text-fg-muted">{[dateTime(c.started_at), c.reference].filter(Boolean).join(" · ")}</p>
+          <p className="type-body-sm text-fg-muted">{[dateTime(c.started_at, tz), c.reference].filter(Boolean).join(" · ")}</p>
         </div>
         <button type="button" className="min-h-11 shrink-0 type-body-sm font-medium text-accent-fg hover:underline disabled:opacity-60" onClick={onFix} disabled={!!busy}>
           Fix this entry

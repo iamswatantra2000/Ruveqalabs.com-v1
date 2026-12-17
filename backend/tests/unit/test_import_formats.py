@@ -119,8 +119,8 @@ def test_every_country_loads_the_same_values(
     date: Callable[..., str], number: Callable[[float], str]
 ) -> None:
     plain, _ = read_workbook((BROKEN / "mini_clean.xlsx").read_bytes())
-    want = check(plain, [], now=NOW)
-    got = check(_sheets(date, number), [], now=NOW)
+    want = check(plain, [], now=NOW, time_zone="Asia/Kolkata")
+    got = check(_sheets(date, number), [], now=NOW, time_zone="Asia/Kolkata")
     assert (want.status, got.status, got.questions) == ("ready", "ready", [])
     assert got.records == want.records
 
@@ -136,7 +136,7 @@ def _file(dates: list[str], forces: list[Any] | None = None) -> list[Sheet]:
 
 
 def _check(sheets: list[Sheet], **read_as: str) -> Report:
-    return check(sheets, [], now=NOW, read_as=read_as)
+    return check(sheets, [], now=NOW, time_zone="Asia/Kolkata", read_as=read_as)
 
 
 def _days(r: Report) -> list[tuple[int, int]]:

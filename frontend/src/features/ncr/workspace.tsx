@@ -226,7 +226,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
                         {c.label} · {num(c.parts)} parts{i === 0 ? " · suggested" : ""}
                       </span>
                       <span className="type-body-sm text-fg-muted tnum">
-                        {dayTime(c.from_ts)} to {dayTime(c.to_ts)}
+                        {dayTime(c.from_ts, ncr.time_zone)} to {dayTime(c.to_ts, ncr.time_zone)}
                       </span>
                     </span>
                   </label>
@@ -263,7 +263,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
         )
       }
     >
-      <Numbers range={range} />
+      <Numbers range={range} tz={ncr.time_zone} />
       <Cols
         side={
           <>
@@ -301,7 +301,7 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
   const tasks = (
     <ul className="qi-card fl-list" aria-live="polite">
       {ncr.tasks.map((t) => (
-        <TaskRow key={t.id} task={t} unit={range.by_hand ? pieceWord(range.unit_kind, t.parts) : "parts"} canTick={canTick && t.kind === "customer"} />
+        <TaskRow tz={ncr.time_zone} key={t.id} task={t} unit={range.by_hand ? pieceWord(range.unit_kind, t.parts) : "parts"} canTick={canTick && t.kind === "customer"} />
       ))}
     </ul>
   );
@@ -329,7 +329,7 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
             <Why range={range} />
             <p className="px-1 type-body-sm text-fg-muted">
               Confirmed{ncr.contained_by ? ` by ${ncr.contained_by}` : ""}
-              {ncr.contained_at ? `, ${dayTime(ncr.contained_at)}` : ""}.
+              {ncr.contained_at ? `, ${dayTime(ncr.contained_at, ncr.time_zone)}` : ""}.
             </p>
           </>
         }
@@ -353,7 +353,7 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
   );
 }
 
-function TaskRow({ task, unit, canTick }: { task: ContainmentTask; unit: string; canTick: boolean }) {
+function TaskRow({ task, tz, unit, canTick }: { task: ContainmentTask; tz: string; unit: string; canTick: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -382,7 +382,7 @@ function TaskRow({ task, unit, canTick }: { task: ContainmentTask; unit: string;
         <span className="type-body-sm text-fg-muted tnum">
           {num(task.parts)} {unit}
           {task.status === "done"
-            ? ` · done by ${task.done_by ?? "—"}${task.done_at ? ` at ${time(task.done_at)}` : ""}`
+            ? ` · done by ${task.done_by ?? "—"}${task.done_at ? ` at ${time(task.done_at, tz)}` : ""}`
             : task.kind === "sort"
               ? " · on the floor tablet"
               : ""}

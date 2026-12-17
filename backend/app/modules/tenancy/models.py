@@ -51,6 +51,7 @@ class Plant(Base):
     )
     code: Mapped[str] = mapped_column(Text, nullable=False)  # e.g. MNS
     name: Mapped[str] = mapped_column(Text, nullable=False)
+    time_zone: Mapped[str] = mapped_column(Text, nullable=False)  # IANA, e.g. Europe/Berlin
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = updated_at_col()
 

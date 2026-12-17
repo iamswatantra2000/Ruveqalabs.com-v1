@@ -16,7 +16,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
   const router = useRouter();
   const pathname = usePathname();
   const [by, setBy] = useState<"time" | "serial">("time");
-  const [times, setTimes] = useState({ from: toLocal(check.first_at), to: toLocal(check.last_at) });
+  const [times, setTimes] = useState({ from: toLocal(check.first_at, ncr.time_zone), to: toLocal(check.last_at, ncr.time_zone) });
   const [serials, setSerials] = useState({ from: "", to: "" });
   const [reason, setReason] = useState("");
   const [range, setRange] = useState<SuspectRange | null>(null);
@@ -26,7 +26,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
   const value = by === "time" ? times : serials;
   const ends =
     by === "time"
-      ? { from_ts: fromLocal(times.from, false), to_ts: fromLocal(times.to, true) }
+      ? { from_ts: fromLocal(times.from, false, ncr.time_zone), to_ts: fromLocal(times.to, true, ncr.time_zone) }
       : { from_serial: serials.from.trim(), to_serial: serials.to.trim() };
 
   /** Any change to the ends makes the numbers on screen wrong, so they go. */
@@ -85,7 +85,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
           <Card title="Choosing the range">
             <p className="type-body-sm text-fg-secondary">
               Every part finished between the two ends is blocked, so it has to hold every affected part.
-              {check.first_at && check.last_at ? ` Those were finished from ${dayTime(check.first_at)} to ${dayTime(check.last_at)}.` : ""}
+              {check.first_at && check.last_at ? ` Those were finished from ${dayTime(check.first_at, ncr.time_zone)} to ${dayTime(check.last_at, ncr.time_zone)}.` : ""}
             </p>
             <p className="type-body-sm text-fg-secondary">If you aren&apos;t sure when the problem began, start earlier.</p>
           </Card>
@@ -132,7 +132,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
       </Cols>
       {range && (
         <>
-          <Numbers range={range} />
+          <Numbers range={range} tz={ncr.time_zone} />
           <Where range={range} />
         </>
       )}

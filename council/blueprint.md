@@ -80,7 +80,7 @@ Unit economics (assumption): cost to serve ~₹1–1.3 L/yr per plant → ~75–
 ## 10. Company plan (Meher)
 | Stage | Trigger | Focus |
 |---|---|---|
-| 0 Side project | now | v1 by 6 Jan, **employment-contract check**, trademark search, LinkedIn |
+| 0 Side project | now | v1 for any plant by 8 Jan, ready for real data 22 Jan, **employment-contract check**, trademark search, LinkedIn |
 | 1 Pvt Ltd | contract check clear **and** (first serious pilot talk or v1 demo-ready) | entity, bank, founder→company IP assignment, DPIIT, trademark (Class 9 + 42), voluntary GST via CA |
 | 2 Pilots and services | first paid pilot | delivery, case study |
 | 3 Full-time | founder sets the numbers, e.g. 2 paid pilots or 1 annual contract **and** ≥12 months runway | sales, co-founder or first hire |
@@ -92,7 +92,7 @@ Costs (sourced, confirm with a CA): Pvt Ltd ₹7–25k; trademark ₹4,500 per c
 ## 11. 12-month roadmap
 | Quarter | Product | Clients | Company |
 |---|---|---|---|
-| Q1 (Dec–Feb) | 8D v1 at Gate 4 (6 Jan), pilot cut; evals gate every prompt change | 50-plant list, 15 interviews, 2 pilot LOIs | contract check, trademark search, advisor found |
+| Q1 (Dec–Feb) | 8D v1 for any plant (8 Jan), pilot cut; evals gate every prompt change | 50-plant list, 15 interviews, 2 pilot LOIs | contract check, trademark search, advisor found |
 | Q2 (Mar–May) | first pilot on real exports; mapping templates; Traceability Q&A; read-only connector for the pilot's MES | first paid pilot | Pvt Ltd, IP assignment, DPIIT, trademark filed |
 | Q3 (Jun–Aug) | staging + Terraform, SSO, Langfuse back; second module (by pilot pull) | 2 pilots delivered with measured results, first case study | incubator applications, co-founder decision |
 | Q4 (Sep–Nov) | connector SDK, security evidence pack toward ISO 27001 | first annual contract | full-time trigger review, SI partner talks |
@@ -114,7 +114,7 @@ Costs (sourced, confirm with a CA): Pvt Ltd ₹7–25k; trademark ₹4,500 per c
 | Real data too messy for traceability | One anonymised export before slice 2 hardening; concierge rerun of a closed 8D |
 | AI drafts not trusted | 30-case eval set gates releases; target root cause in top 3 on ≥8 of 10 replays |
 | Tier-2 won't pay ₹1.5–2 L for a pilot | Ask the price question in 15 interviews |
-| Founder bandwidth | WIP = 1; plan at 18 h/week after 6 Jan |
+| Founder bandwidth | WIP = 1; plan at 18 h/week after 8 Jan |
 | A funded startup adds 8D | Speed to 3 Indian references; stay close to the 8D workflow |
 
 ## Where the council disagreed
