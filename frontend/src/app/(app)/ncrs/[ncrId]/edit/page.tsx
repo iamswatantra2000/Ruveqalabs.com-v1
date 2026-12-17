@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { RaiseFlow } from "@/features/ncr/raise/raise-flow";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet, apiGetOr404 } from "@/lib/api/server";
-import type { DataHealth, Me, NcrDetail } from "@/lib/api/types";
+import type { DataHealth, DefectChoice, Me, NcrDetail } from "@/lib/api/types";
 
 export const metadata: Metadata = { title: "Change an NCR" };
 
@@ -22,9 +22,10 @@ export default async function Page({ params }: { params: Promise<{ ncrId: string
   const plant = me.plants.find((p) => p.id === ncr.plant_id && p.permissions.raise_ncr === "do");
   if (!plant || (ncr.status !== "draft" && ncr.status !== "investigating")) redirect(`/ncrs/${ncr.id}`);
   const { id, code, name, permissions } = plant;
+  const defects = await apiGet<{ items: DefectChoice[] }>(`/plants/${id}/defects`);
   return (
     <PageTransition>
-      <RaiseFlow ncr={ncr} plants={[{ id, code, name, canImport: permissions.import_data === "do" }]} health={health?.plants ?? []} maxMb={MAX_MB} />
+      <RaiseFlow ncr={ncr} plants={[{ id, code, name, canImport: permissions.import_data === "do", defects: defects.items }]} health={health?.plants ?? []} maxMb={MAX_MB} />
     </PageTransition>
   );
 }

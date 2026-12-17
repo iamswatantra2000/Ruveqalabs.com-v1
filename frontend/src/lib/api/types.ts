@@ -39,6 +39,27 @@ export type People = { items: Person[] };
 /** Shown once, to the admin who issued it. */
 export type IssuedEmployeeId = { user_id: string; employee_id: string; hint: string; issued_at: string };
 
+// ---- Plant settings (backend/app/modules/masterdata/schemas.py, ADR-015) ---------------------
+
+export type PlaceMeaning = "stock" | "customer" | "scrapped";
+export type ProcessLimit = { id: string; part_no: string; station: string; parameter: string; unit: string | null; low: number | null; high: number | null };
+export type PlantSettings = {
+  plant_id: string;
+  plant_name: string;
+  time_zone: string;
+  time_zone_locked: boolean;
+  /** Null meaning or name: nobody has explained it yet. Those come first. */
+  locations: { name: string; meaning: PlaceMeaning | null; parts: number }[];
+  defects: { code: string; name: string | null; parts: number }[];
+  limits: ProcessLimit[];
+  serial_example: string | null;
+  staff_id_example: string | null;
+  parts: string[];
+  measured: { station: string; parameter: string; unit: string | null }[];
+};
+export type NewNames = { locations: number; defects: number };
+export type DefectChoice = { code: string; name: string | null };
+
 export type NcrStatus = "draft" | "investigating" | "contained" | "drafting" | "in_review" | "approved" | "closed" | (string & {});
 
 export type Ncr = {
@@ -55,6 +76,8 @@ export type Ncr = {
   part_no: string | null;
   line: string | null;
   defect_code: string | null;
+  /** What the plant calls it; null until someone names the code. */
+  defect_name: string | null;
   /** Affected serials on the NCR (returned or reported). */
   returned: number;
   created_by: string;
@@ -239,6 +262,10 @@ export type SuspectRange = {
   caught_in_house: number;
   limits: OutOfLimit[];
   locations: Record<string, number>;
+  /** What a location name means when it isn't stock. Missing on ranges frozen before ADR-015. */
+  places?: Record<string, "customer" | "scrapped">;
+  /** False: no limits cover these parts, so 0 outside says nothing. */
+  limits_set?: boolean;
 };
 
 export type UnitKind = "serial" | "lot";

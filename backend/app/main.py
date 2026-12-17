@@ -17,6 +17,7 @@ from app.core.storage import make_store
 from app.modules.identity.api import router as identity_router
 from app.modules.identity.api import users_router
 from app.modules.ingestion.api import router as ingestion_router
+from app.modules.masterdata.api import router as plant_settings_router
 from app.modules.ncr.api import floor_router
 from app.modules.ncr.api import router as ncr_router
 from app.modules.waitlist.api import router as waitlist_router
@@ -58,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(identity_router)
     app.include_router(users_router)
     app.include_router(ingestion_router)
+    app.include_router(plant_settings_router)
     app.include_router(ncr_router)
     app.include_router(floor_router)
     app.include_router(waitlist_router)

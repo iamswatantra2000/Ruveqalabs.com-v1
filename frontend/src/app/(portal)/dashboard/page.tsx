@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, UsersRound } from "lucide-react";
+import { ArrowRight, ChevronRight, Factory, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,6 +11,11 @@ import type { Me } from "@/lib/api/types";
 import { time } from "@/lib/plant-time";
 
 export const metadata: Metadata = { title: "Products" };
+
+const ADMIN = [
+  { href: "/people", title: "People and Employee IDs", body: "Issue a sign-in ID for someone new, or replace a lost one.", icon: UsersRound },
+  { href: "/plant-settings", title: "Plant settings", body: "Time zone, defect names and limits of your plant.", icon: Factory },
+];
 
 function greeting(now: Date, tz: string): string {
   const h = Number(time(now, tz).slice(0, 2));
@@ -72,16 +77,18 @@ export default async function Page() {
           <h2 id="admin" className="type-label text-fg-muted">
             Admin
           </h2>
-          <Link href="/people" transitionTypes={["nav-forward"]} className="pt-glass pt-tile group flex-row items-center gap-5 px-6 py-5">
-            <span className="pt-icon size-11">
-              <UsersRound aria-hidden size={20} strokeWidth={1.75} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="type-body font-semibold text-fg-primary">People and Employee IDs</span>
-              <span className="type-body-sm text-fg-muted">Issue a sign-in ID for someone new, or replace a lost one.</span>
-            </span>
-            <ChevronRight aria-hidden size={18} strokeWidth={1.75} className="pt-arrow text-fg-muted" />
-          </Link>
+          {ADMIN.map(({ href, title, body, icon: Icon }) => (
+            <Link key={href} href={href} transitionTypes={["nav-forward"]} className="pt-glass pt-tile group flex-row items-center gap-5 px-6 py-5">
+              <span className="pt-icon size-11">
+                <Icon aria-hidden size={20} strokeWidth={1.75} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="type-body font-semibold text-fg-primary">{title}</span>
+                <span className="type-body-sm text-fg-muted">{body}</span>
+              </span>
+              <ChevronRight aria-hidden size={18} strokeWidth={1.75} className="pt-arrow text-fg-muted" />
+            </Link>
+          ))}
         </section>
       )}
     </div>

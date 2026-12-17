@@ -14,17 +14,8 @@ export const ai = buttonClass("ai");
 export { dateTime, day, dayRange, dayTime, fromLocal, time, toLocal, today } from "@/lib/plant-time";
 export const num = (n: number) => n.toLocaleString("en-IN");
 
-/** Defect codes of the built-in template "Line 3 export v2"; per-plant master data replaces this. */
-export const DEFECTS = [
-  { code: "CRK-01", name: "Crack", adjective: "Cracked" },
-  { code: "SCR-02", name: "Scratch", adjective: "Scratched" },
-  { code: "DIM-03", name: "Dimension out of tolerance", adjective: "Out-of-tolerance" },
-  { code: "BUR-04", name: "Burr", adjective: "Burred" },
-] as const;
-
-export function defectName(code: string | null): string | null {
-  return DEFECTS.find((d) => d.code === code)?.name ?? code;
-}
+/** The plant's name for the defect, or its code while nobody has named it. */
+export const defectName = (n: { defect_code: string | null; defect_name: string | null }): string | null => n.defect_name ?? n.defect_code;
 
 /** Split pasted serials on commas, semicolons, tabs and line breaks. */
 export function splitSerials(text: string): string[] {

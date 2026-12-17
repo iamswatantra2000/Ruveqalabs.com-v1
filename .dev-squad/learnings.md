@@ -61,3 +61,9 @@
 - The old code was right in India by luck: India has one offset all year. Test time with Berlin and Chicago, not only with a fixed-offset zone.
 - The staff ID mask for AI only knows the demo's ID format (`OP29`). At another plant, staff IDs would reach the AI provider. It is fixed in 4b, and must be before any real data.
 - "Stored in the Mumbai region" is fixed text on the import screen. It has to come from the hosting set-up before a client outside India sees it (Elena's gate).
+
+## 8D for any plant, step 4b (17 Dec)
+- The first build updated rows to add limits, and the app role was refused. The refusal was the design working: read why a permission is missing before asking for it.
+- Testing with a plant that has no settings at all found more than testing the demo plant with them.
+- Known gap: after two codes are saved as one defect, no screen separates them again. A wrong merge needs a database fix until that is added.
+- Going live needs a backup, migration 0014 and an API restart, in that order, before the new frontend.

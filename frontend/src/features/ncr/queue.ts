@@ -66,7 +66,7 @@ export function nextAction(n: Ncr, who?: Who): string {
 
 /** "CC-2026-118 · Tata Motors · Line 3 · Crack". */
 export function metaLine(n: Ncr): string {
-  return [n.complaint_ref, n.customer, n.part_no, n.line, n.defect_code && defectName(n.defect_code)].filter(Boolean).join(" · ");
+  return [n.complaint_ref, n.customer, n.part_no, n.line, defectName(n)].filter(Boolean).join(" · ");
 }
 
 /** NCR list tabs (Figma 22:1188). */

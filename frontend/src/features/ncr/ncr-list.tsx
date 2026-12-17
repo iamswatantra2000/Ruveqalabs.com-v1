@@ -38,7 +38,7 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
     const needle = q.trim().toLowerCase();
     if (!needle) return ncrs;
     return ncrs.filter((n) =>
-      [n.number, n.title, n.customer, n.complaint_ref, n.part_no, n.line, n.defect_code].some((v) => v?.toLowerCase().includes(needle)),
+      [n.number, n.title, n.customer, n.complaint_ref, n.part_no, n.line, n.defect_code, n.defect_name].some((v) => v?.toLowerCase().includes(needle)),
     );
   }, [ncrs, q]);
 
@@ -266,7 +266,7 @@ function Peek({ ncr: n, onClose, who }: { ncr: Ncr; onClose: () => void; who: Wh
     ["Complaint", n.complaint_ref],
     ["Affected", n.returned ? num(n.returned) : null],
     ["Line", n.line],
-    ["Defect", defectName(n.defect_code)],
+    ["Defect", defectName(n)],
     ["Stage", stage === "Closed" ? "Closed" : `${stageIndex(stage) + 1} of ${STAGES.length} · ${stage}`],
   ];
   return (

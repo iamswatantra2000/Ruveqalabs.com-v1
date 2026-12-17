@@ -113,8 +113,8 @@ def validate(path: Path) -> dict:
         v = d["Result"]
         if v in TEXT_MAP:
             add("warning", "QC", r, "Result", v, "defect_text_matched")
-        elif v not in CODES:
-            add("error", "QC", r, "Result", v, "unknown_defect_code")
+        elif v not in CODES:  # read as written; the plant names it after the import (ADR-015)
+            add("info", "QC", r, "Result", v, "new_defect_code")
     err_rows = {(i["sheet"], i["row"]) for i in issues if i["level"] == "error"}
     warn_rows = {(i["sheet"], i["row"]) for i in issues if i["level"] == "warning"} - err_rows
     return {

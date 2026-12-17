@@ -1,9 +1,9 @@
 """Mapping templates: how one plant's export maps onto our MES tables.
 
 Slice 1 ships one built-in template, "Line 3 export v2" (the demo plant, mirrored from
-database/seeds/demo_brk220/mapping/line3_export_v2.json and master_L3.xlsx). Master limits and
-defect codes travel with the template until master-data import lands (Slice 3); templates
-saved per tenant follow with the first pilot's export.
+database/seeds/demo_brk220/mapping/line3_export_v2.json). A template says only where things are in
+the file; what the plant's serials and defect codes mean comes from its settings (`Rules`, ADR-015).
+Templates saved per tenant follow in step 5 of docs/plans/8d-any-plant.md.
 """
 
 import re
@@ -38,46 +38,29 @@ class SheetSpec:
 
 
 @dataclass(frozen=True)
-class Limit:
-    parameter: str
-    unit: str
-    lsl: float
-    usl: float
+class Rules:
+    """The plant's own settings an import is checked against. Empty = accept what the file says."""
+
+    serial_example: str | None = None
+    defect_codes: dict[str, str] = field(default_factory=dict)  # code -> name
+    text_matches: dict[str, str] = field(default_factory=dict)  # lower-case text -> code
 
 
 @dataclass(frozen=True)
 class Template:
     name: str
     line: str
-    serial_prefix: str
-    serial_digits: int
-    default_part: str
     sheets: tuple[SheetSpec, ...]
-    limits: dict[tuple[str, str], Limit]  # (part, station) -> limit
-    defect_codes: dict[str, str]  # code -> name
-    text_matches: dict[str, str]  # lower-case free text -> code
     check_codes: dict[str, str]  # QC check point -> check code
-
-    @property
-    def serial_example(self) -> str:
-        return self.serial_prefix + "#" * self.serial_digits
-
-    @property
-    def serial_length(self) -> int:
-        return len(self.serial_prefix) + self.serial_digits
+    measures: dict[str, str]  # station -> what its press force is called, if not "press_force"
 
     def sheet(self, name: str) -> SheetSpec | None:
         return next((s for s in self.sheets if s.name.lower() == name.strip().lower()), None)
 
 
-_CODES = {"CRK-01": "Crack", "SCR-02": "Scratch", "DIM-03": "Dimension", "BUR-04": "Burr"}
-
 LINE3_EXPORT_V2 = Template(
     name="Line 3 export v2",
     line="L3",
-    serial_prefix="BRK220-L3-",
-    serial_digits=7,
-    default_part="BRK-220",
     sheets=(
         SheetSpec(
             "Serials",
@@ -159,15 +142,8 @@ LINE3_EXPORT_V2 = Template(
             ),
         ),
     ),
-    limits={
-        ("BRK-220", "ST10"): Limit("press_force", "kN", 280, 340),
-        ("BRK-220", "ST20"): Limit("press_force", "kN", 160, 195),
-        ("BRK-220", "ST30"): Limit("press_force", "kN", 40, 58),
-        ("BRK-220", "ST40"): Limit("marking_force", "kN", 0.8, 1.6),
-    },
-    defect_codes=_CODES,
-    text_matches={"cracked": "CRK-01"} | {name.lower(): code for code, name in _CODES.items()},
     check_codes={"ST30": "VIS-CRK", "QLAB": "DIM-AUDIT"},
+    measures={"ST40": "marking_force"},
 )
 
 TEMPLATES = (LINE3_EXPORT_V2,)

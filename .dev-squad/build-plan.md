@@ -191,4 +191,17 @@ Done when:
 | `lib/plant-time.ts`; every function needs a zone | Naina, Ravi | type check, a year of round trips in 6 zones, browser walk as a Chicago plant |
 
 ### 4b · The other five settings and the screen (ADR-015 approved 17 Dec)
-Screens in Figma first, then tables, then build.
+Screens approved and built 17 Dec.
+
+Done when:
+1. A brand-new plant with only a time zone loads its own export, names its defects and locations once, and contains an NCR in its own words.
+2. Limits judge only the part, station, measurement and unit they name. With none set, the screen says so instead of 0.
+3. No staff ID of any plant reaches the AI provider.
+4. Only a plant admin can change settings, and every change is in the audit log.
+5. BRK-220 still gives 1,246 parts and the same causes.
+
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0014, three tables, two plant columns | Sara | up, down, up with data, `alembic check`, `tests/rls` |
+| `masterdata` API; limits and code names joined when reading | Aman | `test_plant_settings.py` (unit and integration), full suite |
+| Seven screens, defect list and place names across the 8D | Naina, Ravi | `make web-check`, browser walk as admin and engineer, light and dark |

@@ -52,6 +52,9 @@ class Plant(Base):
     code: Mapped[str] = mapped_column(Text, nullable=False)  # e.g. MNS
     name: Mapped[str] = mapped_column(Text, nullable=False)
     time_zone: Mapped[str] = mapped_column(Text, nullable=False)  # IANA, e.g. Europe/Berlin
+    # One real ID each; code reads the format off it. Null = any format (ADR-015).
+    serial_example: Mapped[str | None] = mapped_column(Text)
+    staff_id_example: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = updated_at_col()
 

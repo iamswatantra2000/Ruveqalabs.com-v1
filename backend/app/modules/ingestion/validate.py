@@ -10,6 +10,7 @@ duplicates, which are skipped.
 """
 
 import calendar
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -19,7 +20,7 @@ from app.core.times import clock_change
 from app.modules.ingestion.formats import DT_RE, Formats, find, read_number
 from app.modules.ingestion.issues import Issue, Level
 from app.modules.ingestion.reader import Sheet
-from app.modules.ingestion.template import SheetSpec, Template, detect, norm
+from app.modules.ingestion.template import Rules, SheetSpec, Template, detect, norm
 from app.modules.mesdata.service import TABLES
 
 Record = dict[str, Any]
@@ -27,6 +28,8 @@ Record = dict[str, Any]
 EXCEL_EPOCH = datetime(1899, 12, 30)
 MONTH_ABBR = calendar.month_abbr
 MONTH_NAME = calendar.month_name
+PASSED = ("OK", "PASS", "PASSED", "GOOD")
+MAX_CODE = 40
 FORCE_MISSING = "Press force missing. Fill in the force or delete the row."
 
 
@@ -79,20 +82,22 @@ def check(
     *,
     now: datetime,
     time_zone: str,
+    rules: Rules | None = None,
     read_as: dict[str, str] | None = None,
 ) -> Report:
-    """`time_zone`: the plant's, for times the file writes without one. `read_as`: the person's
-    answers to the report's questions ({"date_order": "dmy"})."""
+    """`time_zone`: the plant's, for times the file writes without one. `rules`: what
+    the plant's own serials and codes mean. `read_as`: the person's answers to the report's
+    questions ({"date_order": "dmy"})."""
     tpl = detect([s.name for s in sheets])
     if tpl is None:
         raise UnknownLayout
     fmt = find(sheets, tpl, read_as or {})
     notes = notes + [Issue("info", code, message) for code, message in fmt.notes]
     report = Report(tpl.name, [], notes, {}, questions=fmt.questions, pending=fmt.pending)
-    parts: dict[str, str] = {}  # serial -> part number, from Serials, for limits
+    parts: dict[str, str] = {}  # serial -> part number, from Serials
     order = {spec.name: i for i, spec in enumerate(tpl.sheets)}
 
-    def position(s: Sheet) -> int:  # Serials first: it gives each serial its part for limits
+    def position(s: Sheet) -> int:  # Serials first: it gives each serial its part
         spec = tpl.sheet(s.name)
         return order[spec.name] if spec else len(order)
 
@@ -108,8 +113,32 @@ def check(
                 )
             )
             continue
-        _SheetCheck(tpl, spec, sheet, report, parts, now, fmt, ZoneInfo(time_zone)).run()
+        _SheetCheck(
+            tpl, spec, sheet, report, parts, now, fmt, ZoneInfo(time_zone), rules or Rules()
+        ).run()
     return report
+
+
+def serial_problem(serial: str, example: str | None) -> tuple[str, str] | None:
+    """(issue code, message) when a serial isn't written like the plant's example: the letters
+    stay, the digits can vary. Without an example any serial is fine."""
+    if not example:
+        return None
+    digit = [c.isdigit() for c in example]
+    if len(serial) == len(example) and all(
+        s.isdigit() or s == "O" if d else s == e
+        for s, e, d in zip(serial, example, digit, strict=True)
+    ):
+        if any(s == "O" and d for s, d in zip(serial, digit, strict=True)):
+            return "serial_letter_o", "Letter O in a number; check the label."
+        return None
+    if re.fullmatch(re.sub(r"\d+", r"\\d+", re.escape(example)), serial):
+        return (
+            "serial_length",
+            f"Serial has {len(serial)} characters, expected {len(example)}. "
+            "Check the last digit against the part label.",
+        )
+    return "serial_pattern", f"Doesn't look like {example}, the example in Plant settings."
 
 
 class _SheetCheck:
@@ -123,9 +152,12 @@ class _SheetCheck:
         now: datetime,
         fmt: Formats,
         tz: ZoneInfo,
+        rules: Rules,
     ) -> None:
         self.tpl, self.spec, self.sheet, self.report, self.parts = tpl, spec, sheet, report, parts
         self.tz = tz
+        self.rules = rules
+        self.new_codes: set[str] = set()
         self.now = now
         self.fmt = fmt
         self.bad_rows: set[int] = set()
@@ -262,38 +294,13 @@ class _SheetCheck:
         s = self.text(values, name, required=True)
         if s is None:
             return None
-        tpl = self.tpl
         if s != s.upper():
             s = s.upper()
             self.issue("warning", "serial_case", "Serial upper-cased.", column=name, value=s)
-        prefix, digits = tpl.serial_prefix, s[len(tpl.serial_prefix) :]
-        if s.startswith(prefix) and digits.isdigit() and len(digits) == tpl.serial_digits:
+        problem = serial_problem(s, self.rules.serial_example)
+        if problem is None:
             return s
-        if s.startswith(prefix) and "O" in digits and digits.replace("O", "0").isdigit():
-            self.issue(
-                "error",
-                "serial_letter_o",
-                "Letter O in a number; check the label.",
-                column=name,
-                value=s,
-            )
-        elif s.startswith(prefix) and digits.isdigit():
-            self.issue(
-                "error",
-                "serial_length",
-                f"Serial has {len(s)} characters, expected {tpl.serial_length}. "
-                "Check the last digit against the part label.",
-                column=name,
-                value=s,
-            )
-        else:
-            self.issue(
-                "error",
-                "serial_pattern",
-                f"Doesn't match {tpl.serial_example}.",
-                column=name,
-                value=s,
-            )
+        self.issue("error", *problem, column=name, value=s)
         return None
 
     def ts(self, values: list[Any], name: str, *, required: bool = False) -> datetime | None:
@@ -517,7 +524,6 @@ class _SheetCheck:
         if serial is None or station is None or force is None or at is None:
             return []
         self.conflicts(serial, station, force)
-        limit = self.tpl.limits.get((self.parts.get(serial, self.tpl.default_part), station))
         return [
             (
                 "production_events",
@@ -542,11 +548,11 @@ class _SheetCheck:
                     "station": station,
                     "serial_no": serial,
                     "ts": at,
-                    "parameter": limit.parameter if limit else "force",
+                    "parameter": self.tpl.measures.get(station, "press_force"),
                     "value": round(force, 3),
                     "unit": "kN",
-                    "lsl": limit.lsl if limit else None,
-                    "usl": limit.usl if limit else None,
+                    "lsl": None,  # the plant's limits are joined when reading (masterdata)
+                    "usl": None,
                 },
             ),
         ]
@@ -647,33 +653,39 @@ class _SheetCheck:
         ]
 
     def result(self, raw: str) -> tuple[str, str | None, str | None] | None:
-        """OK -> pass; a known code -> fail; known free text -> fail + warning; else error."""
+        """OK -> pass; a known code -> fail; known free text -> fail + warning; a code nobody has
+        explained yet -> fail as written, to explain after the import."""
         up, low = raw.upper(), raw.strip().lower()
-        if up == "OK":
+        if up in PASSED:
             return ("pass", None, None)
-        if up in self.tpl.defect_codes:
+        if up in self.rules.defect_codes:
             return ("fail", up, None)
         if up == "NG":
             self.issue(
                 "error", "ng_without_code", "NG needs a defect code.", column="Result", value=raw
             )
             return None
-        if low in self.tpl.text_matches:
-            code = self.tpl.text_matches[low]
+        if low in self.rules.text_matches:
+            code = self.rules.text_matches[low]
             self.issue(
                 "warning",
                 "defect_text_matched",
-                f"Not in the code list; matched to {code} {self.tpl.defect_codes[code]}. "
-                "Keep the match, or change it in Map.",
+                f"Not in the code list; matched to {code} {self.rules.defect_codes[code]}. "
+                "Change it in Plant settings if that's wrong.",
                 column="Result",
                 value=raw,
             )
             return ("fail", code, raw)
-        self.issue(
-            "error",
-            "unknown_defect_code",
-            f"Unknown defect code {raw}.",
-            column="Result",
-            value=raw,
-        )
-        return None
+        if len(up) > MAX_CODE:
+            self.issue(
+                "error",
+                "unknown_defect_code",
+                "This is too long for a defect code. Put the code here and the text in Remarks.",
+                column="Result",
+                value=raw,
+            )
+            return None
+        if up not in self.new_codes:
+            self.new_codes.add(up)
+            self.issue("info", "new_defect_code", f"New defect code {up}.", "Result", raw)
+        return ("fail", up, None if raw == up else raw)

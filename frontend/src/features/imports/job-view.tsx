@@ -12,13 +12,13 @@ import { Stepper } from "./stepper";
 import { buttonClass } from "@/components/ui/button";
 import { Crumbs } from "@/features/ncr/flow-ui";
 import { apiPost } from "@/lib/api/client";
-import { ApiError, type ImportDetail } from "@/lib/api/types";
+import { ApiError, type ImportDetail, type NewNames } from "@/lib/api/types";
 
 const primary = buttonClass("primary");
 const secondary = buttonClass("secondary");
 
 /** S06 steps 2–4 for one import job (Figma 10:892 Map, 12:879 Validate, 12:1100 Done). */
-export function JobView({ job, canImport }: { job: ImportDetail; canImport: boolean }) {
+export function JobView({ job, canImport, names, isAdmin }: { job: ImportDetail; canImport: boolean; names: NewNames | null; isAdmin: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"load" | "rollback" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export function JobView({ job, canImport }: { job: ImportDetail; canImport: bool
         </p>
       )}
       {loaded ? (
-        <Done job={job} busy={busy} canImport={canImport} onUndo={() => void act("rollback")} />
+        <Done job={job} names={names} isAdmin={isAdmin} busy={busy} canImport={canImport} onUndo={() => void act("rollback")} />
       ) : closed ? (
         <Closed job={job} />
       ) : (
@@ -291,7 +291,26 @@ function Tile({ label, value, tone, note }: { label: string; value: number; tone
 
 /* ---- Done ---------------------------------------------------------------------------------- */
 
-function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: string | null; canImport: boolean; onUndo: () => void }) {
+/** Names in the plant's data nobody has explained yet (ADR-015). Only an admin can explain them. */
+function NewNamesCard({ job, names, isAdmin }: { job: ImportDetail; names: NewNames; isAdmin: boolean }) {
+  const found = [names.locations ? `${num(names.locations)} location${names.locations === 1 ? "" : "s"}` : "", names.defects ? `${num(names.defects)} defect code${names.defects === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+  const at = `/plant-settings/${job.plant_id}`;
+  return (
+    <section className="flex flex-col gap-3 app-card p-4">
+      <h2 className="type-label text-fg-muted">New names</h2>
+      <p className="type-body-sm text-fg-secondary">
+        Your data has {found} we haven&apos;t seen before.{!isAdmin && " Ask your plant admin to explain them."}
+      </p>
+      {isAdmin && (
+        <Link href={names.locations && names.defects ? at : `${at}/${names.locations ? "locations" : "defects"}`} className={secondary + " self-start"}>
+          Say what they mean
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function Done({ job, names, isAdmin, busy, canImport, onUndo }: { job: ImportDetail; names: NewNames | null; isAdmin: boolean; busy: string | null; canImport: boolean; onUndo: () => void }) {
   const order = Object.keys(TABLE_LABEL);
   const counts = Object.entries(job.loaded_counts ?? {}).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
   return (
@@ -324,6 +343,7 @@ function Done({ job, busy, canImport, onUndo }: { job: ImportDetail; busy: strin
             <ArrowRight aria-hidden size={16} />
           </Link>
         </section>
+        {names && names.locations + names.defects > 0 && <NewNamesCard job={job} names={names} isAdmin={isAdmin} />}
         {canImport && (
           <button type="button" onClick={onUndo} disabled={Boolean(busy)} className={secondary + " self-start"}>
             {busy === "rollback" ? <LoaderCircle aria-hidden size={16} className="animate-spin" /> : <Undo2 aria-hidden size={16} />}

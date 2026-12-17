@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError
 from app.core.times import plant_time
 from app.modules.investigation import causes
+from app.modules.masterdata import service as masterdata
 from app.modules.mesdata import service as mes
 
 
@@ -76,6 +77,9 @@ class Range:
     caught_in_house: int
     limits: list[Limit]
     locations: dict[str, int]
+    # What the plant's location names mean, when not stock: {"CUSTOMER": "customer"} (ADR-015).
+    places: dict[str, str] = field(default_factory=dict)
+    limits_set: bool = True  # False: the plant has no limits for these parts, so 0 says nothing
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,9 +136,20 @@ async def defect_rejects(
     """The parts the plant's own inspections rejected for this defect: the serials to start an
     NCR from when the person has just added the MES export."""
     job, total, rows = await mes.rejects(
-        session, plant_id, defect_code, import_job_id=import_id, limit=limit
+        session,
+        plant_id,
+        await _written(session, plant_id, defect_code) or [],
+        import_job_id=import_id,
+        limit=limit,
     )
     return DefectRejects(import_id=job, defect_code=defect_code, total=total, rejects=rows)
+
+
+async def _written(
+    session: AsyncSession, plant_id: uuid.UUID, code: str | None
+) -> list[str] | None:
+    """An NCR raised with "CRACKED" counts CRK-01 once the plant says they are the same."""
+    return (await masterdata.defects(session, plant_id)).written(code) if code else None
 
 
 def _label(run: mes.Run) -> str:
@@ -203,7 +218,14 @@ async def _profile(
         cand.first_serial,
         cand.last_serial,
     )
-    p = await mes.range_profile(session, plant_id, line, run, defect_code)
+    p = await mes.range_profile(
+        session,
+        plant_id,
+        line,
+        run,
+        defect_codes=await _written(session, plant_id, defect_code),
+        limits=await masterdata.limits(session, plant_id),
+    )
     return Range(
         candidate=cand,
         line=line,
@@ -215,6 +237,8 @@ async def _profile(
             Limit(**{**r, "lim": float(r["lim"]), "parts": int(r["parts"])}) for r in p["limits"]
         ],
         locations=p["locations"],
+        places=await masterdata.places(session, plant_id, list(p["locations"])),
+        limits_set=p["limits_set"],
     )
 
 
@@ -343,14 +367,6 @@ def to_json(value: Any) -> Any:
     return value
 
 
-DEFECT_NAMES = {
-    "CRK-01": "a crack",
-    "SCR-02": "a scratch",
-    "DIM-03": "a dimension fault",
-    "BUR-04": "a burr",
-}
-
-
 async def find_causes(
     session: AsyncSession,
     plant_id: uuid.UUID,
@@ -365,9 +381,19 @@ async def find_causes(
     c = containment["candidate"]
     start, end = datetime.fromisoformat(c["from_ts"]), datetime.fromisoformat(c["to_ts"])
     win_from = start - (end - start)
-    rows = await mes.window(session, plant_id, line, win_from, end)
+    rows = await mes.window(
+        session, plant_id, line, win_from, end, await masterdata.limits(session, plant_id)
+    )
+    codes = await masterdata.defects(session, plant_id)
+    for q in rows["checks"]:
+        q["defect_code"] = codes.code(q["defect_code"] or "") or q["defect_code"]
+    name = codes.name(defect_code)
     found = causes.rank(
-        rows, serials, defect_code, time_zone, DEFECT_NAMES.get(defect_code or "", "the defect")
+        rows,
+        serials,
+        codes.code(defect_code or "") or defect_code,
+        time_zone,
+        f'the defect "{name}"' if name else "the defect",
     )
     found["window"] = {"from_ts": win_from.isoformat(), "to_ts": end.isoformat()}
     found["range"] = {"from_ts": c["from_ts"], "to_ts": c["to_ts"], "label": c.get("label")}

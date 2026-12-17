@@ -8,7 +8,7 @@ import { useState, type ReactNode } from "react";
 import { FactorRow, NewCause, useAct } from "./stages";
 import { btn, Group, Spin } from "@/features/ncr/flow-ui";
 import { StepPage } from "@/features/ncr/step-page";
-import { DEFECTS, dateTime, fromLocal, toLocal } from "@/features/ncr/ui";
+import { dateTime, fromLocal, toLocal } from "@/features/ncr/ui";
 import { apiPost } from "@/lib/api/client";
 import type { ChangeKind, Factor, NcrDetail, TypedChange } from "@/lib/api/types";
 
@@ -60,7 +60,7 @@ export function FindCauseByHand({ ncr, canAct }: { ncr: NcrDetail; canAct: boole
     );
 
   if (live && pending && !draft) {
-    const defect = DEFECTS.find((d) => d.code === ncr.defect_code)?.name.toLowerCase();
+    const defect = ncr.defect_name?.toLowerCase();
     const noun = KINDS.find((k) => k.id === pending.kind)?.noun ?? "change";
     return (
       <StepPage ncr={ncr} shown={1} lead={`Did the new ${noun} cause the ${defect && !defect.includes(" ") ? defect : "defect"}?`} rest="One line is enough." problem={problem}>

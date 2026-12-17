@@ -113,6 +113,7 @@ class NcrOut(BaseModel):
     part_no: str | None
     line: str | None
     defect_code: str | None
+    defect_name: str | None
     returned: int
     created_by: uuid.UUID
     created_at: datetime
@@ -317,6 +318,8 @@ class RangeOut(BaseModel):
     caught_in_house: int
     limits: list[LimitOut]
     locations: dict[str, int]
+    places: dict[str, str] = Field(description="Location name -> customer | scrapped; else stock.")
+    limits_set: bool = Field(description="False: no limits cover these parts, so 0 says nothing.")
 
 
 class TraceOut(BaseModel):

@@ -1653,12 +1653,12 @@ def write_broken(sc: dict, w: Week, root: Path) -> dict:
     expected["b05_defect_codes.xlsx"] = {
         "issues": [
             {
-                "level": "error",
+                "level": "info",
                 "sheet": "QC",
                 "row": 50,
                 "column": "Result",
-                "code": "unknown_defect_code",
-                "message": "Unknown defect code CRK-09.",
+                "code": "new_defect_code",
+                "message": "New defect code CRK-09.",
             },
             {
                 "level": "warning",

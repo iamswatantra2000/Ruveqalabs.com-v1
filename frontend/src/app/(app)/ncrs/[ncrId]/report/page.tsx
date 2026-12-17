@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
     ["Complaint", ncr.complaint_ref],
     ["Part", ncr.part_no],
     ncr.by_hand ? ["Machine", machines.join(", ") || null] : ["Line", ncr.line],
-    ["Defect", defectName(ncr.defect_code)],
+    ["Defect", defectName(ncr)],
     ["Written by", ncr.submitted_at ? (ncr.people.submitted_by ?? null) : null],
     ["Approved by", ncr.approved_at ? (ncr.people.approved_by ?? null) : null],
   ];

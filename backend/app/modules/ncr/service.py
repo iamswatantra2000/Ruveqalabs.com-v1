@@ -26,6 +26,7 @@ from app.modules.capa import service as capa
 from app.modules.eightd import service as eightd
 from app.modules.identity.service import Actor, context_of, user_labels
 from app.modules.investigation import service as investigation
+from app.modules.masterdata import service as masterdata
 from app.modules.mesdata import service as mes
 from app.modules.ncr import by_hand as typed
 from app.modules.ncr import intake, repository
@@ -64,6 +65,7 @@ class NcrInfo:
     part_no: str | None
     line: str | None
     defect_code: str | None
+    defect_name: str | None  # what the plant calls it; None until someone names the code
     returned: int
     created_by: uuid.UUID
     created_at: datetime
@@ -122,7 +124,12 @@ class FloorTask:
     numbers: list[str] = field(default_factory=list)  # the exact lots or serials, listed by hand
 
 
-def _info(ncr: Ncr, plants: dict[uuid.UUID, tenancy.PlantInfo], returned: int) -> NcrInfo:
+Codes = dict[uuid.UUID, masterdata.Defects]  # by plant
+
+
+def _info(
+    ncr: Ncr, plants: dict[uuid.UUID, tenancy.PlantInfo], codes: Codes, returned: int
+) -> NcrInfo:
     return NcrInfo(
         ncr.id,
         ncr.number,
@@ -136,6 +143,7 @@ def _info(ncr: Ncr, plants: dict[uuid.UUID, tenancy.PlantInfo], returned: int) -
         ncr.part_no,
         ncr.line,
         ncr.defect_code,
+        codes[ncr.plant_id].name(ncr.defect_code) if ncr.plant_id in codes else None,
         returned,
         ncr.created_by,
         ncr.created_at,
@@ -238,6 +246,10 @@ async def read_complaint(
     text = text.strip()[: intake.MAX_TEXT]
     if len(text) < 20:
         raise AppError(422, "too_short", "Paste the complaint text: the email or message body.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        names = (await masterdata.defects(s, plant_id)).names
+        mask = eightd.Mask(None, await masterdata.staff_ids(s, plant_id))
+    masked = mask(text)
     answer = await ai.structured(
         sessions,
         context_of(actor.session),
@@ -245,14 +257,14 @@ async def read_complaint(
         user_id=actor.user_id,
         entity_id=None,
         purpose="ncr.read_complaint",
-        system=intake.SYSTEM,
-        prompt=f"<complaint>\n{text}\n</complaint>",
-        schema=intake.SCHEMA,
+        system=intake.system(names),
+        prompt=f"<complaint>\n{masked}\n</complaint>",
+        schema=intake.schema(names),
         fast=True,
-        fake=lambda: intake.fake(text),
+        fake=lambda: intake.fake(masked, names),
         max_tokens=4000,
     )
-    return intake.keep_quoted(answer.data, text) | {"model": answer.model}
+    return intake.keep_quoted(mask.undo_all(answer.data), text, names) | {"model": answer.model}
 
 
 async def _placed(
@@ -380,6 +392,7 @@ async def raise_ncr(
             strict=investigate,
         )
         (plant,) = await tenancy.plants(s, [plant_id])
+        codes = await masterdata.defects_by_plant(s, [plant_id])
         year = datetime.now(ZoneInfo(plant.time_zone)).year
         prefix = number_prefix(plant.code, year)
         await repository.lock_number_series(s, f"ncr:{actor.tenant_id}:{plant_id}:{year}")
@@ -423,7 +436,7 @@ async def raise_ncr(
             await _audit(
                 s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
             )
-    return _info(ncr, {plant.id: plant}, _pieces(units))
+    return _info(ncr, {plant.id: plant}, codes, _pieces(units))
 
 
 async def update_ncr(
@@ -502,7 +515,8 @@ async def update_ncr(
                 s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
             )
         (plant,) = await tenancy.plants(s, [ncr.plant_id])
-        return _info(ncr, {plant.id: plant}, _pieces(units))
+        codes = await masterdata.defects_by_plant(s, [ncr.plant_id])
+        return _info(ncr, {plant.id: plant}, codes, _pieces(units))
 
 
 async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[NcrInfo]:
@@ -510,8 +524,9 @@ async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[Ncr
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncrs = await repository.newest(s, list(actor.plant_ids), limit)
         plants = {p.id: p for p in await tenancy.plants(s, list(actor.plant_ids))}
+        codes = await masterdata.defects_by_plant(s, list(actor.plant_ids))
         counts = await repository.item_counts(s, [n.id for n in ncrs])
-    return [_info(n, plants, counts.get(n.id, 0)) for n in ncrs]
+    return [_info(n, plants, codes, counts.get(n.id, 0)) for n in ncrs]
 
 
 @dataclass(frozen=True, slots=True)
@@ -581,6 +596,7 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id)
         (plant,) = await tenancy.plants(s, [ncr.plant_id])
+        codes = await masterdata.defects_by_plant(s, [ncr.plant_id])
         items = await repository.units(s, ncr.id)
         units = [Unit(x.serial_no, x.qty_affected) for x in items]
         changes = await mes.entered_changes(s, ncr.id)
@@ -601,7 +617,7 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
         approvers = await _approvers(s, ncr.plant_id, exclude=ncr.submitted_by or actor.user_id)
     contained_by = labels.get(ncr.contained_by) if ncr.contained_by else None
     return NcrDetail(
-        ncr=_info(ncr, {plant.id: plant}, _pieces(units)),
+        ncr=_info(ncr, {plant.id: plant}, codes, _pieces(units)),
         description=ncr.description,
         serials=[u.number for u in units],
         containment=ncr.containment,
@@ -671,12 +687,14 @@ async def trace(
         )
 
 
-def _plan_tasks(ncr: Ncr, locations: dict[str, int]) -> list[tuple[str, str, str, int]]:
+def _plan_tasks(
+    ncr: Ncr, locations: dict[str, int], places: dict[str, str]
+) -> list[tuple[str, str, str, int]]:
     """(kind, location, title, parts): sort every stock location, tell the customer about
     parts already shipped. Scrapped parts need nothing."""
     part = ncr.part_no or "parts"
     stock = sorted(
-        ((loc, n) for loc, n in locations.items() if loc not in ("SCRAP", "CUST")),
+        ((loc, n) for loc, n in locations.items() if loc not in places),
         key=lambda x: -x[1],
     )
     plan = [
@@ -690,11 +708,12 @@ def _plan_tasks(ncr: Ncr, locations: dict[str, int]) -> list[tuple[str, str, str
         )
         for loc, n in stock
     ]
-    if locations.get("CUST"):
+    shipped = [loc for loc in locations if places.get(loc) == "customer"]
+    if shipped:  # one message to the customer, however many of their stores the plant names
         who = ncr.customer or "the customer"
-        plan.append(
-            ("customer", "CUST", f"Ask {who} to hold the suspect {part}", locations["CUST"])
-        )
+        pieces = sum(locations[loc] for loc in shipped)
+        title = f"Ask {who} to hold the suspect {part}"
+        plan.append(("customer", ", ".join(shipped), title, pieces))
     return plan
 
 
@@ -795,7 +814,7 @@ async def _contain(
     """Freeze the suspect parts on the NCR, create the tasks and move it to contained."""
     ncr.containment = containment
     ncr.contained_by, ncr.contained_at = actor.user_id, datetime.now(UTC)
-    plan = _plan_tasks(ncr, containment["locations"])
+    plan = _plan_tasks(ncr, containment["locations"], containment["places"])
     await repository.add_all(
         s,
         [
@@ -1224,6 +1243,7 @@ def _facts_input(d: NcrDetail) -> dict[str, Any]:
         "part_no": d.ncr.part_no,
         "line": d.ncr.line,
         "defect_code": d.ncr.defect_code,
+        "defect_name": d.ncr.defect_name,
         "description": d.description,
         "serials": d.serials,
         "by_hand": d.by_hand,
@@ -1244,12 +1264,15 @@ async def draft_section(
     detail = await get_detail(sessions, actor, ncr_id)
     if detail.ncr.status != "drafting":
         raise AppError(409, "wrong_step", "AI drafts are made while writing the 8D.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        staff_ids = await masterdata.staff_ids(s, detail.ncr.plant_id)
     drafted = await eightd.draft(
         sessions,
         context_of(actor.session),
         section=section,
         ncr=_facts_input(detail),
         findings=detail.findings,
+        staff_ids=staff_ids,
         user_id=actor.user_id,
     )
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
