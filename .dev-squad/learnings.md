@@ -67,3 +67,4 @@
 - Testing with a plant that has no settings at all found more than testing the demo plant with them.
 - Known gap: after two codes are saved as one defect, no screen separates them again. A wrong merge needs a database fix until that is added.
 - Going live needs a backup, migration 0014 and an API restart, in that order, before the new frontend.
+- Run the demo data generator after changing any file it lists: GitHub compares checksums, the local tests do not. Step 4b went live with that check red for a few minutes.
