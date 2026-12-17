@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.mesdata.models import (
     EquipmentEvent,
     MaterialConsumption,
+    PlantChange,
     ProcessParameter,
     ProductionEvent,
     QualityResult,
@@ -111,3 +112,20 @@ async def analyze(session: AsyncSession) -> None:
     """Refresh planner statistics on the MES tables (owner-defined mes_analyze(), migration
     0007). Without it the first trace after a fresh load can take minutes."""
     await session.execute(text("SELECT mes_analyze()"))
+
+
+async def add_change(session: AsyncSession, change: PlantChange) -> PlantChange:
+    session.add(change)
+    await session.flush()
+    await session.refresh(change)
+    return change
+
+
+async def ncr_changes(session: AsyncSession, ncr_id: uuid.UUID) -> list[PlantChange]:
+    """The changes typed on one NCR that still stand, in the order they were typed."""
+    rows = await session.execute(
+        select(PlantChange)
+        .where(PlantChange.ncr_id == ncr_id, PlantChange.withdrawn_at.is_(None))
+        .order_by(PlantChange.created_at, PlantChange.id)
+    )
+    return list(rows.scalars())

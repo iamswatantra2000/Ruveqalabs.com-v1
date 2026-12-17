@@ -1,17 +1,19 @@
 """Public interface of the mesdata module; the only thing other modules may import.
 
-Writes come only from ingestion (load, rollback) inside the caller's tenant transaction.
+Plant records are written only by ingestion (load, rollback), and typed changes only by the ncr
+module, always inside the caller's tenant transaction.
 """
 
 import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.mesdata import repository, trace
+from app.modules.mesdata.models import PlantChange
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
 # are filled in here, so callers can't tag rows with someone else's tenant or job.
@@ -208,3 +210,69 @@ async def window(
     """Parts completed on `line` in [from_ts, to_ts] with their passes, parameters, lots,
     inspections, and the line's equipment events (see trace.window)."""
     return await trace.window(session, plant_id, line, from_ts, to_ts)
+
+
+# ---- What changed (ADR-014) ----------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeInfo:
+    id: uuid.UUID
+    kind: str
+    started_at: datetime
+    before: str | None
+    after: str | None
+    equipment_id: str | None
+    reference: str | None
+    entered_by: uuid.UUID | None
+
+
+def _change(c: PlantChange) -> ChangeInfo:
+    return ChangeInfo(
+        c.id, c.kind, c.started_at, c.before, c.after, c.equipment_id, c.reference, c.entered_by
+    )
+
+
+async def enter_change(
+    session: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    plant_id: uuid.UUID,
+    ncr_id: uuid.UUID,
+    entered_by: uuid.UUID,
+    kind: str,
+    started_at: datetime,
+    before: str | None,
+    after: str,
+    equipment_id: str | None,
+    reference: str | None,
+) -> ChangeInfo:
+    """A change a person typed on an NCR. It is never plant data: it has no import or row."""
+    row = PlantChange(
+        tenant_id=tenant_id,
+        plant_id=plant_id,
+        ncr_id=ncr_id,
+        entered_by=entered_by,
+        kind=kind,
+        started_at=started_at,
+        before=before,
+        after=after,
+        equipment_id=equipment_id,
+        reference=reference,
+    )
+    return _change(await repository.add_change(session, row))
+
+
+async def entered_changes(session: AsyncSession, ncr_id: uuid.UUID) -> list[ChangeInfo]:
+    return [_change(c) for c in await repository.ncr_changes(session, ncr_id)]
+
+
+async def withdraw_change(
+    session: AsyncSession, ncr_id: uuid.UUID, change_id: uuid.UUID, *, by: uuid.UUID
+) -> bool:
+    """Take back a typed change; the row stays. False if it isn't a standing change of this NCR."""
+    for c in await repository.ncr_changes(session, ncr_id):
+        if c.id == change_id:
+            c.withdrawn_at, c.withdrawn_by = datetime.now(UTC), by
+            return True
+    return False

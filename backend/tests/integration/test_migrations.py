@@ -18,6 +18,7 @@ CORE_TABLES = {
     "ncrs",
     "ncr_items",
     "containment_tasks",
+    "plant_changes",
     "audit_events",
     "capa_actions",
     "llm_calls",

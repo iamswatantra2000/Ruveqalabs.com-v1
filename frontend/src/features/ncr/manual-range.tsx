@@ -6,20 +6,9 @@ import { useState } from "react";
 import { btn, Card, Cols, Spin } from "./flow-ui";
 import { Numbers, Where } from "./range-parts";
 import { StepPage } from "./step-page";
-import { dayTime, num, TZ } from "./ui";
+import { dayTime, fromLocal, num, toLocal } from "./ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type NcrDetail, type SerialCheck, type SuspectRange } from "@/lib/api/types";
-
-const PARTS = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-/** An ISO time as a datetime-local value in plant time. */
-function toLocal(iso: string | null): string {
-  if (!iso) return "";
-  const p = Object.fromEntries(PARTS.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-}
-/** Back to an exact time. The end covers its whole minute, so a part made in it is inside. */
-const fromLocal = (v: string, end: boolean) => `${v}:${end ? "59.999" : "00"}+05:30`;
 
 /** Contain, when no tool run or lot fits: the person says where the suspect parts start and end
  *  and why. They see what it would block before they can block it. */

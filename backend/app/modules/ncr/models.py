@@ -4,7 +4,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKeyConstraint, Index, Integer, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -61,11 +71,16 @@ class Ncr(Base):
 
 
 class NcrItem(Base):
-    """A serial (or lot) the customer or the plant reported as defective on this NCR."""
+    """A serial or a lot the customer or the plant reported as defective on this NCR.
+
+    `serial_no` holds either; `unit_kind` says which (ADR-014). `by_hand`: typed for a plant
+    whose data doesn't hold the number, so nothing about it was checked."""
 
     __tablename__ = "ncr_items"
     __table_args__ = (
         UniqueConstraint("ncr_id", "serial_no"),
+        CheckConstraint("unit_kind IN ('serial', 'lot')", name="unit_kind"),
+        CheckConstraint("qty_affected > 0", name="qty_affected"),
         ForeignKeyConstraint(
             ["tenant_id", "ncr_id"], ["ncrs.tenant_id", "ncrs.id"], ondelete="CASCADE"
         ),
@@ -78,6 +93,9 @@ class NcrItem(Base):
     ncr_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     serial_no: Mapped[str] = mapped_column(Text, nullable=False)
+    unit_kind: Mapped[str] = mapped_column(Text, nullable=False, server_default="serial")
+    qty_affected: Mapped[int | None] = mapped_column(Integer)  # pieces back from a lot
+    by_hand: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
 
 
 class ContainmentTask(Base):

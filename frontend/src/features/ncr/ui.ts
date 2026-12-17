@@ -20,7 +20,20 @@ const TIME = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digi
 export const dayTime = (iso: string) => DAY_TIME.format(new Date(iso));
 export const day = (iso: string) => DAY.format(new Date(iso));
 export const time = (iso: string) => TIME.format(new Date(iso));
+const DATE_TIME = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ });
+export const dateTime = (iso: string) => DATE_TIME.format(new Date(iso));
 export const num = (n: number) => n.toLocaleString("en-IN");
+
+const LOCAL = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** An ISO time as a datetime-local value in plant time. */
+export function toLocal(iso: string | null): string {
+  if (!iso) return "";
+  const p = Object.fromEntries(LOCAL.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+/** Back to an exact time. The end covers its whole minute, so a part made in it is inside. */
+export const fromLocal = (v: string, end: boolean) => `${v}:${end ? "59.999" : "00"}+05:30`;
 
 /** "20–21 Nov" or "20 Nov". */
 export function dayRange(from: string, to: string): string {

@@ -152,3 +152,23 @@ import of the two seed files), or rank OP29 from quality_results alone and add t
 ## Next: 8D for any plant (approved 17 Dec)
 
 Plan, scope and step 1 tasks: `docs/plans/8d-any-plant.md`.
+
+## 8D for any plant, step 3: an 8D with no plant data (started 17 Dec)
+
+Design: ADR-014 and `design-squad/8d-no-plant-data/`. Contract: `docs/api/8d-by-hand.md`.
+
+### Done when
+1. A plant with no data takes a complaint to a closed 8D, with lots or with serials. No step ends in "add plant data".
+2. Typed facts are marked "Entered by hand" in the app, the PDF, the Word file and the history. They are never ranked.
+3. Every returned lot is in the blocked list, or blocking is refused. Pieces are added up, not rows.
+4. Numbers that are in the plant data can't be entered by hand; they are traced.
+5. `plant_changes` passes the isolation suite. BRK-220 still gives 1,246 parts and the same top 3 causes.
+6. The nine approved screens work in light and dark.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0012, `ncr_items` columns, `plant_changes` | Sara | `tests/rls`, `test_migrations`, `alembic check` |
+| Raise, contain and find cause by hand; report marks | Aman | `test_by_hand.py`, full suite |
+| By-hand marker and forms | Naina | `npm run check` |
+| Screens and wiring | Ravi | browser walk, light and dark, against Figma |

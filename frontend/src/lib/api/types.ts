@@ -225,6 +225,7 @@ export type Candidate = {
 export type OutOfLimit = { station: string; parameter: string; unit: string | null; side: "above" | "below"; lim: number; parts: number };
 
 export type SuspectRange = {
+  by_hand?: false;
   candidate: Candidate;
   line: string;
   returned: number;
@@ -233,6 +234,31 @@ export type SuspectRange = {
   caught_in_house: number;
   limits: OutOfLimit[];
   locations: Record<string, number>;
+};
+
+export type UnitKind = "serial" | "lot";
+export type ListedPlace = "stock" | "customer" | "scrapped";
+
+/** What a person listed and blocked when there is no plant data (ADR-014). */
+export type ListedParts = {
+  by_hand: true;
+  unit_kind: UnitKind;
+  units: { number: string; pieces: number; place: ListedPlace }[];
+  candidate: { label: string; reason: string };
+  returned: number;
+  parts: number;
+  locations: Record<string, number>;
+};
+
+export type ChangeKind = "tool" | "material" | "person" | "method" | "setting" | "measurement" | "other";
+export type TypedChange = {
+  id: string;
+  kind: ChangeKind;
+  started_at: string;
+  before: string | null;
+  after: string | null;
+  equipment_id: string | null;
+  reference: string | null;
 };
 
 export type Trace = { check: SerialCheck; line: string | null; candidates: Candidate[]; suggested: SuspectRange | null };
@@ -253,8 +279,15 @@ export type ContainmentTask = {
 export type NcrDetail = Ncr & {
   description: string | null;
   serials: string[];
-  /** The confirmed range, frozen at confirmation. */
-  containment: SuspectRange | null;
+  /** The numbers are typed: the plant data doesn't hold them. */
+  by_hand: boolean;
+  unit_kind: UnitKind;
+  units: { number: string; pieces: number | null }[];
+  changes: TypedChange[];
+  /** 8D sections resting on typed facts, and who typed them ("" if not recorded). */
+  entered_by: Record<string, string>;
+  /** The confirmed range, or the typed list; frozen at confirmation. */
+  containment: SuspectRange | ListedParts | null;
   contained_by: string | null;
   tasks: ContainmentTask[];
   findings: Findings | null;
@@ -288,6 +321,9 @@ export type Factor = {
   evidence: Evidence[];
   decision: "confirmed" | "dismissed" | null;
   note?: string | null;
+  /** Who added it, for kind "person". */
+  by?: string;
+  change?: { at: string; equipment_id: string | null; reference: string | null };
 };
 
 export type RuledOut = { key: string; kind: string; label: string; score: number; why: string };
@@ -296,9 +332,10 @@ export type Findings = {
   factors: Factor[];
   ruled_out: RuledOut[];
   timeline: { at: string; label: string; station: string; source_row: number }[];
-  counts: { parts: number; returned: number; bad: number; good: number };
-  window: { from_ts: string; to_ts: string };
-  computed_at: string;
+  /** Absent when the causes were typed: nothing was compared. */
+  counts?: { parts: number; returned: number; bad: number; good: number };
+  window?: { from_ts: string; to_ts: string };
+  computed_at?: string;
 };
 
 export type Sentence = { text: string; cites: string[]; part?: "occurrence" | "escape" | "ruled_out" };
@@ -343,6 +380,8 @@ export type FloorTask = {
   part_no: string | null;
   first_serial: string | null;
   last_serial: string | null;
+  /** The exact lots or serials to sort, when they were listed by hand. */
+  numbers: string[];
 };
 
 export type FloorTaskList = { items: FloorTask[] };

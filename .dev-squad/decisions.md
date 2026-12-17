@@ -72,3 +72,14 @@
 - **The question is a status (`needs_answer`) on the import, with nothing preselected** (migration 0011, `POST /imports/{id}/format`, audited). The answer can be changed until the file is loaded. *Why:* a habit click would load wrong evidence.
 - **A station with no recorded tool change gives no tool range.** *Why:* nothing bounds the run, so it was every part ever loaded for the line. Lots and ranges set by hand still work.
 - **An escape cause names the NCR's defect.** *Why:* a burr 8D said the inspector "let cracked parts through".
+
+## 8D for any plant, step 3: an 8D with no plant data (17 Dec, ADR-014)
+- **Find cause by hand is three questions, one per screen:** what changed, was it the cause, why wasn't it caught. Nothing is ranked. *Why:* there is nothing to compare, and a score on a typed fact would look like evidence.
+- **Returned lots are already in the blocked list and can't be removed there.** *Why:* the one lot known to be bad must never be left out.
+- **"Fix this entry" withdraws the change and refills the form.** Not in the approved screens. *Why:* a typo in a tool number would otherwise stay in the 8D. Both steps stay in the history.
+- **"Nothing changed? Add a cause yourself" sits under the six choices.** Not in the approved screens. *Why:* some defects have no change behind them (wear, a design fault), and that was a dead end.
+- **The answer to "why wasn't it caught" is one box.** Its first sentence becomes the heading. *Why:* one field instead of two.
+- **The mark shows the Employee ID (QE07), not the role.** *Why:* the rest of the app names people that way, and an auditor needs the person.
+- **If an export later holds every typed serial, the NCR is traced instead.** *Why:* plant records beat typed ones (ADR-014).
+- **By hand is offered only while the plant has no data.** *Why:* it must not become a way round tracing. Lots next to plant data come with step 6.
+- **The floor view always uses the light logo.** *Why:* that page is always light, so the dark-theme logo had no visible name.

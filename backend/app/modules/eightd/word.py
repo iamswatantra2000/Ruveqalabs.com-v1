@@ -12,8 +12,8 @@ from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
-from app.modules.eightd.pdf import SOURCE, TZ, confirmed, day, glance_rows, info_rows, when
-from app.modules.eightd.service import SECTIONS
+from app.modules.eightd.pdf import TZ, confirmed, day, glance_rows, info_rows, source_line, when
+from app.modules.eightd.service import SECTIONS, how_known
 
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -83,8 +83,8 @@ def build(ncr: dict[str, Any]) -> bytes:
     for key, title in SECTIONS.items():
         s = report.get(key) or {}
         doc.add_heading(f"{key}  {title}", level=2)
-        if s.get("source") in SOURCE:
-            doc.add_paragraph().add_run(SOURCE[s["source"]]).italic = True
+        if line := source_line(ncr, key):
+            doc.add_paragraph().add_run(line).italic = True
         doc.add_paragraph(_clean(s.get("text") or "Not written."))
         if key == "D6" and (rows := _actions(ncr)):
             head = ["Kind", "Action", "Owner", "Due", "Check", "Result"]
@@ -94,7 +94,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     if causes:
         doc.add_heading("Evidence behind the confirmed causes", level=2)
         for f in causes:
-            rows = [[f"{f['id']} · {f['label']}", f["why"]]]
+            rows = [[f"{f['id']} · {f['label']}", how_known(f)]]
             rows += [
                 [f"{e['id']} · {e['table']} row {e['source_row']}", e["summary"]]
                 for e in f.get("evidence", [])

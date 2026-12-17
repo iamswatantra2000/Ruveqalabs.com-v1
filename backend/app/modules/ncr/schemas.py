@@ -4,12 +4,21 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Long = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 Serial = Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)]
+
+
+Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+Pieces = Annotated[int, Field(ge=1, le=100_000_000)]
+
+
+class LotIn(BaseModel):
+    number: Number
+    pieces: Pieces | None = Field(None, description="Pieces that came back from this lot.")
 
 
 class NcrUpdate(BaseModel):
@@ -24,6 +33,15 @@ class NcrUpdate(BaseModel):
     description: Long | None = None
     serials: list[Serial] = Field(default_factory=list, max_length=500)
     investigate: bool = False
+    by_hand: bool = Field(False, description="The numbers are typed: the plant has no data on them")
+    unit_kind: Literal["serial", "lot"] = "serial"
+    lots: list[LotIn] = Field(default_factory=list, max_length=500)
+
+    @model_validator(mode="after")
+    def lots_are_typed(self) -> "NcrUpdate":
+        if self.unit_kind == "lot" and not self.by_hand:
+            raise ValueError("lots can only be entered by hand for now")
+        return self
 
 
 class NcrCreate(NcrUpdate):
@@ -134,6 +152,23 @@ class TaskOut(BaseModel):
     note: str | None
 
 
+class UnitOut(BaseModel):
+    number: str
+    pieces: int | None
+
+
+class ChangeEntryOut(BaseModel):
+    """A change a person typed on this NCR."""
+
+    id: uuid.UUID
+    kind: str
+    started_at: datetime
+    before: str | None
+    after: str | None
+    equipment_id: str | None
+    reference: str | None
+
+
 class NcrDetailOut(NcrOut):
     description: str | None
     serials: list[str]
@@ -141,6 +176,14 @@ class NcrDetailOut(NcrOut):
         description="The confirmed suspect range (a RangeOut), frozen at confirmation."
     )
     contained_by: str | None
+    by_hand: bool = False
+    unit_kind: str = "serial"
+    units: list[UnitOut] = Field(default_factory=list)
+    changes: list[ChangeEntryOut] = Field(default_factory=list)
+    entered_by: dict[str, str] = Field(
+        default_factory=dict,
+        description="8D sections that rest on typed facts, and who typed them ('' if unknown).",
+    )
     tasks: list[TaskOut]
     findings: dict[str, Any] | None = Field(
         None, description="Find cause: ranked factors, ruled-out factors, timeline (frozen)."
@@ -182,7 +225,28 @@ class CauseIn(BaseModel):
 
     group: Literal["occurrence", "escape"]
     label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
-    why: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=1000)]
+    why: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
+
+    @model_validator(mode="after")
+    def occurrence_says_why(self) -> "CauseIn":
+        """Why it happened needs its proof; why it wasn't caught is often the whole answer."""
+        if self.group == "occurrence" and len(self.why) < 10:
+            raise ValueError("say how you know, in at least 10 characters")
+        return self
+
+
+class ChangeIn(BaseModel):
+    kind: Literal["tool", "material", "person", "method", "setting", "measurement", "other"]
+    started_at: AwareDatetime
+    before: Short | None = None
+    after: Short
+    equipment_id: Short | None = None
+    reference: Short | None = None
+
+
+class ChangeDecisionIn(BaseModel):
+    cause: bool
+    why: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
 
 
 class SectionIn(BaseModel):
@@ -271,11 +335,23 @@ class ManualRangeIn(BaseModel):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
 
 
+class ListedIn(BaseModel):
+    number: Number
+    pieces: Pieces
+    place: Literal["stock", "customer", "scrapped"]
+
+
+class ByHandIn(BaseModel):
+    units: list[ListedIn] = Field(min_length=1, max_length=1000)
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+
+
 class ConfirmIn(BaseModel):
     pick: str | None = Field(None, description="Candidate id to block instead of the suggestion.")
     manual: ManualRangeIn | None = Field(
         None, description="A range set by hand instead; `reason` is then required."
     )
+    listed: ByHandIn | None = Field(None, description="The lots or serials, with no plant data.")
 
 
 class TickIn(BaseModel):
@@ -289,6 +365,9 @@ class FloorTaskOut(BaseModel):
     part_no: str | None
     first_serial: str | None
     last_serial: str | None
+    numbers: list[str] = Field(
+        default_factory=list, description="The exact lots or serials to sort, when listed by hand."
+    )
 
 
 class FloorTaskList(BaseModel):

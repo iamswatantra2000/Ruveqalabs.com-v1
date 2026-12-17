@@ -4,10 +4,12 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import Integer, cast, delete, func, select, text
+from sqlalchemy import Integer, cast, delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
+
+PIECES = func.coalesce(NcrItem.qty_affected, 1)
 
 
 async def lock_number_series(session: AsyncSession, key: str) -> None:
@@ -61,13 +63,26 @@ async def items(session: AsyncSession, ncr_id: uuid.UUID) -> list[str]:
     return list(rows.scalars())
 
 
+async def units(session: AsyncSession, ncr_id: uuid.UUID) -> list[NcrItem]:
+    rows = await session.execute(
+        select(NcrItem).where(NcrItem.ncr_id == ncr_id).order_by(NcrItem.position)
+    )
+    return list(rows.scalars())
+
+
+async def mark_traced(session: AsyncSession, ncr_id: uuid.UUID) -> None:
+    """The typed serials turned up in the plant data and were traced there."""
+    await session.execute(update(NcrItem).where(NcrItem.ncr_id == ncr_id).values(by_hand=False))
+
+
 async def clear_items(session: AsyncSession, ncr_id: uuid.UUID) -> None:
     await session.execute(delete(NcrItem).where(NcrItem.ncr_id == ncr_id))
 
 
 async def item_counts(session: AsyncSession, ncr_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    """Returned pieces per NCR: a serial is one, a lot is the pieces that came back from it."""
     rows = await session.execute(
-        select(NcrItem.ncr_id, func.count())
+        select(NcrItem.ncr_id, func.sum(PIECES))
         .where(NcrItem.ncr_id.in_(ncr_ids))
         .group_by(NcrItem.ncr_id)
     )
@@ -159,7 +174,7 @@ async def pulse_rows(session: AsyncSession, plant_ids: list[uuid.UUID], now: dat
     ).all()
     escaped = (
         await session.execute(
-            select(func.count(NcrItem.id))
+            select(func.coalesce(func.sum(PIECES), 0))
             .join(Ncr, Ncr.id == NcrItem.ncr_id)
             .where(in_plants, Ncr.customer.is_not(None), Ncr.created_at >= now - timedelta(days=30))
         )

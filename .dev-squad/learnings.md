@@ -49,3 +49,9 @@
 - **Open trap for step 5:** Excel with US settings opening a day-first CSV turns `05/11` into a real date (May 11) and leaves `20/11` as text. A column that mixes real dates and typed dates is the sign. We don't detect it yet.
 - The public cloudflared tunnel points at port 8010. Test unfinished work on another port with its own database, or it goes live.
 - `expected_validation.json` is pinned in `checksums.txt`: change `generate.py`, the JSON and the checksum together.
+
+## 8D for any plant, step 3 (17 Dec)
+- Walking the empty plant in the browser found what types and tests did not: "0 pieces" for an uncounted lot, the same fact shown in two chips, and the invisible floor logo.
+- Postgres JSONB does not keep key order. Never build a sentence from the order of `containment.locations`.
+- Screenshots in a background tab can catch the entrance animation half-way. Check the text before calling a screen empty.
+- For a browser test: throwaway database, ports 8020/3020, then drop it and remove the launch entries.

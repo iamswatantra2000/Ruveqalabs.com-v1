@@ -1,7 +1,7 @@
 /** Shared parts of the 8D flow (Figma page "8D flow · all steps"), matching the Quality
  *  Intelligence screen: one sentence and the step's one primary action on the right, solid
  *  cards over the dotted stage. Works in server and client components. */
-import { Check, ChevronRight, CircleAlert, LoaderCircle, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, LoaderCircle, PenLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode, Ref } from "react";
 
@@ -221,6 +221,17 @@ export function Source({ children, title }: { children: ReactNode; title?: strin
     <span title={title} className="inline-flex min-h-6 items-center gap-1.5 rounded-[6px] border border-default bg-sunken px-2 type-caption text-fg-secondary">
       <span aria-hidden className="size-1.5 shrink-0 rounded-[2px] bg-accent-fg" />
       {children}
+    </span>
+  );
+}
+
+/** A fact a person typed (Figma `Flow/By hand`). Dashed with a pen, so it never reads as a plant
+ *  record, which is a solid `Source` with a square. */
+export function ByHand({ who }: { who?: string }) {
+  return (
+    <span className="inline-flex min-h-6 w-fit items-center gap-1.5 rounded-[6px] border border-dashed border-strong px-2 type-caption text-fg-secondary">
+      <PenLine aria-hidden size={12} strokeWidth={2} className="shrink-0" />
+      Entered by hand{who ? ` · ${who}` : ""}
     </span>
   );
 }

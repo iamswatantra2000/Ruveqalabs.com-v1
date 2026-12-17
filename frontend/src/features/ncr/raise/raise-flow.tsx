@@ -8,10 +8,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ComplaintReader } from "./complaint-reader";
 import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
+import { emptyLot, filled, type LotRow, LotRows, lotsReady, total } from "@/features/ncr/by-hand";
 import { btn, Card, Cols, FlowHeader, Note, Problem, Source, Spin, StepBar, Tag } from "@/features/ncr/flow-ui";
 import { DEFECTS, day, dayRange, dayTime, num, splitSerials } from "@/features/ncr/ui";
 import { apiGetClient, apiPost, apiPut } from "@/lib/api/client";
-import { ApiError, type DataHealth, type DefectRejects, type Ncr, type NcrDetail, type PlantHealth, type SerialCheck } from "@/lib/api/types";
+import { ApiError, type DataHealth, type DefectRejects, type Ncr, type NcrDetail, type PlantHealth, type SerialCheck, type UnitKind } from "@/lib/api/types";
 
 export type RaisePlant = { id: string; code: string; name: string; canImport: boolean };
 
@@ -33,6 +34,10 @@ type Form = {
   importFile?: string;
   /** Rejects key the person already answered (used or dismissed), so the offer isn't repeated. */
   rejectsAnswered?: string;
+  /** No plant data: the person types the lots or serials (ADR-014). */
+  byHand?: boolean;
+  unitKind?: UnitKind;
+  lots?: LotRow[];
 };
 
 type Rejects = { state: "idle"; key?: undefined } | { state: "done"; key: string; result: DefectRejects } | { state: "failed"; key: string };
@@ -76,7 +81,10 @@ function fromNcr(ncr: NcrDetail): Saved {
       part: ncr.part_no ?? "",
       defect: DEFECTS.some((d) => d.code === ncr.defect_code) ? ncr.defect_code! : DEFECTS[0].code,
       description: ncr.description ?? "",
-      serialText: ncr.serials.join("\n"),
+      serialText: ncr.unit_kind === "serial" ? ncr.serials.join("\n") : "",
+      byHand: ncr.by_hand,
+      unitKind: ncr.by_hand ? ncr.unit_kind : undefined,
+      lots: ncr.unit_kind === "lot" ? ncr.units.map((u) => ({ number: u.number, pieces: u.pieces ? String(u.pieces) : "" })) : undefined,
     },
     // A draft starts at the top; a running NCR opens on its serials, the usual thing to fix.
     step: ncr.status === "draft" ? 0 : 2,
@@ -147,7 +155,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   // The parts the plant itself rejected for this defect, from the file added in step 2 (or the
   // newest MES data): offered on step 3, ticked, for the person to confirm (ADR-013 follow-up).
   const rejectsKey = `${form.plantId}|${form.defect}|${form.importId ?? ""}|${plantHealth?.last_at ?? ""}`;
-  const wantRejects = step === 2 && fresh !== "missing" && form.rejectsAnswered !== rejectsKey;
+  const wantRejects = step === 2 && !form.byHand && fresh !== "missing" && form.rejectsAnswered !== rejectsKey;
   useEffect(() => {
     if (!wantRejects) return;
     const [plantId, defectCode, importId] = rejectsKey.split("|");
@@ -174,9 +182,14 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   }
   const unknown = current?.unknown ?? [];
   const suggestedPart = current?.part_nos.length === 1 ? current.part_nos[0] : undefined;
-  const partsOk = serials.length > 0 && current !== null && unknown.length === 0 && current.lines.length === 1;
+  const unitKind: UnitKind = form.unitKind ?? (serials.length ? "serial" : "lot");
+  const lots = form.lots?.length ? form.lots : [emptyLot];
+  // Typed serials that an export turns out to hold are plant data after all.
+  const typed = Boolean(form.byHand) && !(unitKind === "serial" && current !== null && serials.length > 0 && unknown.length === 0);
+  const typedOk = unitKind === "lot" ? lotsReady(lots) : serials.length > 0;
+  const partsOk = typed ? typedOk : serials.length > 0 && current !== null && unknown.length === 0 && current.lines.length === 1;
 
-  const canLeave: Record<StepIndex, boolean> = { 0: true, 1: fresh !== "missing" && !importBusy, 2: partsOk, 3: true };
+  const canLeave: Record<StepIndex, boolean> = { 0: true, 1: (fresh !== "missing" || typed) && !importBusy, 2: partsOk, 3: true };
 
   function go(to: StepIndex) {
     setStep(to);
@@ -214,8 +227,10 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         part_no: partNo || null,
         defect_code: form.defect,
         description: form.description.trim() || null,
-        serials,
         investigate,
+        ...(typed && unitKind === "lot"
+          ? { by_hand: true, unit_kind: "lot", lots: filled(lots).filter((r) => r.number.trim()).map((r) => ({ number: r.number, pieces: Number(r.pieces) || null })) }
+          : { by_hand: typed, serials }),
       };
       const ncr = existing ? await apiPut<Ncr>(`/ncrs/${existing.id}`, body) : await apiPost<Ncr>("/ncrs", { plant_id: form.plantId, ...body });
       if (!existing) sessionStorage.removeItem(STORE);
@@ -228,18 +243,27 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
 
   const label = "type-caption text-fg-secondary";
   const defect = DEFECTS.find((d) => d.code === form.defect);
-  const [lead, rest] = existing && step === 3 ? (running ? ["Ready to save.", "The suspect range is worked out again."] : ["Ready to investigate.", "Check it once more."]) : headlineFor(step, fresh, serials.length, current);
+  const [lead, rest] = existing && step === 3 ? (running ? ["Ready to save.", "The suspect range is worked out again."] : ["Ready to investigate.", "Check it once more."]) : typed && step === 2 ? ["Which parts are affected?", "Copy them from the label."] : headlineFor(step, fresh, serials.length, current);
   const back = existing ? `/ncrs/${existing.id}` : "/ncrs";
   const areaCls = "pt-field";
   // What each step holds so far, for the step bar.
   const told = [form.customer.trim(), form.complaint.trim()].filter(Boolean);
+  const lotCount = filled(lots).length;
+  const typedNote =
+    unitKind === "lot"
+      ? lotCount
+        ? `${num(lotCount)} lot${lotCount === 1 ? "" : "s"}${total(lots) ? `, ${num(total(lots))} piece${total(lots) === 1 ? "" : "s"}` : ""}`
+        : "Add the lot numbers"
+      : serials.length
+        ? `${num(serials.length)} serial${serials.length === 1 ? "" : "s"}`
+        : "Add the serial numbers";
   const progress = [
     { icon: MessageSquareText, note: told.join(" · ") || "What the customer reported", progress: told.length / 2 },
-    { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at)}` : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
+    { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at)}` : typed ? "Entered by hand" : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
     {
       icon: ScanLine,
-      note: serials.length === 0 ? "Add the serial numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} serial${serials.length === 1 ? "" : "s"} found`,
-      progress: current && serials.length ? current.found.length / serials.length : 0,
+      note: typed ? typedNote : serials.length === 0 ? "Add the serial numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} serial${serials.length === 1 ? "" : "s"} found`,
+      progress: typed ? (typedOk ? 1 : 0) : current && serials.length ? current.found.length / serials.length : 0,
     },
     { icon: ListChecks, note: "Look it over once", progress: 0 },
   ];
@@ -258,7 +282,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
             {sending === "draft" ? "Saving…" : existing ? "Save draft" : "Save as draft"}
           </button>
         )}
-        {step < 3 ? (
+        {step === 1 && fresh === "missing" ? null : step < 3 ? (
           <button type="button" className={btn.primary} disabled={!canLeave[step]} onClick={() => go((step + 1) as StepIndex)}>
             Continue <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />
           </button>
@@ -319,7 +343,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                 <label htmlFor={`${id}-pl`} className={label}>
                   Plant
                 </label>
-                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => set("plantId")(e.target.value)} className="pt-field">
+                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => setForm((f) => ({ ...f, plantId: e.target.value, byHand: false }))} className="pt-field">
                   {plants.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.code})
@@ -346,7 +370,46 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         </Cols>
       )}
 
-      {step === 1 && plant && (
+      {step === 1 && plant && fresh === "missing" && (
+        <div className="pt-rise pt-rise-3 grid items-start gap-6 sm:grid-cols-2">
+          <section className="qi-card flex flex-col gap-3 p-8">
+            <h2 className="fl-h3 text-fg-primary">Add the plant&apos;s export</h2>
+            <p className="mb-2 type-body-sm text-fg-secondary">
+              {plant.canImport ? "We find the suspect parts and the likely causes for you." : "Your role can't add it. Ask a quality engineer, then come back."}
+            </p>
+            {plant.canImport && (
+              <InlineImport
+                plantId={plant.id}
+                maxMb={maxMb}
+                autoAdd
+                compact
+                onBusy={setImportBusy}
+                onLoaded={(job) => {
+                  setForm((f) => ({ ...f, importId: job.id, importFile: job.file_name, byHand: false }));
+                  void refreshHealth();
+                }}
+              />
+            )}
+          </section>
+          <section className="qi-card flex flex-col items-start gap-3 p-8">
+            <h2 className="fl-h3 text-fg-primary">Enter it by hand</h2>
+            <p className="mb-2 type-body-sm text-fg-secondary">You add the lots and what changed. It takes a few fields.</p>
+            <button
+              type="button"
+              className={btn.ghostSm}
+              disabled={importBusy}
+              onClick={() => {
+                set("byHand")(true);
+                go(2);
+              }}
+            >
+              Carry on without data
+            </button>
+          </section>
+        </div>
+      )}
+
+      {step === 1 && plant && fresh !== "missing" && (
         <div className="pt-rise pt-rise-3 flex flex-col gap-6">
           <div className="qi-card flex flex-wrap items-center gap-5 px-8 py-7">
             <span aria-hidden className={`size-2.5 rounded-full ${fresh === "fresh" ? "bg-success-solid" : fresh === "stale" ? "bg-warning-solid" : "bg-danger-solid"}`} />
@@ -361,13 +424,13 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
             <Tag tone={fresh === "fresh" ? "success" : fresh === "stale" ? "warning" : "danger"}>
               {fresh === "fresh" ? "Up to date" : fresh === "stale" ? "Older than 2 days" : "Missing"}
             </Tag>
-            {plant.canImport && !importOpen && fresh !== "missing" && (
+            {plant.canImport && !importOpen && (
               <button type="button" className={btn.ghostSm} onClick={() => setImportOpen(true)}>
                 Add a newer export
               </button>
             )}
           </div>
-          {plant.canImport && (importOpen || fresh === "missing") && (
+          {plant.canImport && importOpen && (
             <InlineImport
               plantId={plant.id}
               maxMb={maxMb}
@@ -387,7 +450,28 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         </div>
       )}
 
-      {step === 2 && (
+      {step === 2 && typed && (
+        <div className="qi-card pt-rise pt-rise-3 flex flex-col gap-6 p-8">
+          <div role="radiogroup" aria-label="What is on the label" className="flex gap-7">
+            {(["lot", "serial"] as const).map((k) => (
+              <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3 type-body text-fg-primary">
+                <input type="radio" name={`${id}-kind`} checked={unitKind === k} onChange={() => set("unitKind")(k)} className="size-5 accent-accent-bg" />
+                {k === "lot" ? "Lot numbers" : "Serial numbers"}
+              </label>
+            ))}
+          </div>
+          {unitKind === "lot" ? (
+            <LotRows rows={lots} onChange={set("lots")} />
+          ) : (
+            <label className={`flex flex-col gap-2 ${label}`}>
+              One per line
+              <textarea value={form.serialText} rows={9} autoFocus onChange={(e) => set("serialText")(e.target.value)} className={`${areaCls} font-mono type-body-sm`} />
+            </label>
+          )}
+        </div>
+      )}
+
+      {step === 2 && !typed && (
         <div className="flex flex-col gap-6">
           {unknown.length > 0 && (
             <Note
@@ -494,7 +578,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           <Row k="Customer" v={form.customer.trim() || "—"} />
           <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
           <Row k="Defect" v={defect ? `${defect.name} (${defect.code})` : form.defect} />
-          <Row k="Affected parts" v={current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
+          <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
           {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}
         </dl>
       )}
@@ -520,7 +604,8 @@ function headlineFor(step: StepIndex, fresh: "missing" | "stale" | "fresh", type
   if (step === 3) return ["Ready to create.", "Check it once more."];
   if (step === 1) {
     if (fresh === "fresh") return ["Your plant data is up to date.", "Nothing to add."];
-    return [fresh === "stale" ? "Plant data is out of date." : "Plant data is missing.", "Add the latest export."];
+    if (fresh === "missing") return ["No plant data yet.", "Choose how to go on."];
+    return ["Plant data is out of date.", "Add the latest export."];
   }
   if (!typed || !check) return ["Which parts are affected?", "Paste their serials."];
   const n = check.unknown.length;

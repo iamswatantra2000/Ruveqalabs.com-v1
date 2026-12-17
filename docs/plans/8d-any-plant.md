@@ -1,6 +1,6 @@
 # 8D for any plant: final plan
 
-17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (the design) is next.**
+17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (ADR-014) approved the same day; step 3 (screens approved) built the same day.**
 Teams: Architects (Vikram, Kiran, Elena), Developers (Aman, Sara, Naina, Ravi), MES (Rohan, Sanjay, Priya, Tanvi, Ingrid, Kavya).
 Once approved, this sets the order of work after the 8D v1 flow in `8d-capa-v1.md`.
 
@@ -25,7 +25,7 @@ One step at a time. Each step ends with passing tests, a walk through the app by
 | 1 | **Fix wrong answers** | Aman, Ravi | The five checks in "Step 1 in detail" pass |
 | 2 | **Design parts, lots and machines** (paper only) | Vikram, Priya, Sara | Swatantra approves an ADR with the table changes |
 | 3 | **8D with no plant data** | Aman, Ravi | An empty plant takes a complaint to a closed 8D; typed facts are marked "entered by hand" in the app and the report |
-| 4 | **Plant settings** | Sara, Naina | Time zone, defect codes, limits, serial format and staff ID format are set on screen for a new plant |
+| 4 | **Plant settings** | Sara, Naina | Time zone, defect codes, limits, serial format, staff ID format and what each location name means are set on screen for a new plant |
 | 5 | **Match your columns** (Excel and CSV, any measurement) | Aman, Ravi | An unseen file loads after matching; the next file of that shape needs no matching |
 | 6 | **Better tracing** | Priya, Aman | A lot-only plant gets the right suspect quantity; two machines at one station are separated; "12 of 14 parts share this" is shown with the 2 that don't |
 | 7 | **Customer-ready 8D** | Ravi, Kiran | Photos, an editable 5-Why and one customer Word template go out with no retyping |

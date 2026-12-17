@@ -28,12 +28,15 @@ export function InlineImport({
   onLoaded,
   onBusy,
   autoAdd,
+  compact,
 }: {
   plantId: string;
   maxMb: number;
   onLoaded: (job: ImportJob) => void;
   onBusy?: (busy: boolean) => void;
   autoAdd?: boolean;
+  /** Inside a card that already says what this is: one button instead of the drop area. */
+  compact?: boolean;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -173,6 +176,23 @@ export function InlineImport({
   }
 
   const checking = state.at === "checking";
+  if (compact) {
+    return (
+      <div className="flex flex-col items-start gap-4" aria-busy={checking || undefined}>
+        <button type="button" className={btn.primarySm} disabled={checking} onClick={() => input.current?.click()}>
+          {checking && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
+          {checking ? "Checking every row…" : "Choose a file"}
+        </button>
+        <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void send(e.target.files?.[0])} />
+        {state.at === "choose" && state.problem && (
+          <p role="alert" className="flex items-start gap-2 type-body-sm text-danger-fg">
+            <OctagonX aria-hidden size={16} strokeWidth={1.5} className="mt-px shrink-0" />
+            {state.problem}
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3">
       <div

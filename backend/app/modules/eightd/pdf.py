@@ -32,7 +32,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from app.modules.eightd.service import SECTIONS, facts
+from app.modules.eightd.service import SECTIONS, facts, how_known
 
 TZ = ZoneInfo("Asia/Kolkata")
 INK = colors.HexColor("#1B1F2A")
@@ -48,6 +48,14 @@ SOURCE = {
     "code": "From the containment record",
     "actions": "From the actions list",
 }
+
+
+def source_line(ncr: dict[str, Any], key: str) -> str | None:
+    """Where a section's text came from, and whether its facts were typed. Shared with Word."""
+    source = SOURCE.get(((ncr.get("report") or {}).get(key) or {}).get("source", ""))
+    who = (ncr.get("entered_by") or {}).get(key)
+    typed = None if who is None else f"facts entered by hand{f' by {who}' if who else ''}"
+    return " · ".join(x for x in (source, typed) if x) or None
 
 
 def _style(name: str, **kw: Any) -> ParagraphStyle:
@@ -126,15 +134,21 @@ def confirmed(findings: dict[str, Any] | None, group: str | None = None) -> list
 
 def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
     """The header facts, shared by the PDF and the Word file."""
+    machines = {(f.get("change") or {}).get("equipment_id") for f in confirmed(ncr.get("findings"))}
+    place = ("Machine", ", ".join(sorted(m for m in machines if m)) or None)
+    lots = ncr.get("unit_kind") == "lot"
     return [
         ("NCR", ncr["number"]),
         ("Customer", ncr.get("customer")),
         ("Complaint", ncr.get("complaint_ref")),
         ("Part", ncr.get("part_no")),
-        ("Line", ncr.get("line")),
+        place if ncr.get("by_hand") else ("Line", ncr.get("line")),
         ("Defect", ncr.get("defect_code") or None),
         ("Opened", when(ncr.get("created_at"))),
-        ("Parts returned", str(ncr.get("returned", len(ncr.get("serials") or [])))),
+        (
+            "Pieces returned" if lots else "Parts returned",
+            str(ncr.get("returned", len(ncr.get("serials") or []))),
+        ),
     ]
 
 
@@ -211,7 +225,7 @@ def _actions(ncr: dict[str, Any]) -> Table | None:
 def _evidence(ncr: dict[str, Any]) -> list[Any]:
     out: list[Any] = []
     for f in confirmed(ncr.get("findings")):
-        rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(f["why"], CELL)]]
+        rows = [[_p(f"{f['id']} · {f['label']}", CELL_B), _p(how_known(f), CELL)]]
         rows += [
             [_p(f"{e['id']} · {e['table']} row {e['source_row']}", SMALL), _p(e["summary"], SMALL)]
             for e in f.get("evidence", [])
@@ -259,8 +273,8 @@ def build(ncr: dict[str, Any]) -> bytes:
     for key, title in SECTIONS.items():
         s = report.get(key) or {}
         block: list[Any] = [_p(f"{key}  {title}", H2)]
-        if s.get("source") in SOURCE:
-            block.append(_p(SOURCE[s["source"]], SMALL))
+        if line := source_line(ncr, key):
+            block.append(_p(line, SMALL))
         block.append(Spacer(1, 3))
         block.append(_p(s.get("text") or "Not written.", BODY if s.get("text") else SMALL))
         story.append(KeepTogether(block[:3]) if len(block) > 3 else KeepTogether(block))
