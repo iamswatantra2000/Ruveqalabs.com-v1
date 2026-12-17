@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { TABLE_LABEL, dayTime, fileSize, groupIssues, issuesCsv, num, splitMessage, where } from "./format";
+import { FormatAnswer, FormatQuestions } from "./format-questions";
 import { ImportStatusChip } from "./import-status";
 import { Stepper } from "./stepper";
 import { buttonClass } from "@/components/ui/button";
@@ -63,7 +64,14 @@ export function JobView({ job, canImport }: { job: ImportDetail; canImport: bool
       ) : closed ? (
         <Closed job={job} />
       ) : (
-        <Validate job={job} busy={busy} canImport={canImport} onLoad={() => void act("load")} onDiscard={() => void act("rollback")} />
+        <Validate
+          job={job}
+          busy={busy}
+          canImport={canImport}
+          onLoad={() => void act("load")}
+          onDiscard={() => void act("rollback")}
+          onAnswered={() => router.refresh()}
+        />
       )}
     </div>
   );
@@ -110,13 +118,16 @@ function Validate({
   canImport,
   onLoad,
   onDiscard,
+  onAnswered,
 }: {
   job: ImportDetail;
   busy: string | null;
   canImport: boolean;
   onLoad: () => void;
   onDiscard: () => void;
+  onAnswered: () => void;
 }) {
+  const [changing, setChanging] = useState(false);
   const s = job.summary;
   const groups = groupIssues(job.issues);
   const errors = s.errors > 0;
@@ -130,8 +141,33 @@ function Validate({
     URL.revokeObjectURL(a.href);
   }
 
+  const discard = (
+    <button type="button" onClick={onDiscard} disabled={Boolean(busy)} className={secondary}>
+      Discard
+    </button>
+  );
+
+  // Until the answer is in, the counts would be about half a check, so only the question shows.
+  if (job.status === "needs_answer" || changing) {
+    if (!canImport) return <p className="app-card p-4 type-body-sm text-fg-secondary">Waiting for the person who uploads plant data to say how this file writes its dates and numbers.</p>;
+    return (
+      <>
+        <FormatQuestions
+          job={job}
+          onAnswered={() => {
+            setChanging(false);
+            onAnswered();
+          }}
+          onCancel={changing ? () => setChanging(false) : undefined}
+        />
+        {!changing && <div className="flex justify-end">{discard}</div>}
+      </>
+    );
+  }
+
   return (
     <>
+      <FormatAnswer job={job} onChange={canImport ? () => setChanging(true) : undefined} />
       <div className="grid gap-3 sm:grid-cols-3">
         <Tile label="Ready to load" value={s.ready} tone="success" />
         <Tile label="Warnings" value={s.warnings} tone="warning" note="Loaded as they are" />
@@ -225,9 +261,7 @@ function Validate({
 
       {canImport && (
         <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-subtle bg-canvas py-3">
-          <button type="button" onClick={onDiscard} disabled={Boolean(busy)} className={secondary}>
-            Discard
-          </button>
+          {discard}
           {errors ? (
             <Link href="/imports" className={secondary}>
               <Upload aria-hidden size={16} />

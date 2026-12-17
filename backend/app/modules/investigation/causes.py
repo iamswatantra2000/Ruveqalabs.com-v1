@@ -216,7 +216,7 @@ def _evidence(
 
 
 def _escapes(
-    rows: dict[str, list[dict[str, Any]]], bad: set[str], returned: set[str]
+    rows: dict[str, list[dict[str, Any]]], bad: set[str], returned: set[str], defect_name: str
 ) -> list[dict[str, Any]]:
     """Inspectors who passed bad parts much more often than the others at their station."""
     by: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(
@@ -245,7 +245,7 @@ def _escapes(
                 "key": f"inspector:{station}:{who}",
                 "kind": "inspector",
                 "group": "escape",
-                "label": f"Inspection by {who} at {station} let cracked parts through",
+                "label": f"Inspection by {who} at {station} let parts with {defect_name} through",
                 "station": station,
                 "score": round(miss - o_miss, 3),
                 "why": (
@@ -351,7 +351,7 @@ def rank(
                 },
             }
         )
-    escape = _escapes(rows, bad, returned)
+    escape = _escapes(rows, bad, returned, defect_name)
     factors = occurrence + escape
     for i, fac in enumerate(factors, start=1):
         fac["id"] = f"F{i}"

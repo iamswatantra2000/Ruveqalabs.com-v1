@@ -4,6 +4,7 @@ import { CircleCheck, Download, LoaderCircle, OctagonX, TriangleAlert, Upload } 
 import { useId, useRef, useState } from "react";
 
 import { groupIssues, issuesCsv, num, splitMessage, where } from "@/features/imports/format";
+import { FormatAnswer, FormatQuestions } from "@/features/imports/format-questions";
 import { btn } from "@/features/ncr/flow-ui";
 import { apiGetClient, apiPost, apiUpload } from "@/lib/api/client";
 import { ApiError, type ImportDetail, type ImportJob } from "@/lib/api/types";
@@ -51,8 +52,7 @@ export function InlineImport({
     try {
       const job = await apiUpload<ImportJob>("/imports", form);
       const detail = await apiGetClient<ImportDetail>(`/imports/${job.id}`);
-      if (autoAdd && detail.summary.errors === 0) await load(detail);
-      else setState({ at: "checked", job: detail });
+      await checked(detail);
     } catch (err) {
       if (input.current) input.current.value = "";
       setState({ at: "choose", problem: err instanceof ApiError ? err.message : "Something went wrong. Try again." });
@@ -61,9 +61,15 @@ export function InlineImport({
     }
   }
 
+  async function checked(job: ImportDetail) {
+    if (autoAdd && job.status === "ready") await load(job);
+    else setState({ at: "checked", job });
+  }
+
   async function load(job: ImportDetail) {
     setLoadProblem(null);
     setState({ at: "loading", job });
+    onBusy?.(true); // answering the format question loads too: don't move on before it's done
     try {
       await apiPost(`/imports/${job.id}/load`);
       const done = await apiGetClient<ImportDetail>(`/imports/${job.id}`);
@@ -72,6 +78,8 @@ export function InlineImport({
     } catch (err) {
       setState({ at: "checked", job });
       alertProblem(err);
+    } finally {
+      onBusy?.(false);
     }
   }
   function alertProblem(err: unknown) {
@@ -93,6 +101,16 @@ export function InlineImport({
   if (state.at === "checked" || state.at === "loading") {
     const { job } = state;
     const s = job.summary;
+    if (job.status === "needs_answer") {
+      return (
+        <div className="flex flex-col gap-3">
+          <FormatQuestions job={job} onAnswered={checked} />
+          <button type="button" className={`${btn.ghostSm} self-start`} onClick={() => setState({ at: "choose" })}>
+            Choose another file
+          </button>
+        </div>
+      );
+    }
     if (s.errors > 0) {
       const groups = groupIssues(job.issues).filter((g) => g.level === "error");
       return (
@@ -135,6 +153,7 @@ export function InlineImport({
             {s.warnings > 0 ? ` ${num(s.warnings)} warnings load as they are.` : ""}
           </span>
         </p>
+        <FormatAnswer job={job} />
         {loadProblem && (
           <p role="alert" className="flex items-center gap-2 type-body-sm text-danger-fg">
             <TriangleAlert aria-hidden size={15} className="shrink-0" /> {loadProblem}

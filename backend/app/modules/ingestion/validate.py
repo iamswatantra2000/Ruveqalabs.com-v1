@@ -10,12 +10,12 @@ duplicates, which are skipped.
 """
 
 import calendar
-import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from app.modules.ingestion.formats import DT_RE, Formats, find, read_number
 from app.modules.ingestion.issues import Issue, Level
 from app.modules.ingestion.reader import Sheet
 from app.modules.ingestion.template import SheetSpec, Template, detect, norm
@@ -23,7 +23,6 @@ from app.modules.mesdata.service import TABLES
 
 Record = dict[str, Any]
 
-DT_RE = re.compile(r"^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$")
 EXCEL_EPOCH = datetime(1899, 12, 30)
 MONTH_ABBR = calendar.month_abbr
 MONTH_NAME = calendar.month_name
@@ -37,6 +36,14 @@ class Report:
     issues: list[Issue]
     by_sheet: dict[str, dict[str, int]]
     records: dict[str, list[Record]] = field(default_factory=lambda: {t: [] for t in TABLES})
+    # What the file doesn't say about its dates and numbers (formats.py). While `pending`, the
+    # unclear values are left unread, so the records must not be loaded.
+    questions: list[dict[str, Any]] = field(default_factory=list)
+    pending: bool = False
+
+    @property
+    def status(self) -> str:
+        return "needs_answer" if self.pending else "has_errors" if self.errors else "ready"
 
     @property
     def errors(self) -> int:
@@ -65,11 +72,20 @@ class UnknownLayout(Exception):
     pass
 
 
-def check(sheets: list[Sheet], notes: list[Issue], *, now: datetime) -> Report:
+def check(
+    sheets: list[Sheet],
+    notes: list[Issue],
+    *,
+    now: datetime,
+    read_as: dict[str, str] | None = None,
+) -> Report:
+    """`read_as`: the person's answers to the report's questions ({"date_order": "dmy"})."""
     tpl = detect([s.name for s in sheets])
     if tpl is None:
         raise UnknownLayout
-    report = Report(tpl.name, [], list(notes), {})
+    fmt = find(sheets, tpl, read_as or {})
+    notes = notes + [Issue("info", code, message) for code, message in fmt.notes]
+    report = Report(tpl.name, [], notes, {}, questions=fmt.questions, pending=fmt.pending)
     parts: dict[str, str] = {}  # serial -> part number, from Serials, for limits
     order = {spec.name: i for i, spec in enumerate(tpl.sheets)}
 
@@ -89,7 +105,7 @@ def check(sheets: list[Sheet], notes: list[Issue], *, now: datetime) -> Report:
                 )
             )
             continue
-        _SheetCheck(tpl, spec, sheet, report, parts, now).run()
+        _SheetCheck(tpl, spec, sheet, report, parts, now, fmt).run()
     return report
 
 
@@ -102,10 +118,12 @@ class _SheetCheck:
         report: Report,
         parts: dict[str, str],
         now: datetime,
+        fmt: Formats,
     ) -> None:
         self.tpl, self.spec, self.sheet, self.report, self.parts = tpl, spec, sheet, report, parts
         self.tz = ZoneInfo(tpl.time_zone)
         self.now = now
+        self.fmt = fmt
         self.bad_rows: set[int] = set()
         self.idx: dict[str, int] = {}
         self.factor: dict[str, float] = {}
@@ -205,9 +223,27 @@ class _SheetCheck:
             if required:
                 self.missing(name)
             return None
-        try:
-            n = float(v) if not isinstance(v, str) else float(v.strip().replace(",", "."))
-        except ValueError:
+        n: float | None
+        if isinstance(v, str):
+            read = read_number(v)
+            n = read.value if read else None
+            if read and read.by_mark:
+                if self.fmt.decimal is None:
+                    return None  # asked on the import (Report.questions)
+                if self.fmt.decimal == "mixed":
+                    self.issue(
+                        "error",
+                        "number_ambiguous",
+                        "This number can be read two ways. The file uses both a comma and a point "
+                        "as the decimal mark; write it without a thousands separator.",
+                        column=name,
+                        value=v,
+                    )
+                    return None
+                n = read.by_mark[self.fmt.decimal]
+        else:
+            n = float(v) if isinstance(v, int | float) else None
+        if n is None:
             self.issue(
                 "error",
                 "not_a_number",
@@ -280,6 +316,11 @@ class _SheetCheck:
         return at
 
     def parse_text_ts(self, s: str, name: str) -> datetime | None:
+        if s[:4].isdigit():  # 2026-11-20 21:55, with or without a time zone
+            try:
+                return datetime.fromisoformat(s.replace("/", "-"))
+            except ValueError:
+                pass
         m = DT_RE.match(s)
         if not m:
             self.issue(
@@ -294,23 +335,36 @@ class _SheetCheck:
         hh, mm, ss = int(m[5] or 0), int(m[6] or 0), int(m[7] or 0)
         day, month = a, b
         if sep == "/":
-            if b > 12 >= a:  # 11/20/2026: month first
+            if b > 12 >= a:  # 11/20/2026 can only be month first
                 day, month = b, a
-                self.issue(
-                    "warning",
-                    "date_order",
-                    f"Read as {day} {MONTH_ABBR[month]} {year} (month first).",
-                    column=name,
-                    value=s,
-                )
+                if self.fmt.date_order == "mixed":
+                    self.issue(
+                        "warning",
+                        "date_order",
+                        f"Read as {day} {MONTH_ABBR[month]} {year} (month first).",
+                        column=name,
+                        value=s,
+                    )
             elif a <= 12 and b <= 12 and a != b:
-                self.issue(
-                    "warning",
-                    "date_ambiguous",
-                    f"Ambiguous: {a} {MONTH_ABBR[b]} or {b} {MONTH_ABBR[a]}? Using DD-MM.",
-                    column=name,
-                    value=s,
-                )
+                if self.fmt.date_order is None:
+                    return None  # asked on the import (Report.questions)
+                if self.fmt.date_order == "mixed":
+                    self.issue(
+                        "error",
+                        "date_ambiguous",
+                        "This date can be read two ways. The file has dates in both orders; "
+                        "write it as YYYY-MM-DD.",
+                        column=name,
+                        value=s,
+                    )
+                    return None
+                if self.fmt.date_order == "mdy":
+                    day, month = b, a
+        if m[8]:  # 9:55 PM
+            if not 1 <= hh <= 12:
+                hh = 99  # reported below as not a real time
+            else:
+                hh = hh % 12 + (12 if m[8].upper() == "P" else 0)
         if not 1 <= month <= 12:
             self.issue(
                 "error",

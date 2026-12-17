@@ -14,6 +14,7 @@ from app.modules.identity.service import Actor, require
 from app.modules.ingestion import service
 from app.modules.ingestion.schemas import (
     DataHealth,
+    FormatIn,
     ImportDetail,
     ImportList,
     ImportOut,
@@ -82,9 +83,28 @@ async def data_health(actor: Viewer, sessions: SessionsDep) -> DataHealth:
 
 @router.get("/{import_id}")
 async def get_import(import_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> ImportDetail:
-    info = await service.get_import(sessions, actor, import_id)
+    return _detail(await service.get_import(sessions, actor, import_id))
+
+
+def _detail(info: service.ImportInfo) -> ImportDetail:
     issues = info.issues or []
     return ImportDetail(**_out(info).model_dump(), issues=issues, issues_shown=len(issues))
+
+
+@router.post("/{import_id}/format")
+async def set_format(
+    import_id: uuid.UUID,
+    body: FormatIn,
+    actor: Importer,
+    sessions: SessionsDep,
+    store: StoreDep,
+    ip: ClientIpDep,
+) -> ImportDetail:
+    """Say how the file writes its dates and numbers; returns the new check."""
+    answers = body.model_dump(exclude_none=True)
+    return _detail(
+        await service.set_format(sessions, store, actor, import_id, answers=answers, ip=ip)
+    )
 
 
 @router.post("/{import_id}/load")

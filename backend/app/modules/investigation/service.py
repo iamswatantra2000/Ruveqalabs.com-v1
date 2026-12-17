@@ -348,7 +348,12 @@ def to_json(value: Any) -> Any:
     return value
 
 
-DEFECT_NAMES = {"CRK-01": "a crack", "DIM-03": "a dimension fault", "SCR-02": "a scratch"}
+DEFECT_NAMES = {
+    "CRK-01": "a crack",
+    "SCR-02": "a scratch",
+    "DIM-03": "a dimension fault",
+    "BUR-04": "a burr",
+}
 
 
 async def find_causes(

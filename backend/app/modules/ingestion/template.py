@@ -8,6 +8,7 @@ saved per tenant follow with the first pilot's export.
 
 import re
 from dataclasses import dataclass, field
+from typing import Literal
 
 
 def norm(header: str) -> str:
@@ -22,6 +23,7 @@ class Col:
     required: bool = False
     # Same quantity in another unit: header -> factor into this column's unit.
     alt_units: dict[str, tuple[str, float]] = field(default_factory=dict)
+    kind: Literal["text", "time", "number"] = "text"
 
 
 @dataclass(frozen=True)
@@ -88,11 +90,11 @@ LINE3_EXPORT_V2 = Template(
                 Col("PartNo", "Part", required=True),
                 Col("PartRev", "Revision"),
                 Col("WO", "Work order"),
-                Col("StartTS", "Start time"),
-                Col("EndTS", "End time", required=True),
+                Col("StartTS", "Start time", kind="time"),
+                Col("EndTS", "End time", required=True, kind="time"),
                 Col("Status", "Status", required=True),
                 Col("DispNo", "Dispatch"),
-                Col("DispDate", "Dispatch date"),
+                Col("DispDate", "Dispatch date", kind="time"),
                 Col("Loc", "Location"),
             ),
         ),
@@ -103,8 +105,14 @@ LINE3_EXPORT_V2 = Template(
             (
                 Col("SerialNo", "Serial", required=True),
                 Col("Station", "Station", required=True),
-                Col("Force_kN", "Press force", required=True, alt_units={"Force_t": ("t", 9.807)}),
-                Col("TS", "Time", required=True),
+                Col(
+                    "Force_kN",
+                    "Press force",
+                    required=True,
+                    alt_units={"Force_t": ("t", 9.807)},
+                    kind="number",
+                ),
+                Col("TS", "Time", required=True, kind="time"),
                 Col("DieID", "Die"),
                 Col("Opr", "Operator"),
                 Col("Shift", "Shift"),
@@ -119,9 +127,9 @@ LINE3_EXPORT_V2 = Template(
                 Col("CompType", "Component type", required=True),
                 Col("LotNo", "Lot", required=True),
                 Col("Supplier", "Supplier"),
-                Col("Qty", "Quantity"),
+                Col("Qty", "Quantity", kind="number"),
                 Col("UoM", "Unit"),
-                Col("TS", "Time", required=True),
+                Col("TS", "Time", required=True, kind="time"),
             ),
         ),
         SheetSpec(
@@ -132,11 +140,11 @@ LINE3_EXPORT_V2 = Template(
                 Col("Station", "Station", required=True),
                 Col("DieOut", "Die out"),
                 Col("DieIn", "Die in"),
-                Col("Start", "Start", required=True),
-                Col("End", "End"),
+                Col("Start", "Start", required=True, kind="time"),
+                Col("End", "End", kind="time"),
                 Col("By", "Changed by"),
                 Col("Reason", "Reason"),
-                Col("Strokes", "Strokes"),
+                Col("Strokes", "Strokes", kind="number"),
             ),
         ),
         SheetSpec(
@@ -148,7 +156,7 @@ LINE3_EXPORT_V2 = Template(
                 Col("ChkPt", "Check point", required=True),
                 Col("Result", "Result", required=True),
                 Col("Inspector", "Inspector"),
-                Col("TS", "Time", required=True),
+                Col("TS", "Time", required=True, kind="time"),
                 Col("Remarks", "Remarks"),
             ),
         ),

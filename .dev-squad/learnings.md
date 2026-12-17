@@ -43,3 +43,9 @@
 - NCR-MNS-2026-003 is a demo copy of 002 set back to "Writing 8D" (made with SQL as superuser) to test the new screens. It is now with the approver.
 - Haiku 5.5 read a sample complaint in about 3 s, with every field correct. The keep-quoted guard is what makes AI extraction safe to put in front of the QE.
 - `read_page` shows some buttons without names (the step tracker, the paste toggle) even though they have visible text. Check this with a screen reader before calling it an accessibility bug.
+
+## 8D for any plant, step 1 (17 Dec)
+- Demo data hides assumptions: every fixture was a crack, in dashes, with tool changes recorded. Each new rule needs a fixture that isn't the demo plant.
+- **Open trap for step 5:** Excel with US settings opening a day-first CSV turns `05/11` into a real date (May 11) and leaves `20/11` as text. A column that mixes real dates and typed dates is the sign. We don't detect it yet.
+- The public cloudflared tunnel points at port 8010. Test unfinished work on another port with its own database, or it goes live.
+- `expected_validation.json` is pinned in `checksums.txt`: change `generate.py`, the JSON and the checksum together.

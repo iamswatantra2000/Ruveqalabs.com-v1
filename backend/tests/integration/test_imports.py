@@ -1,7 +1,10 @@
 """Slice 1 over HTTP: upload -> report -> load -> counts -> duplicate blocked -> rollback, and a
 second tenant never sees any of it. Storage is in memory; Postgres and RLS are real."""
 
+import io
+import re
 import uuid
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -195,3 +198,63 @@ def test_only_importers_can_upload(client: TestClient, owner: psycopg.Connection
     resp = _upload(_as(client, auditor), auditor, BROKEN / "mini_clean.xlsx")
     assert resp.status_code == 403
     assert client.post(f"/imports/{uuid.uuid4()}/load").status_code == 403
+
+
+def _slash_dates() -> bytes:
+    """mini_clean.xlsx with every typed date rewritten so it could be read two ways:
+    14-11-2026 -> 05/11/2026 (5 November, or May 11?)."""
+
+    def slash(m: re.Match[bytes]) -> bytes:
+        return b"%02d/11/2026" % (int(m[1]) % 10 + 1)
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(BROKEN / "mini_clean.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            dst.writestr(name, re.sub(rb"\b(\d\d)-11-2026", slash, src.read(name)))
+    return out.getvalue()
+
+
+def test_unclear_dates_are_asked_before_loading(
+    client: TestClient, a: Seeded, b: Seeded, owner: psycopg.Connection
+) -> None:
+    _as(client, a)
+    resp = client.post(
+        "/imports",
+        data={"plant_id": str(a.plants["MNS"])},
+        files={"file": ("slashes.xlsx", _slash_dates())},
+    )
+    assert resp.status_code == 201, resp.text
+    job = resp.json()
+    url = f"/imports/{job['id']}"
+    assert job["status"] == "needs_answer" and job["read_as"] == {}
+    assert [q["key"] for q in job["questions"]] == ["date_order"]
+
+    def code(r: Any) -> tuple[int, str]:
+        return r.status_code, r.json()["error"]["code"]
+
+    assert code(client.post(f"{url}/load")) == (409, "import_needs_answer")
+    assert code(client.post(f"{url}/format", json={"decimal": "."})) == (422, "not_asked")
+    assert code(client.post(f"{url}/format", json={})) == (422, "not_asked")
+    assert client.post(f"{url}/format", json={"date_order": "ymd"}).status_code == 422
+    _as(client, b)
+    assert client.post(f"{url}/format", json={"date_order": "dmy"}).status_code == 404
+
+    # Answer, change the answer, then load with the last one.
+    _as(client, a)
+    assert client.post(f"{url}/format", json={"date_order": "mdy"}).json()["read_as"] == {
+        "date_order": "mdy"
+    }
+    done = client.post(f"{url}/format", json={"date_order": "dmy"}).json()
+    assert done["status"] == "ready" and done["summary"]["errors"] == 0, done["issues"]
+    assert client.post(f"{url}/load").json()["status"] == "loaded"
+    assert code(client.post(f"{url}/format", json={"date_order": "mdy"})) == (409, "import_closed")
+    with owner.transaction():
+        set_context(owner, a.tenant_id, a.plant_ids)
+        months = owner.execute(
+            "SELECT DISTINCT extract(month FROM ts AT TIME ZONE 'Asia/Kolkata')::int "
+            "FROM process_parameters"
+        ).fetchall()
+        audits = owner.execute(
+            "SELECT count(*) FROM audit_events WHERE action = 'import.format_set'"
+        ).fetchone()
+    assert months == [(11,)] and audits == (2,)

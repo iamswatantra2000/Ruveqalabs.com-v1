@@ -1535,12 +1535,13 @@ def write_broken(sc: dict, w: Week, root: Path) -> dict:
                 "message": "Read as 20 Nov 2026 (month first).",
             },
             {
-                "level": "warning",
+                "level": "error",
                 "sheet": "PressLog",
                 "row": 15,
                 "column": "TS",
                 "code": "date_ambiguous",
-                "message": "Ambiguous: 5 Nov or 11 May? Using DD-MM.",
+                "message": "This date can be read two ways. The file has dates in both "
+                "orders; write it as YYYY-MM-DD.",
             },
             {
                 "level": "ok",

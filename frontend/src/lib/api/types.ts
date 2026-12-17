@@ -95,7 +95,7 @@ export class ApiError extends Error {
 
 // ---- Imports (backend/app/modules/ingestion/schemas.py) -------------------------------------
 
-export type ImportStatus = "has_errors" | "ready" | "loaded" | "rolled_back" | "discarded";
+export type ImportStatus = "needs_answer" | "has_errors" | "ready" | "loaded" | "rolled_back" | "discarded";
 
 export type ImportSheet = { name: string; label: string; rows: number; tables: string[]; header_row: number };
 
@@ -117,6 +117,17 @@ export type ImportIssue = {
   value: string | number | boolean | null;
 };
 
+/** The file doesn't say how it writes its dates or numbers; `value` is the first such cell. */
+export type ImportQuestion = {
+  key: "date_order" | "decimal";
+  count: number;
+  sheet: string;
+  row: number;
+  column: string;
+  value: string;
+  options: { value: string; reads_as: string }[];
+};
+
 export type ImportJob = {
   id: string;
   number: string;
@@ -133,6 +144,8 @@ export type ImportJob = {
   created_at: string;
   loaded_at: string | null;
   rolled_back_at: string | null;
+  questions: ImportQuestion[];
+  read_as: Record<string, string>;
 };
 
 export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number };

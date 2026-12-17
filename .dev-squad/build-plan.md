@@ -148,3 +148,7 @@ import of the two seed files), or rank OP29 from quality_results alone and add t
 - **4b AI D2:** problem statement words over code-filled 5W2H numbers, same pipeline.
 - **5:** approve / return (no self-approval), CAPA tasks, close, Word + PDF export. D5–D8 by people.
 - **6:** Ask the MES, if time allows.
+
+## Next: 8D for any plant (approved 17 Dec)
+
+Plan, scope and step 1 tasks: `docs/plans/8d-any-plant.md`.
