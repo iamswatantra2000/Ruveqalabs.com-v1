@@ -14,6 +14,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.mesdata.vocabulary import LIMITED, limit_params
+
 _BAD = "bad AS (SELECT DISTINCT unnest(CAST(:serials AS text[])) AS serial_no)"
 
 
@@ -37,11 +39,11 @@ async def serial_check(
 async def rejects(
     session: AsyncSession,
     plant_id: uuid.UUID,
-    defect_code: str,
+    defect_codes: list[str],
     import_job_id: uuid.UUID | None,
     limit: int,
 ) -> tuple[uuid.UUID | None, int, list[dict[str, Any]]]:
-    """Failed inspections with `defect_code` from one import (default: the plant's newest one
+    """Failed inspections with `defect_codes` from one import (default: the plant's newest one
     with inspections): (import id, total, first `limit` rows oldest first)."""
     if import_job_id is None:
         import_job_id = await session.scalar(
@@ -53,10 +55,10 @@ async def rejects(
         )
         if import_job_id is None:
             return None, 0, []
-    params = {"plant": plant_id, "job": import_job_id, "code": defect_code, "limit": limit}
+    params = {"plant": plant_id, "job": import_job_id, "codes": defect_codes, "limit": limit}
     where = """
         FROM quality_results WHERE plant_id = :plant AND import_job_id = :job
-        AND lower(result) = 'fail' AND defect_code = :code
+        AND lower(result) = 'fail' AND defect_code = ANY(:codes)
     """
     total = await session.scalar(text(f"SELECT count(DISTINCT serial_no) {where}"), params)  # noqa: S608
     rows = await session.execute(
@@ -215,7 +217,8 @@ async def range_profile(
     value: str,
     from_ts: datetime,
     to_ts: datetime,
-    defect_code: str | None,
+    defect_codes: list[str] | None,
+    limits: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Counts for one range: parts, out-of-limit parts by check, in-house rejects of the
     defect, and where the parts are now."""
@@ -226,45 +229,56 @@ async def range_profile(
         "value": value,
         "from_ts": from_ts,
         "to_ts": to_ts,
-        "code": defect_code,
+        "codes": defect_codes,
     }
-    rng = f"rng AS ({_members(kind)})"
+    rng = f"serials AS ({_members(kind)})"
     head = await session.execute(
         text(f"""
             WITH {rng}
             SELECT
-              (SELECT count(*) FROM rng) AS parts,
-              (SELECT count(DISTINCT pp.serial_no)
-               FROM process_parameters pp JOIN rng USING (serial_no)
-               WHERE pp.plant_id = :plant
-                 AND (pp.value > pp.usl OR pp.value < pp.lsl)) AS out_of_limit,
+              (SELECT count(*) FROM serials) AS parts,
               (SELECT count(DISTINCT q.serial_no)
-               FROM quality_results q JOIN rng USING (serial_no)
+               FROM quality_results q JOIN serials USING (serial_no)
                WHERE q.plant_id = :plant AND q.result = 'fail'
-                 AND (CAST(:code AS text) IS NULL OR q.defect_code = :code)) AS caught_in_house
+                 AND (CAST(:codes AS text[]) IS NULL OR q.defect_code = ANY(:codes))) AS caught
         """),  # noqa: S608
         params,
     )
-    parts, out_of_limit, caught = head.one()
-    limits = await session.execute(
-        text(f"""
-            WITH {rng}
-            SELECT pp.station, pp.parameter, pp.unit,
-                   CASE WHEN pp.value > pp.usl THEN 'above' ELSE 'below' END AS side,
-                   CASE WHEN pp.value > pp.usl THEN pp.usl ELSE pp.lsl END AS lim,
-                   count(DISTINCT pp.serial_no) AS parts
-            FROM process_parameters pp JOIN rng USING (serial_no)
-            WHERE pp.plant_id = :plant AND (pp.value > pp.usl OR pp.value < pp.lsl)
-            GROUP BY 1, 2, 3, 4, 5
-            ORDER BY parts DESC
-        """),  # noqa: S608
-        params,
-    )
+    parts, caught = head.one()
+    out_of_limit, limits_set, broken = 0, False, []
+    if limits:
+        # One row per broken limit, and one with no station for the totals.
+        rows = await session.execute(
+            text(f"""
+                WITH {rng}, {LIMITED},
+                judged AS (
+                    SELECT *, CASE WHEN value > usl THEN 'above'
+                                   WHEN value < lsl THEN 'below' END AS side
+                    FROM measured WHERE lsl IS NOT NULL OR usl IS NOT NULL
+                )
+                SELECT NULL AS station, NULL AS parameter, NULL AS unit, NULL AS side,
+                       count(*)::float8 AS lim,
+                       count(DISTINCT serial_no) FILTER (WHERE side IS NOT NULL) AS parts
+                FROM judged
+                UNION ALL
+                SELECT station, parameter, unit, side,
+                       CASE WHEN side = 'above' THEN usl ELSE lsl END, count(DISTINCT serial_no)
+                FROM judged WHERE side IS NOT NULL
+                GROUP BY 1, 2, 3, 4, 5
+                ORDER BY parts DESC
+            """),  # noqa: S608
+            params | limit_params(limits),
+        )
+        for r in rows:
+            if r.station is None:
+                limits_set, out_of_limit = r.lim > 0, int(r.parts)
+            else:
+                broken.append(dict(r._mapping))
     places = await session.execute(
         text(f"""
             WITH {rng}
             SELECT coalesce(p.location, 'unknown') AS location, count(DISTINCT p.serial_no) AS parts
-            FROM production_events p JOIN rng USING (serial_no)
+            FROM production_events p JOIN serials USING (serial_no)
             WHERE p.plant_id = :plant AND p.event_type = 'completed'
             GROUP BY 1
             ORDER BY parts DESC
@@ -273,53 +287,56 @@ async def range_profile(
     )
     return {
         "parts": int(parts),
-        "out_of_limit": int(out_of_limit),
+        "out_of_limit": out_of_limit,
         "caught_in_house": int(caught),
-        "limits": [dict(r._mapping) for r in limits],
+        "limits_set": limits_set,
+        "limits": broken,
         "locations": {r[0]: int(r[1]) for r in places},
     }
 
 
 async def window(
-    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    from_ts: datetime,
+    to_ts: datetime,
+    limits: list[dict[str, Any]],
 ) -> dict[str, list[dict[str, Any]]]:
     """Every fact about the parts completed on `line` between from_ts and to_ts, for the
     good-vs-bad comparison: station passes, parameters, lots, inspections, tool changes.
     Each row keeps its source_row and import_job_id so a finding can cite it."""
     params = {"plant": plant_id, "line": line, "from_ts": from_ts, "to_ts": to_ts}
     parts = """
-        parts AS (
+        serials AS (
             SELECT DISTINCT serial_no FROM production_events
             WHERE plant_id = :plant AND line = :line AND event_type = 'completed'
               AND ts BETWEEN :from_ts AND :to_ts
         )
     """
     queries = {
-        "parts": f"WITH {parts} SELECT serial_no FROM parts",  # noqa: S608
+        "parts": f"WITH {parts} SELECT serial_no FROM serials",  # noqa: S608
         "passes": f"""
             WITH {parts}
             SELECT p.serial_no, p.station, p.tool_id, p.operator_id, p.ts
-            FROM production_events p JOIN parts USING (serial_no)
+            FROM production_events p JOIN serials USING (serial_no)
             WHERE p.plant_id = :plant AND p.event_type = 'station_pass'
         """,  # noqa: S608
         "params": f"""
-            WITH {parts}
-            SELECT pp.serial_no, pp.station, pp.parameter, pp.value, pp.unit, pp.lsl, pp.usl,
-                   pp.ts, pp.source_row, pp.import_job_id
-            FROM process_parameters pp JOIN parts USING (serial_no)
-            WHERE pp.plant_id = :plant
+            WITH {parts}, {LIMITED}
+            SELECT * FROM measured
         """,  # noqa: S608
         "lots": f"""
             WITH {parts}
             SELECT m.serial_no, m.material_type, m.lot_no, m.ts, m.source_row, m.import_job_id
-            FROM material_consumption m JOIN parts USING (serial_no)
+            FROM material_consumption m JOIN serials USING (serial_no)
             WHERE m.plant_id = :plant
         """,  # noqa: S608
         "checks": f"""
             WITH {parts}
             SELECT q.serial_no, q.station, q.check_code, q.result, q.defect_code,
                    q.inspector_id, q.ts, q.source_row, q.import_job_id
-            FROM quality_results q JOIN parts USING (serial_no)
+            FROM quality_results q JOIN serials USING (serial_no)
             WHERE q.plant_id = :plant
         """,  # noqa: S608
         "events": """
@@ -333,6 +350,7 @@ async def window(
     }
     out: dict[str, list[dict[str, Any]]] = {}
     for name, sql in queries.items():
-        rows = await session.execute(text(sql), params)  # constant SQL, values bound
+        extra = limit_params(limits) if name == "params" else {}
+        rows = await session.execute(text(sql), params | extra)  # constant SQL, values bound
         out[name] = [dict(r._mapping) for r in rows]
     return out

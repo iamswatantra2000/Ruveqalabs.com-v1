@@ -64,3 +64,10 @@ goes in the audit trail with the old and new value.
 - A plant that writes "CUSTOMER" gets the "ask the customer to hold" task.
 - A staff ID in another format never reaches the AI provider.
 - The isolation suite covers the three tables.
+
+## Added while building (17 Dec)
+
+Limits and defect names are applied **when plant data is read**, not written onto the rows. Imported
+plant records can only be added or removed (migration 0005), and that rule stays. So a new limit also
+judges parts loaded earlier, and a wrong limit is fixed by changing it. An NCR that is already
+contained keeps the counts it was contained with.

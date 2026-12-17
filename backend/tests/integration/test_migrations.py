@@ -29,6 +29,9 @@ CORE_TABLES = {
     "material_consumption",
     "quality_results",
     "equipment_events",
+    "defect_codes",
+    "process_limits",
+    "stock_locations",
 }
 
 

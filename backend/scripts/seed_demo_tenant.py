@@ -17,6 +17,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.config import ROOT_ENV_FILE, get_settings
 from app.modules.identity import employee_ids
+from scripts.demo_plant import add_settings
 
 NAMESPACE = uuid.UUID("6f1d0c4e-3b52-4c1e-9a77-2f5f0e0b2201")  # stable ids across re-runs
 
@@ -111,6 +112,7 @@ def seed(conn: psycopg.Connection, secret: str, pepper: str) -> list[tuple[str, 
                     "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name",
                     (plant_ids[code], tid, code, name),
                 )
+                add_settings(conn, tid, plant_ids[code])
             for u in t.users:
                 uid = _id(t.slug, "user", u.email)
                 login_id = demo_employee_id(secret, u.email)

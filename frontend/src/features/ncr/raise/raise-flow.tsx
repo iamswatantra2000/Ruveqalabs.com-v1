@@ -6,15 +6,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { ComplaintReader } from "./complaint-reader";
+import { DefectField } from "./defect-field";
 import { InlineImport } from "./inline-import";
 import { useHydrated } from "@/features/docs/components/use-hydrated";
 import { emptyLot, filled, type LotRow, LotRows, lotsReady, total } from "@/features/ncr/by-hand";
 import { btn, Card, Cols, FlowHeader, Note, Problem, Source, Spin, StepBar, Tag } from "@/features/ncr/flow-ui";
-import { DEFECTS, day, dayRange, dayTime, num, splitSerials } from "@/features/ncr/ui";
+import { day, dayRange, dayTime, num, splitSerials } from "@/features/ncr/ui";
 import { apiGetClient, apiPost, apiPut } from "@/lib/api/client";
-import { ApiError, type DataHealth, type DefectRejects, type Ncr, type NcrDetail, type PlantHealth, type SerialCheck, type UnitKind } from "@/lib/api/types";
+import { ApiError, type DataHealth, type DefectChoice, type DefectRejects, type Ncr, type NcrDetail, type PlantHealth, type SerialCheck, type UnitKind } from "@/lib/api/types";
 
-export type RaisePlant = { id: string; code: string; name: string; canImport: boolean };
+export type RaisePlant = { id: string; code: string; name: string; canImport: boolean; defects: DefectChoice[] };
 
 const STEPS = ["Complaint", "Plant data", "Affected parts", "Check"] as const;
 type StepIndex = 0 | 1 | 2 | 3;
@@ -79,7 +80,7 @@ function fromNcr(ncr: NcrDetail): Saved {
       customer: ncr.customer ?? "",
       complaint: ncr.complaint_ref ?? "",
       part: ncr.part_no ?? "",
-      defect: DEFECTS.some((d) => d.code === ncr.defect_code) ? ncr.defect_code! : DEFECTS[0].code,
+      defect: ncr.defect_code ?? "",
       description: ncr.description ?? "",
       serialText: ncr.unit_kind === "serial" ? ncr.serials.join("\n") : "",
       byHand: ncr.by_hand,
@@ -106,11 +107,12 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
     customer: "",
     complaint: "",
     part: "",
-    defect: DEFECTS[0].code,
+    defect: "",
     description: "",
     serialText: "",
   });
   const [health, setHealth] = useState(initialHealth);
+  const [newer, setNewer] = useState<Record<string, DefectChoice[]>>({}); // codes a file just brought in
   const [importOpen, setImportOpen] = useState(false);
   const [importBusy, setImportBusy] = useState(false);
   const [rejects, setRejects] = useState<Rejects>({ state: "idle" });
@@ -118,6 +120,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const [check, setCheck] = useState<Check>({ state: "idle" });
   const [sending, setSending] = useState<"investigate" | "draft" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const defect = (newer[form.plantId] ?? plants.find((p) => p.id === form.plantId)?.defects ?? []).find((d) => d.code === form.defect);
   // Save on every change, so a refresh keeps the answers.
   const isNew = existing === undefined;
   useEffect(() => {
@@ -126,6 +129,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
 
   const set = <K extends keyof Form>(k: K) => (v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const plant = plants.find((p) => p.id === form.plantId) ?? plants[0];
+  const defects = newer[form.plantId] ?? plant?.defects ?? [];
   const plantHealth = health.find((h) => h.plant_id === form.plantId);
   const tz = plantHealth?.time_zone ?? "UTC"; // times only come from plant data, so health is there
   const fresh = freshness(plantHealth);
@@ -158,7 +162,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const rejectsKey = `${form.plantId}|${form.defect}|${form.importId ?? ""}|${plantHealth?.last_at ?? ""}`;
   const wantRejects = step === 2 && !form.byHand && fresh !== "missing" && form.rejectsAnswered !== rejectsKey;
   useEffect(() => {
-    if (!wantRejects) return;
+    if (!wantRejects || !rejectsKey.split("|")[1]) return; // no defect chosen: nothing to offer
     const [plantId, defectCode, importId] = rejectsKey.split("|");
     let live = true;
     apiPost<DefectRejects>("/ncrs/defect-rejects", { plant_id: plantId, defect_code: defectCode, import_id: importId || null })
@@ -208,25 +212,33 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   async function refreshHealth() {
     try {
       setHealth((await apiGetClient<DataHealth>("/imports/health")).plants);
+      const { items } = await apiGetClient<{ items: DefectChoice[] }>(`/plants/${form.plantId}/defects`);
+      setNewer((n) => ({ ...n, [form.plantId]: items }));
     } catch {
       /* keep the old figures; the serial check still runs */
     }
   }
 
+  const defectLabel = (defect?.name ?? form.defect).trim();
+  /** "Crack on BRK-220", in the plant's own words. */
+  const titleFor = (partNo: string) => {
+    const what = defectLabel || "Defect";
+    return partNo ? `${what} on ${partNo}` : form.complaint.trim() || what;
+  };
+
   async function submit(investigate: boolean) {
     setSending(investigate ? "investigate" : "draft");
     setProblem(null);
     const partNo = form.part.trim() || suggestedPart || "";
-    const adjective = DEFECTS.find((d) => d.code === form.defect)?.adjective ?? "Defective";
     // Keep the title the NCR already has unless what it names has changed.
-    const sameTitle = existing && existing.defect_code === form.defect && (existing.part_no ?? "") === partNo;
+    const sameTitle = existing && (existing.defect_code ?? "") === form.defect && (existing.part_no ?? "") === partNo;
     try {
       const body = {
-        title: sameTitle ? existing.title : partNo ? `${adjective} ${partNo}` : form.complaint.trim() || `${adjective} parts`,
+        title: sameTitle ? existing.title : titleFor(partNo),
         customer: form.customer.trim() || null,
         complaint_ref: form.complaint.trim() || null,
         part_no: partNo || null,
-        defect_code: form.defect,
+        defect_code: form.defect.trim() || null,
         description: form.description.trim() || null,
         investigate,
         ...(typed && unitKind === "lot"
@@ -243,7 +255,6 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   }
 
   const label = "type-caption text-fg-secondary";
-  const defect = DEFECTS.find((d) => d.code === form.defect);
   const [lead, rest] = existing && step === 3 ? (running ? ["Ready to save.", "The suspect range is worked out again."] : ["Ready to investigate.", "Check it once more."]) : typed && step === 2 ? ["Which parts are affected?", "Copy them from the label."] : headlineFor(step, fresh, serials.length, current);
   const back = existing ? `/ncrs/${existing.id}` : "/ncrs";
   const areaCls = "pt-field";
@@ -331,20 +342,14 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
               <label htmlFor={`${id}-d`} className={label}>
                 Defect
               </label>
-              <select id={`${id}-d`} value={form.defect} onChange={(e) => set("defect")(e.target.value)} className="pt-field">
-                {DEFECTS.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.name} ({d.code})
-                  </option>
-                ))}
-              </select>
+              <DefectField id={`${id}-d`} choices={defects} value={form.defect} onChange={set("defect")} />
             </div>
             {plants.length > 1 && (
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <label htmlFor={`${id}-pl`} className={label}>
                   Plant
                 </label>
-                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => setForm((f) => ({ ...f, plantId: e.target.value, byHand: false }))} className="pt-field">
+                <select id={`${id}-pl`} value={form.plantId} onChange={(e) => setForm((f) => ({ ...f, plantId: e.target.value, defect: "", byHand: false }))} className="pt-field">
                   {plants.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.code})
@@ -499,11 +504,11 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           )}
           <Cols
             side={
-              offer && defect ? (
+              offer && defectLabel ? (
                 <RejectsOffer
                 tz={tz}
                   offer={offer}
-                  defect={defect.name.toLowerCase()}
+                  defect={defect?.name ? defect.name.toLowerCase() : defectLabel}
                   file={form.importId && form.importId === offer.import_id ? form.importFile : undefined}
                   picked={picked}
                   onToggle={(serial) =>
@@ -522,7 +527,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                   <p className="type-body-sm text-fg-secondary">The customer&apos;s complaint usually lists them. You can paste them with commas, spaces or line breaks.</p>
                   {wantRejects && rejects.key !== rejectsKey && (
                     <p className="flex items-center gap-2 type-body-sm text-fg-muted">
-                      <Spin /> Looking for {defect?.name.toLowerCase() ?? "defect"} rejects in the plant data…
+                      <Spin /> Looking for {defect?.name?.toLowerCase() ?? "matching"} rejects in the plant data…
                     </p>
                   )}
                 </Card>
@@ -575,11 +580,11 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
 
       {step === 3 && (
         <dl className="qi-card fl-list pt-rise pt-rise-3">
-          <Row k="NCR" v={`${defect?.adjective ?? "Defective"} ${form.part.trim() || suggestedPart || "parts"}`} />
+          <Row k="NCR" v={titleFor(form.part.trim() || suggestedPart || "")} />
           <Row k="Plant" v={plant ? `${plant.name} (${plant.code})` : "—"} />
           <Row k="Customer" v={form.customer.trim() || "—"} />
           <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
-          <Row k="Defect" v={defect ? `${defect.name} (${defect.code})` : form.defect} />
+          <Row k="Defect" v={defect?.name ? `${defect.name} (${defect.code})` : form.defect || "Not chosen"} />
           <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
           {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}
         </dl>
@@ -642,7 +647,7 @@ function RejectsOffer({
   return (
     <Card title={`${num(offer.total)} ${offer.total === 1 ? "part was" : "parts were"} rejected in-house`}>
       <p className="type-body-sm text-fg-secondary">
-        The plant&apos;s own inspection rejected {offer.total === 1 ? "it" : "them"} for a {defect}. Add {offer.total === 1 ? "it" : "them"} if {offer.total === 1 ? "it belongs" : "they belong"}.
+        The plant&apos;s own inspection rejected {offer.total === 1 ? "it" : "them"} for {defect}. Add {offer.total === 1 ? "it" : "them"} if {offer.total === 1 ? "it belongs" : "they belong"}.
         {offer.total > offer.rejects.length ? ` The first ${num(offer.rejects.length)} are shown.` : ""}
       </p>
       <div className="flex flex-wrap gap-2">

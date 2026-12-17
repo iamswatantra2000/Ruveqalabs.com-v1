@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.tenancy.models import Membership, Plant, Tenant
@@ -33,6 +33,21 @@ async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid
 async def plants_by_id(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Plant]:
     rows = await session.execute(select(Plant).where(Plant.id.in_(plant_ids)).order_by(Plant.code))
     return list(rows.scalars())
+
+
+async def lock_plant(session: AsyncSession, plant_id: uuid.UUID, *, to_change: bool) -> Plant:
+    """FOR UPDATE, or FOR KEY SHARE: the second lets imports of one plant run side by side."""
+    stmt = select(Plant).where(Plant.id == plant_id).execution_options(populate_existing=True)
+    lock = stmt.with_for_update() if to_change else stmt.with_for_update(read=True, key_share=True)
+    return (await session.execute(lock)).scalar_one()
+
+
+async def update_plant(
+    session: AsyncSession, plant_id: uuid.UUID, values: dict[str, str | None]
+) -> None:
+    await session.execute(
+        update(Plant).where(Plant.id == plant_id).values(**values, updated_at=func.now())
+    )
 
 
 async def members(

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.tenancy import repository
+from app.modules.tenancy.models import Plant
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +23,8 @@ class PlantInfo:
     code: str
     name: str
     time_zone: str
+    serial_example: str | None = None
+    staff_id_example: str | None = None
 
 
 async def tenant_for_slug(session: AsyncSession, slug: str) -> uuid.UUID | None:
@@ -40,10 +43,24 @@ async def roles_by_plant(session: AsyncSession, user_id: uuid.UUID) -> dict[uuid
 
 
 async def plants(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[PlantInfo]:
-    return [
-        PlantInfo(p.id, p.code, p.name, p.time_zone)
-        for p in await repository.plants_by_id(session, plant_ids)
-    ]
+    return [_plant(p) for p in await repository.plants_by_id(session, plant_ids)]
+
+
+def _plant(p: Plant) -> PlantInfo:
+    return PlantInfo(p.id, p.code, p.name, p.time_zone, p.serial_example, p.staff_id_example)
+
+
+async def lock_plant(
+    session: AsyncSession, plant_id: uuid.UUID, *, to_change: bool = False
+) -> PlantInfo:
+    """The plant as it is now, held until commit. Loading data holds it as it is; changing a
+    setting (`to_change`) waits for running loads, so no load ends with the old setting."""
+    return _plant(await repository.lock_plant(session, plant_id, to_change=to_change))
+
+
+async def update_plant(session: AsyncSession, plant_id: uuid.UUID, **values: str | None) -> None:
+    """Set time_zone, serial_example or staff_id_example, after `lock_plant(to_change=True)`."""
+    await repository.update_plant(session, plant_id, values)
 
 
 async def members(

@@ -6,6 +6,7 @@ from datetime import date
 from app.modules.eightd.service import action_sections
 from app.modules.ncr import intake
 
+DEFECTS = {"CRK-01": "Crack", "SCR-02": "Scratch"}
 TEXT = (
     "Quality notification CC-2026-131. Hairline cracks on part BRK-220 at OEM-A. "
     "Serials: BRK220-L3-0047815, BRK220-L3-0047833."
@@ -23,6 +24,7 @@ def test_keep_quoted_drops_values_not_in_the_text() -> None:
             "serials": ["BRK220-L3-0047815", "BRK220-L3-9999999", "BRK220-L3-0047815"],
         },
         TEXT,
+        DEFECTS,
     )
     assert got["customer"] == "OEM-A"
     assert got["complaint_ref"] == ""
@@ -31,11 +33,11 @@ def test_keep_quoted_drops_values_not_in_the_text() -> None:
 
 
 def test_keep_quoted_rejects_unknown_defect_codes() -> None:
-    assert intake.keep_quoted({"defect_code": "XYZ-9"}, TEXT)["defect_code"] == ""
+    assert intake.keep_quoted({"defect_code": "XYZ-9"}, TEXT, DEFECTS)["defect_code"] == ""
 
 
 def test_fake_reader_finds_ref_part_and_serials() -> None:
-    got = intake.keep_quoted(intake.fake(TEXT), TEXT)
+    got = intake.keep_quoted(intake.fake(TEXT, DEFECTS), TEXT, DEFECTS)
     assert got["complaint_ref"] == "CC-2026-131"
     assert got["defect_code"] == "CRK-01"
     assert "BRK220-L3-0047833" in got["serials"]

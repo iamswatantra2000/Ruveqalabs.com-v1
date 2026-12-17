@@ -18,6 +18,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import anyio
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
@@ -27,7 +28,9 @@ from app.modules.identity.service import Actor, context_of
 from app.modules.ingestion import repository
 from app.modules.ingestion.models import ImportJob
 from app.modules.ingestion.reader import FileBlocked, read_workbook
+from app.modules.ingestion.template import Rules
 from app.modules.ingestion.validate import Report, UnknownLayout, check
+from app.modules.masterdata import service as masterdata
 from app.modules.mesdata import service as mesdata
 from app.modules.tenancy import service as tenancy
 
@@ -92,14 +95,23 @@ def _info(
     )  # fmt: skip
 
 
-def _parse(data: bytes, now: datetime, time_zone: str, read_as: dict[str, str]) -> Report:
+def _parse(
+    data: bytes, now: datetime, time_zone: str, rules: Rules, read_as: dict[str, str]
+) -> Report:
     sheets, notes = read_workbook(data)
-    return check(sheets, notes, now=now, time_zone=time_zone, read_as=read_as)
+    return check(sheets, notes, now=now, time_zone=time_zone, rules=rules, read_as=read_as)
 
 
-async def _report(data: bytes, time_zone: str, read_as: dict[str, str]) -> Report:
+async def _rules(s: AsyncSession, plant: tenancy.PlantInfo) -> Rules:
+    codes = await masterdata.defects(s, plant.id)
+    return Rules(plant.serial_example, codes.names, codes.words)
+
+
+async def _report(data: bytes, time_zone: str, rules: Rules, read_as: dict[str, str]) -> Report:
     try:
-        return await anyio.to_thread.run_sync(_parse, data, datetime.now(UTC), time_zone, read_as)
+        return await anyio.to_thread.run_sync(
+            _parse, data, datetime.now(UTC), time_zone, rules, read_as
+        )
     except FileBlocked as exc:
         raise AppError(422, exc.code, exc.message) from exc
     except UnknownLayout as exc:
@@ -127,6 +139,7 @@ async def upload(
     async with tenant_transaction(sessions, ctx) as s:
         prior = await repository.active_with_sha(s, sha)
         (plant,) = await tenancy.plants(s, [plant_id])
+        rules = await _rules(s, plant)
     if prior is not None:
         verb = "imported" if prior.status == "loaded" else "uploaded"
         raise AppError(
@@ -138,7 +151,7 @@ async def upload(
             {"number": prior.number, "import_id": str(prior.id)},
         )
 
-    report = await _report(data, plant.time_zone, {})
+    report = await _report(data, plant.time_zone, rules, {})
     summary = report.summary()
     job_id = uuid.uuid4()
     name = PurePath(file_name).name[:200] or "upload.xlsx"
@@ -228,8 +241,9 @@ async def set_format(
             raise AppError(422, "not_asked", "This file already says how it writes these.")
         key, before = job.storage_key, dict(job.read_as)
         (plant,) = await tenancy.plants(s, [job.plant_id])
+        rules = await _rules(s, plant)
     read_as = before | answers
-    report = await _report(await store.get(key), plant.time_zone, read_as)
+    report = await _report(await store.get(key), plant.time_zone, rules, read_as)
 
     async with tenant_transaction(sessions, ctx) as s:
         job = await _visible(s, actor, job_id, lock=True)
@@ -270,7 +284,8 @@ async def load(
         _require_status(job, "ready")
         key, read_as = job.storage_key, dict(job.read_as)
         (plant,) = await tenancy.plants(s, [job.plant_id])
-    report = await _report(await store.get(key), plant.time_zone, read_as)
+        rules = await _rules(s, plant)
+    report = await _report(await store.get(key), plant.time_zone, rules, read_as)
     if report.status != "ready":  # the template or rules changed since upload
         raise AppError(409, "import_has_errors", "This file has errors now. Upload it again.")
 
@@ -279,6 +294,9 @@ async def load(
         _require_status(job, "ready")  # a second click while the first load ran
         if job.read_as != read_as:  # the answer was changed while this load was reading the file
             raise AppError(409, "import_changed", "The file's format was changed. Try again.")
+        now = await tenancy.lock_plant(s, job.plant_id)  # no setting changes until this commits
+        if (now.time_zone, await _rules(s, now)) != (plant.time_zone, rules):
+            raise AppError(409, "import_changed", "The plant's settings were changed. Try again.")
         counts = await mesdata.load_rows(
             s,
             tenant_id=actor.tenant_id,

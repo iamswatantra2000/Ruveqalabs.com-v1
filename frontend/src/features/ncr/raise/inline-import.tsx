@@ -7,7 +7,7 @@ import { groupIssues, issuesCsv, num, splitMessage, where } from "@/features/imp
 import { FormatAnswer, FormatQuestions } from "@/features/imports/format-questions";
 import { btn } from "@/features/ncr/flow-ui";
 import { apiGetClient, apiPost, apiUpload } from "@/lib/api/client";
-import { ApiError, type ImportDetail, type ImportJob } from "@/lib/api/types";
+import { ApiError, type ImportDetail, type ImportJob, type NewNames } from "@/lib/api/types";
 
 const ACCEPT = ".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -16,7 +16,7 @@ type State =
   | { at: "checking"; file: string }
   | { at: "checked"; job: ImportDetail }
   | { at: "loading"; job: ImportDetail }
-  | { at: "loaded"; job: ImportDetail };
+  | { at: "loaded"; job: ImportDetail; newNames: number };
 
 /** The MES import inside the NCR flow (ADR-013): drop the export, it is checked row by row,
  *  then one button adds it to the plant data (with `autoAdd`, a file with no errors is added
@@ -76,7 +76,8 @@ export function InlineImport({
     try {
       await apiPost(`/imports/${job.id}/load`);
       const done = await apiGetClient<ImportDetail>(`/imports/${job.id}`);
-      setState({ at: "loaded", job: done });
+      const names = await apiGetClient<NewNames>(`/plants/${plantId}/new-names`).catch(() => null); // only a hint
+      setState({ at: "loaded", job: done, newNames: names ? names.locations + names.defects : 0 });
       onLoaded(done);
     } catch (err) {
       setState({ at: "checked", job });
@@ -96,6 +97,7 @@ export function InlineImport({
         <CircleCheck aria-hidden size={18} strokeWidth={1.5} className="mt-px shrink-0" />
         <span>
           {state.job.number} added: {num(rows)} rows from <span className="font-mono">{state.job.file_name}</span>. You can undo it from MES data.
+          {state.newNames > 0 && ` ${num(state.newNames)} ${state.newNames === 1 ? "name is" : "names are"} new: ask your plant admin to explain ${state.newNames === 1 ? "it" : "them"}.`}
         </span>
       </p>
     );

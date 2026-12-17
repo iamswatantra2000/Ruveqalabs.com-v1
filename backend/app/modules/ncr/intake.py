@@ -8,32 +8,42 @@ form; the person still reviews every field before the NCR is created.
 import re
 from typing import Any
 
-DEFECTS = {
-    "CRK-01": "Crack",
-    "SCR-02": "Scratch",
-    "DIM-03": "Dimension out of tolerance",
-    "BUR-04": "Burr",
-}
-
-SYSTEM = """You read a customer quality complaint (an email, a portal message or a report) for a
+_SYSTEM = """You read a customer quality complaint (an email, a portal message or a report) for a
 supplier's quality engineer and copy its key facts into fields.
 
 Rules:
 - Copy values exactly as written in the text. Never invent, complete or reformat a value.
 - Leave a field as an empty string (or an empty list) when the text does not say it.
 - defect_code: pick the one code that matches the defect described, or "" if none fits:
-  CRK-01 crack, SCR-02 scratch, DIM-03 dimension out of tolerance, BUR-04 burr.
+  {codes}.
+- People may be masked as [P1], [P2]…; keep the masks as they are.
 - description: one or two plain sentences of what the customer saw, where and how many, using
   the customer's own facts only.
 - serials: every part serial number listed in the text, exactly as written."""
 
-SCHEMA: dict[str, Any] = {
+
+def system(defects: dict[str, str]) -> str:
+    """`defects`: the plant's own codes and names."""
+    codes = ", ".join(f"{c} {n.lower()}" for c, n in _offered(defects).items())
+    return _SYSTEM.replace("{codes}", codes or 'this plant has no codes yet, so use ""')
+
+
+def _offered(defects: dict[str, str]) -> dict[str, str]:
+    return dict(list(defects.items())[:MAX_CODES])
+
+
+def schema(defects: dict[str, str]) -> dict[str, Any]:
+    codes = {"type": "string", "enum": ["", *_offered(defects)]}
+    return {**_SCHEMA, "properties": {**_SCHEMA["properties"], "defect_code": codes}}
+
+
+_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "customer": {"type": "string"},
         "complaint_ref": {"type": "string"},
         "part_no": {"type": "string"},
-        "defect_code": {"type": "string", "enum": ["", *DEFECTS]},
+        "defect_code": {"type": "string"},
         "description": {"type": "string"},
         "serials": {"type": "array", "items": {"type": "string"}},
     },
@@ -42,6 +52,7 @@ SCHEMA: dict[str, Any] = {
 }
 
 MAX_TEXT = 20_000
+MAX_CODES = 200  # offered to the model; a longer list costs more than it helps
 SERIAL = re.compile(r"\b[A-Z0-9]{2,}(?:-[A-Z0-9]+){1,4}\b")
 
 
@@ -49,7 +60,7 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-def keep_quoted(data: dict[str, Any], text: str) -> dict[str, Any]:
+def keep_quoted(data: dict[str, Any], text: str, defects: dict[str, str]) -> dict[str, Any]:
     """Drop every copied value that the pasted text does not contain."""
     hay = _norm(text)
     out: dict[str, Any] = {}
@@ -57,7 +68,7 @@ def keep_quoted(data: dict[str, Any], text: str) -> dict[str, Any]:
         v = str(data.get(k) or "").strip()
         out[k] = v if v and _norm(v) in hay else ""
     code = str(data.get("defect_code") or "")
-    out["defect_code"] = code if code in DEFECTS else ""
+    out["defect_code"] = code if code in defects else ""
     out["description"] = str(data.get("description") or "").strip()[:4000]
     seen: list[str] = []
     for sn in data.get("serials") or []:
@@ -68,11 +79,11 @@ def keep_quoted(data: dict[str, Any], text: str) -> dict[str, Any]:
     return out
 
 
-def fake(text: str) -> dict[str, Any]:
+def fake(text: str, defects: dict[str, str]) -> dict[str, Any]:
     """The test provider: a crude reading, enough to exercise the flow."""
     ref = re.search(r"\b(?:CC|QN|8D)-[\w-]+\b", text)
     part = re.search(r"\b[A-Z]{3}-\d{3}\b", text)
-    defect = next((c for c, n in DEFECTS.items() if n.split()[0].lower() in text.lower()), "")
+    defect = next((c for c, n in defects.items() if n.split()[0].lower() in text.lower()), "")
     return {
         "customer": "",
         "complaint_ref": ref.group(0) if ref else "",

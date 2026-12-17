@@ -31,7 +31,6 @@ SECTIONS = {
 }
 AI_SECTIONS = ("D2", "D4")
 FROM_ACTIONS = ("D5", "D6")  # built from the actions list, never typed
-PERSON_ID = re.compile(r"\b(?:OP|QE|SV|AD|QH)\d{2,}\b")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 SYSTEM = """You are a senior automotive quality engineer drafting one section of a customer 8D
@@ -190,7 +189,8 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
     out["N2"] = (
         f"Part {ncr.get('part_no') or '?'}, "
         f"{'' if by_hand else 'line ' + (ncr.get('line') or '?') + ', '}defect "
-        f"{ncr.get('defect_code') or '?'}."
+        f"{ncr.get('defect_code') or '?'}"
+        f"{' (' + ncr['defect_name'] + ')' if ncr.get('defect_name') else ''}."
     )
     serials = ncr.get("serials") or []
     if by_hand:
@@ -216,7 +216,10 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
                 f"{' ' + lim['unit'] if lim.get('unit') else ''}."
             )
         out["N8"] = f"{_num(rng['caught_in_house'])} parts in the range were caught in house."
-        where = ", ".join(f"{k} {_num(v)}" for k, v in rng.get("locations", {}).items())
+        places = rng.get("places", {})
+        said = {"customer": " (at the customer)", "scrapped": " (scrapped)"}
+        at = [f"{k} {_num(v)}{said.get(places.get(k), '')}" for k, v in rng["locations"].items()]
+        where = ", ".join(at)
         out["N9"] = f"Where the suspect parts were when blocked: {where}."
     tasks = ncr.get("tasks") or []
     if tasks:
@@ -251,10 +254,12 @@ def finding_ids(
     return out
 
 
-class _Mask:
-    """Replaces person IDs and the customer name with tokens, and puts them back."""
+class Mask:
+    """Replaces staff IDs and the customer name with tokens, and puts them back. `staff_ids`
+    matches the plant's own IDs (masterdata.staff_ids)."""
 
-    def __init__(self, customer: str | None) -> None:
+    def __init__(self, customer: str | None, staff_ids: re.Pattern[str]) -> None:
+        self.staff_ids = staff_ids
         self.to_token: dict[str, str] = {}
         self.customer = customer
 
@@ -265,7 +270,7 @@ class _Mask:
         def sub(m: re.Match[str]) -> str:
             return self.to_token.setdefault(m.group(0), f"[P{len(self.to_token) + 1}]")
 
-        return PERSON_ID.sub(sub, text)
+        return self.staff_ids.sub(sub, text)
 
     def undo(self, text: str) -> str:
         for real, token in self.to_token.items():
@@ -273,6 +278,15 @@ class _Mask:
         if self.customer:
             text = text.replace("[CUSTOMER]", self.customer)
         return text
+
+    def undo_all(self, x: Any) -> Any:
+        if isinstance(x, str):
+            return self.undo(x)
+        if isinstance(x, list):
+            return [self.undo_all(v) for v in x]
+        if isinstance(x, dict):
+            return {k: self.undo_all(v) for k, v in x.items()}
+        return x
 
 
 def _numbers(text: str) -> set[str]:
@@ -351,10 +365,11 @@ async def draft(
     section: str,
     ncr: dict[str, Any],
     findings: dict[str, Any] | None,
+    staff_ids: re.Pattern[str],
     user_id: uuid.UUID,
 ) -> dict[str, Any]:
     """Draft D2 or D4 for one NCR; returns the section to store (source "ai", not accepted)."""
-    mask = _Mask(ncr.get("customer"))
+    mask = Mask(ncr.get("customer"), staff_ids)
     sources = facts(ncr)
     if section == "D4":
         sources |= finding_ids(findings, ncr["time_zone"], confirmed_only=True)
@@ -398,16 +413,7 @@ async def draft(
         list(answer.data.get("whys", [])), masked, mask(always), ("why", "because")
     )
 
-    def un(x: Any) -> Any:
-        if isinstance(x, str):
-            return mask.undo(x)
-        if isinstance(x, list):
-            return [un(v) for v in x]
-        if isinstance(x, dict):
-            return {k: un(v) for k, v in x.items()}
-        return x
-
-    out = un(
+    out = mask.undo_all(
         {
             "source": "ai",
             "model": answer.model,

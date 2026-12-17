@@ -6,13 +6,13 @@ module, always inside the caller's tenant transaction.
 
 import uuid
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.mesdata import repository, trace
+from app.modules.mesdata import repository, trace, vocabulary
 from app.modules.mesdata.models import PlantChange
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
@@ -151,13 +151,14 @@ class Reject:
 async def rejects(
     session: AsyncSession,
     plant_id: uuid.UUID,
-    defect_code: str,
+    defect_codes: list[str],
     *,
     import_job_id: uuid.UUID | None = None,
     limit: int = 500,
 ) -> tuple[uuid.UUID | None, int, list[Reject]]:
-    """Parts the plant itself rejected for `defect_code`, from one import (default the newest)."""
-    job, total, rows = await trace.rejects(session, plant_id, defect_code, import_job_id, limit)
+    """Parts the plant itself rejected for a defect (`defect_codes`: every way the files write
+    it), from one import (default the newest)."""
+    job, total, rows = await trace.rejects(session, plant_id, defect_codes, import_job_id, limit)
     return (
         job,
         total,
@@ -186,11 +187,29 @@ async def tool_changes(session: AsyncSession, plant_id: uuid.UUID, line: str) ->
     return [ToolChange(**r) for r in await trace.tool_changes(session, plant_id, line)]
 
 
+@dataclass(frozen=True, slots=True)
+class LimitFor:
+    """One of the plant's limits (masterdata); passed in, as the settings belong to it."""
+
+    part_no: str
+    station: str
+    parameter: str
+    unit: str | None
+    low: float | None
+    high: float | None
+
+
 async def range_profile(
-    session: AsyncSession, plant_id: uuid.UUID, line: str, run: Run, defect_code: str | None
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    run: Run,
+    *,
+    defect_codes: list[str] | None,
+    limits: list[LimitFor],
 ) -> dict[str, Any]:
-    """parts, out_of_limit, caught_in_house, limits [{station, parameter, unit, side, lim,
-    parts}], locations {location: parts} for the parts in `run`."""
+    """parts, out_of_limit, caught_in_house, limits_set, limits [{station, parameter, unit,
+    side, lim, parts}], locations {location: parts} for the parts in `run`."""
     return await trace.range_profile(
         session,
         plant_id,
@@ -200,16 +219,22 @@ async def range_profile(
         value=run.value,
         from_ts=run.from_ts,
         to_ts=run.to_ts,
-        defect_code=defect_code,
+        defect_codes=defect_codes,
+        limits=[asdict(x) for x in limits],
     )
 
 
 async def window(
-    session: AsyncSession, plant_id: uuid.UUID, line: str, from_ts: datetime, to_ts: datetime
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    from_ts: datetime,
+    to_ts: datetime,
+    limits: list[LimitFor],
 ) -> dict[str, list[dict[str, Any]]]:
     """Parts completed on `line` in [from_ts, to_ts] with their passes, parameters, lots,
     inspections, and the line's equipment events (see trace.window)."""
-    return await trace.window(session, plant_id, line, from_ts, to_ts)
+    return await trace.window(session, plant_id, line, from_ts, to_ts, [asdict(x) for x in limits])
 
 
 # ---- What changed (ADR-014) ----------------------------------------------------------------
@@ -276,3 +301,52 @@ async def withdraw_change(
             c.withdrawn_at, c.withdrawn_by = datetime.now(UTC), by
             return True
     return False
+
+
+# ---- What the plant's own data says, for Plant settings (ADR-015) ----------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Measured:
+    station: str
+    parameter: str
+    unit: str | None
+
+
+def limit_key(text: str) -> str:
+    """ "Press force", "press_force" and "PRESS FORCE" name one measurement. Same rule as
+    vocabulary.KEY, which does it in SQL."""
+    return " ".join(text.replace("_", " ").split()).lower()
+
+
+async def has_data(session: AsyncSession, plant_id: uuid.UUID) -> bool:
+    """Whether the plant holds any time that was worked out with its time zone."""
+    return await vocabulary.has_data(session, plant_id)
+
+
+async def locations(session: AsyncSession, plant_id: uuid.UUID) -> list[tuple[str, int]]:
+    """(location name, finished parts there)."""
+    return await vocabulary.locations(session, plant_id)
+
+
+async def defect_codes(session: AsyncSession, plant_id: uuid.UUID) -> list[tuple[str, int]]:
+    """(defect code, parts rejected for it)."""
+    return await vocabulary.defect_codes(session, plant_id)
+
+
+async def serials_like(session: AsyncSession, plant_id: uuid.UUID, pattern: str) -> tuple[int, int]:
+    """(finished parts whose serial matches the pattern, all finished parts)."""
+    return await vocabulary.serials_like(session, plant_id, pattern)
+
+
+async def part_nos(session: AsyncSession, plant_id: uuid.UUID) -> list[str]:
+    return await vocabulary.part_nos(session, plant_id)
+
+
+async def measured(session: AsyncSession, plant_id: uuid.UUID) -> list[Measured]:
+    return [Measured(*r) for r in await vocabulary.measured(session, plant_id)]
+
+
+async def staff_ids(session: AsyncSession, plant_id: uuid.UUID) -> list[str]:
+    """Every operator and inspector ID in the plant's data."""
+    return await vocabulary.staff_ids(session, plant_id)

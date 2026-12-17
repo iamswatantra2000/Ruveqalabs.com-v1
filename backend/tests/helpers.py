@@ -12,6 +12,7 @@ from sqlalchemy.engine import make_url
 
 from app.core.config import Settings, get_settings
 from app.modules.identity import employee_ids
+from scripts.demo_plant import add_settings
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -77,6 +78,7 @@ def seed_tenant(
     owner: psycopg.Connection,
     plant_codes: tuple[str, ...] = ("MNS",),
     time_zone: str = "Asia/Kolkata",
+    demo_settings: bool = True,
 ) -> Seeded:
     """Tenant + plants + one QE user + one NCR per plant. FORCE RLS binds the owner too, so
     seeding runs inside the new tenant's own context."""
@@ -93,6 +95,8 @@ def seed_tenant(
                 "VALUES (%s, %s, %s, %s, %s)",
                 (pid, tid, code, f"Plant {code}", time_zone),
             )
+            if demo_settings:  # False: a brand-new plant, only its time zone is known
+                add_settings(owner, tid, pid)
         user_id = owner.execute(
             "INSERT INTO users (tenant_id, email, display_name, state, login_id_hash, "
             "login_id_hint, login_id_issued_at) "

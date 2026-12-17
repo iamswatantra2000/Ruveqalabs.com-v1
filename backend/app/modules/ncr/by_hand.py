@@ -104,6 +104,7 @@ def blocked(
         "caught_in_house": 0,
         "limits": [],
         "locations": locations,
+        "places": {"CUST": "customer", "SCRAP": "scrapped"},
     }
 
 

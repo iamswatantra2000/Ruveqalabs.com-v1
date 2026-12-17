@@ -92,3 +92,13 @@
 - **Screens show plant time, never the reader's.** *Why:* the log on the machine and the 8D must agree. The PDF and Word footers name the zone.
 - **Screens that cover several plants use the first plant's zone for the date and greeting.** *Why:* one date is enough; each NCR and import still shows its own plant's time.
 - **An action is late from the day after it is due, by the plant's calendar.** *Why:* in the Americas it turned late on the day it was due.
+
+## 8D for any plant, step 4b: plant settings (17 Dec)
+- **Limits and defect names are applied when data is read, not stored on it.** *Why:* the database refuses edits to plant records on purpose, and a wrong limit must be easy to correct.
+- **A limit counts only in its own unit.** *Why:* 195 kN must never judge a value in newtons. The screen says when a limit isn't used.
+- **No limits shows "no limits set", not 0.** *Why:* 0 reads as "every part is good".
+- **An unexplained location counts as stock.** *Why:* sorting too much is cheaper than missing bad parts.
+- **An unknown defect code loads as written.** *Why:* a new plant's first file should not be refused over a name. An admin names it once.
+- **Two codes given the same name are one defect.** *Why:* "CRACKED" and "CRK-01" split the count otherwise. The screen says so before saving.
+- **Staff IDs are masked by the plant's example, every ID in its data, and the common shapes.** *Why:* any one of them alone can miss somebody.
+- **"1,100" is asked again, not guessed.** *Why:* it is 1100 in one country and 1.1 in another.

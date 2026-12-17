@@ -6,15 +6,22 @@ from datetime import UTC, datetime
 import pytest
 
 from app.modules.ingestion.reader import FileBlocked, read_workbook
+from app.modules.ingestion.template import Rules
 from app.modules.ingestion.validate import Report, check
+from scripts.demo_plant import DEFECTS, SERIAL_EXAMPLE
 from tests.demo_data import BROKEN, WEEK47, WEEK47_FIXED, expected, issue_key, needs_generated
 
+RULES = Rules(
+    SERIAL_EXAMPLE,
+    {code: name for code, (name, _) in DEFECTS.items()},
+    {w: code for code, (name, words) in DEFECTS.items() for w in (name.lower(), *words)},
+)
 NOW = datetime(2026, 12, 7, 10, tzinfo=UTC)  # the demo story's "today"
 
 
 def _check(data: bytes) -> Report:
     sheets, notes = read_workbook(data)
-    return check(sheets, notes, now=NOW, time_zone="Asia/Kolkata")
+    return check(sheets, notes, now=NOW, time_zone="Asia/Kolkata", rules=RULES)
 
 
 @needs_generated
@@ -51,7 +58,7 @@ def test_fixed_file_gives_the_answer_key_counts() -> None:
 
     # Known answer: 529 ST20 forces over the 195 kN limit, all on die T-42 from 20 Nov 21:55.
     st20 = [p for p in rec["process_parameters"] if p["station"] == "ST20"]
-    assert {(p["lsl"], p["usl"], p["unit"]) for p in st20} == {(160, 195, "kN")}
+    assert {(p["parameter"], p["unit"]) for p in st20} == {("press_force", "kN")}
     over = [p for p in st20 if p["value"] > 195]
     assert len(over) == 529
     assert min(p["ts"] for p in over) >= datetime(2026, 11, 20, 16, 25, tzinfo=UTC)  # 21:55 IST

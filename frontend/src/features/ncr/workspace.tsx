@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { ListedTasks, ListParts, pieceWord } from "./by-hand";
 import { btn, Calm, Card, Cols, Group, Source, Spin, Tag } from "./flow-ui";
 import { ManualRange } from "./manual-range";
-import { Numbers, Where } from "./range-parts";
+import { Numbers, Where, placeOf } from "./range-parts";
 import { currentStep, StepPage } from "./step-page";
 import { FindCauseByHand } from "@/features/eightd/find-cause-by-hand";
 import { ActClose, Approve, FindCause, Write8D } from "@/features/eightd/stages";
@@ -183,7 +183,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
   }
 
   if (confirming) {
-    const places = Object.keys(range.locations).filter((loc) => loc !== "SCRAP");
+    const places = Object.keys(range.locations).filter((loc) => placeOf(range, loc) !== "scrapped");
     return (
       <StepPage
         ncr={ncr}
