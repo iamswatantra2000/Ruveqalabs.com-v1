@@ -21,11 +21,10 @@ Method (D-003, `.dev-squad/build-plan.md` Slice 3):
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any
-from zoneinfo import ZoneInfo
 
-PLANT_TZ = ZoneInfo("Asia/Kolkata")
+from app.core.times import plant_time
+
 MIN_COVERAGE = 0.5  # the factor must be on at least half of the returned parts
 MIN_SCORE = 0.2
 MIN_PARTS = 30  # parts needed before "had it and none was bad" rules a factor out
@@ -33,10 +32,6 @@ MAX_EVIDENCE = 4
 COMMON = 0.98  # on (nearly) every part in the window: says nothing, so not shown at all
 ALWAYS_SHOWN = 0.9  # on this share of returned parts: if not ranked, say why it was ruled out
 KIND_ORDER = {"parameter": 0, "tool": 1, "lot": 2, "operator": 3}
-
-
-def local(ts: datetime) -> str:
-    return ts.astimezone(PLANT_TZ).strftime("%-d %b %H:%M")
 
 
 def _n(x: float) -> str:
@@ -130,6 +125,7 @@ def _evidence(
     f: Feature,
     rows: dict[str, list[dict[str, Any]]],
     returned: set[str],
+    time_zone: str,
 ) -> list[dict[str, Any]]:
     """Source rows that show the factor on the returned parts (and the change that started it)."""
     out: list[dict[str, Any]] = []
@@ -154,7 +150,7 @@ def _evidence(
                     "process_parameters",
                     pp,
                     f"{pp['serial_no']}: {parameter.replace('_', ' ')} {_n(pp['value'])}{unit} "
-                    f"at {station}, {local(pp['ts'])} (limit {_n(lim)}{unit})",
+                    f"at {station}, {plant_time(pp['ts'], time_zone)} (limit {_n(lim)}{unit})",
                 )
             )
     elif f.kind == "tool":
@@ -170,7 +166,8 @@ def _evidence(
                     _cite(
                         "equipment_events",
                         e,
-                        f"Tool change at {station}: {was}, {local(e['ts_end'] or e['ts_start'])}",
+                        f"Tool change at {station}: {was}, "
+                        f"{plant_time(e['ts_end'] or e['ts_start'], time_zone)}",
                     )
                 )
     elif f.kind == "lot":
@@ -185,7 +182,8 @@ def _evidence(
                 _cite(
                     "material_consumption",
                     first,
-                    f"{first['serial_no']} used {mtype.lower()} lot {lot}, {local(first['ts'])}",
+                    f"{first['serial_no']} used {mtype.lower()} lot {lot}, "
+                    f"{plant_time(first['ts'], time_zone)}",
                 )
             )
     elif f.kind in ("operator", "inspector"):
@@ -209,14 +207,14 @@ def _evidence(
                         table,
                         q,
                         f"{q['serial_no']}: {q['check_code'] or 'check'} OK by {who} at "
-                        f"{station}, {local(q['ts'])}",
+                        f"{station}, {plant_time(q['ts'], time_zone)}",
                     )
                 )
     return out[:MAX_EVIDENCE]
 
 
 def _escapes(
-    rows: dict[str, list[dict[str, Any]]], bad: set[str], returned: set[str]
+    rows: dict[str, list[dict[str, Any]]], bad: set[str], returned: set[str], defect_name: str
 ) -> list[dict[str, Any]]:
     """Inspectors who passed bad parts much more often than the others at their station."""
     by: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(
@@ -245,7 +243,7 @@ def _escapes(
                 "key": f"inspector:{station}:{who}",
                 "kind": "inspector",
                 "group": "escape",
-                "label": f"Inspection by {who} at {station} let cracked parts through",
+                "label": f"Inspection by {who} at {station} let parts with {defect_name} through",
                 "station": station,
                 "score": round(miss - o_miss, 3),
                 "why": (
@@ -270,6 +268,7 @@ def rank(
     rows: dict[str, list[dict[str, Any]]],
     returned_serials: Iterable[str],
     defect_code: str | None,
+    time_zone: str,
     defect_name: str = "the defect",
 ) -> dict[str, Any]:
     """The ranked findings: occurrence and escape factors, ruled-out factors, and the timeline."""
@@ -351,12 +350,12 @@ def rank(
                 },
             }
         )
-    escape = _escapes(rows, bad, returned)
+    escape = _escapes(rows, bad, returned, defect_name)
     factors = occurrence + escape
     for i, fac in enumerate(factors, start=1):
         fac["id"] = f"F{i}"
         f = feats.get(fac["key"]) or Feature(fac["key"], fac["kind"], fac["label"], None, set())
-        ev = _evidence(f, rows, returned)
+        ev = _evidence(f, rows, returned, time_zone)
         fac["evidence"] = [{"id": f"F{i}.E{j}", **e} for j, e in enumerate(ev, start=1)]
         fac["decision"] = None  # confirmed | dismissed, by the QE
     timeline = [

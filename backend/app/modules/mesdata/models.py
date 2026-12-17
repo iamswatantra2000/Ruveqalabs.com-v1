@@ -12,6 +12,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     DateTime,
     Double,
     ForeignKeyConstraint,
@@ -24,7 +25,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
-from app.core.model_types import tenant_id_col
+from app.core.model_types import created_at_col, tenant_id_col, uuid_pk
 
 
 def _fks(table: str) -> tuple[ForeignKeyConstraint, ForeignKeyConstraint, Index, Index]:
@@ -176,3 +177,53 @@ class EquipmentEvent(Base):
     operator_id: Mapped[str | None] = mapped_column(Text)
     counter: Mapped[int | None] = mapped_column(BigInteger)
     ref: Mapped[str | None] = mapped_column(Text)
+
+
+CHANGE_KINDS = ("tool", "material", "person", "method", "setting", "measurement", "other")
+
+
+class PlantChange(Base):
+    """What changed in the plant, and when (ADR-014): a row of an import, or typed by a person on
+    an NCR, never both. A wrong entry is withdrawn, not deleted."""
+
+    __tablename__ = "plant_changes"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {CHANGE_KINDS}", name="kind"),
+        CheckConstraint("ended_at >= started_at", name="ended_at"),
+        CheckConstraint(
+            "(import_job_id IS NOT NULL AND source_row IS NOT NULL "
+            "AND ncr_id IS NULL AND entered_by IS NULL) OR "
+            "(import_job_id IS NULL AND source_row IS NULL "
+            "AND ncr_id IS NOT NULL AND entered_by IS NOT NULL)",
+            name="one_source",
+        ),
+        ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
+        ForeignKeyConstraint(
+            ["tenant_id", "import_job_id"], ["import_jobs.tenant_id", "import_jobs.id"]
+        ),
+        ForeignKeyConstraint(["tenant_id", "ncr_id"], ["ncrs.tenant_id", "ncrs.id"]),
+        ForeignKeyConstraint(["tenant_id", "entered_by"], ["users.tenant_id", "users.id"]),
+        ForeignKeyConstraint(["tenant_id", "withdrawn_by"], ["users.tenant_id", "users.id"]),
+        Index("ix_plant_changes_ncr_id", "ncr_id"),
+        Index("ix_plant_changes_plant_started", "tenant_id", "plant_id", "started_at"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = tenant_id_col()
+    plant_id: Mapped[uuid.UUID] = _uuid()
+    line: Mapped[str | None] = mapped_column(Text)
+    station: Mapped[str | None] = mapped_column(Text)
+    equipment_id: Mapped[str | None] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    started_at: Mapped[datetime] = _ts()
+    ended_at: Mapped[datetime | None] = _ts(nullable=True)
+    before: Mapped[str | None] = mapped_column(Text)
+    after: Mapped[str | None] = mapped_column(Text)
+    reference: Mapped[str | None] = mapped_column(Text)
+    import_job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    source_row: Mapped[int | None] = mapped_column(Integer)
+    ncr_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    entered_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    withdrawn_at: Mapped[datetime | None] = _ts(nullable=True)
+    withdrawn_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = created_at_col()

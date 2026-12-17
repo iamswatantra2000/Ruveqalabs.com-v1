@@ -54,3 +54,14 @@
 **The reason is required and goes into D3, the History and the audit trail.** Why: with no tool or lot behind the range, the customer will ask.
 **Also built: a cause added by hand in Find cause.** Why: parts with nothing in common often have no factor in the plant data, so without it the dead end only moved one step. The data is ranked first, the cause is marked "Added by hand" and never gets a score, and ranking again keeps it.
 **Still open:** affected parts from two lines still need one NCR per line.
+
+## D-006 8D for any plant: setup, not new code — 2026-12-17
+**Decision (by Swatantra):** the 8-step plan and its "not now" list (`docs/plans/8d-any-plant.md`), and the design for parts, lots and machines (`docs/adr/ADR-014-parts-lots-and-machines.md`).
+**Why:** the app only worked for the demo plant: one file layout, one number per part, and no 8D without plant data. There is no client data yet, so varied fake plants stand in for it.
+**Accepted trade-offs:** a lot is suspect as a whole; the newest export of a lot counts; no full "units" table for now.
+**Disagreement kept visible:** Vikram wanted column matching before the no-data 8D, because finding causes from data is why clients pay. Step 5 can't slip.
+**Next actions:** Designers draw the step 3 screens, Swatantra reviews them, then Developers build · reset the 6 January date after step 3.
+
+## 17 Dec 2026 · Plant settings and new dates (Swatantra)
+- **ADR-015 approved.** Only the time zone is required, and the plant's own file fills most of the rest.
+- **6 January is replaced by two dates.** 8 January: three fake plants each close an 8D. 22 January: Elena's gate passed, so a real file can be uploaded. *Why:* the old date was written for the demo plant.

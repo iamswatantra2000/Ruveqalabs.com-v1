@@ -16,6 +16,7 @@ from typing import Any
 
 from app.core.db import Sessions
 from app.core.tenancy import TenantContext
+from app.core.times import plant_time
 from app.modules.ai_gateway import service as ai
 
 SECTIONS = {
@@ -111,36 +112,99 @@ def _num(n: int | float) -> str:
     return f"{n:,}"
 
 
-def _local(iso: str) -> str:
-    from zoneinfo import ZoneInfo
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) < 2 else f"{', '.join(items[:-1])} and {items[-1]}"
 
-    return (
-        datetime.fromisoformat(iso).astimezone(ZoneInfo("Asia/Kolkata")).strftime("%-d %b %Y %H:%M")
-    )
+
+def _typed_facts(ncr: dict[str, Any]) -> dict[str, str]:
+    """N3, N4 and N9 when the parts were typed, not traced: pieces and lots, no process data."""
+    out: dict[str, str] = {}
+    kind = ncr.get("unit_kind") or "serial"
+    back = ncr.get("units") or []
+    if back and kind == "lot":
+        lots = [f"{_num(u['pieces'])} from lot {u['number']}" for u in back if u.get("pieces")]
+        if lots:
+            out["N3"] = f"Pieces returned: {_and(lots)} (entered by hand)."
+    elif back:
+        out["N3"] = (
+            f"{len(back)} affected part{'s' if len(back) != 1 else ''} on this NCR: "
+            f"{_and([u['number'] for u in back[:10]])}"
+            f"{f' and {len(back) - 10} more' if len(back) > 10 else ''} (entered by hand)."
+        )
+    rng = ncr.get("containment")
+    if rng:
+        numbers = list(dict.fromkeys(u["number"] for u in rng["units"]))
+        name = "Lot" if rng["unit_kind"] == "lot" else "Serial"
+        many = len(numbers) != 1
+        out["N4"] = (
+            f"{name}{'s' if many else ''} {_and(numbers)} {'were' if many else 'was'} blocked, "
+            f"{_num(rng['parts'])} pieces in all (entered by hand). "
+            f"Why: {rng['candidate']['reason'].rstrip('.')}."
+        )
+        at = rng["locations"]
+        where = {"STOCK": "in stock", "CUST": "at the customer", "SCRAP": "scrapped"}
+        out["N9"] = (
+            "Where they were when blocked: "
+            + _and([f"{_num(at[k])} {say}" for k, say in where.items() if k in at])
+            + "."
+        )
+    return out
+
+
+def entered_by(
+    containment: dict[str, Any] | None, contained_by: str | None, findings: dict[str, Any] | None
+) -> dict[str, str]:
+    """The sections that rest on facts a person typed, and who typed them ("" if not recorded).
+    The customer must be able to tell them from plant records (ADR-014)."""
+    out: dict[str, str] = {}
+    if (containment or {}).get("by_hand"):
+        out["D3"] = contained_by or ""
+    typed = [
+        f
+        for f in (findings or {}).get("factors", [])
+        if f["kind"] == "person" and f.get("decision") == "confirmed"
+    ]
+    if typed:
+        out["D4"] = _and(sorted({f["by"] for f in typed if f.get("by")}) or [""])
+    return out
+
+
+def how_known(factor: dict[str, Any], time_zone: str) -> str:
+    """Why a cause is believed; for a typed change also when it happened and its proof."""
+    c = factor.get("change")
+    if not c:
+        return str(factor["why"])
+    ref = f" Proof: {c['reference']}." if c.get("reference") else ""
+    return f"Changed {plant_time(c['at'], time_zone, year=True)}.{ref} {factor['why']}".strip()
 
 
 def facts(ncr: dict[str, Any]) -> dict[str, str]:
     """N-ids: what code knows about the NCR, as short sentences the model may cite."""
     out: dict[str, str] = {}
+    rng = ncr.get("containment")
+    by_hand = bool(ncr.get("by_hand") or (rng or {}).get("by_hand"))
     out["N1"] = (
         f"Complaint {ncr.get('complaint_ref') or '(no reference)'} from "
         f"{ncr.get('customer') or 'the customer'}: {ncr.get('description') or ncr['title']}."
     )
     out["N2"] = (
-        f"Part {ncr.get('part_no') or '?'}, line {ncr.get('line') or '?'}, defect "
+        f"Part {ncr.get('part_no') or '?'}, "
+        f"{'' if by_hand else 'line ' + (ncr.get('line') or '?') + ', '}defect "
         f"{ncr.get('defect_code') or '?'}."
     )
     serials = ncr.get("serials") or []
-    if serials:
+    if by_hand:
+        out |= _typed_facts(ncr)
+    elif serials:
         out["N3"] = (
             f"{len(serials)} affected parts on this NCR, serials {serials[0]} to {serials[-1]}."
         )
-    rng = ncr.get("containment")
-    if rng:
+    if rng and not by_hand:
         c = rng["candidate"]
+        start, end = (plant_time(c[k], ncr["time_zone"], year=True) for k in ("from_ts", "to_ts"))
         out["N4"] = (
             f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
-            f"{c['last_serial']}, made {_local(c['from_ts'])} to {_local(c['to_ts'])} "
+            f"{c['last_serial']}, made {start} to {end} "
             f"({c['label'].lower() if c.get('kind') == 'manual' else c['label']})."
         )
         if c.get("kind") == "manual":  # the customer should see why, as no tool or lot says it
@@ -162,7 +226,9 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
     return out
 
 
-def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dict[str, str]:
+def finding_ids(
+    findings: dict[str, Any] | None, time_zone: str, *, confirmed_only: bool
+) -> dict[str, str]:
     """F/F.E/R ids from the stored findings, with the text the model may cite."""
     out: dict[str, str] = {}
     if not findings:
@@ -171,8 +237,10 @@ def finding_ids(findings: dict[str, Any] | None, *, confirmed_only: bool) -> dic
         if confirmed_only and f.get("decision") == "dismissed":
             continue
         tag = "why it escaped" if f["group"] == "escape" else "why it happened"
-        basis = "found by the engineer" if f["kind"] == "person" else f"score {f['score']}"
-        out[f["id"]] = f"{f['label']} ({tag}, {basis}): {f['why']}"
+        basis = (
+            "entered by hand by the engineer" if f["kind"] == "person" else f"score {f['score']}"
+        )
+        out[f["id"]] = f"{f['label']} ({tag}, {basis}): {how_known(f, time_zone)}"
         for e in f.get("evidence", []):
             out[e["id"]] = f"{e['table']} row {e['source_row']}: {e['summary']}"
     for i, r in enumerate(findings.get("ruled_out", []), start=1):
@@ -287,7 +355,9 @@ async def draft(
 ) -> dict[str, Any]:
     """Draft D2 or D4 for one NCR; returns the section to store (source "ai", not accepted)."""
     mask = _Mask(ncr.get("customer"))
-    sources = facts(ncr) | (finding_ids(findings, confirmed_only=True) if section == "D4" else {})
+    sources = facts(ncr)
+    if section == "D4":
+        sources |= finding_ids(findings, ncr["time_zone"], confirmed_only=True)
     masked = {k: mask(v) for k, v in sources.items()}
     listing = "\n".join(f"{k}: {v}" for k, v in masked.items())
     if section == "D4":

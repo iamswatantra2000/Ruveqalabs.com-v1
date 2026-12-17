@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import asdict
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
@@ -12,11 +12,15 @@ from app.modules.eightd import pdf, word
 from app.modules.identity.service import Actor, require, require_any
 from app.modules.investigation.service import ManualRange, to_json
 from app.modules.ncr import service
+from app.modules.ncr.by_hand import Listed
 from app.modules.ncr.schemas import (
     ActionDoneIn,
     ActionIn,
     ActionOut,
     CauseIn,
+    ChangeDecisionIn,
+    ChangeEntryOut,
+    ChangeIn,
     ComplaintIn,
     ComplaintOut,
     ConfirmIn,
@@ -43,6 +47,7 @@ from app.modules.ncr.schemas import (
     TaskOut,
     TickIn,
     TraceOut,
+    UnitOut,
 )
 
 router = APIRouter(prefix="/ncrs", tags=["ncrs"])
@@ -60,6 +65,11 @@ Actioner = Annotated[
 ]
 
 
+def _form(body: NcrUpdate) -> dict[str, Any]:
+    """The NCR form as service arguments."""
+    return body.model_dump(exclude={"lots"}) | {"lots": [(x.number, x.pieces) for x in body.lots]}
+
+
 def _out(info: service.NcrInfo) -> NcrOut:
     return NcrOut(**asdict(info))
 
@@ -71,6 +81,11 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
         serials=d.serials,
         containment=d.containment,
         contained_by=d.contained_by,
+        by_hand=d.by_hand,
+        unit_kind=d.unit_kind,
+        units=[UnitOut(**asdict(u)) for u in d.units],
+        changes=[ChangeEntryOut.model_validate(asdict(c)) for c in d.changes],
+        entered_by=d.entered_by,
         tasks=[TaskOut(**asdict(t)) for t in d.tasks],
         findings=d.findings,
         report=d.report,
@@ -89,21 +104,7 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
 async def create_ncr(
     body: NcrCreate, actor: Raiser, sessions: SessionsDep, ip: ClientIpDep
 ) -> NcrOut:
-    info = await service.raise_ncr(
-        sessions,
-        actor,
-        plant_id=body.plant_id,
-        title=body.title,
-        ip=ip,
-        customer=body.customer,
-        complaint_ref=body.complaint_ref,
-        part_no=body.part_no,
-        defect_code=body.defect_code,
-        description=body.description,
-        serials=body.serials,
-        investigate=body.investigate,
-    )
-    return _out(info)
+    return _out(await service.raise_ncr(sessions, actor, ip=ip, **_form(body)))
 
 
 @router.post("/serial-check")
@@ -164,7 +165,7 @@ async def update_ncr(
     ncr_id: uuid.UUID, body: NcrUpdate, actor: Raiser, sessions: SessionsDep, ip: ClientIpDep
 ) -> NcrOut:
     """Finish a draft, or fix the complaint and serials before the range is confirmed."""
-    return _out(await service.update_ncr(sessions, actor, ncr_id, ip=ip, **body.model_dump()))
+    return _out(await service.update_ncr(sessions, actor, ncr_id, ip=ip, **_form(body)))
 
 
 @router.get("/{ncr_id}/history")
@@ -222,6 +223,13 @@ async def confirm_containment(
     ncr_id: uuid.UUID, body: ConfirmIn, actor: Blocker, sessions: SessionsDep, ip: ClientIpDep
 ) -> NcrDetailOut:
     manual = ManualRange(**body.manual.model_dump()) if body.manual else None
+    if body.listed:
+        rows = [Listed(**u.model_dump()) for u in body.listed.units]
+        return _detail(
+            await service.block_listed(
+                sessions, actor, ncr_id, rows=rows, reason=body.listed.reason, ip=ip
+            )
+        )
     detail = await service.confirm_containment(
         sessions, actor, ncr_id, pick=body.pick, manual=manual, ip=ip
     )
@@ -260,6 +268,42 @@ async def add_cause(
         sessions, actor, ncr_id, group=body.group, label=body.label, why=body.why, ip=ip
     )
     return _detail(detail)
+
+
+@router.post("/{ncr_id}/changes")
+async def add_change(
+    ncr_id: uuid.UUID, body: ChangeIn, actor: Investigator, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    """What changed before the first bad part, typed by a person."""
+    return _detail(await service.add_change(sessions, actor, ncr_id, ip=ip, **body.model_dump()))
+
+
+@router.post("/{ncr_id}/changes/{change_id}/decision")
+async def decide_change(
+    ncr_id: uuid.UUID,
+    change_id: uuid.UUID,
+    body: ChangeDecisionIn,
+    actor: Investigator,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """Is this change the cause?"""
+    detail = await service.decide_change(
+        sessions, actor, ncr_id, change_id, cause=body.cause, why=body.why, ip=ip
+    )
+    return _detail(detail)
+
+
+@router.post("/{ncr_id}/changes/{change_id}/withdraw")
+async def withdraw_change(
+    ncr_id: uuid.UUID,
+    change_id: uuid.UUID,
+    actor: Investigator,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """Take back a wrong entry. The row and the history stay."""
+    return _detail(await service.withdraw_change(sessions, actor, ncr_id, change_id, ip=ip))
 
 
 @router.post("/{ncr_id}/causes/confirm")

@@ -240,7 +240,7 @@ function Row({ ncr: n, index, ref, selected, onFocus, onPeek }: RowProps) {
           <span className="truncate type-body font-semibold text-fg-primary">{n.title}</span>
           <span className="truncate type-body-sm text-fg-muted">
             <span className="font-mono text-[12.5px]">{n.number}</span> ·{" "}
-            <time dateTime={n.created_at} title={dayTime(n.created_at)}>
+            <time dateTime={n.created_at} title={dayTime(n.created_at, n.time_zone)}>
               raised {ago(n.created_at)}
             </time>
           </span>

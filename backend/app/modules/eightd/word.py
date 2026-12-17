@@ -5,15 +5,16 @@ pilot customer gives us one."""
 from __future__ import annotations
 
 import io
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
-from app.modules.eightd.pdf import SOURCE, TZ, confirmed, day, glance_rows, info_rows, when
-from app.modules.eightd.service import SECTIONS
+from app.core.times import plant_time
+from app.modules.eightd.pdf import confirmed, day, glance_rows, info_rows, source_line, when
+from app.modules.eightd.service import SECTIONS, how_known
 
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -71,7 +72,8 @@ def build(ncr: dict[str, Any]) -> bytes:
                 fonts.attrib.pop(qn(f"w:{attr}"), None)
     doc.core_properties.title = f"8D report {ncr['number']}"
     doc.core_properties.author = "Ruveqalabs"
-    stamp = datetime.now(TZ).strftime("%-d %b %Y %H:%M")
+    zone = ncr["time_zone"]
+    stamp = f"{plant_time(datetime.now(UTC), zone, year=True)} · times in {zone}"
     page.footer.paragraphs[0].text = f"{ncr['number']} · 8D report · generated {stamp}"
 
     doc.add_heading(_clean(f"8D report · {ncr['title']}"), level=1)
@@ -83,8 +85,8 @@ def build(ncr: dict[str, Any]) -> bytes:
     for key, title in SECTIONS.items():
         s = report.get(key) or {}
         doc.add_heading(f"{key}  {title}", level=2)
-        if s.get("source") in SOURCE:
-            doc.add_paragraph().add_run(SOURCE[s["source"]]).italic = True
+        if line := source_line(ncr, key):
+            doc.add_paragraph().add_run(line).italic = True
         doc.add_paragraph(_clean(s.get("text") or "Not written."))
         if key == "D6" and (rows := _actions(ncr)):
             head = ["Kind", "Action", "Owner", "Due", "Check", "Result"]
@@ -94,7 +96,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     if causes:
         doc.add_heading("Evidence behind the confirmed causes", level=2)
         for f in causes:
-            rows = [[f"{f['id']} · {f['label']}", f["why"]]]
+            rows = [[f"{f['id']} · {f['label']}", how_known(f, ncr["time_zone"])]]
             rows += [
                 [f"{e['id']} · {e['table']} row {e['source_row']}", e["summary"]]
                 for e in f.get("evidence", [])
@@ -104,7 +106,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     people = ncr.get("people") or {}
     doc.add_heading("Sign-off", level=2)
     sign = [
-        [label, people.get(f"{key}_by") or "—", when(ncr.get(f"{key}_at"))]
+        [label, people.get(f"{key}_by") or "—", when(ncr.get(f"{key}_at"), ncr["time_zone"])]
         for label, key in (("Written", "submitted"), ("Approved", "approved"), ("Closed", "closed"))
     ]
     _table(doc, [["", "Name", "When"], *sign], [30, 80, 64], head=True)

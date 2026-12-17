@@ -3,7 +3,7 @@
 import { Download } from "lucide-react";
 
 import { TABLE_LABEL } from "@/features/imports/format";
-import { btn, Source, Tag, type Tone } from "@/features/ncr/flow-ui";
+import { btn, ByHand, Source, Tag, type Tone } from "@/features/ncr/flow-ui";
 import type { CapaAction, NcrDetail, Section } from "@/lib/api/types";
 
 export const SECTION_TITLES: Record<string, string> = {
@@ -100,7 +100,9 @@ export function Glance({ ncr }: { ncr: NcrDetail }) {
 /** One section as the customer reads it. */
 export function ReportSection({ ncr, id }: { ncr: NcrDetail; id: string }) {
   const s = sectionOf(ncr, id);
-  const src = s && s.source !== "person" ? SOURCE[s.source] : null;
+  const typed = s?.text ? ncr.entered_by[id] : undefined;
+  // "From containment" would say the same as the by-hand mark.
+  const src = s && s.source !== "person" && !(typed !== undefined && s.source === "code") ? SOURCE[s.source] : null;
   return (
     <section aria-labelledby={`r-${id}`} className="flex flex-col gap-3">
       <h2 id={`r-${id}`} className="flex flex-wrap items-center gap-3 fl-h3 text-fg-primary">
@@ -109,6 +111,7 @@ export function ReportSection({ ncr, id }: { ncr: NcrDetail; id: string }) {
         {src && <Tag tone={src.tone}>{src.label}</Tag>}
       </h2>
       {s?.text ? <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-secondary">{s.text}</p> : <p className="type-body text-fg-muted">Not written.</p>}
+      {typed !== undefined && <ByHand who={typed} />}
       {s && <Sources section={s} />}
     </section>
   );

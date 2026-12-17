@@ -8,13 +8,12 @@ import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { SectionIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
+import { time } from "@/lib/plant-time";
 
 export const metadata: Metadata = { title: "Products" };
 
-const HOUR = new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" });
-
-function greeting(now: Date): string {
-  const h = Number(HOUR.format(now));
+function greeting(now: Date, tz: string): string {
+  const h = Number(time(now, tz).slice(0, 2));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
@@ -29,7 +28,7 @@ export default async function Page() {
       <header className="pt-rise flex flex-col gap-3">
         <p className="pt-eyebrow text-accent-fg">{me.plants.map((p) => p.name).join(" · ")}</p>
         <h1 className="pt-h1 text-fg-primary">
-          {greeting(new Date())}, {first}.
+          {greeting(new Date(), me.plants[0]?.time_zone ?? "UTC")}, {first}.
         </h1>
         <p className="max-w-xl type-body text-fg-secondary">Choose where you want to work today.</p>
       </header>

@@ -7,10 +7,10 @@ import { useState, type ReactNode } from "react";
 
 import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
 import { TABLE_LABEL } from "@/features/imports/format";
-import { btn, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
+import { btn, ByHand, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
 import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progress";
 import { StepPage } from "@/features/ncr/step-page";
-import { dayTime, num } from "@/features/ncr/ui";
+import { dayTime, num, today } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
 import { ApiError, type CapaAction, type Factor, type NcrDetail, type Section } from "@/lib/api/types";
 
@@ -27,7 +27,7 @@ const SECTION_HINT: Record<string, string> = {
 const AI_SECTIONS = ["D2", "D4"];
 
 /** POST/PUT helper: busy flag, error text, refresh on success. */
-function useAct() {
+export function useAct() {
   const router = useRouter();
   const pathname = usePathname();
   const [busy, setBusy] = useState<string | null>(null);
@@ -151,7 +151,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
                 <ol className="flex flex-col gap-4">
                   {f.timeline.map((t) => (
                     <li key={`${t.at}-${t.label}`} className="flex flex-col gap-0.5">
-                      <span className="font-mono text-[12.5px] text-fg-muted">{dayTime(t.at)}</span>
+                      <span className="font-mono text-[12.5px] text-fg-muted">{dayTime(t.at, ncr.time_zone)}</span>
                       <span className="type-body text-fg-primary">{t.label}</span>
                     </li>
                   ))}
@@ -186,16 +186,18 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
               Add a cause yourself
             </button>
           ))}
-        <p className="type-body-sm text-fg-muted">
-          {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at)}.
-        </p>
+        {f.counts && f.computed_at && (
+          <p className="type-body-sm text-fg-muted">
+            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at, ncr.time_zone)}.
+          </p>
+        )}
       </Cols>
     </StepPage>
   );
 }
 
 /** A cause the plant data can't show. It sits with the ranked ones, marked as a person's. */
-function NewCause({ ncrId, onDone }: { ncrId: string; onDone: () => void }) {
+export function NewCause({ ncrId, onDone }: { ncrId: string; onDone: () => void }) {
   const { busy, problem, run } = useAct();
   const [group, setGroup] = useState("occurrence");
   const [title, setTitle] = useState("");
@@ -238,15 +240,15 @@ function NewCause({ ncrId, onDone }: { ncrId: string; onDone: () => void }) {
   );
 }
 
-function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean; busy: boolean; decide: (x: Factor, d: string) => void }) {
+export function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean; busy: boolean; decide: (x: Factor, d: string) => void }) {
   return (
     <article className={`flex flex-col gap-4 p-7 ${x.decision === "dismissed" ? "opacity-60" : ""}`}>
       <div className="flex items-start justify-between gap-6">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h3 className="fl-h3 text-fg-primary">{x.label}</h3>
-          <p className="type-body text-fg-secondary">{x.why}</p>
+          {x.why && <p className="type-body text-fg-secondary">{x.why}</p>}
         </div>
-        {x.kind === "person" ? <Tag>Added by hand</Tag> : <Score value={x.score} />}
+        {x.kind !== "person" && <Score value={x.score} />}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {x.evidence.length > 0 ? (
@@ -267,6 +269,8 @@ function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean; busy: 
               ))}
             </ul>
           </details>
+        ) : x.kind === "person" ? (
+          <ByHand who={x.by} />
         ) : (
           <span />
         )}
@@ -428,7 +432,9 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
     });
   const draft = () => void run("draft", () => apiPost(`/ncrs/${ncr.id}/report/${id}/draft`));
   const showEditor = live && !drafting && (editing || (!section?.text && !(isAi && ncr.ai_available)));
-  const src = section?.text ? SOURCE[section.source] : null;
+  const typed = section?.text ? ncr.entered_by[id] : undefined;
+  // "From containment" would say the same as the by-hand mark.
+  const src = section?.text && !(typed !== undefined && section.source === "code") ? SOURCE[section.source] : null;
   const sources = Object.keys(section?.sources ?? {}).length;
 
   return (
@@ -438,6 +444,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
           {SECTION_TITLES[id]}
         </h2>
         {drafting ? <Tag tone="ai">AI is drafting</Tag> : src && <Tag tone={src.tone}>{src.label}</Tag>}
+        {!drafting && typed !== undefined && <ByHand who={typed} />}
         {!drafting && section?.accepted && section.source !== "code" && (
           <Tag tone="success" dot>
             Accepted
@@ -456,7 +463,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
           {SKELETON.map((w, i) => (
             <span key={i} className={`fl-skeleton h-3 ${w}`} />
           ))}
-          <p className="pt-2 type-body-sm text-fg-muted">This can take a minute. It only uses the causes you confirmed and your plant data.</p>
+          <p className="pt-2 type-body-sm text-fg-muted">This can take a minute. It only uses the causes you confirmed and {ncr.by_hand ? "what you entered" : "your plant data"}.</p>
         </div>
       ) : showEditor ? (
         <div className="flex flex-col gap-3">
@@ -512,7 +519,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
             {aiDraft && !section?.accepted && !showEditor
               ? "It doesn't count until you accept it."
               : aiDraft && !showEditor && section?.drafted_at
-                ? `${section.model} · ${dayTime(section.drafted_at)}`
+                ? `${section.model} · ${dayTime(section.drafted_at, ncr.time_zone)}`
                 : ""}
           </span>
           {showEditor ? (
@@ -744,7 +751,7 @@ export function Approve({ ncr, canApprove, meId }: { ncr: NcrDetail; canApprove:
   const live = ncr.status === "in_review";
   const own = ncr.people.submitted_by_id === meId;
   const decides = live && canApprove && !own;
-  const sent = ncr.submitted_at ? dayTime(ncr.submitted_at) : null;
+  const sent = ncr.submitted_at ? dayTime(ncr.submitted_at, ncr.time_zone) : null;
 
   const list = (
     <SectionList
@@ -791,7 +798,7 @@ export function Approve({ ncr, canApprove, meId }: { ncr: NcrDetail; canApprove:
       ncr={ncr}
       shown={3}
       lead={decides ? "This 8D needs your approval." : live ? (own ? "Your 8D is with the quality head." : "This 8D is with the quality head.") : ncr.approved_at ? "This 8D is approved." : "Not sent yet."}
-      rest={decides ? (sent ? `Sent ${sent}.` : undefined) : live ? "Nothing to do." : ncr.approved_at ? `${dayTime(ncr.approved_at)}.` : undefined}
+      rest={decides ? (sent ? `Sent ${sent}.` : undefined) : live ? "Nothing to do." : ncr.approved_at ? `${dayTime(ncr.approved_at, ncr.time_zone)}.` : undefined}
       problem={problem}
       actions={
         decides ? (
@@ -887,7 +894,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
             <Card title="The approved 8D">
               <p className="type-body text-fg-secondary">
                 Approved by {ncr.people.approved_by ?? "the quality head"}
-                {ncr.approved_at ? `, ${dayTime(ncr.approved_at)}` : ""}.
+                {ncr.approved_at ? `, ${dayTime(ncr.approved_at, ncr.time_zone)}` : ""}.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/ncrs/${ncr.id}/report`} transitionTypes={["nav-forward"]} className={btn.ghostSm}>
@@ -944,14 +951,14 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
   const [finishing, setFinishing] = useState(false);
   const [evidence, setEvidence] = useState("");
   const done = a.status === "done";
-  const late = !done && new Date(a.due_on) < new Date(new Date().toDateString());
+  const late = !done && a.due_on < today(ncr.time_zone);
   return (
     <li className={`flex flex-col gap-5 px-7 py-6 ${finishing ? "bg-accent-subtle" : ""}`}>
       <div className="flex items-center justify-between gap-6">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="type-body font-semibold text-fg-primary">{a.title}</span>
           <span className={`type-body-sm ${late ? "text-danger-fg" : "text-fg-secondary"}`}>
-            {a.owner} · {done && a.done_at ? `done ${dayTime(a.done_at)}` : `due ${dueDay(a.due_on)}${late ? ", late" : ""}`}
+            {a.owner} · {done && a.done_at ? `done ${dayTime(a.done_at, ncr.time_zone)}` : `due ${dueDay(a.due_on)}${late ? ", late" : ""}`}
             {done && ncr.people[a.id] ? ` · ${ncr.people[a.id]}` : ""}
           </span>
           {(done ? a.evidence : a.check) && !finishing && (

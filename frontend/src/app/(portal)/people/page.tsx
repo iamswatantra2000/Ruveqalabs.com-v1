@@ -42,7 +42,7 @@ export default async function Page() {
           new ID is shown once, so hand it over straight away.
         </p>
       </header>
-      <PeopleList initial={people.items} canIssue={access === "do"} meId={me.user.id} />
+      <PeopleList initial={people.items} canIssue={access === "do"} meId={me.user.id} tz={me.plants[0]?.time_zone ?? "UTC"} />
     </div>
   );
 }

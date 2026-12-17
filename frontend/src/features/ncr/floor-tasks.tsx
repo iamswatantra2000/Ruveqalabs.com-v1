@@ -48,7 +48,7 @@ export function FloorTasks({ items }: { items: FloorTask[] }) {
                   <span className="type-floor-body text-fg-primary">{f.task.title}</span>
                   <span className="type-floor-caption text-fg-secondary">
                     {f.ncr_number} · checked by {f.task.done_by ?? "—"}
-                    {f.task.done_at ? ` · ${time(f.task.done_at)}` : ""}
+                    {f.task.done_at ? ` · ${time(f.task.done_at, f.time_zone)}` : ""}
                   </span>
                 </span>
                 <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-3 type-floor-caption font-medium text-success-fg">
@@ -90,8 +90,15 @@ function TaskCard({ item }: { item: FloorTask }) {
         <p className="type-floor-label text-fg-muted">Containment · {item.ncr_number}</p>
         <h2 className="type-floor-title-1 text-fg-primary">{t.title}</h2>
         <p className="type-floor-body text-fg-secondary">
-          {num(t.parts)} suspect parts in <span className="font-mono text-fg-primary">{t.location}</span>
-          {item.first_serial && item.last_serial ? (
+          {num(t.parts)} suspect {item.numbers.length > 0 ? "pieces" : "parts"} in{" "}
+          {item.numbers.length > 0 ? "stock" : <span className="font-mono text-fg-primary">{t.location}</span>}
+          {item.numbers.length > 0 ? (
+            <>
+              {" "}
+              · <span className="font-mono text-fg-primary">{item.numbers.slice(0, 12).join(", ")}</span>
+              {item.numbers.length > 12 ? ` and ${num(item.numbers.length - 12)} more` : ""}
+            </>
+          ) : item.first_serial && item.last_serial ? (
             <>
               {" "}
               · serials <span className="font-mono text-fg-primary">{item.first_serial}</span> to <span className="font-mono text-fg-primary">{item.last_serial}</span>

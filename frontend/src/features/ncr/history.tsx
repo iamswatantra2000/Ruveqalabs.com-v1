@@ -19,6 +19,7 @@ const FIELD: Record<string, string> = {
   defect_code: "defect",
   description: "description",
   serials: "serials",
+  lots: "lots",
 };
 
 /** One recorded change as a sentence. An action this build doesn't know still shows. */
@@ -31,15 +32,19 @@ function phrase({ action, data: d }: HistoryItem, ncr: NcrDetail): string {
     case "ncr.status_changed":
       return d.to === "closed" ? "Closed the NCR" : `Moved it to ${stageOf(str(d.to) as NcrStatus)}`;
     case "ncr.range_confirmed":
-      return `Blocked ${num(Number(d.parts ?? 0))} parts (${str(d.label)}${str(d.reason) ? `: ${str(d.reason)}` : ""})`;
+      return `Blocked ${num(Number(d.parts ?? 0))} ${d.by_hand ? "pieces" : "parts"} (${str(d.label)}${str(d.reason) ? `: ${str(d.reason)}` : ""})`;
     case "containment.task_done":
       return `Finished a containment task: ${str(d.title)}`;
     case "ncr.causes_ranked":
       return "Ranked the causes";
     case "ncr.factor_decided":
-      return `${d.decision === "confirmed" ? "Confirmed" : d.decision === "dismissed" ? "Dismissed" : "Reopened"} a cause: ${ncr.findings?.factors.find((f) => f.key === d.factor)?.label ?? str(d.factor)}`;
+      return `${d.decision === "confirmed" ? "Confirmed" : d.decision === "dismissed" ? "Dismissed" : "Reopened"} a cause: ${ncr.findings?.factors.find((f) => f.key === d.factor)?.label ?? (str(d.factor).startsWith("change:") ? "a change that was taken back" : str(d.factor))}`;
     case "ncr.cause_added":
       return `Added a cause by hand: ${str(d.label)}`;
+    case "ncr.change_added":
+      return `Added by hand: ${str(d.label)}`;
+    case "ncr.change_withdrawn":
+      return "Took back a change";
     case "ncr.causes_confirmed":
       return "Finished finding the cause";
     case "8d.ai_drafted":
@@ -94,7 +99,7 @@ export function History({ ncr }: { ncr: NcrDetail }) {
           <ol className="qi-card fl-list">
             {items.map((i, n) => (
               <li key={`${i.at}-${n}`} className="grid gap-x-8 gap-y-1 px-7 py-4 sm:grid-cols-[170px_minmax(0,1fr)_auto]">
-                <span className="type-body-sm text-fg-muted tnum">{dayTime(i.at)}</span>
+                <span className="type-body-sm text-fg-muted tnum">{dayTime(i.at, ncr.time_zone)}</span>
                 <span className="min-w-0 break-words type-body-sm text-fg-primary">{phrase(i, ncr)}</span>
                 <span className="type-body-sm text-fg-secondary">{i.who ?? "System"}</span>
               </li>

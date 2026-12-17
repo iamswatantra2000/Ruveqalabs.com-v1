@@ -64,3 +64,31 @@
 - **One actions list.** In Write 8D, D5 and D6 are one card: each action has a kind, owner, due date and "how you'll check it worked" (`capa_actions.check`, migration 0010). While drafting, the D5 and D6 report text is built from the list (`source: "actions"`); typing D5/D6 returns 409 `from_actions`. Act and close starts with the same actions, and the PDF shows check · result. *Why:* QEs typed actions three times (D5 text, CAPA list, D6 text). Actions are added while drafting or after approval, not during review, so the approver sees a fixed list.
 - **Approval routing.** NCR detail carries `approvers` (people in the plant who may approve, never the sender). Write 8D shows "Goes to …", and submit returns 409 `no_approver` when nobody can approve. Home and the NCR list are role-aware: a quality head's "Needs me" holds 8Ds to approve (not ones they sent), and a QE's includes "Write the 8D" (drafting was missing). *Why:* an 8D was sent in the second demo company, where no one could approve it.
 - **Paste the complaint.** In Raise NCR step 1, Haiku 5.5 reads a pasted email into customer, reference, part, defect, description and serials (`POST /ncrs/read-complaint`, logged in llm_calls). The server drops any value not found word for word in the text, and the person reviews every field. *Why:* retyping the complaint was the slowest part of raising an NCR. A guess must never reach the record.
+
+## 8D for any plant, step 1: fix wrong answers (17 Dec, plan `docs/plans/8d-any-plant.md`)
+- **Text dates and numbers are never guessed** (`ingestion/formats.py`). A value with one possible reading is read that way; an unclear one follows the clear values in its file; if there are none, the person is asked once; if the file uses both forms, the unclear rows are errors. *Why:* `1,234` loaded as 1.234 with no warning, and wrong evidence is worse than a blocked file.
+- **Changed from the plan:** a file with both date orders isn't rejected whole. Only its unclear rows are errors. *Why:* `20/11/2026` and `11/20/2026` are each certain on their own.
+- **"-" and "." dates stay day first; only "/" is in doubt, and dashes elsewhere don't settle a "/" date.** *Why:* the template declares DD-MM-YYYY, and two systems in one export can differ. Step 5 moves this into each plant's saved layout. ISO dates and AM/PM are now read too.
+- **The question is a status (`needs_answer`) on the import, with nothing preselected** (migration 0011, `POST /imports/{id}/format`, audited). The answer can be changed until the file is loaded. *Why:* a habit click would load wrong evidence.
+- **A station with no recorded tool change gives no tool range.** *Why:* nothing bounds the run, so it was every part ever loaded for the line. Lots and ranges set by hand still work.
+- **An escape cause names the NCR's defect.** *Why:* a burr 8D said the inspector "let cracked parts through".
+
+## 8D for any plant, step 3: an 8D with no plant data (17 Dec, ADR-014)
+- **Find cause by hand is three questions, one per screen:** what changed, was it the cause, why wasn't it caught. Nothing is ranked. *Why:* there is nothing to compare, and a score on a typed fact would look like evidence.
+- **Returned lots are already in the blocked list and can't be removed there.** *Why:* the one lot known to be bad must never be left out.
+- **"Fix this entry" withdraws the change and refills the form.** Not in the approved screens. *Why:* a typo in a tool number would otherwise stay in the 8D. Both steps stay in the history.
+- **"Nothing changed? Add a cause yourself" sits under the six choices.** Not in the approved screens. *Why:* some defects have no change behind them (wear, a design fault), and that was a dead end.
+- **The answer to "why wasn't it caught" is one box.** Its first sentence becomes the heading. *Why:* one field instead of two.
+- **The mark shows the Employee ID (QE07), not the role.** *Why:* the rest of the app names people that way, and an auditor needs the person.
+- **If an export later holds every typed serial, the NCR is traced instead.** *Why:* plant records beat typed ones (ADR-014).
+- **By hand is offered only while the plant has no data.** *Why:* it must not become a way round tracing. Lots next to plant data come with step 6.
+- **The floor view always uses the light logo.** *Why:* that page is always light, so the dark-theme logo had no visible name.
+
+## 8D for any plant, step 4a: plant time zone (17 Dec)
+- **A plant must have a time zone; there is no default** (migration 0013). Existing plants got India time. *Why:* a silent default is how every plant ended up on India time.
+- **The plant's zone replaces the template's, and a file that writes its own offset still wins.** *Why:* the same export layout can come from two countries.
+- **Clock-change nights warn and load.** A repeated time is read as the first one, a skipped time as an hour later. *Why:* one hour a year shouldn't block a file, but it can't be silent.
+- **A hand-set range covers both copies of a repeated hour.** *Why:* blocking too much costs sorting; blocking too little ships bad parts (Ingrid's rule).
+- **Screens show plant time, never the reader's.** *Why:* the log on the machine and the 8D must agree. The PDF and Word footers name the zone.
+- **Screens that cover several plants use the first plant's zone for the date and greeting.** *Why:* one date is enough; each NCR and import still shows its own plant's time.
+- **An action is late from the day after it is due, by the plant's calendar.** *Why:* in the Americas it turned late on the day it was due.

@@ -3,7 +3,9 @@
 7 Dec 2026 · scope = council decision D-001 "pilot cut" (`council/decisions.md`) · method = Build Method (done first, thinnest slice, WIP = 1, Decisions + Learnings per task).
 Sources: spec tab 13 (slices 0–6), sub-app 1 blueprint (https://claude.ai/artifact/Toh3GLGmsbggwv4hsho2L3), design-squad flows (`design-squad/ruveqalabs-8d-copilot/flows.md`).
 
-## Done (Gate 4, Wed 6 Jan 2027)
+> **17 Dec 2026:** the 6 January date is replaced by 8 and 22 January; see `8d-any-plant.md`.
+
+## Done (Gate 4, was Wed 6 Jan 2027)
 On one AWS Mumbai environment, signed in as a QE on the BRK-220 demo plant, in under 15 minutes:
 1. Upload the demo MES workbook → mapped, validated, loaded (a broken file gets a clear report).
 2. Raise NCR for CC-2026-118 (14 cracked BRK-220 brackets) → suspect range matches the example 8D → confirm and block → floor containment tasks ticked on the tablet.

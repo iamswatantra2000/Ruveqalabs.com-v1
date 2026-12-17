@@ -82,7 +82,8 @@ async def tool_runs(
     session: AsyncSession, plant_id: uuid.UUID, line: str, serials: list[str]
 ) -> list[dict[str, Any]]:
     """For each station that every serial passed: the parts between the same two tool changes
-    as all of them, if they share one such stretch."""
+    as all of them, if they share one such stretch. A station with no recorded tool change is left
+    out: with nothing to bound the stretch, it would be every part ever loaded for the line."""
     rows = await session.execute(
         text(f"""
             WITH {_BAD},
@@ -97,6 +98,7 @@ async def tool_runs(
                         WHERE c.station = p.station AND c.at <= p.ts) AS seg
                 FROM production_events p
                 WHERE p.plant_id = :plant AND p.line = :line AND p.event_type = 'station_pass'
+                  AND p.station IN (SELECT station FROM changes)
             ),
             hit AS (
                 SELECT station, min(seg) AS seg

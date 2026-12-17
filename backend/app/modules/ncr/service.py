@@ -13,6 +13,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +26,10 @@ from app.modules.capa import service as capa
 from app.modules.eightd import service as eightd
 from app.modules.identity.service import Actor, context_of, user_labels
 from app.modules.investigation import service as investigation
+from app.modules.mesdata import service as mes
+from app.modules.ncr import by_hand as typed
 from app.modules.ncr import intake, repository
+from app.modules.ncr.by_hand import Listed, Unit
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
 from app.modules.tenancy import service as tenancy
 
@@ -54,6 +58,7 @@ class NcrInfo:
     status: str
     plant_id: uuid.UUID
     plant_code: str
+    time_zone: str
     customer: str | None
     complaint_ref: str | None
     part_no: str | None
@@ -87,6 +92,11 @@ class NcrDetail:
     serials: list[str]
     containment: dict[str, Any] | None
     contained_by: str | None
+    by_hand: bool = False  # the numbers are typed; the plant data doesn't hold them
+    unit_kind: str = "serial"
+    units: list[Unit] = field(default_factory=list)
+    changes: list[mes.ChangeInfo] = field(default_factory=list)
+    entered_by: dict[str, str] = field(default_factory=dict)  # 8D section -> who typed its facts
     tasks: list[TaskInfo] = field(default_factory=list)
     findings: dict[str, Any] | None = None
     report: dict[str, Any] | None = None
@@ -103,21 +113,24 @@ class NcrDetail:
 @dataclass(frozen=True, slots=True)
 class FloorTask:
     task: TaskInfo
+    time_zone: str
     ncr_number: str
     ncr_title: str
     part_no: str | None
     first_serial: str | None
     last_serial: str | None
+    numbers: list[str] = field(default_factory=list)  # the exact lots or serials, listed by hand
 
 
-def _info(ncr: Ncr, codes: dict[uuid.UUID, str], returned: int) -> NcrInfo:
+def _info(ncr: Ncr, plants: dict[uuid.UUID, tenancy.PlantInfo], returned: int) -> NcrInfo:
     return NcrInfo(
         ncr.id,
         ncr.number,
         ncr.title,
         ncr.status,
         ncr.plant_id,
-        codes[ncr.plant_id],
+        plants[ncr.plant_id].code,
+        plants[ncr.plant_id].time_zone,
         ncr.customer,
         ncr.complaint_ref,
         ncr.part_no,
@@ -262,17 +275,75 @@ async def _placed(
     return line, part_no or (check.part_nos[0] if len(check.part_nos) == 1 else None)
 
 
-def _items(ncr: Ncr, serials: list[str]) -> list[NcrItem]:
+async def _not_in_data(
+    s: AsyncSession, plant_id: uuid.UUID, unit_kind: str, units: list[Unit]
+) -> None:
+    """Typed serials the plant data does hold have to be traced: a typed list would hide what the
+    data knows. Lot numbers can't be looked up until the import reads lots (plan step 6)."""
+    if unit_kind != "serial" or not units:
+        return
+    check = await investigation.check_serials(s, plant_id, [u.number for u in units])
+    if not check.unknown:
+        raise AppError(
+            409,
+            "in_plant_data",
+            "These serials are in the plant data now. Use the data instead of typing the parts.",
+        )
+
+
+async def _units(
+    s: AsyncSession,
+    plant_id: uuid.UUID,
+    part_no: str | None,
+    *,
+    by_hand: bool,
+    unit_kind: str,
+    serials: list[str],
+    lots: list[tuple[str, int | None]],
+    strict: bool,
+) -> tuple[list[Unit], str | None, str | None]:
+    """(units, line, part_no) from the form. `strict`: the NCR is or will be investigating."""
+    if not by_hand:
+        units = [Unit(x) for x in investigation.normalise(serials)[:MAX_SERIALS]]
+    else:
+        units = typed.returned_units(unit_kind, serials, lots, MAX_SERIALS)
+    if strict and not units:
+        raise AppError(
+            422, "serials_required", f"Add at least one affected {unit_kind} to investigate."
+        )
+    if not by_hand:
+        line, part_no = await _placed(
+            s, plant_id, [u.number for u in units], part_no, strict=strict
+        )
+        return units, line, part_no
+    if strict:
+        uncounted = [u.number for u in units if unit_kind == "lot" and not u.pieces]
+        if uncounted:
+            raise AppError(
+                422, "pieces_needed", f"Say how many pieces came back from {uncounted[0]}."
+            )
+        await _not_in_data(s, plant_id, unit_kind, units)
+    return units, None, part_no
+
+
+def _items(ncr: Ncr, units: list[Unit], by_hand: bool, unit_kind: str) -> list[NcrItem]:
     return [
         NcrItem(
             tenant_id=ncr.tenant_id,
             plant_id=ncr.plant_id,
             ncr_id=ncr.id,
             position=i,
-            serial_no=sn,
+            serial_no=u.number,
+            qty_affected=u.pieces,
+            unit_kind=unit_kind,
+            by_hand=by_hand,
         )
-        for i, sn in enumerate(serials)
+        for i, u in enumerate(units)
     ]
+
+
+def _pieces(units: list[Unit]) -> int:
+    return sum(u.pieces or 1 for u in units)
 
 
 async def raise_ncr(
@@ -289,17 +360,27 @@ async def raise_ncr(
     description: str | None = None,
     serials: list[str] | None = None,
     investigate: bool = False,
+    by_hand: bool = False,
+    unit_kind: str = "serial",
+    lots: list[tuple[str, int | None]] | None = None,
 ) -> NcrInfo:
     """Create an NCR; with `investigate` it starts investigating at once, which needs at
-    least one serial and every serial known. `actor` comes from require(Action.RAISE_NCR)."""
+    least one serial and every serial known, or typed lots or serials (`by_hand`).
+    `actor` comes from require(Action.RAISE_NCR)."""
     actor.check_plant(plant_id)
-    serials = investigation.normalise(serials or [])[:MAX_SERIALS]
-    if investigate and not serials:
-        raise AppError(422, "serials_required", "Add at least one affected serial to investigate.")
-    year = datetime.now(UTC).year  # UTC year; plant time zones arrive with plant settings
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
-        line, part_no = await _placed(s, plant_id, serials, part_no, strict=investigate)
+        units, line, part_no = await _units(
+            s,
+            plant_id,
+            part_no,
+            by_hand=by_hand,
+            unit_kind=unit_kind,
+            serials=serials or [],
+            lots=lots or [],
+            strict=investigate,
+        )
         (plant,) = await tenancy.plants(s, [plant_id])
+        year = datetime.now(ZoneInfo(plant.time_zone)).year
         prefix = number_prefix(plant.code, year)
         await repository.lock_number_series(s, f"ncr:{actor.tenant_id}:{plant_id}:{year}")
         seq = await repository.last_sequence(s, prefix) + 1
@@ -319,8 +400,8 @@ async def raise_ncr(
                 created_by=actor.user_id,
             ),
         )
-        if serials:
-            await repository.add_all(s, _items(ncr, serials))
+        if units:
+            await repository.add_all(s, _items(ncr, units, by_hand, unit_kind))
         await _audit(
             s,
             actor,
@@ -331,7 +412,9 @@ async def raise_ncr(
                 "title": ncr.title,
                 "status": ncr.status,
                 "complaint_ref": complaint_ref,
-                "serials": len(serials),
+                "serials": len(units),
+                "by_hand": by_hand,
+                "unit_kind": unit_kind,
             },
             ip,
         )
@@ -340,7 +423,7 @@ async def raise_ncr(
             await _audit(
                 s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
             )
-    return _info(ncr, {plant.id: plant.code}, len(serials))
+    return _info(ncr, {plant.id: plant}, _pieces(units))
 
 
 async def update_ncr(
@@ -357,19 +440,26 @@ async def update_ncr(
     description: str | None = None,
     serials: list[str] | None = None,
     investigate: bool = False,
+    by_hand: bool = False,
+    unit_kind: str = "serial",
+    lots: list[tuple[str, int | None]] | None = None,
 ) -> NcrInfo:
     """Finish a draft, or correct an NCR whose range isn't confirmed yet (a mistyped serial).
     After containment the facts are frozen: the range was computed from these serials."""
-    serials = investigation.normalise(serials or [])[:MAX_SERIALS]
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "draft", "investigating", what="change the complaint and serials")
         strict = investigate or ncr.status == "investigating"
-        if strict and not serials:
-            raise AppError(
-                422, "serials_required", "Add at least one affected serial to investigate."
-            )
-        line, part_no = await _placed(s, ncr.plant_id, serials, part_no, strict=strict)
+        units, line, part_no = await _units(
+            s,
+            ncr.plant_id,
+            part_no,
+            by_hand=by_hand,
+            unit_kind=unit_kind,
+            serials=serials or [],
+            lots=lots or [],
+            strict=strict,
+        )
         new = {
             "title": title,
             "customer": customer,
@@ -382,11 +472,14 @@ async def update_ncr(
         changed = [k for k, v in new.items() if getattr(ncr, k) != v]
         for k in changed:
             setattr(ncr, k, new[k])
-        before_serials = await repository.items(s, ncr.id)
-        if before_serials != serials:
+        before_items = await repository.units(s, ncr.id)
+        before_serials = [x.serial_no for x in before_items]
+        now_serials = [u.number for u in units]
+        was = [(x.serial_no, x.qty_affected, x.unit_kind, x.by_hand) for x in before_items]
+        if was != [(u.number, u.pieces, unit_kind, by_hand) for u in units]:
             await repository.clear_items(s, ncr.id)
-            await repository.add_all(s, _items(ncr, serials))
-            changed.append("serials")
+            await repository.add_all(s, _items(ncr, units, by_hand, unit_kind))
+            changed.append("lots" if unit_kind == "lot" else "serials")
         if changed:
             ncr.updated_at = datetime.now(UTC)
             await _audit(
@@ -396,9 +489,10 @@ async def update_ncr(
                 "ncr.updated",
                 {
                     "changed": changed,
-                    "serials": len(serials),
-                    "serials_added": [x for x in serials if x not in set(before_serials)],
-                    "serials_removed": [x for x in before_serials if x not in set(serials)],
+                    "serials": len(units),
+                    "by_hand": by_hand,
+                    "serials_added": [x for x in now_serials if x not in set(before_serials)],
+                    "serials_removed": [x for x in before_serials if x not in set(now_serials)],
                 },
                 ip,
             )
@@ -408,16 +502,16 @@ async def update_ncr(
                 s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip
             )
         (plant,) = await tenancy.plants(s, [ncr.plant_id])
-        return _info(ncr, {plant.id: plant.code}, len(serials))
+        return _info(ncr, {plant.id: plant}, _pieces(units))
 
 
 async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[NcrInfo]:
     """Newest first, in the plants where `actor` may view NCRs (require_any(*VIEW_NCRS))."""
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncrs = await repository.newest(s, list(actor.plant_ids), limit)
-        codes = {p.id: p.code for p in await tenancy.plants(s, list(actor.plant_ids))}
+        plants = {p.id: p for p in await tenancy.plants(s, list(actor.plant_ids))}
         counts = await repository.item_counts(s, [n.id for n in ncrs])
-    return [_info(n, codes, counts.get(n.id, 0)) for n in ncrs]
+    return [_info(n, plants, counts.get(n.id, 0)) for n in ncrs]
 
 
 @dataclass(frozen=True, slots=True)
@@ -474,6 +568,11 @@ async def _load(s: AsyncSession, actor: Actor, ncr_id: uuid.UUID, *, lock: bool 
     return ncr
 
 
+async def _zone(s: AsyncSession, ncr: Ncr) -> str:
+    (plant,) = await tenancy.plants(s, [ncr.plant_id])
+    return plant.time_zone
+
+
 async def get_ncr(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> NcrInfo:
     return (await get_detail(sessions, actor, ncr_id)).ncr
 
@@ -482,7 +581,9 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id)
         (plant,) = await tenancy.plants(s, [ncr.plant_id])
-        serials = await repository.items(s, ncr.id)
+        items = await repository.units(s, ncr.id)
+        units = [Unit(x.serial_no, x.qty_affected) for x in items]
+        changes = await mes.entered_changes(s, ncr.id)
         tasks = await repository.tasks(s, ncr.id)
         actions = await capa.for_ncr(s, ncr.id)
         roles = {
@@ -498,12 +599,18 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
         )
         labels = await user_labels(s, people)
         approvers = await _approvers(s, ncr.plant_id, exclude=ncr.submitted_by or actor.user_id)
+    contained_by = labels.get(ncr.contained_by) if ncr.contained_by else None
     return NcrDetail(
-        ncr=_info(ncr, {plant.id: plant.code}, len(serials)),
+        ncr=_info(ncr, {plant.id: plant}, _pieces(units)),
         description=ncr.description,
-        serials=serials,
+        serials=[u.number for u in units],
         containment=ncr.containment,
-        contained_by=labels.get(ncr.contained_by) if ncr.contained_by else None,
+        contained_by=contained_by,
+        by_hand=any(x.by_hand for x in items),
+        unit_kind=items[0].unit_kind if items else "serial",
+        units=units,
+        changes=changes,
+        entered_by=eightd.entered_by(ncr.containment, contained_by, ncr.findings),
         tasks=[_task(t, labels) for t in tasks],
         findings=ncr.findings,
         report=ncr.report,
@@ -559,32 +666,34 @@ async def trace(
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id)
         serials = await repository.items(s, ncr.id)
-        return await investigation.trace(s, ncr.plant_id, serials, ncr.defect_code, pick)
+        return await investigation.trace(
+            s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+        )
 
 
-def _plan_tasks(ncr: Ncr, rng: investigation.Range) -> list[tuple[str, str, str, int]]:
+def _plan_tasks(ncr: Ncr, locations: dict[str, int]) -> list[tuple[str, str, str, int]]:
     """(kind, location, title, parts): sort every stock location, tell the customer about
     parts already shipped. Scrapped parts need nothing."""
     part = ncr.part_no or "parts"
     stock = sorted(
-        ((loc, n) for loc, n in rng.locations.items() if loc not in ("SCRAP", "CUST")),
+        ((loc, n) for loc, n in locations.items() if loc not in ("SCRAP", "CUST")),
         key=lambda x: -x[1],
     )
     plan = [
         (
             "sort",
             loc,
-            f"Sort {part} in {loc}"
-            if loc != "unknown"
-            else f"Find {part} with no recorded location",
+            f"Find {part} with no recorded location"
+            if loc == "unknown"
+            else f"Sort {part} in {'stock' if loc == typed.PLACES['stock'] else loc}",
             n,
         )
         for loc, n in stock
     ]
-    if rng.locations.get("CUST"):
+    if locations.get("CUST"):
         who = ncr.customer or "the customer"
         plan.append(
-            ("customer", "CUST", f"Ask {who} to hold the suspect {part}", rng.locations["CUST"])
+            ("customer", "CUST", f"Ask {who} to hold the suspect {part}", locations["CUST"])
         )
     return plan
 
@@ -624,7 +733,9 @@ async def confirm_containment(
                 s, ncr.plant_id, serials, ncr.defect_code, manual
             )
         else:
-            tr = await investigation.trace(s, ncr.plant_id, serials, ncr.defect_code, pick)
+            tr = await investigation.trace(
+                s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+            )
             rng = tr.suggested
             if rng is None or (pick and rng.candidate.id != pick):
                 raise AppError(
@@ -632,47 +743,98 @@ async def confirm_containment(
                     "no_range",
                     "No run holds every affected part. Set the range by hand instead.",
                 )
-        now = datetime.now(UTC)
-        ncr.containment = investigation.to_json(rng)
-        ncr.contained_by, ncr.contained_at = actor.user_id, now
-        plan = _plan_tasks(ncr, rng)
-        await repository.add_all(
-            s,
-            [
-                ContainmentTask(
-                    tenant_id=actor.tenant_id,
-                    plant_id=ncr.plant_id,
-                    ncr_id=ncr.id,
-                    position=i,
-                    kind=kind,
-                    location=loc,
-                    title=title,
-                    parts=n,
-                )
-                for i, (kind, loc, title, n) in enumerate(plan)
-            ],
-        )
-        before = _move(ncr, "contained")
-        c = rng.candidate
-        await _audit(
+        if any(x.by_hand for x in await repository.units(s, ncr.id)):
+            # An export added after the NCR was raised holds these serials: it is plant data now.
+            await repository.mark_traced(s, ncr.id)
+            ncr.line = rng.line
+        await _contain(
             s,
             actor,
             ncr,
-            "ncr.range_confirmed",
-            {
-                "basis": c.id,
-                "label": c.label,
-                "first_serial": c.first_serial,
-                "last_serial": c.last_serial,
-                "parts": rng.parts,
-                "locations": rng.locations,
-                "tasks": len(plan),
-                "reason": manual.reason.strip() if manual else None,
-            },
-            ip,
+            investigation.to_json(rng),
+            reason=manual.reason.strip() if manual else None,
+            ip=ip,
         )
-        await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
     return await get_detail(sessions, actor, ncr_id)
+
+
+async def block_listed(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    rows: list[Listed],
+    reason: str,
+    ip: str | None,
+) -> NcrDetail:
+    """D3 with no plant data: block the lots or serials a person lists. `actor` comes from
+    require(Action.BLOCK_STOCK)."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "investigating", what="block parts")
+        items = await repository.units(s, ncr.id)
+        if not any(x.by_hand for x in items):
+            raise AppError(409, "in_plant_data", "These parts are in the plant data. Trace them.")
+        kind, units = items[0].unit_kind, [Unit(x.serial_no, x.qty_affected) for x in items]
+        await _not_in_data(s, ncr.plant_id, kind, units)
+        await _contain(
+            s, actor, ncr, typed.blocked(kind, units, rows, reason), reason=reason.strip(), ip=ip
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def _contain(
+    s: AsyncSession,
+    actor: Actor,
+    ncr: Ncr,
+    containment: dict[str, Any],
+    *,
+    reason: str | None,
+    ip: str | None,
+) -> None:
+    """Freeze the suspect parts on the NCR, create the tasks and move it to contained."""
+    ncr.containment = containment
+    ncr.contained_by, ncr.contained_at = actor.user_id, datetime.now(UTC)
+    plan = _plan_tasks(ncr, containment["locations"])
+    await repository.add_all(
+        s,
+        [
+            ContainmentTask(
+                tenant_id=actor.tenant_id,
+                plant_id=ncr.plant_id,
+                ncr_id=ncr.id,
+                position=i,
+                kind=kind,
+                location=loc,
+                title=title,
+                parts=n,
+            )
+            for i, (kind, loc, title, n) in enumerate(plan)
+        ],
+    )
+    before = _move(ncr, "contained")
+    c = containment["candidate"]
+    by_hand = bool(containment.get("by_hand"))
+    await _audit(
+        s,
+        actor,
+        ncr,
+        "ncr.range_confirmed",
+        {
+            "basis": c["id"],
+            "label": c["label"],
+            "first_serial": c["first_serial"],
+            "last_serial": c["last_serial"],
+            "parts": containment["parts"],
+            "locations": containment["locations"],
+            "tasks": len(plan),
+            "reason": reason,
+            "by_hand": by_hand,
+        }
+        | ({"units": containment["units"]} if by_hand else {}),
+        ip,
+    )
+    await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
 
 
 async def floor_tasks(sessions: Sessions, actor: Actor, *, limit: int = 50) -> list[FloorTask]:
@@ -680,17 +842,21 @@ async def floor_tasks(sessions: Sessions, actor: Actor, *, limit: int = 50) -> l
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         rows = await repository.floor_tasks(s, list(actor.plant_ids), limit)
         labels = await user_labels(s, [t.done_by for t, _ in rows if t.done_by])
+        zones = {p.id: p.time_zone for p in await tenancy.plants(s, list(actor.plant_ids))}
     out = []
     for t, n in rows:
         c = (n.containment or {}).get("candidate", {})
+        listed = (n.containment or {}).get("units", [])
         out.append(
             FloorTask(
                 _task(t, labels),
+                zones[n.plant_id],
                 n.number,
                 n.title,
                 n.part_no,
                 c.get("first_serial"),
                 c.get("last_serial"),
+                [u["number"] for u in listed if u["place"] == "stock"],
             )
         )
     return out
@@ -741,6 +907,7 @@ async def _sync_d3(s: AsyncSession, ncr: Ncr) -> None:
     text = eightd.d3_text(
         {
             "title": ncr.title,
+            "time_zone": await _zone(s, ncr),
             "containment": ncr.containment,
             "tasks": [{"title": t.title, "status": t.status} for t in tasks],
         }
@@ -769,11 +936,21 @@ async def find_causes(
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "contained", what="find causes")
+        if (ncr.containment or {}).get("by_hand"):
+            raise AppError(
+                409, "by_hand", "There is no plant data to compare. Say what changed instead."
+            )
         if not ncr.containment or not ncr.line:
             raise AppError(409, "no_range", "Confirm the suspect range first.")
         serials = await repository.items(s, ncr.id)
         found = await investigation.find_causes(
-            s, ncr.plant_id, ncr.line, serials, ncr.defect_code, ncr.containment
+            s,
+            ncr.plant_id,
+            ncr.line,
+            serials,
+            ncr.defect_code,
+            ncr.containment,
+            await _zone(s, ncr),
         )
         by_hand = [f for f in (ncr.findings or {}).get("factors", []) if f["kind"] == "person"]
         ranked = len(found["factors"])
@@ -844,30 +1021,156 @@ async def add_cause(
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "contained", what="add causes")
-        if not ncr.findings:
-            raise AppError(409, "not_ranked", "Rank the causes first.")
-        factors = list(ncr.findings.get("factors", []))
-        n = len(factors) + 1
-        factors.append(
+        ncr.findings = typed.add_factor(
+            _findings(ncr),
             {
-                "id": f"F{n}",
                 "key": f"person:{uuid.uuid4().hex[:8]}",
-                "kind": "person",
                 "group": group,
                 "label": label,
-                "station": None,
-                "score": 0.0,
                 "why": why,
-                "stats": {},
-                "evidence": [],
                 "decision": "confirmed",
-            }
+                "by": await _label(s, actor),
+            },
         )
-        ncr.findings = {**ncr.findings, "factors": factors}
         ncr.updated_at = datetime.now(UTC)
         await _audit(
             s, actor, ncr, "ncr.cause_added", {"group": group, "label": label, "why": why}, ip
         )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+def _findings(ncr: Ncr) -> dict[str, Any]:
+    """The NCR's findings, or an empty set when there is no plant data to rank."""
+    if ncr.findings:
+        return ncr.findings
+    if (ncr.containment or {}).get("by_hand"):
+        return typed.no_findings()
+    raise AppError(409, "not_ranked", "Rank the causes first.")
+
+
+async def _label(s: AsyncSession, actor: Actor) -> str:
+    return (await user_labels(s, [actor.user_id])).get(actor.user_id, "")
+
+
+CHANGE_NOT_FOUND = AppError(404, "change_not_found", "That change isn't on this NCR.")
+
+
+async def add_change(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    *,
+    kind: str,
+    started_at: datetime,
+    before: str | None,
+    after: str,
+    equipment_id: str | None,
+    reference: str | None,
+    ip: str | None,
+) -> NcrDetail:
+    """What changed before the first bad part, typed by a person (ADR-014). Whether it is the
+    cause is the next question (decide_change)."""
+    if started_at > datetime.now(UTC):
+        raise AppError(422, "in_future", "That time hasn't happened yet. Check the date.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="say what changed")
+        c = await mes.enter_change(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=ncr.plant_id,
+            ncr_id=ncr.id,
+            entered_by=actor.user_id,
+            kind=kind,
+            started_at=started_at,
+            before=before,
+            after=after,
+            equipment_id=equipment_id,
+            reference=reference,
+        )
+        ncr.updated_at = datetime.now(UTC)
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "ncr.change_added",
+            {
+                "change_id": str(c.id),
+                "kind": kind,
+                "label": typed.change_label(kind, before, after, equipment_id),
+                "started_at": started_at.isoformat(),
+                "reference": reference,
+                "by_hand": True,
+            },
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def decide_change(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    change_id: uuid.UUID,
+    *,
+    cause: bool,
+    why: str,
+    ip: str | None,
+) -> NcrDetail:
+    """Is a typed change the cause? Yes needs one line on how the person knows."""
+    if cause and len(why) < 5:
+        raise AppError(422, "why_needed", "Say how you know. One line is enough.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="confirm causes")
+        c = next((x for x in await mes.entered_changes(s, ncr.id) if x.id == change_id), None)
+        if c is None:
+            raise CHANGE_NOT_FOUND
+        key = f"change:{c.id}"
+        found = _findings(ncr)
+        decision = "confirmed" if cause else "dismissed"
+        ncr.findings = typed.add_factor(
+            {**found, "factors": [f for f in found["factors"] if f["key"] != key]},
+            {
+                "key": key,
+                "group": "occurrence",
+                "label": typed.change_label(c.kind, c.before, c.after or "", c.equipment_id),
+                "why": why,
+                "decision": decision,
+                "by": await _label(s, actor),
+                "change": {
+                    "at": c.started_at.isoformat(),
+                    "equipment_id": c.equipment_id,
+                    "reference": c.reference,
+                },
+            },
+        )
+        ncr.updated_at = datetime.now(UTC)
+        await _audit(
+            s,
+            actor,
+            ncr,
+            "ncr.factor_decided",
+            {"factor": key, "decision": decision, "note": why},
+            ip,
+        )
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def withdraw_change(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, change_id: uuid.UUID, *, ip: str | None
+) -> NcrDetail:
+    """Take back a wrong entry, with any cause made from it. The row and the history stay."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await _load(s, actor, ncr_id, lock=True)
+        _need(ncr, "contained", what="take back a change")
+        if not await mes.withdraw_change(s, ncr.id, change_id, by=actor.user_id):
+            raise CHANGE_NOT_FOUND
+        if ncr.findings:
+            kept = [f for f in ncr.findings["factors"] if f["key"] != f"change:{change_id}"]
+            ncr.findings = {**ncr.findings, "factors": kept}
+        ncr.updated_at = datetime.now(UTC)
+        await _audit(s, actor, ncr, "ncr.change_withdrawn", {"change_id": str(change_id)}, ip)
     return await get_detail(sessions, actor, ncr_id)
 
 
@@ -885,6 +1188,9 @@ async def confirm_causes(
             raise AppError(409, "no_cause", "Confirm at least one cause before writing the 8D.")
         if any(not f.get("decision") for f in factors):
             raise AppError(409, "undecided", "Confirm or dismiss every ranked factor first.")
+        decided = {f["key"] for f in factors}
+        if any(f"change:{c.id}" not in decided for c in detail.changes):
+            raise AppError(409, "undecided", "Say whether each change you added is the cause.")
         report = dict(ncr.report or {})
         report.setdefault(
             "D3",
@@ -911,6 +1217,7 @@ def _facts_input(d: NcrDetail) -> dict[str, Any]:
     return {
         "id": d.ncr.id,
         "plant_id": d.ncr.plant_id,
+        "time_zone": d.ncr.time_zone,
         "title": d.ncr.title,
         "customer": d.ncr.customer,
         "complaint_ref": d.ncr.complaint_ref,
@@ -919,6 +1226,9 @@ def _facts_input(d: NcrDetail) -> dict[str, Any]:
         "defect_code": d.ncr.defect_code,
         "description": d.description,
         "serials": d.serials,
+        "by_hand": d.by_hand,
+        "unit_kind": d.unit_kind,
+        "units": [{"number": u.number, "pieces": u.pieces} for u in d.units],
         "containment": d.containment,
         "tasks": [{"title": t.title, "status": t.status} for t in d.tasks],
     }

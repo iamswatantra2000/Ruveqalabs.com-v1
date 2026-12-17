@@ -73,7 +73,11 @@ def login_digest_for(who: str) -> str:
     return employee_ids.digest(normalized, Settings().login_id_pepper)
 
 
-def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS",)) -> Seeded:
+def seed_tenant(
+    owner: psycopg.Connection,
+    plant_codes: tuple[str, ...] = ("MNS",),
+    time_zone: str = "Asia/Kolkata",
+) -> Seeded:
     """Tenant + plants + one QE user + one NCR per plant. FORCE RLS binds the owner too, so
     seeding runs inside the new tenant's own context."""
     tid = uuid.uuid4()
@@ -85,8 +89,9 @@ def seed_tenant(owner: psycopg.Connection, plant_codes: tuple[str, ...] = ("MNS"
         owner.execute("INSERT INTO tenants (id, slug, name) VALUES (%s, %s, %s)", (tid, slug, slug))
         for code, pid in plants.items():
             owner.execute(
-                "INSERT INTO plants (id, tenant_id, code, name) VALUES (%s, %s, %s, %s)",
-                (pid, tid, code, f"Plant {code}"),
+                "INSERT INTO plants (id, tenant_id, code, name, time_zone) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                (pid, tid, code, f"Plant {code}", time_zone),
             )
         user_id = owner.execute(
             "INSERT INTO users (tenant_id, email, display_name, state, login_id_hash, "

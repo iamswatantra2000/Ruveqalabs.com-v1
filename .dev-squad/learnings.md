@@ -43,3 +43,21 @@
 - NCR-MNS-2026-003 is a demo copy of 002 set back to "Writing 8D" (made with SQL as superuser) to test the new screens. It is now with the approver.
 - Haiku 5.5 read a sample complaint in about 3 s, with every field correct. The keep-quoted guard is what makes AI extraction safe to put in front of the QE.
 - `read_page` shows some buttons without names (the step tracker, the paste toggle) even though they have visible text. Check this with a screen reader before calling it an accessibility bug.
+
+## 8D for any plant, step 1 (17 Dec)
+- Demo data hides assumptions: every fixture was a crack, in dashes, with tool changes recorded. Each new rule needs a fixture that isn't the demo plant.
+- **Open trap for step 5:** Excel with US settings opening a day-first CSV turns `05/11` into a real date (May 11) and leaves `20/11` as text. A column that mixes real dates and typed dates is the sign. We don't detect it yet.
+- The public cloudflared tunnel points at port 8010. Test unfinished work on another port with its own database, or it goes live.
+- `expected_validation.json` is pinned in `checksums.txt`: change `generate.py`, the JSON and the checksum together.
+
+## 8D for any plant, step 3 (17 Dec)
+- Walking the empty plant in the browser found what types and tests did not: "0 pieces" for an uncounted lot, the same fact shown in two chips, and the invisible floor logo.
+- Postgres JSONB does not keep key order. Never build a sentence from the order of `containment.locations`.
+- Screenshots in a background tab can catch the entrance animation half-way. Check the text before calling a screen empty.
+- For a browser test: throwaway database, ports 8020/3020, then drop it and remove the launch entries.
+
+## 8D for any plant, step 4a (17 Dec)
+- Making the zone a required argument let the type checker find the callers. A default would have hidden them.
+- The old code was right in India by luck: India has one offset all year. Test time with Berlin and Chicago, not only with a fixed-offset zone.
+- The staff ID mask for AI only knows the demo's ID format (`OP29`). At another plant, staff IDs would reach the AI provider. It is fixed in 4b, and must be before any real data.
+- "Stored in the Mumbai region" is fixed text on the import screen. It has to come from the hosting set-up before a client outside India sees it (Elena's gate).

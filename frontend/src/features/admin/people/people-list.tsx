@@ -8,8 +8,7 @@ import { apiPost } from "@/lib/api/client";
 import { ApiError, type IssuedEmployeeId, type Person } from "@/lib/api/types";
 
 import { roleName } from "./access";
-
-const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+import { date } from "@/lib/plant-time";
 
 type Dialog =
   | { at: "confirm"; person: Person }
@@ -23,7 +22,7 @@ function initials(name: string): string {
 
 /** People in the admin's plants. Those without an ID come first: handing one out is the
  *  usual job here. Replacing asks first, because it signs the person out everywhere. */
-export function PeopleList({ initial, canIssue, meId }: { initial: Person[]; canIssue: boolean; meId: string }) {
+export function PeopleList({ initial, canIssue, meId, tz }: { tz: string; initial: Person[]; canIssue: boolean; meId: string }) {
   const [people, setPeople] = useState(initial);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -122,7 +121,7 @@ export function PeopleList({ initial, canIssue, meId }: { initial: Person[]; can
               {p.login_id_hint ? (
                 <>
                   <span className="font-mono type-body-sm text-fg-secondary">•••• {p.login_id_hint}</span>
-                  {p.login_id_issued_at && <span className="type-caption text-fg-muted">Issued {DAY.format(new Date(p.login_id_issued_at))}</span>}
+                  {p.login_id_issued_at && <span className="type-caption text-fg-muted">Issued {date(p.login_id_issued_at, tz)}</span>}
                 </>
               ) : (
                 <span className="w-fit rounded-full border border-warning-border bg-warning-bg px-2.5 py-1 type-caption text-warning-fg">No ID yet</span>

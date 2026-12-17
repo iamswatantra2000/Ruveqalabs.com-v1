@@ -8,7 +8,7 @@ export function DataHealthCard({ plant }: { plant: PlantHealth }) {
   const has = plant.parts > 0;
   const rows: [string, React.ReactNode][] = has
     ? [
-        ["Covered", plant.first_at && plant.last_at ? `${day(plant.first_at)} – ${day(plant.last_at)}` : "—"],
+        ["Covered", plant.first_at && plant.last_at ? `${day(plant.first_at, plant.time_zone)} – ${day(plant.last_at, plant.time_zone)}` : "—"],
         ["Parts", num(plant.parts)],
         ["Stations", plant.stations.join(", ") || "—"],
         ["Genealogy links", num(plant.rows.material_consumption ?? 0)],
@@ -34,7 +34,7 @@ export function DataHealthCard({ plant }: { plant: PlantHealth }) {
           {plant.last_import?.loaded_at && (
             <Row label="Last import">
               <Link href={`/imports/${plant.last_import.id}`} className="hover:text-accent-fg hover:underline">
-                {plant.last_import.number} · {dayTime(plant.last_import.loaded_at)}
+                {plant.last_import.number} · {dayTime(plant.last_import.loaded_at, plant.time_zone)}
               </Link>
             </Row>
           )}

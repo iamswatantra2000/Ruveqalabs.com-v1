@@ -29,7 +29,7 @@ export default async function Page() {
         crumbs={[{ label: "MES data" }]}
         eyebrow={me.plants.map((p) => p.name).join(" · ")}
         lead="Import MES data."
-        rest={last?.loaded_at ? `Last import ${dayTime(last.loaded_at)}.` : "Nothing imported yet."}
+        rest={last?.loaded_at ? `Last import ${dayTime(last.loaded_at, last.time_zone)}.` : "Nothing imported yet."}
       />
       {importPlants.length > 0 && <Stepper current={0} />}
 
@@ -74,7 +74,7 @@ export default async function Page() {
                         {j.number}
                       </Link>
                     </td>
-                    <td className="px-3 py-2.5 type-body-sm whitespace-nowrap text-fg-secondary tnum">{dayTime(j.created_at)}</td>
+                    <td className="px-3 py-2.5 type-body-sm whitespace-nowrap text-fg-secondary tnum">{dayTime(j.created_at, j.time_zone)}</td>
                     <td className="px-3 py-2.5 type-body-sm text-fg-primary">
                       <span className="font-mono">{j.file_name}</span> <span className="text-fg-muted">· {fileSize(j.file_size)}</span>
                     </td>

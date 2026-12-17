@@ -23,13 +23,20 @@ export function stageProgress(ncr: NcrDetail, current: number): { icon: LucideIc
   const confirmed = factors.filter((f) => f.decision === "confirmed").length;
   const decided = factors.filter((f) => f.decision).length;
   const written = writtenCount(ncr);
+  const typed = ncr.by_hand;
+  const sorted = ncr.tasks.filter((t) => t.status === "done").length;
   const acted = ncr.actions.filter((a) => a.status === "done").length;
   return [
-    { icon: ShieldCheck, note: ncr.containment ? `${plural(ncr.containment.parts, "part")} blocked` : ncr.status === "draft" ? "Finish the draft first" : "Block the suspect parts", progress: 0 },
+    { icon: ShieldCheck, note: ncr.containment ? (typed ? `${num(ncr.containment.parts)} blocked` : `${plural(ncr.containment.parts, "part")} blocked`) : ncr.status === "draft" ? "Finish the draft first" : typed ? "Nothing blocked yet" : "Block the suspect parts", progress: typed && ncr.tasks.length ? sorted / ncr.tasks.length : 0 },
     {
       icon: Search,
-      note: confirmed ? `${plural(confirmed, "cause")} confirmed` : factors.length ? `${plural(factors.length, "cause")} to check` : "Compare with good parts",
-      progress: factors.length ? decided / factors.length : 0,
+      note: confirmed ? (typed ? `${num(confirmed)} confirmed` : `${plural(confirmed, "cause")} confirmed`) : typed ? "No cause yet" : factors.length ? `${plural(factors.length, "cause")} to check` : "Compare with good parts",
+      progress: typed
+        ? // Two answers: why it happened, and why it wasn't caught.
+          (["occurrence", "escape"] as const).filter((g) => factors.some((f) => f.group === g && f.decision === "confirmed")).length / 2
+        : factors.length
+          ? decided / factors.length
+          : 0,
     },
     { icon: PenLine, note: current > 2 ? "All 8 sections" : `${written} of 8 sections`, progress: written / 8 },
     { icon: BadgeCheck, note: current > 3 ? "Approved" : "Waiting for a decision", progress: 0 },

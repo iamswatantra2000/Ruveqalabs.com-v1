@@ -3,7 +3,7 @@ import { Group } from "./flow-ui";
 import { dayTime, num } from "./ui";
 import type { SuspectRange } from "@/lib/api/types";
 
-export function Numbers({ range }: { range: SuspectRange }) {
+export function Numbers({ range, tz }: { range: SuspectRange; tz: string }) {
   const top = range.limits[0];
   const cells: { label: string; value: string; note: string; danger?: boolean }[] = [
     { label: "Suspect parts", value: num(range.parts), note: range.candidate.label },
@@ -14,7 +14,7 @@ export function Numbers({ range }: { range: SuspectRange }) {
       danger: range.out_of_limit > 0,
     },
     { label: "Affected on this NCR", value: num(range.returned), note: "all inside the range" },
-    { label: "Range starts", value: dayTime(range.candidate.from_ts), note: `to ${dayTime(range.candidate.to_ts)}` },
+    { label: "Range starts", value: dayTime(range.candidate.from_ts, tz), note: `to ${dayTime(range.candidate.to_ts, tz)}` },
   ];
   return (
     <section aria-label="The suspect range" className="qi-card qi-kpis pt-rise pt-rise-3">

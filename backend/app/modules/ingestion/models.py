@@ -4,7 +4,15 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, ForeignKeyConstraint, Index, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,7 +23,8 @@ from app.core.model_types import created_at_col, tenant_id_col, uuid_pk
 class ImportJob(Base):
     """One uploaded plant export: its report, and (once loaded) the MES rows tagged with it.
 
-    status: validated (report ready, load allowed only with 0 errors) -> loaded -> rolled_back.
+    status: see ingestion.service. `questions` is what the file doesn't say about its dates and
+    numbers; `read_as` holds the person's answers ({"date_order": "dmy", "decimal": "."}).
     """
 
     __tablename__ = "import_jobs"
@@ -40,6 +49,12 @@ class ImportJob(Base):
     sheets: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
     summary: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     issues: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    questions: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    read_as: Mapped[dict[str, str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
     loaded_counts: Mapped[dict[str, int] | None] = mapped_column(JSONB)
     created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = created_at_col()

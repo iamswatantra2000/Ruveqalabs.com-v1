@@ -188,6 +188,7 @@ def _plant_out(session: CurrentSession, plant: PlantInfo) -> PlantOut:
         id=plant.id,
         code=plant.code,
         name=plant.name,
+        time_zone=plant.time_zone,
         roles=sorted(roles),
         permissions={
             a.value: "do" if got is Access.DO else "view" for a, got in permissions(roles).items()

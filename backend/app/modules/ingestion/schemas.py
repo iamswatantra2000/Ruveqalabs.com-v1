@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class SheetOut(BaseModel):
@@ -39,7 +39,31 @@ class IssueOut(BaseModel):
     value: Any = None
 
 
-ImportStatus = Literal["has_errors", "ready", "loaded", "rolled_back", "discarded"]
+class ReadingOut(BaseModel):
+    value: str  # send this back in FormatIn
+    reads_as: str  # what the example would become
+
+
+class QuestionOut(BaseModel):
+    """The file could mean two things; `value` is the first such cell, `count` how many."""
+
+    key: Literal["date_order", "decimal"]
+    count: int
+    sheet: str
+    row: int
+    column: str
+    value: str
+    options: list[ReadingOut]
+
+
+class FormatIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date_order: Literal["dmy", "mdy"] | None = None
+    decimal: Literal[".", ","] | None = None
+
+
+ImportStatus = Literal["needs_answer", "has_errors", "ready", "loaded", "rolled_back", "discarded"]
 
 
 class ImportOut(BaseModel):
@@ -58,6 +82,9 @@ class ImportOut(BaseModel):
     created_at: datetime
     loaded_at: datetime | None
     rolled_back_at: datetime | None
+    questions: list[QuestionOut]
+    read_as: dict[str, str]
+    time_zone: str
 
 
 class ImportDetail(ImportOut):
@@ -80,6 +107,7 @@ class PlantHealthOut(BaseModel):
     stations: list[str]
     rows: dict[str, int]
     last_import: ImportOut | None
+    time_zone: str
 
 
 class DataHealth(BaseModel):

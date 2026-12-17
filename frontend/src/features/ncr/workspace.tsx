@@ -5,14 +5,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ListedTasks, ListParts, pieceWord } from "./by-hand";
 import { btn, Calm, Card, Cols, Group, Source, Spin, Tag } from "./flow-ui";
 import { ManualRange } from "./manual-range";
 import { Numbers, Where } from "./range-parts";
 import { currentStep, StepPage } from "./step-page";
+import { FindCauseByHand } from "@/features/eightd/find-cause-by-hand";
 import { ActClose, Approve, FindCause, Write8D } from "@/features/eightd/stages";
 import { dayTime, num, time } from "./ui";
 import { apiPost } from "@/lib/api/client";
-import { ApiError, type ContainmentTask, type NcrDetail, type SuspectRange, type Trace } from "@/lib/api/types";
+import { ApiError, type ContainmentTask, type NcrDetail, type ListedParts, type SuspectRange, type Trace } from "@/lib/api/types";
 
 const POLL_MS = 5000;
 
@@ -33,12 +35,16 @@ type Props = {
 export function Workspace({ ncr, trace, canRaise, canBlock, canTick, canInvestigate, canApprove, meId, view }: Props) {
   const current = Math.min(currentStep(ncr), 4);
   const shown = view !== null && view <= current ? view : current;
+  if (shown === 1 && ncr.containment?.by_hand) return <FindCauseByHand ncr={ncr} canAct={canInvestigate} />;
   if (shown === 1) return <FindCause ncr={ncr} canAct={canInvestigate} />;
   if (shown === 2) return <Write8D ncr={ncr} canAct={canInvestigate} />;
   if (shown === 3) return <Approve ncr={ncr} canApprove={canApprove} meId={meId} />;
   if (shown === 4) return <ActClose ncr={ncr} canAct={canInvestigate || canApprove} canApprove={canApprove} />;
   if (ncr.status === "draft") return <Draft ncr={ncr} canRaise={canRaise} />;
   if (ncr.containment) return <Contained ncr={ncr} range={ncr.containment} canTick={canTick} canInvestigate={canInvestigate} />;
+  // Typed serials turn into plant data once an export holds them all; then they are traced.
+  const inData = ncr.unit_kind === "serial" && trace !== null && trace.check.found.length > 0 && trace.check.unknown.length === 0;
+  if (ncr.by_hand && !inData) return <ListParts ncr={ncr} canRaise={canRaise} canBlock={canBlock} />;
   return <Contain ncr={ncr} trace={trace} canRaise={canRaise} canBlock={canBlock} />;
 }
 
@@ -63,7 +69,7 @@ function Draft({ ncr, canRaise }: { ncr: NcrDetail; canRaise: boolean }) {
       ncr={ncr}
       shown={0}
       lead="This NCR is a draft."
-      rest={ncr.serials.length ? "Check its serials." : "It needs its serials."}
+      rest={ncr.by_hand ? "Finish it to start." : ncr.serials.length ? "Check its serials." : "It needs its serials."}
       actions={
         canRaise && (
           <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={btn.primary}>
@@ -73,7 +79,7 @@ function Draft({ ncr, canRaise }: { ncr: NcrDetail; canRaise: boolean }) {
       }
     >
       <Calm title="The investigation hasn't started">
-        It starts once every affected serial is found in the plant&apos;s data.
+        {ncr.by_hand ? "It starts once the affected parts are filled in." : "It starts once every affected serial is found in the plant's data."}
         {ncr.serials.length > 0 && <SerialList serials={ncr.serials} />}
       </Calm>
     </StepPage>
@@ -220,7 +226,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
                         {c.label} · {num(c.parts)} parts{i === 0 ? " · suggested" : ""}
                       </span>
                       <span className="type-body-sm text-fg-muted tnum">
-                        {dayTime(c.from_ts)} to {dayTime(c.to_ts)}
+                        {dayTime(c.from_ts, ncr.time_zone)} to {dayTime(c.to_ts, ncr.time_zone)}
                       </span>
                     </span>
                   </label>
@@ -257,7 +263,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
         )
       }
     >
-      <Numbers range={range} />
+      <Numbers range={range} tz={ncr.time_zone} />
       <Cols
         side={
           <>
@@ -279,7 +285,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
 
 /* ---- Contained: frozen range + live task progress ----------------------------------------- */
 
-function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; range: SuspectRange; canTick: boolean; canInvestigate: boolean }) {
+function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; range: SuspectRange | ListedParts; canTick: boolean; canInvestigate: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const total = ncr.tasks.length;
@@ -292,11 +298,18 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
     return () => clearInterval(timer);
   }, [done, total, router]);
 
+  const tasks = (
+    <ul className="qi-card fl-list" aria-live="polite">
+      {ncr.tasks.map((t) => (
+        <TaskRow tz={ncr.time_zone} key={t.id} task={t} unit={range.by_hand ? pieceWord(range.unit_kind, t.parts) : "parts"} canTick={canTick && t.kind === "customer"} />
+      ))}
+    </ul>
+  );
   return (
     <StepPage
       ncr={ncr}
       shown={0}
-      lead={`${num(range.parts)} parts are blocked.`}
+      lead={`${num(range.parts)} ${range.by_hand ? pieceWord(range.unit_kind, range.parts) : "parts"} ${range.parts === 1 ? "is" : "are"} blocked.`}
       rest={total ? `${num(done)} of ${num(total)} task${total === 1 ? " is" : "s are"} done.` : "There is nothing to sort."}
       actions={
         ncr.status === "contained" &&
@@ -307,24 +320,23 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
         )
       }
     >
+      {range.by_hand ? (
+        <ListedTasks who={ncr.contained_by ?? undefined}>{total > 0 && tasks}</ListedTasks>
+      ) : (
       <Cols
         side={
           <>
             <Why range={range} />
             <p className="px-1 type-body-sm text-fg-muted">
               Confirmed{ncr.contained_by ? ` by ${ncr.contained_by}` : ""}
-              {ncr.contained_at ? `, ${dayTime(ncr.contained_at)}` : ""}.
+              {ncr.contained_at ? `, ${dayTime(ncr.contained_at, ncr.time_zone)}` : ""}.
             </p>
           </>
         }
       >
         {total > 0 && (
           <Group title="Containment tasks">
-            <ul className="qi-card fl-list" aria-live="polite">
-              {ncr.tasks.map((t) => (
-                <TaskRow key={t.id} task={t} canTick={canTick && t.kind === "customer"} />
-              ))}
-            </ul>
+            {tasks}
             <p className="type-body-sm text-fg-muted">
               Sorting tasks are ticked on the{" "}
               <a href="/floor/containment" target="_blank" rel="noopener" className="text-accent-fg hover:underline">
@@ -336,11 +348,12 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
         )}
         <Where range={range} />
       </Cols>
+      )}
     </StepPage>
   );
 }
 
-function TaskRow({ task, canTick }: { task: ContainmentTask; canTick: boolean }) {
+function TaskRow({ task, tz, unit, canTick }: { task: ContainmentTask; tz: string; unit: string; canTick: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -367,9 +380,9 @@ function TaskRow({ task, canTick }: { task: ContainmentTask; canTick: boolean })
       <div className="flex min-w-0 flex-col gap-1">
         <span className="type-body font-semibold text-fg-primary">{task.title}</span>
         <span className="type-body-sm text-fg-muted tnum">
-          {num(task.parts)} parts
+          {num(task.parts)} {unit}
           {task.status === "done"
-            ? ` · done by ${task.done_by ?? "—"}${task.done_at ? ` at ${time(task.done_at)}` : ""}`
+            ? ` · done by ${task.done_by ?? "—"}${task.done_at ? ` at ${time(task.done_at, tz)}` : ""}`
             : task.kind === "sort"
               ? " · on the floor tablet"
               : ""}

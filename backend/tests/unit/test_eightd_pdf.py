@@ -11,6 +11,7 @@ BASE = {
     "complaint_ref": "CC-1",
     "part_no": "P-1",
     "line": "L1",
+    "time_zone": "Asia/Kolkata",
     "defect_code": "CRK-01",
     "created_at": "2026-12-01T10:00:00+00:00",
     "serials": ["S1", "S2"],

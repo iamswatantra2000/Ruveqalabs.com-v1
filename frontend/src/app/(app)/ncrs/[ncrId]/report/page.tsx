@@ -17,11 +17,12 @@ type Props = { params: Promise<{ ncrId: string }> };
 export default async function Page({ params }: Props) {
   const { ncrId } = await params;
   const ncr = await apiGetOr404<NcrDetail>(`/ncrs/${ncrId}`);
+  const machines = [...new Set((ncr.findings?.factors ?? []).filter((f) => f.decision === "confirmed").flatMap((f) => f.change?.equipment_id ?? []))];
   const facts: [string, string | null][] = [
     ["Customer", ncr.customer],
     ["Complaint", ncr.complaint_ref],
     ["Part", ncr.part_no],
-    ["Line", ncr.line],
+    ncr.by_hand ? ["Machine", machines.join(", ") || null] : ["Line", ncr.line],
     ["Defect", defectName(ncr.defect_code)],
     ["Written by", ncr.submitted_at ? (ncr.people.submitted_by ?? null) : null],
     ["Approved by", ncr.approved_at ? (ncr.people.approved_by ?? null) : null],
@@ -33,7 +34,7 @@ export default async function Page({ params }: Props) {
           crumbs={[{ label: "NCRs", href: "/ncrs" }, { label: ncr.number, href: `/ncrs/${ncr.id}` }, { label: "8D report" }]}
           eyebrow={`8D report · ${ncr.number}`}
           lead={`${ncr.title}.`}
-          rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at)}.` : "Not approved yet."}
+          rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at, ncr.time_zone)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at, ncr.time_zone)}.` : "Not approved yet."}
         >
           <Link href={`/ncrs/${ncr.id}`} transitionTypes={["nav-back"]} className={btn.ghost}>
             Back to the NCR
@@ -52,7 +53,7 @@ export default async function Page({ params }: Props) {
             ))}
         </dl>
         <div className="pt-rise pt-rise-3 flex flex-col gap-6">
-          <Glance ncr={ncr} />
+          {!ncr.by_hand && <Glance ncr={ncr} />}
           <div className="qi-card fl-list">
             {Object.keys(SECTION_TITLES).map((id) => (
               <div key={id} className="px-8 py-8 sm:px-12">

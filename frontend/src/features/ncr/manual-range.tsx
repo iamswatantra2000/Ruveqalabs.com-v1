@@ -6,20 +6,9 @@ import { useState } from "react";
 import { btn, Card, Cols, Spin } from "./flow-ui";
 import { Numbers, Where } from "./range-parts";
 import { StepPage } from "./step-page";
-import { dayTime, num, TZ } from "./ui";
+import { dayTime, fromLocal, num, toLocal } from "./ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type NcrDetail, type SerialCheck, type SuspectRange } from "@/lib/api/types";
-
-const PARTS = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-/** An ISO time as a datetime-local value in plant time. */
-function toLocal(iso: string | null): string {
-  if (!iso) return "";
-  const p = Object.fromEntries(PARTS.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-}
-/** Back to an exact time. The end covers its whole minute, so a part made in it is inside. */
-const fromLocal = (v: string, end: boolean) => `${v}:${end ? "59.999" : "00"}+05:30`;
 
 /** Contain, when no tool run or lot fits: the person says where the suspect parts start and end
  *  and why. They see what it would block before they can block it. */
@@ -27,7 +16,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
   const router = useRouter();
   const pathname = usePathname();
   const [by, setBy] = useState<"time" | "serial">("time");
-  const [times, setTimes] = useState({ from: toLocal(check.first_at), to: toLocal(check.last_at) });
+  const [times, setTimes] = useState({ from: toLocal(check.first_at, ncr.time_zone), to: toLocal(check.last_at, ncr.time_zone) });
   const [serials, setSerials] = useState({ from: "", to: "" });
   const [reason, setReason] = useState("");
   const [range, setRange] = useState<SuspectRange | null>(null);
@@ -37,7 +26,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
   const value = by === "time" ? times : serials;
   const ends =
     by === "time"
-      ? { from_ts: fromLocal(times.from, false), to_ts: fromLocal(times.to, true) }
+      ? { from_ts: fromLocal(times.from, false, ncr.time_zone), to_ts: fromLocal(times.to, true, ncr.time_zone) }
       : { from_serial: serials.from.trim(), to_serial: serials.to.trim() };
 
   /** Any change to the ends makes the numbers on screen wrong, so they go. */
@@ -96,7 +85,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
           <Card title="Choosing the range">
             <p className="type-body-sm text-fg-secondary">
               Every part finished between the two ends is blocked, so it has to hold every affected part.
-              {check.first_at && check.last_at ? ` Those were finished from ${dayTime(check.first_at)} to ${dayTime(check.last_at)}.` : ""}
+              {check.first_at && check.last_at ? ` Those were finished from ${dayTime(check.first_at, ncr.time_zone)} to ${dayTime(check.last_at, ncr.time_zone)}.` : ""}
             </p>
             <p className="type-body-sm text-fg-secondary">If you aren&apos;t sure when the problem began, start earlier.</p>
           </Card>
@@ -143,7 +132,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
       </Cols>
       {range && (
         <>
-          <Numbers range={range} />
+          <Numbers range={range} tz={ncr.time_zone} />
           <Where range={range} />
         </>
       )}

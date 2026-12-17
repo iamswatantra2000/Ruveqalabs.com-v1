@@ -127,3 +127,25 @@ def test_parts_with_nothing_in_common_reach_a_closed_8d(
         next(i for i in items if i["action"] == "ncr.range_confirmed")["data"]["reason"] == REASON
     )
     assert any(i["action"] == "ncr.cause_added" for i in items)
+
+
+@needs_generated
+def test_no_recorded_tool_change_means_no_tool_range(
+    client: TestClient,  # noqa: F811
+    a: Seeded,  # noqa: F811
+    owner: psycopg.Connection,
+) -> None:
+    """Without tool changes nothing bounds a tool run, so the whole line must not be suggested."""
+    _sign_in(client, a.email)
+    _load(client, a, WEEK47_FIXED)
+    made = _completed(owner, a)
+    with owner.transaction():
+        set_context(owner, a.tenant_id, a.plant_ids)
+        owner.execute("DELETE FROM equipment_events WHERE plant_id = %s", (a.plants["MNS"],))
+    far = _ok(client.post("/ncrs", json=_form(a, [made[100][0], made[-100][0]])))
+    trace = client.get(f"/ncrs/{far['id']}/trace").json()
+    assert trace["candidates"] == [] and trace["suggested"] is None
+    near = _ok(client.post("/ncrs", json=_form(a, [made[100][0], made[101][0]])))
+    trace = client.get(f"/ncrs/{near['id']}/trace").json()
+    assert {c["kind"] for c in trace["candidates"]} == {"lot"}
+    assert trace["suggested"]["parts"] < len(made)
