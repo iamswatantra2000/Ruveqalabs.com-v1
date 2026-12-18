@@ -111,3 +111,14 @@
 - **A result word we don't know is refused; NG without a defect loads with a warning.** *Why:* a guessed pass would hide bad parts. A missing reason only makes the search harder.
 - **Two lot columns are told apart by their header.** *Why:* resin and insert lots must not be compared with each other.
 - **A part counts in its latest location only.** *Why:* a part that moved would be sorted twice.
+
+## 8D for any plant, step 6: better tracing (18 Dec)
+- **The plant data says whether a number is a lot or a part; the person isn't asked.** *Why:* the same box takes both, and a wrong answer would count one lot as one piece.
+- **A lot that ran across a tool change used both tools.** *Why:* its row names only the first. Counted once, the new tool looked absent from a bad lot, and a resin that changed the same morning ranked first.
+- **Below 3 returned or 10 good lots, differences are listed without a score, and nothing is ruled out.** *Why:* with 2 bad lots out of 7, a chance match is 1 in 21, and a file holds dozens of factors.
+- **Lots are compared with the 30 days before them.** *Why:* a lot is one observation, so the same length of time holds too few.
+- **A run is worth showing when it holds 60% of the returned parts, and at least two.** *Why:* fewer is more likely chance. It is never preselected.
+- **Choosing such a run needs a reason, and D3 prints it with the parts that don't fit.** *Why:* the customer will ask about them.
+- **A station whose tool changes name no machine gets no tool range when it has several machines.** *Why:* nobody can tell whose tool it was.
+- **`tool_position` from ADR-014 is not built.** *Why:* no file we have names one, and an unused column is a guess.
+- **The partial-match screen was built without a design round.** *Why:* Swatantra asked for the remaining steps to be finished. It reuses the approved range list, and he should look at it.

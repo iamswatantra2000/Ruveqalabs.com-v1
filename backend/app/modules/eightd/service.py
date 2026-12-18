@@ -150,6 +150,14 @@ def _typed_facts(ncr: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _size(rng: dict[str, Any]) -> str:
+    """ "1,246 parts", or "10,000 pieces in 2 lots"."""
+    if rng.get("unit_kind") != "lot":
+        return f"{_num(rng['parts'])} parts"
+    n = len({u["number"] for u in rng.get("units", [])})
+    return f"{_num(rng['parts'])} pieces in {_num(n)} lot{'s' if n != 1 else ''}"
+
+
 def entered_by(
     containment: dict[str, Any] | None, contained_by: str | None, findings: dict[str, Any] | None
 ) -> dict[str, str]:
@@ -193,29 +201,48 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
         f"{' (' + ncr['defect_name'] + ')' if ncr.get('defect_name') else ''}."
     )
     serials = ncr.get("serials") or []
+    lots = (ncr.get("unit_kind") or (rng or {}).get("unit_kind")) == "lot"
     if by_hand:
         out |= _typed_facts(ncr)
+    elif serials and lots:
+        back = [
+            u["number"] + (f" ({_num(u['pieces'])} pieces)" if u.get("pieces") else "")
+            for u in ncr.get("units") or []
+        ]
+        more = f" and {len(back) - 10} more" if len(back) > 10 else ""
+        out["N3"] = f"Affected lots on this NCR: {_and(back[:10])}{more}."
     elif serials:
         out["N3"] = (
             f"{len(serials)} affected parts on this NCR, serials {serials[0]} to {serials[-1]}."
         )
     if rng and not by_hand:
         c = rng["candidate"]
-        start, end = (plant_time(c[k], ncr["time_zone"], year=True) for k in ("from_ts", "to_ts"))
+        ends = (c.get("made_from") or c["from_ts"], c["to_ts"])
+        start, end = (plant_time(x, ncr["time_zone"], year=True) for x in ends)
         out["N4"] = (
-            f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
+            f"Suspect range: {_size(rng)}, {c['first_serial']} to "
             f"{c['last_serial']}, made {start} to {end} "
             f"({c['label'].lower() if c.get('kind') == 'manual' else c['label']})."
         )
         if c.get("kind") == "manual":  # the customer should see why, as no tool or lot says it
             out["N4"] += f" Why this range: {c['reason'].removeprefix('Set by hand: ')}"
+        if missing := c.get("missing"):
+            n = len(serials)
+            out["N4"] += (
+                f" {n - len(missing)} of the {n} affected {'lots' if lots else 'parts'} share it; "
+                f"{_and(missing)} {'do' if len(missing) != 1 else 'does'} not. "
+                f"Why it was still chosen: {rng.get('why_not_all', '').rstrip('.')}."
+            )
+        unit = "lots" if lots else "parts"
         for i, lim in enumerate(rng.get("limits", [])[:3], start=5):
             out[f"N{i}"] = (
-                f"{_num(lim['parts'])} parts in the range had {lim['parameter'].replace('_', ' ')} "
+                f"{_num(lim['parts'])} {unit} in the range had "
+                f"{lim['parameter'].replace('_', ' ')} "
                 f"at {lim['station']} {lim['side']} {lim['lim']:g}"
                 f"{' ' + lim['unit'] if lim.get('unit') else ''}."
             )
-        out["N8"] = f"{_num(rng['caught_in_house'])} parts in the range were caught in house."
+        of = "pieces" if lots else "parts"
+        out["N8"] = f"{_num(rng['caught_in_house'])} {of} in the range were caught in house."
         places = rng.get("places", {})
         said = {"customer": " (at the customer)", "scrapped": " (scrapped)"}
         at = [f"{k} {_num(v)}{said.get(places.get(k), '')}" for k, v in rng["locations"].items()]
@@ -241,7 +268,11 @@ def finding_ids(
             continue
         tag = "why it escaped" if f["group"] == "escape" else "why it happened"
         basis = (
-            "entered by hand by the engineer" if f["kind"] == "person" else f"score {f['score']}"
+            "entered by hand by the engineer"
+            if f["kind"] == "person"
+            else "not scored, too few lots"
+            if f["score"] is None
+            else f"score {f['score']}"
         )
         out[f["id"]] = f"{f['label']} ({tag}, {basis}): {how_known(f, time_zone)}"
         for e in f.get("evidence", []):

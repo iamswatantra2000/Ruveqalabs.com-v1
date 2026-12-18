@@ -75,3 +75,9 @@
 - Known gap: two-digit years aren't read. The error says so.
 - Going live needs a backup, migration 0015 and an API restart, before the new frontend.
 - The demo generator also lists stray files in `out/`. Delete copies there, or its checksum file changes.
+
+## 8D for any plant, step 6 (18 Dec)
+- The answer key, written from the planted events and not from the app, caught the mid-lot tool change ranking the wrong cause. The quantities were already right, so those tests alone would have passed.
+- `ts` is when a lot ended. Shown as "range starts", it was eight hours late; the start is kept apart as `made_from`.
+- Known gap: a lot split or joined between operations isn't followed (ADR-014 left it out). The lot number has to stay the same.
+- Going live needs a backup, migration 0016 and an API restart, before the new frontend.

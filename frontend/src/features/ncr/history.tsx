@@ -32,7 +32,7 @@ function phrase({ action, data: d }: HistoryItem, ncr: NcrDetail): string {
     case "ncr.status_changed":
       return d.to === "closed" ? "Closed the NCR" : `Moved it to ${stageOf(str(d.to) as NcrStatus)}`;
     case "ncr.range_confirmed":
-      return `Blocked ${num(Number(d.parts ?? 0))} ${d.by_hand ? "pieces" : "parts"} (${str(d.label)}${str(d.reason) ? `: ${str(d.reason)}` : ""})`;
+      return `Blocked ${num(Number(d.parts ?? 0))} ${d.by_hand || d.units ? "pieces" : "parts"} (${str(d.label)}${str(d.reason) ? `: ${str(d.reason)}` : ""})`;
     case "containment.task_done":
       return `Finished a containment task: ${str(d.title)}`;
     case "ncr.causes_ranked":

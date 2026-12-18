@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 
 import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
 import { TABLE_LABEL } from "@/features/imports/format";
+import { pieceWord, unitWord } from "@/features/ncr/by-hand";
 import { btn, ByHand, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
 import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progress";
 import { StepPage } from "@/features/ncr/step-page";
@@ -82,13 +83,13 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
           <div className="grid gap-6 sm:grid-cols-2">
             <section className="qi-card flex flex-col gap-2 p-8">
               <h2 className="type-body font-semibold text-fg-secondary">
-                <span className="qi-value mr-2.5 text-fg-primary tnum">{num(ncr.containment?.parts ?? 0)}</span>suspect parts
+                <span className="qi-value mr-2.5 text-fg-primary tnum">{num(ncr.containment?.parts ?? 0)}</span>suspect {pieceWord(ncr.containment?.unit_kind ?? "serial", 2)}
               </h2>
               <p className="type-body-sm text-fg-muted">The range you blocked in Contain.</p>
             </section>
             <section className="qi-card flex flex-col justify-end gap-2 p-8">
-              <h2 className="type-body font-semibold text-fg-secondary">Good parts</h2>
-              <p className="type-body-sm text-fg-muted">The same length of production, just before them.</p>
+              <h2 className="type-body font-semibold text-fg-secondary">Good {unitWord(ncr.unit_kind, 2)}</h2>
+              <p className="type-body-sm text-fg-muted">{ncr.unit_kind === "lot" ? "The month before them." : "The same length of production, just before them."}</p>
             </section>
           </div>
           <Card title="What gets compared">
@@ -103,6 +104,8 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
   }
 
   const n = f.factors.filter((x) => x.kind !== "person").length;
+  const unit = f.counts?.unit ?? "part";
+  const few = f.counts?.too_few ?? false;
   const confirmed = f.factors.filter((x) => x.decision === "confirmed").length;
   const undecided = f.factors.filter((x) => !x.decision).length;
   const decide = (x: Factor, decision: string) =>
@@ -115,7 +118,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
     <StepPage
       ncr={ncr}
       shown={1}
-      lead={n === 0 ? "Nothing sets the bad parts apart." : `${n} thing${n === 1 ? " sets" : "s set"} the bad parts apart.`}
+      lead={n === 0 ? `Nothing sets the bad ${unit}s apart.` : few ? `${n} thing${n === 1 ? " is" : "s are"} different on the bad ${unit}s.` : `${n} thing${n === 1 ? " sets" : "s set"} the bad ${unit}s apart.`}
       rest={f.factors.length === 0 ? "Add the cause yourself." : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
       problem={problem}
       actions={
@@ -162,9 +165,14 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
         }
       >
         {n === 0 && (
-          <Calm title="No factor separates the bad parts from the good ones">
+          <Calm title={`No factor separates the bad ${unit}s from the good ones`}>
             Check the plant data covers the range, then rank again. If the cause is something the data can&apos;t show, such as a lab result, add it below.
           </Calm>
+        )}
+        {few && n > 0 && (
+          <Note tone="warning" title="Too few lots to rank the causes">
+            With {num(f.counts!.returned)} affected and {num(f.counts!.good)} good {f.counts!.good === 1 ? "lot" : "lots"}, a difference can be chance. Check each one on the line before you confirm it.
+          </Note>
         )}
         {groups.map(
           ([title, factors]) =>
@@ -188,7 +196,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
           ))}
         {f.counts && f.computed_at && (
           <p className="type-body-sm text-fg-muted">
-            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at, ncr.time_zone)}.
+            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good {unit}s. {few ? "Compared" : "Ranked"} {dayTime(f.computed_at, ncr.time_zone)}.
           </p>
         )}
       </Cols>
@@ -248,7 +256,7 @@ export function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean;
           <h3 className="fl-h3 text-fg-primary">{x.label}</h3>
           {x.why && <p className="type-body text-fg-secondary">{x.why}</p>}
         </div>
-        {x.kind !== "person" && <Score value={x.score} />}
+        {x.kind !== "person" && x.score !== null && <Score value={x.score} />}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {x.evidence.length > 0 ? (

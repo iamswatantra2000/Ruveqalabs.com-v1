@@ -34,14 +34,10 @@ class NcrUpdate(BaseModel):
     serials: list[Serial] = Field(default_factory=list, max_length=500)
     investigate: bool = False
     by_hand: bool = Field(False, description="The numbers are typed: the plant has no data on them")
-    unit_kind: Literal["serial", "lot"] = "serial"
+    unit_kind: Literal["serial", "lot"] = Field(
+        "serial", description="Only for typed numbers; otherwise the plant data decides."
+    )
     lots: list[LotIn] = Field(default_factory=list, max_length=500)
-
-    @model_validator(mode="after")
-    def lots_are_typed(self) -> "NcrUpdate":
-        if self.unit_kind == "lot" and not self.by_hand:
-            raise ValueError("lots can only be entered by hand for now")
-        return self
 
 
 class NcrCreate(NcrUpdate):
@@ -74,6 +70,7 @@ class SerialCheckOut(BaseModel):
     part_nos: list[str]
     first_at: datetime | None
     last_at: datetime | None
+    unit_kind: str = "serial"
 
 
 class DefectRejectsIn(BaseModel):
@@ -282,6 +279,7 @@ class ChangeOut(BaseModel):
     tool_in: str | None
     operator_id: str | None
     source_row: int
+    equipment_id: str | None = None
 
 
 class CandidateOut(BaseModel):
@@ -294,10 +292,15 @@ class CandidateOut(BaseModel):
     parts: int
     from_ts: datetime
     to_ts: datetime
+    made_from: datetime | None = Field(None, description="Lots: when the first one began.")
     first_serial: str
     last_serial: str
     started_by: ChangeOut | None
     open_end: bool
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Affected parts this run doesn't hold; choosing it then needs a reason.",
+    )
 
 
 class LimitOut(BaseModel):
@@ -307,6 +310,12 @@ class LimitOut(BaseModel):
     side: str
     lim: float
     parts: int
+
+
+class RangeUnitOut(BaseModel):
+    number: str
+    location: str
+    pieces: int
 
 
 class RangeOut(BaseModel):
@@ -320,6 +329,10 @@ class RangeOut(BaseModel):
     locations: dict[str, int]
     places: dict[str, str] = Field(description="Location name -> customer | scrapped; else stock.")
     limits_set: bool = Field(description="False: no limits cover these parts, so 0 says nothing.")
+    unit_kind: str = "serial"
+    units: list[RangeUnitOut] = Field(
+        default_factory=list, description="The lots in the range and where their pieces are."
+    )
 
 
 class TraceOut(BaseModel):
@@ -352,6 +365,9 @@ class ByHandIn(BaseModel):
 
 class ConfirmIn(BaseModel):
     pick: str | None = Field(None, description="Candidate id to block instead of the suggestion.")
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
+        "", description="Needed when the picked run misses affected parts: why they differ."
+    )
     manual: ManualRangeIn | None = Field(
         None, description="A range set by hand instead; `reason` is then required."
     )

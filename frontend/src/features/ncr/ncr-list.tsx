@@ -104,7 +104,7 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
         </FlowHeader>
         <Calm title={canRaise ? "Start from a customer complaint" : "Nothing to show yet"}>
           {canRaise
-            ? "You need the serial numbers of the bad parts and a recent export from your MES."
+            ? "You need the serial or lot numbers of the bad parts and a recent export from your MES."
             : "NCRs raised in your plant will show here. Your role can view them, not raise them."}
         </Calm>
       </div>

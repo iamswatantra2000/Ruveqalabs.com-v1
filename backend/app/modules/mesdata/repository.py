@@ -17,6 +17,7 @@ from app.modules.mesdata.models import (
     ProductionEvent,
     QualityResult,
 )
+from app.modules.mesdata.vocabulary import CURRENT
 
 MesModel = (
     type[ProductionEvent]
@@ -76,15 +77,19 @@ async def delete_job(session: AsyncSession, import_job_id: uuid.UUID) -> dict[st
 
 async def coverage(
     session: AsyncSession, plant_ids: list[uuid.UUID]
-) -> list[tuple[uuid.UUID, int, datetime | None, datetime | None]]:
-    """Per plant: finished parts and the first / last completion time."""
-    pe = ProductionEvent
+) -> list[tuple[uuid.UUID, int, datetime | None, datetime | None, int]]:
+    """Per plant: finished parts (pieces for lots), the first / last completion time, and lots."""
     result = await session.execute(
-        select(pe.plant_id, func.count(), func.min(pe.ts), func.max(pe.ts))
-        .where(pe.plant_id.in_(plant_ids), pe.event_type == "completed")
-        .group_by(pe.plant_id)
+        text(f"""
+            SELECT p.plant_id, sum(p.qty), min(p.ts), max(p.ts),
+                   count(DISTINCT p.serial_no) FILTER (WHERE p.unit_kind = 'lot')
+            FROM production_events p
+            WHERE p.plant_id = ANY(:plants) AND p.event_type = 'completed' AND {CURRENT}
+            GROUP BY p.plant_id
+        """),  # noqa: S608 - constant SQL, values bound
+        {"plants": plant_ids},
     )
-    return [(r[0], int(r[1]), r[2], r[3]) for r in result.all()]
+    return [(r[0], int(r[1]), r[2], r[3], int(r[4])) for r in result.all()]
 
 
 async def stations(session: AsyncSession, plant_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[str]]:

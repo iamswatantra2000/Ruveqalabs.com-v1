@@ -140,7 +140,7 @@ def test_a_lot_file_is_refused() -> None:
     m = layouts.propose(_csv("Lot No,Finished,Qty\nM-103,2026-11-21 14:05,5000\n"), [])
     with pytest.raises(AppError) as exc:
         layouts.answer(m, _answers(m, **{"Lot No": "serial", "Qty": "ignore"}))
-    assert exc.value.code == "lots_not_yet"
+    assert exc.value.code == "lot_as_serial"
 
 
 def test_result_words_we_dont_know_are_never_guessed() -> None:

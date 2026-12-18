@@ -12,6 +12,14 @@ def KEY(col: str) -> str:  # noqa: N802 - reads as a constant in the SQL below
     return f"lower(btrim(regexp_replace({col}, '[_[:space:]]+', ' ', 'g')))"
 
 
+CURRENT = """(p.unit_kind = 'serial' OR NOT EXISTS (
+    SELECT 1 FROM production_events n
+    WHERE n.tenant_id = p.tenant_id AND n.plant_id = p.plant_id AND n.unit_kind = 'lot'
+      AND n.serial_no = p.serial_no AND n.import_job_id <> p.import_job_id AND n.id > p.id))"""
+"""For `production_events p`: if two exports hold the same lot, only the newest loaded counts
+(ADR-014 rule 3). Rows of one load have neighbouring ids, so a higher id elsewhere is newer."""
+
+
 async def has_data(session: AsyncSession, plant_id: uuid.UUID) -> bool:
     row = await session.execute(
         text("""
@@ -29,11 +37,15 @@ async def has_data(session: AsyncSession, plant_id: uuid.UUID) -> bool:
 
 async def locations(session: AsyncSession, plant_id: uuid.UUID) -> list[tuple[str, int]]:
     rows = await session.execute(
-        text("""
-            SELECT location, count(DISTINCT serial_no) FROM production_events
-            WHERE plant_id = :plant AND event_type = 'completed' AND location IS NOT NULL
+        text(f"""
+            SELECT p.location,
+                   count(DISTINCT p.serial_no) FILTER (WHERE p.unit_kind = 'serial')
+                   + coalesce(sum(p.qty) FILTER (WHERE p.unit_kind = 'lot'), 0)
+            FROM production_events p
+            WHERE p.plant_id = :plant AND p.event_type = 'completed' AND p.location IS NOT NULL
+              AND {CURRENT}
             GROUP BY 1 ORDER BY 2 DESC, 1
-        """),
+        """),  # noqa: S608 - constant SQL, values bound
         {"plant": plant_id},
     )
     return [(r[0], int(r[1])) for r in rows]
@@ -56,7 +68,8 @@ async def serials_like(session: AsyncSession, plant_id: uuid.UUID, pattern: str)
         text("""
             SELECT count(DISTINCT serial_no) FILTER (WHERE serial_no ~ :pattern),
                    count(DISTINCT serial_no)
-            FROM production_events WHERE plant_id = :plant AND event_type = 'completed'
+            FROM production_events
+            WHERE plant_id = :plant AND event_type = 'completed' AND unit_kind = 'serial'
         """),
         {"plant": plant_id, "pattern": pattern},
     )

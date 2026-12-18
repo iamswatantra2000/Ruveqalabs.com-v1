@@ -91,7 +91,7 @@ function TaskCard({ item }: { item: FloorTask }) {
         <h2 className="type-floor-title-1 text-fg-primary">{t.title}</h2>
         <p className="type-floor-body text-fg-secondary">
           {num(t.parts)} suspect {item.numbers.length > 0 ? "pieces" : "parts"} in{" "}
-          {item.numbers.length > 0 ? "stock" : <span className="font-mono text-fg-primary">{t.location}</span>}
+          {t.location === "STOCK" && item.numbers.length > 0 ? "stock" : <span className="font-mono text-fg-primary">{t.location}</span>}
           {item.numbers.length > 0 ? (
             <>
               {" "}

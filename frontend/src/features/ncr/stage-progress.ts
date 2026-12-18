@@ -27,7 +27,7 @@ export function stageProgress(ncr: NcrDetail, current: number): { icon: LucideIc
   const sorted = ncr.tasks.filter((t) => t.status === "done").length;
   const acted = ncr.actions.filter((a) => a.status === "done").length;
   return [
-    { icon: ShieldCheck, note: ncr.containment ? (typed ? `${num(ncr.containment.parts)} blocked` : `${plural(ncr.containment.parts, "part")} blocked`) : ncr.status === "draft" ? "Finish the draft first" : typed ? "Nothing blocked yet" : "Block the suspect parts", progress: typed && ncr.tasks.length ? sorted / ncr.tasks.length : 0 },
+    { icon: ShieldCheck, note: ncr.containment ? (typed ? `${num(ncr.containment.parts)} blocked` : `${plural(ncr.containment.parts, ncr.containment.unit_kind === "lot" ? "piece" : "part")} blocked`) : ncr.status === "draft" ? "Finish the draft first" : typed ? "Nothing blocked yet" : "Block the suspect parts", progress: typed && ncr.tasks.length ? sorted / ncr.tasks.length : 0 },
     {
       icon: Search,
       note: confirmed ? (typed ? `${num(confirmed)} confirmed` : `${plural(confirmed, "cause")} confirmed`) : typed ? "No cause yet" : factors.length ? `${plural(factors.length, "cause")} to check` : "Compare with good parts",

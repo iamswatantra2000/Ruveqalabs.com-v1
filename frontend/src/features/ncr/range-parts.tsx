@@ -1,20 +1,24 @@
 /** What a suspect range holds, for the suggested range and one set by hand. */
+import { pieceWord, unitWord } from "./by-hand";
 import { Group } from "./flow-ui";
 import { dayTime, num } from "./ui";
 import type { SuspectRange } from "@/lib/api/types";
 
 export function Numbers({ range, tz }: { range: SuspectRange; tz: string }) {
   const top = range.limits[0];
+  const kind = range.unit_kind ?? "serial";
+  const lots = new Set(range.units?.map((u) => u.number)).size;
+  const out = range.candidate.missing?.length ?? 0;
   const cells: { label: string; value: string; note: string; danger?: boolean }[] = [
-    { label: "Suspect parts", value: num(range.parts), note: range.candidate.label },
+    { label: `Suspect ${pieceWord(kind, 2)}`, value: num(range.parts), note: lots ? `${num(lots)} ${unitWord(kind, lots)} · ${range.candidate.label}` : range.candidate.label },
     {
       label: top ? `${top.side === "above" ? "Above" : "Below"} ${num(top.lim)}${top.unit ? ` ${top.unit}` : ""}` : "Outside a limit",
       value: range.limits_set === false ? "–" : num(range.out_of_limit),
       note: top ? `${top.parameter.replace(/_/g, " ")} at ${top.station}` : range.limits_set === false ? "no limits set for this plant" : "no process limit broken",
       danger: range.out_of_limit > 0,
     },
-    { label: "Affected on this NCR", value: num(range.returned), note: "all inside the range" },
-    { label: "Range starts", value: dayTime(range.candidate.from_ts, tz), note: `to ${dayTime(range.candidate.to_ts, tz)}` },
+    { label: kind === "lot" ? "Affected lots" : "Affected on this NCR", value: num(range.returned), note: out ? `${num(out)} not in the range` : "all inside the range" },
+    { label: "Range starts", value: dayTime(range.candidate.made_from ?? range.candidate.from_ts, tz), note: `to ${dayTime(range.candidate.to_ts, tz)}` },
   ];
   return (
     <section aria-label="The suspect range" className="qi-card qi-kpis pt-rise pt-rise-3">

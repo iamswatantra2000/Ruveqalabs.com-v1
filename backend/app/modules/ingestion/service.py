@@ -28,6 +28,7 @@ from app.core.storage import ObjectStore
 from app.modules.audit import service as audit
 from app.modules.identity.service import Actor, context_of
 from app.modules.ingestion import layouts, repository
+from app.modules.ingestion.issues import Issue
 from app.modules.ingestion.matched import check_matched
 from app.modules.ingestion.models import ImportJob, ImportLayout
 from app.modules.ingestion.reader import FileBlocked, read_workbook
@@ -81,6 +82,7 @@ class PlantHealth:
     rows: dict[str, int]
     last_import: ImportInfo | None
     time_zone: str
+    lots: int
 
 
 def _info(
@@ -124,7 +126,14 @@ def _parse(
     report = check_matched(
         sheets, notes, match, now=now, time_zone=time_zone, rules=rules, read_as=read_as
     )
-    return report, {**match, "preview": report.preview, "parts": report.parts}
+    return report, {
+        **match,
+        "preview": report.preview,
+        "parts": report.parts,
+        "lots": len(report.lots),
+        "pieces": sum(report.lots.values()),
+        "changes": report.changes,
+    }
 
 
 async def _rules(s: AsyncSession, plant: tenancy.PlantInfo) -> Rules:
@@ -155,6 +164,29 @@ async def _saved(s: AsyncSession, plant_id: uuid.UUID) -> list[dict[str, Any]]:
         {"id": str(x.id), "name": x.name, "sheets": x.sheets, "confirmed": bool(x.confirmed_at)}
         for x in await repository.layouts(s, plant_id)
     ]
+
+
+async def _compare_lots(s: AsyncSession, plant_id: uuid.UUID, report: Report) -> None:
+    """The newest export of a lot counts (ADR-014 rule 3), so one that holds only part of a lot
+    would lower its pieces: say so before it is loaded."""
+    if not report.lots:
+        return
+    have = await mesdata.lot_pieces(s, plant_id, list(report.lots))
+    drops = [(n, have[n], now) for n, now in report.lots.items() if now < have.get(n, 0)]
+    for n, was, now in drops[:20]:
+        report.issues.append(
+            Issue(
+                "warning",
+                "lot_drops",
+                f"Lot {n} has {now:,} pieces here, but {was:,} in your data. This file's number "
+                "will count. If the file holds only part of the lot, export the whole lot.",
+                value=n,
+            )
+        )
+    if len(drops) > 20:
+        report.issues.append(
+            Issue("warning", "lot_drops", f"{len(drops) - 20:,} more lots have fewer pieces here.")
+        )
 
 
 def _store(job: ImportJob, report: Report, match: dict[str, Any] | None) -> None:
@@ -202,12 +234,13 @@ async def upload(
     job_id = uuid.uuid4()
     name = PurePath(file_name).name[:200] or "upload.xlsx"
     report, match = await _report(data, name, plant.time_zone, rules, {}, saved=saved)
-    summary = report.summary()
     key = f"{actor.tenant_id}/{plant_id}/imports/{job_id}/{sha}{PurePath(name).suffix.lower()}"
     await store.put(key, data, XLSX if data.startswith(b"PK") else "application/octet-stream")
 
     async with tenant_transaction(sessions, ctx) as s:
         (plant,) = await tenancy.plants(s, [plant_id])
+        await _compare_lots(s, plant_id, report)
+        summary = report.summary()
         job = await repository.insert(
             s,
             ImportJob(
@@ -302,6 +335,7 @@ async def set_format(
         if (job.read_as, job.match) != (before, match):
             raise CHANGED
         job.read_as = read_as
+        await _compare_lots(s, job.plant_id, report)
         _store(job, report, checked)
         await audit.record(
             s,
@@ -374,6 +408,7 @@ async def set_columns(
             saved.updated_at = datetime.now(UTC)
             saved.confirmed_at = None  # read a row back again: the meaning of a column changed
         checked["confirmed"] = False
+        await _compare_lots(s, job.plant_id, report)
         _store(job, report, checked)
         await audit.record(
             s,
@@ -550,6 +585,7 @@ async def health(sessions: Sessions, actor: Actor) -> list[PlantHealth]:
             rows[p.id],
             _info(last[p.id], by_id) if p.id in last else None,
             p.time_zone,
+            cov[p.id].lots,
         )  # fmt: skip
         for p in plants
     ]

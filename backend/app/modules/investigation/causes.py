@@ -16,6 +16,9 @@ Method (D-003, `.dev-squad/build-plan.md` Slice 3):
   die change.
 - Escape factors (why it wasn't caught): an inspector who passed bad parts far more often than
   the other inspectors at the same station.
+- Lots: a lot is one observation, however many pieces it holds. Below MIN_LOTS the differences are
+  listed but neither scored nor ruled out (`counts.too_few`): with two bad lots out of five, a
+  factor on both of them is often chance.
 """
 
 from collections import defaultdict
@@ -30,9 +33,13 @@ MIN_COVERAGE = 0.5  # the factor must be on at least half of the returned parts
 MIN_SCORE = 0.2
 MIN_PARTS = 30  # parts needed before "had it and none was bad" rules a factor out
 MAX_EVIDENCE = 4
+# Returned and good lots needed before lots are ranked. With 3 bad and 10 good lots, a factor that
+# splits them exactly does so by chance 1 time in 286; with 2 and 5 it is 1 in 21, and a file
+# holds dozens of factors.
+MIN_LOTS = (3, 10)
 COMMON = 0.98  # on (nearly) every part in the window: says nothing, so not shown at all
 ALWAYS_SHOWN = 0.9  # on this share of returned parts: if not ranked, say why it was ruled out
-KIND_ORDER = {"parameter": 0, "tool": 1, "lot": 2, "operator": 3}
+KIND_ORDER = {"parameter": 0, "tool": 1, "machine": 2, "lot": 3, "operator": 4}
 
 
 def _n(x: float) -> str:
@@ -76,11 +83,28 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
         f.parts.add(serial)
 
     for p in rows["passes"]:
+        if machine := p.get("equipment_id"):
+            at = "" if machine == p["station"] else f" at {p['station']}"
+            add(
+                _key("machine", p["station"], machine),
+                "machine",
+                f"Machine {machine}{at}",
+                p["station"],
+                p["serial_no"],
+            )
         if p["tool_id"]:
             add(
                 _key("tool", p["station"], p["tool_id"]),
                 "tool",
                 f"Tool {p['tool_id']} at {p['station']}",
+                p["station"],
+                p["serial_no"],
+            )
+        for tool in _changed_during(p, rows["events"]):
+            add(
+                _key("tool", p["station"], tool),
+                "tool",
+                f"Tool {tool} at {p['station']}",
                 p["station"],
                 p["serial_no"],
             )
@@ -122,6 +146,22 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
     return feats
 
 
+def _changed_during(p: dict[str, Any], events: list[dict[str, Any]]) -> list[str]:
+    """Tools put into the machine while this lot ran on it. Its row names one tool, usually the
+    first, but part of the lot was made with the next one."""
+    if not p.get("ts_start"):
+        return []
+    return [
+        e["tool_in"]
+        for e in events
+        if e["event_type"] == "tool_change"
+        and e["tool_in"]
+        and e["tool_in"] != p["tool_id"]
+        and (e.get("equipment_id") or e["station"]) == (p.get("equipment_id") or p["station"])
+        and p["ts_start"] < (e["ts_end"] or e["ts_start"]) < p["ts"]
+    ]
+
+
 def _cite(table: str, row: dict[str, Any], summary: str) -> dict[str, Any]:
     return {
         "table": table,
@@ -161,6 +201,26 @@ def _evidence(
                     pp,
                     f"{pp['serial_no']}: {parameter.replace('_', ' ')} {_n(pp['value'])}{unit} "
                     f"at {station}, {plant_time(pp['ts'], time_zone)} (limit {_n(lim)}{unit})",
+                )
+            )
+    elif f.kind == "machine":
+        _, station, machine = _unkey(f.key)
+        ran = sorted(
+            (
+                p
+                for p in rows["passes"]
+                if p["serial_no"] in returned
+                and p["station"] == station
+                and p.get("equipment_id") == machine
+            ),
+            key=lambda r: r["ts"],
+        )
+        for p in ran[:2]:
+            out.append(
+                _cite(
+                    "production_events",
+                    p,
+                    f"{p['serial_no']} ran on {machine}, {plant_time(p['ts'], time_zone)}",
                 )
             )
     elif f.kind == "tool":
@@ -224,7 +284,11 @@ def _evidence(
 
 
 def _escapes(
-    rows: dict[str, list[dict[str, Any]]], bad: set[str], returned: set[str], defect_name: str
+    rows: dict[str, list[dict[str, Any]]],
+    bad: set[str],
+    returned: set[str],
+    defect_name: str,
+    unit: str,
 ) -> list[dict[str, Any]]:
     """Inspectors who passed bad parts much more often than the others at their station."""
     by: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(
@@ -253,14 +317,14 @@ def _escapes(
                 "key": _key("inspector", station, who),
                 "kind": "inspector",
                 "group": "escape",
-                "label": f"Inspection by {who} at {station} let parts with {defect_name} through",
+                "label": f"Inspection by {who} at {station} let {unit}s with {defect_name} through",
                 "station": station,
                 "score": round(miss - o_miss, 3),
                 "why": (
-                    f"{who} passed {len(b['passed'])} of the {len(b['seen'])} bad parts they "
+                    f"{who} passed {len(b['passed'])} of the {len(b['seen'])} bad {unit}s they "
                     f"inspected at {station} ({_pct(miss)}), including "
-                    f"{len(b['returned_passed'])} of the {len(returned)} returned parts. The other "
-                    f"inspectors there passed {o_passed} of {o_seen} ({_pct(o_miss)})."
+                    f"{len(b['returned_passed'])} of the {len(returned)} returned {unit}s. The "
+                    f"other inspectors there passed {o_passed} of {o_seen} ({_pct(o_miss)})."
                 ),
                 "stats": {
                     "bad_seen": len(b["seen"]),
@@ -280,8 +344,10 @@ def rank(
     defect_code: str | None,
     time_zone: str,
     defect_name: str = "the defect",
+    unit: str = "part",
 ) -> dict[str, Any]:
-    """The ranked findings: occurrence and escape factors, ruled-out factors, and the timeline."""
+    """The ranked findings: occurrence and escape factors, ruled-out factors, and the timeline.
+    `unit`: what one observation is, "part" or "lot"."""
     parts = {r["serial_no"] for r in rows["parts"]}
     returned = set(returned_serials) & parts
     bad = returned | {
@@ -290,6 +356,8 @@ def rank(
         if q["result"].lower() == "fail" and defect_code and q["defect_code"] == defect_code
     }
     good = parts - bad
+    too_few = unit == "lot" and (len(returned) < MIN_LOTS[0] or len(good) < MIN_LOTS[1])
+    min_clean = MIN_LOTS[1] if unit == "lot" else MIN_PARTS
     feats = _features(rows)
     scored = []
     for f in feats.values():
@@ -299,27 +367,32 @@ def rank(
         share_g = len(f.parts & good) / len(good) if good else 0.0
         if share_r >= MIN_COVERAGE and share_g < COMMON:
             scored.append((share_r - share_g, share_r, share_g, f))
-    scored.sort(key=lambda x: (-round(x[0], 3), KIND_ORDER[x[3].kind], x[3].key))
+    # Unranked: in a fixed order that says nothing about which is likelier.
+    scored.sort(key=lambda x: (0 if too_few else -round(x[0], 3), KIND_ORDER[x[3].kind], x[3].key))
 
     kept: list[tuple[float, float, float, Feature]] = []
     ruled_out: list[dict[str, Any]] = []
     for item in scored:
         score, share_r, share_g, f = item
+        if too_few:
+            if score >= MIN_SCORE:
+                kept.append(item)
+            continue
         if score < MIN_SCORE and share_r < ALWAYS_SHOWN:
             continue
         reason = None
         for _, _, _, y in kept:
             without = f.parts - y.parts
-            if len(without) >= MIN_PARTS and not (without & bad):
+            if len(without) >= min_clean and not (without & bad):
                 reason = (
-                    f"{len(without):,} parts had {_low(f.label)} without "
+                    f"{len(without):,} {unit}s had {_low(f.label)} without "
                     f"{_low(y.label)}, and none of them had {defect_name}."
                 )
                 break
         if reason is None and score < MIN_SCORE:
             reason = (
-                f"On every returned part, but also on {_pct(share_g)} of the good parts "
-                f"made in the same window, so it doesn't tell bad parts from good ones."
+                f"On every returned {unit}, but also on {_pct(share_g)} of the good {unit}s "
+                f"made in the same window, so it doesn't tell bad {unit}s from good ones."
             )
         if reason:
             ruled_out.append(
@@ -345,10 +418,10 @@ def rank(
                 "group": "occurrence",
                 "label": f.label,
                 "station": f.station,
-                "score": round(score, 3),
+                "score": None if too_few else round(score, 3),
                 "why": (
-                    f"{n_r} of the {len(returned)} returned parts ({_pct(share_r)}) against "
-                    f"{n_g:,} of {len(good):,} good parts ({_pct(share_g)}) in the same window."
+                    f"{n_r} of the {len(returned)} returned {unit}s ({_pct(share_r)}) against "
+                    f"{n_g:,} of {len(good):,} good {unit}s ({_pct(share_g)}) in the same window."
                 ),
                 "stats": {
                     "returned_with": n_r,
@@ -360,7 +433,7 @@ def rank(
                 },
             }
         )
-    escape = _escapes(rows, bad, returned, defect_name)
+    escape = [] if too_few else _escapes(rows, bad, returned, defect_name, unit)
     factors = occurrence + escape
     for i, fac in enumerate(factors, start=1):
         fac["id"] = f"F{i}"
@@ -372,7 +445,8 @@ def rank(
         {
             "at": (e["ts_end"] or e["ts_start"]).isoformat(),
             "label": (
-                f"Tool change at {e['station']}: {e['tool_out']} → {e['tool_in']}"
+                f"Tool change at {e.get('equipment_id') or e['station']}: "
+                f"{e['tool_out']} → {e['tool_in']}"
                 if e["event_type"] == "tool_change"
                 else f"{e['event_type'].replace('_', ' ').capitalize()} at {e['station']}"
                 + (f" ({e['code']})" if e["code"] else "")
@@ -392,5 +466,7 @@ def rank(
             "returned": len(returned),
             "bad": len(bad),
             "good": len(good),
+            "unit": unit,
+            "too_few": too_few,
         },
     }

@@ -117,7 +117,7 @@ const PLACES: [ListedPlace, string][] = [
   ["scrapped", "Scrapped"],
 ];
 
-const unitWord = (kind: UnitKind, n: number) => (kind === "lot" ? (n === 1 ? "lot" : "lots") : n === 1 ? "part" : "parts");
+export const unitWord = (kind: UnitKind, n: number) => (kind === "lot" ? (n === 1 ? "lot" : "lots") : n === 1 ? "part" : "parts");
 export const pieceWord = (kind: UnitKind, n: number) => (kind === "lot" ? (n === 1 ? "piece" : "pieces") : n === 1 ? "part" : "parts");
 
 /** Contain with no plant data: the person lists what could be bad. What came back is already

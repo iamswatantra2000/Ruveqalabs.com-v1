@@ -20,6 +20,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Text,
+    text,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -53,10 +54,23 @@ def _ts(nullable: bool = False) -> Mapped[datetime]:
 
 class ProductionEvent(Base):
     """A part passing a station (`station_pass`), finishing the line (`completed`) or leaving
-    the plant (`dispatched`, station SHIP)."""
+    the plant (`dispatched`, station SHIP). `serial_no` holds a serial, or a lot number when
+    `unit_kind` is "lot"; a lot is worth `qty` pieces and ran from `ts_start` to `ts` (ADR-014)."""
 
     __tablename__ = "production_events"
-    __table_args__ = _fks("production_events")
+    __table_args__ = (
+        *_fks("production_events"),
+        CheckConstraint("unit_kind IN ('serial', 'lot')", name="unit_kind"),
+        CheckConstraint("qty > 0", name="qty"),
+        CheckConstraint("ts_start <= ts", name="ts_start"),
+        Index(
+            "ix_production_events_lots",
+            "tenant_id",
+            "plant_id",
+            "serial_no",
+            postgresql_where=text("unit_kind = 'lot'"),
+        ),
+    )
 
     id: Mapped[int] = _id()
     tenant_id: Mapped[uuid.UUID] = tenant_id_col()
@@ -76,6 +90,10 @@ class ProductionEvent(Base):
     operator_id: Mapped[str | None] = mapped_column(Text)
     ref: Mapped[str | None] = mapped_column(Text)
     location: Mapped[str | None] = mapped_column(Text)
+    unit_kind: Mapped[str] = mapped_column(Text, nullable=False, server_default="serial")
+    qty: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    ts_start: Mapped[datetime | None] = _ts(nullable=True)
+    equipment_id: Mapped[str | None] = mapped_column(Text)
 
 
 class ProcessParameter(Base):
@@ -98,6 +116,7 @@ class ProcessParameter(Base):
     unit: Mapped[str | None] = mapped_column(Text)
     lsl: Mapped[float | None] = mapped_column(Double)
     usl: Mapped[float | None] = mapped_column(Double)
+    equipment_id: Mapped[str | None] = mapped_column(Text)
 
 
 class MaterialConsumption(Base):
@@ -142,6 +161,9 @@ class QualityResult(Base):
     inspector_id: Mapped[str | None] = mapped_column(Text)
     ts: Mapped[datetime] = _ts()
     remarks: Mapped[str | None] = mapped_column(Text)
+    equipment_id: Mapped[str | None] = mapped_column(Text)
+    qty_checked: Mapped[int | None] = mapped_column(Integer)  # of a lot: "80 checked, 3 failed"
+    qty_failed: Mapped[int | None] = mapped_column(Integer)
 
 
 class EquipmentEvent(Base):

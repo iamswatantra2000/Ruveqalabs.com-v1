@@ -290,16 +290,17 @@ async def _placed(
 async def _not_in_data(
     s: AsyncSession, plant_id: uuid.UUID, unit_kind: str, units: list[Unit]
 ) -> None:
-    """Typed serials the plant data does hold have to be traced: a typed list would hide what the
-    data knows. Lot numbers can't be looked up until the import reads lots (plan step 6)."""
-    if unit_kind != "serial" or not units:
+    """Typed numbers the plant data does hold have to be traced: a typed list would hide what the
+    data knows."""
+    if not units:
         return
     check = await investigation.check_serials(s, plant_id, [u.number for u in units])
     if not check.unknown:
         raise AppError(
             409,
             "in_plant_data",
-            "These serials are in the plant data now. Use the data instead of typing the parts.",
+            f"These {unit_kind}s are in the plant data now. Use the data instead "
+            "of typing the parts.",
         )
 
 
@@ -313,10 +314,14 @@ async def _units(
     serials: list[str],
     lots: list[tuple[str, int | None]],
     strict: bool,
-) -> tuple[list[Unit], str | None, str | None]:
-    """(units, line, part_no) from the form. `strict`: the NCR is or will be investigating."""
+) -> tuple[list[Unit], str, str | None, str | None]:
+    """(units, unit kind, line, part_no) from the form. `strict`: the NCR is or will be
+    investigating. For numbers in the plant data, the data says whether they are lots."""
     if not by_hand:
-        units = [Unit(x) for x in investigation.normalise(serials)[:MAX_SERIALS]]
+        pieces = {n.strip().upper(): p for n, p in lots}
+        numbers = investigation.normalise([*serials, *pieces])[:MAX_SERIALS]
+        unit_kind = (await investigation.check_serials(s, plant_id, numbers)).unit_kind
+        units = [Unit(x, pieces.get(x) if unit_kind == "lot" else None) for x in numbers]
     else:
         units = typed.returned_units(unit_kind, serials, lots, MAX_SERIALS)
     if strict and not units:
@@ -327,7 +332,7 @@ async def _units(
         line, part_no = await _placed(
             s, plant_id, [u.number for u in units], part_no, strict=strict
         )
-        return units, line, part_no
+        return units, unit_kind, line, part_no
     if strict:
         uncounted = [u.number for u in units if unit_kind == "lot" and not u.pieces]
         if uncounted:
@@ -335,7 +340,7 @@ async def _units(
                 422, "pieces_needed", f"Say how many pieces came back from {uncounted[0]}."
             )
         await _not_in_data(s, plant_id, unit_kind, units)
-    return units, None, part_no
+    return units, unit_kind, None, part_no
 
 
 def _items(ncr: Ncr, units: list[Unit], by_hand: bool, unit_kind: str) -> list[NcrItem]:
@@ -381,7 +386,7 @@ async def raise_ncr(
     `actor` comes from require(Action.RAISE_NCR)."""
     actor.check_plant(plant_id)
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
-        units, line, part_no = await _units(
+        units, unit_kind, line, part_no = await _units(
             s,
             plant_id,
             part_no,
@@ -463,7 +468,7 @@ async def update_ncr(
         ncr = await _load(s, actor, ncr_id, lock=True)
         _need(ncr, "draft", "investigating", what="change the complaint and serials")
         strict = investigate or ncr.status == "investigating"
-        units, line, part_no = await _units(
+        units, unit_kind, line, part_no = await _units(
             s,
             ncr.plant_id,
             part_no,
@@ -736,9 +741,11 @@ async def confirm_containment(
     pick: str | None,
     ip: str | None,
     manual: investigation.ManualRange | None = None,
+    reason: str = "",
 ) -> NcrDetail:
     """D3: freeze the chosen suspect range on the NCR, create the containment tasks and move
-    it to contained. `actor` comes from require(Action.BLOCK_STOCK)."""
+    it to contained. A run that misses some affected parts needs `reason`: why they differ.
+    `actor` comes from require(Action.BLOCK_STOCK)."""
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         ncr = await _load(s, actor, ncr_id, lock=True)
         if ncr.status != "investigating":
@@ -760,7 +767,17 @@ async def confirm_containment(
                 raise AppError(
                     409,
                     "no_range",
-                    "No run holds every affected part. Set the range by hand instead.",
+                    "No run holds every affected part. Choose one and say why the others differ, "
+                    "or set the range by hand.",
+                )
+            if rng.candidate.missing and len(reason.strip()) < 5:
+                n = len(rng.candidate.missing)
+                raise AppError(
+                    422,
+                    "reason_needed",
+                    f"{n} affected {rng.unit_kind}{'s are' if n != 1 else ' is'} not in this run. "
+                    "Say why you still choose it.",
+                    {"missing": rng.candidate.missing},
                 )
         if any(x.by_hand for x in await repository.units(s, ncr.id)):
             # An export added after the NCR was raised holds these serials: it is plant data now.
@@ -770,8 +787,11 @@ async def confirm_containment(
             s,
             actor,
             ncr,
-            investigation.to_json(rng),
-            reason=manual.reason.strip() if manual else None,
+            investigation.to_json(rng)
+            | ({"why_not_all": reason.strip()} if rng.candidate.missing else {}),
+            reason=manual.reason.strip()
+            if manual
+            else (reason.strip() if rng.candidate.missing else None),
             ip=ip,
         )
     return await get_detail(sessions, actor, ncr_id)
@@ -850,7 +870,8 @@ async def _contain(
             "reason": reason,
             "by_hand": by_hand,
         }
-        | ({"units": containment["units"]} if by_hand else {}),
+        | ({"missing": c["missing"]} if c.get("missing") else {})
+        | ({"units": containment["units"]} if containment.get("units") else {}),
         ip,
     )
     await _audit(s, actor, ncr, "ncr.status_changed", {"from": before, "to": ncr.status}, ip)
@@ -875,7 +896,11 @@ async def floor_tasks(sessions: Sessions, actor: Actor, *, limit: int = 50) -> l
                 n.part_no,
                 c.get("first_serial"),
                 c.get("last_serial"),
-                [u["number"] for u in listed if u["place"] == "stock"],
+                [
+                    u["number"]
+                    for u in listed
+                    if (u["place"] == "stock" if "place" in u else u["location"] == t.location)
+                ],
             )
         )
     return out

@@ -55,6 +55,8 @@ class Report:
     # Files read through matched columns only (matched.py).
     preview: list[dict[str, Any]] = field(default_factory=list)
     parts: int = 0
+    lots: dict[str, int] = field(default_factory=dict)  # lot -> pieces
+    changes: int = 0  # tool changes
     unmatched: bool = False  # nobody has said what the columns hold, so no row was checked
 
     @property

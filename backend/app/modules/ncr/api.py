@@ -231,7 +231,7 @@ async def confirm_containment(
             )
         )
     detail = await service.confirm_containment(
-        sessions, actor, ncr_id, pick=body.pick, manual=manual, ip=ip
+        sessions, actor, ncr_id, pick=body.pick, manual=manual, reason=body.reason, ip=ip
     )
     return _detail(detail)
 

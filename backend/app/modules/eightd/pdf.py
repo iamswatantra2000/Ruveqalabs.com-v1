@@ -134,6 +134,12 @@ def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
     machines = {(f.get("change") or {}).get("equipment_id") for f in confirmed(ncr.get("findings"))}
     place = ("Machine", ", ".join(sorted(m for m in machines if m)) or None)
     lots = ncr.get("unit_kind") == "lot"
+    units = ncr.get("units") or []
+    returned = str(ncr.get("returned", len(ncr.get("serials") or [])))
+    if lots and units and not all(u.get("pieces") for u in units):  # nobody counted the pieces
+        back = ("Lots returned", str(len(units)))
+    else:
+        back = ("Pieces returned" if lots else "Parts returned", returned)
     return [
         ("NCR", ncr["number"]),
         ("Customer", ncr.get("customer")),
@@ -142,10 +148,7 @@ def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
         place if ncr.get("by_hand") else ("Line", ncr.get("line")),
         ("Defect", ncr.get("defect_code") or None),
         ("Opened", when(ncr.get("created_at"), ncr["time_zone"])),
-        (
-            "Pieces returned" if lots else "Parts returned",
-            str(ncr.get("returned", len(ncr.get("serials") or []))),
-        ),
+        back,
     ]
 
 

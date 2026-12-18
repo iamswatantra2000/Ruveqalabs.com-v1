@@ -224,3 +224,21 @@ Design: `design-squad/match-columns/`. Contract: `docs/api/import-columns.md`.
 | Migration 0015, `import_layouts`, `import_jobs.match` | Sara | up, down, `alembic check`, `tests/rls` |
 | CSV, column guesses, layouts, checking any file | Aman | `test_import_columns.py` (unit and integration), full suite |
 | Matching screens on the import page and in Raise an NCR | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 6: better tracing (ADR-014)
+
+### Done when
+1. A plant that only tracks lots gets the right suspect quantity. The ADR's example gives 10,000 pieces, 7,000 in the warehouse and 3,000 at the customer.
+2. Two machines at one station are kept apart. A tool change that names no machine proves nothing where there are several.
+3. When no run holds every returned part, the ones that hold most are shown with the parts they miss. Nothing is chosen for the engineer, and a choice needs a reason.
+4. The fake lot-only plant goes from a complaint to a closed 8D and matches its answer key.
+5. BRK-220 still gives 1,246 parts and the same causes.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0016: lot, pieces, start time, machine, pieces checked and failed | Sara | up, down, `tests/rls` |
+| Lot files and tool-change lists in the column matching | Aman | `test_import_columns.py`, `test_lots_and_machines.py` |
+| Runs per machine, pieces from the newest export, partial matches, causes on lots | Priya, Aman | `test_lots_and_machines.py`, full suite |
+| Fake lot-only plant with an answer key | Tanvi | `database/seeds/demo_hsg40`, `test_lot_plant.py` |
+| Lots and pieces on every screen, "3 of 4 share this" | Naina, Ravi | `make web-check`, browser walk, light and dark |
