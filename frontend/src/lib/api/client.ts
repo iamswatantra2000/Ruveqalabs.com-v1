@@ -31,11 +31,16 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
 }
 
 /** PUT JSON (same errors as apiPost). */
-export async function apiPut<T>(path: string, body: unknown): Promise<T> {
+export const apiPut = <T>(path: string, body: unknown) => sendJson<T>("PUT", path, body);
+
+/** PATCH JSON (same errors as apiPost). */
+export const apiPatch = <T>(path: string, body: unknown) => sendJson<T>("PATCH", path, body);
+
+async function sendJson<T>(method: "PUT" | "PATCH", path: string, body: unknown): Promise<T> {
   let resp: Response;
   try {
     resp = await fetch(`/api${path}`, {
-      method: "PUT",
+      method,
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify(body),
       credentials: "same-origin",

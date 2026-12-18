@@ -50,8 +50,8 @@ export function FlowHeader({ crumbs = [], eyebrow, lead, rest, headingRef, child
       <div className="flex items-end justify-between gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <p className="pt-eyebrow text-fg-muted">{eyebrow}</p>
-          <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="fl-h1 text-balance text-fg-primary outline-none">
-            {lead} {rest && <span className="text-fg-muted">{rest}</span>}
+          <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={`fl-h1 text-fg-primary outline-none ${rest ? "" : "text-balance"}`}>
+            {lead} {rest && <span className="inline-block text-fg-muted">{rest}</span>}
           </h1>
         </div>
         {children && <div className="flex shrink-0 items-center gap-3 print:hidden">{children}</div>}

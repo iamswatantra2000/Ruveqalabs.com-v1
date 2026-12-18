@@ -3,7 +3,7 @@
 Slice 1 ships one built-in template, "Line 3 export v2" (the demo plant, mirrored from
 database/seeds/demo_brk220/mapping/line3_export_v2.json). A template says only where things are in
 the file; what the plant's serials and defect codes mean comes from its settings (`Rules`, ADR-015).
-Templates saved per tenant follow in step 5 of docs/plans/8d-any-plant.md.
+Every other file goes through the columns a person matched (layouts.py, matched.py).
 """
 
 import re
@@ -149,11 +149,21 @@ LINE3_EXPORT_V2 = Template(
 TEMPLATES = (LINE3_EXPORT_V2,)
 
 
-def detect(sheet_names: list[str]) -> Template | None:
-    """The template whose sheets best match the file's visible sheets (at least one)."""
+def detect(sheets: list[tuple[str, list[str]]]) -> Template | None:
+    """The template whose sheets best match the file's (name, headers), or None. A sheet counts
+    when its name fits and at least half of its required columns are there: another plant's "QC"
+    sheet is not ours."""
     best, best_hits = None, 0
     for t in TEMPLATES:
-        hits = sum(1 for n in sheet_names if t.sheet(n) is not None)
+        hits = 0
+        for name, headers in sheets:
+            spec = t.sheet(name)
+            if spec is None:
+                continue
+            have = {norm(h) for h in headers}
+            need = [c for c in spec.cols if c.required]
+            found = sum(any(norm(h) in have for h in (c.name, *c.alt_units)) for c in need)
+            hits += found * 2 >= len(need)
         if hits > best_hits:
             best, best_hits = t, hits
     return best

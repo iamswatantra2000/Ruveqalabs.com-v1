@@ -1,6 +1,7 @@
 import type { ImportStatus } from "@/lib/api/types";
 
 const STYLE: Record<ImportStatus, { label: string; tone: string; dot: string }> = {
+  needs_match: { label: "Match columns", tone: "border-warning-border bg-warning-bg text-warning-fg", dot: "bg-warning-solid" },
   needs_answer: { label: "One question", tone: "border-warning-border bg-warning-bg text-warning-fg", dot: "bg-warning-solid" },
   has_errors: { label: "Needs fixes", tone: "border-danger-border bg-danger-bg text-danger-fg", dot: "bg-danger-solid" },
   ready: { label: "Ready to load", tone: "border-info-border bg-info-bg text-info-fg", dot: "bg-info-solid" },

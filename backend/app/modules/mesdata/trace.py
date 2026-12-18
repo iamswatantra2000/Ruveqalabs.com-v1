@@ -276,10 +276,15 @@ async def range_profile(
                 broken.append(dict(r._mapping))
     places = await session.execute(
         text(f"""
-            WITH {rng}
-            SELECT coalesce(p.location, 'unknown') AS location, count(DISTINCT p.serial_no) AS parts
-            FROM production_events p JOIN serials USING (serial_no)
-            WHERE p.plant_id = :plant AND p.event_type = 'completed'
+            WITH {rng},
+            latest AS (  -- a part is in one place: the last one any export gives
+                SELECT DISTINCT ON (p.serial_no) p.serial_no, p.location
+                FROM production_events p JOIN serials USING (serial_no)
+                WHERE p.plant_id = :plant AND p.event_type = 'completed'
+                ORDER BY p.serial_no, p.location IS NULL, p.ts DESC, p.id DESC
+            )
+            SELECT coalesce(location, 'unknown') AS location, count(*) AS parts
+            FROM latest
             GROUP BY 1
             ORDER BY parts DESC
         """),  # noqa: S608

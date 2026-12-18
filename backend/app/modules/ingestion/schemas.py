@@ -4,7 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.modules.ingestion.layouts import MAX_NAME, MAX_UNIT, FieldId
 
 
 class SheetOut(BaseModel):
@@ -63,7 +65,88 @@ class FormatIn(BaseModel):
     decimal: Literal[".", ","] | None = None
 
 
-ImportStatus = Literal["needs_answer", "has_errors", "ready", "loaded", "rolled_back", "discarded"]
+class ColumnOut(BaseModel):
+    """A column of a file we had never seen; `field` is empty until it is clear or answered."""
+
+    key: str  # send this back in ColumnIn
+    header: str
+    samples: list[str]  # its first different values
+    distinct: int
+    clock: bool  # every value is a time of day, with no date
+    field: FieldId | None
+    name: str | None  # what a measurement is called
+    unit: str | None
+    asked: bool
+
+
+class MatchSheetOut(BaseModel):
+    name: str
+    rows: int
+    skip: bool
+    columns: list[ColumnOut]
+
+
+class FactOut(BaseModel):
+    label: str
+    value: str | None = None
+    at: datetime | None = None
+
+
+class RowOut(BaseModel):
+    kind: Literal["first", "failed"]
+    row: int
+    facts: list[FactOut]
+
+
+class PreviewOut(BaseModel):
+    sheet: str
+    rows: list[RowOut]
+
+
+class MatchOut(BaseModel):
+    """What the file's columns hold. `confirmed`: a file of this layout was loaded before."""
+
+    layout_id: uuid.UUID | None
+    layout_name: str | None
+    confirmed: bool
+    answered: bool
+    sheets: list[MatchSheetOut]
+    preview: list[PreviewOut] = []
+    parts: int = 0
+
+
+class ColumnIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str
+    field: FieldId
+    name: str | None = Field(None, max_length=MAX_NAME)
+    unit: str | None = Field(None, max_length=MAX_UNIT)
+
+
+class SheetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    skip: bool = False
+    columns: list[ColumnIn] = []
+
+
+class ColumnsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sheets: list[SheetIn] = Field(min_length=1, max_length=200)
+
+
+class LayoutIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=MAX_NAME)
+
+
+ImportStatus = Literal[
+    "needs_match", "needs_answer", "has_errors", "ready", "loaded", "rolled_back", "discarded"
+]
 
 
 class ImportOut(BaseModel):
@@ -90,6 +173,7 @@ class ImportOut(BaseModel):
 class ImportDetail(ImportOut):
     issues: list[IssueOut]
     issues_shown: int
+    match: MatchOut | None
 
 
 class ImportList(BaseModel):

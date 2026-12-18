@@ -102,3 +102,12 @@
 - **Two codes given the same name are one defect.** *Why:* "CRACKED" and "CRK-01" split the count otherwise. The screen says so before saving.
 - **Staff IDs are masked by the plant's example, every ID in its data, and the common shapes.** *Why:* any one of them alone can miss somebody.
 - **"1,100" is asked again, not guessed.** *Why:* it is 1100 in one country and 1.1 in another.
+
+## 8D for any plant, step 5: match your columns (17 Dec)
+- **The lot, quantity and machine columns of ADR-014 move to step 6, with the "lot quantity dropped" warning.** *Why:* nothing in step 5 uses them, and an unused column is a guess.
+- **A layout is saved when its columns are answered, but a row is read back until one file has loaded.** *Why:* a corrected file shouldn't be matched twice, and nobody has confirmed it yet.
+- **A layout and a file must cover each other both ways to match.** *Why:* a four-column layout sits whole inside a nine-column file and tied with the exact one.
+- **The machine is stored as the station.** *Why:* the cause finder already compares stations; step 6 can split them.
+- **A result word we don't know is refused; NG without a defect loads with a warning.** *Why:* a guessed pass would hide bad parts. A missing reason only makes the search harder.
+- **Two lot columns are told apart by their header.** *Why:* resin and insert lots must not be compared with each other.
+- **A part counts in its latest location only.** *Why:* a part that moved would be sorted twice.

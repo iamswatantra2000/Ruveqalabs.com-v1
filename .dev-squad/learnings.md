@@ -68,3 +68,10 @@
 - Known gap: after two codes are saved as one defect, no screen separates them again. A wrong merge needs a database fix until that is added.
 - Going live needs a backup, migration 0014 and an API restart, in that order, before the new frontend.
 - Run the demo data generator after changing any file it lists: GitHub compares checksums, the local tests do not. Step 4b went live with that check red for a few minutes.
+
+## 8D for any plant, step 5 (17 Dec)
+- The tests passed with one saved layout at a time. Loading four different files one after another found that the wrong layout could win. Test with several layouts, as a real plant has.
+- Known gap: a tool-change list has no serial number, so only our own template can load one. Without it no tool range is suggested, and the screen says what the file lacked.
+- Known gap: two-digit years aren't read. The error says so.
+- Going live needs a backup, migration 0015 and an API restart, before the new frontend.
+- The demo generator also lists stray files in `out/`. Delete copies there, or its checksum file changes.

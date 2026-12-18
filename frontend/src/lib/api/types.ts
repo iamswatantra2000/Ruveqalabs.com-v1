@@ -121,7 +121,7 @@ export class ApiError extends Error {
 
 // ---- Imports (backend/app/modules/ingestion/schemas.py) -------------------------------------
 
-export type ImportStatus = "needs_answer" | "has_errors" | "ready" | "loaded" | "rolled_back" | "discarded";
+export type ImportStatus = "needs_match" | "needs_answer" | "has_errors" | "ready" | "loaded" | "rolled_back" | "discarded";
 
 export type ImportSheet = { name: string; label: string; rows: number; tables: string[]; header_row: number };
 
@@ -175,7 +175,37 @@ export type ImportJob = {
   time_zone: string;
 };
 
-export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number };
+/** What a column of a plant's own file can hold (backend ingestion/layouts.py). */
+export type ColumnField =
+  | "serial" | "part_no" | "location" | "time" | "clock" | "machine" | "line" | "operator" | "tool"
+  | "lot" | "supplier" | "result" | "defect" | "measurement" | "check_point" | "remarks" | "ignore";
+
+export type MatchColumn = {
+  key: string;
+  header: string;
+  samples: string[];
+  distinct: number;
+  clock: boolean;
+  field: ColumnField | null;
+  name: string | null;
+  unit: string | null;
+  asked: boolean;
+};
+export type MatchSheet = { name: string; rows: number; skip: boolean; columns: MatchColumn[] };
+export type PreviewRow = { kind: "first" | "failed"; row: number; facts: { label: string; value: string | null; at: string | null }[] };
+
+/** Set when the file isn't our own template. `confirmed`: a file of this layout was loaded before. */
+export type ImportMatch = {
+  layout_id: string | null;
+  layout_name: string | null;
+  confirmed: boolean;
+  answered: boolean;
+  sheets: MatchSheet[];
+  preview: { sheet: string; rows: PreviewRow[] }[];
+  parts: number;
+};
+
+export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number; match: ImportMatch | null };
 
 export type ImportList = { items: ImportJob[]; limit: number };
 

@@ -11,13 +11,21 @@ duplicates, which are skipped.
 
 import calendar
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from app.core.times import clock_change
-from app.modules.ingestion.formats import DT_RE, Formats, find, read_number
+from app.modules.ingestion.formats import (
+    DT_RE,
+    MONTH_RE,
+    Formats,
+    find,
+    read_number,
+    template_columns,
+)
 from app.modules.ingestion.issues import Issue, Level
 from app.modules.ingestion.reader import Sheet
 from app.modules.ingestion.template import Rules, SheetSpec, Template, detect, norm
@@ -44,9 +52,15 @@ class Report:
     # unclear values are left unread, so the records must not be loaded.
     questions: list[dict[str, Any]] = field(default_factory=list)
     pending: bool = False
+    # Files read through matched columns only (matched.py).
+    preview: list[dict[str, Any]] = field(default_factory=list)
+    parts: int = 0
+    unmatched: bool = False  # nobody has said what the columns hold, so no row was checked
 
     @property
     def status(self) -> str:
+        if self.unmatched:
+            return "needs_match"
         return "needs_answer" if self.pending else "has_errors" if self.errors else "ready"
 
     @property
@@ -73,7 +87,7 @@ class Report:
 
 
 class UnknownLayout(Exception):
-    pass
+    """Not the built-in template: the file's columns have to be matched (layouts.py)."""
 
 
 def check(
@@ -88,10 +102,10 @@ def check(
     """`time_zone`: the plant's, for times the file writes without one. `rules`: what
     the plant's own serials and codes mean. `read_as`: the person's answers to the report's
     questions ({"date_order": "dmy"})."""
-    tpl = detect([s.name for s in sheets])
+    tpl = detect([(s.name, s.headers) for s in sheets])
     if tpl is None:
         raise UnknownLayout
-    fmt = find(sheets, tpl, read_as or {})
+    fmt = find(sheets, template_columns(tpl), read_as or {})
     notes = notes + [Issue("info", code, message) for code, message in fmt.notes]
     report = Report(tpl.name, [], notes, {}, questions=fmt.questions, pending=fmt.pending)
     parts: dict[str, str] = {}  # serial -> part number, from Serials
@@ -113,7 +127,7 @@ def check(
                 )
             )
             continue
-        _SheetCheck(
+        SheetCheck(
             tpl, spec, sheet, report, parts, now, fmt, ZoneInfo(time_zone), rules or Rules()
         ).run()
     return report
@@ -141,7 +155,13 @@ def serial_problem(serial: str, example: str | None) -> tuple[str, str] | None:
     return "serial_pattern", f"Doesn't look like {example}, the example in Plant settings."
 
 
-class _SheetCheck:
+def _month(name: str) -> int | None:
+    """English month names, short or full."""
+    n = name.title()
+    return next((i for i in range(1, 13) if n in (MONTH_ABBR[i], MONTH_NAME[i])), None)
+
+
+class SheetCheck:
     def __init__(
         self,
         tpl: Template,
@@ -339,6 +359,8 @@ class _SheetCheck:
                 return datetime.fromisoformat(s.replace("/", "-"))
             except ValueError:
                 pass
+        if (named := MONTH_RE.fullmatch(s)) and (month := _month(named[2])):
+            s = f"{named[1]}-{month}-{named[3]}" + (f" {named[4]}" if named[4] else "")
         m = DT_RE.match(s)
         if not m:
             self.issue(
@@ -412,6 +434,12 @@ class _SheetCheck:
             return None
         return datetime(year, month, day, hh, mm, ss)
 
+    def handler(self) -> Callable[[list[Any]], list[tuple[str, Record]]]:
+        row: Callable[[list[Any]], list[tuple[str, Record]]] = getattr(
+            self, f"row_{self.spec.name.lower()}"
+        )
+        return row
+
     # ---- rows --------------------------------------------------------------------------------
     def run(self) -> None:
         sheet, spec = self.sheet, self.spec
@@ -425,7 +453,7 @@ class _SheetCheck:
             }
         )
         columns_ok = self.map_columns()
-        handler = getattr(self, f"row_{spec.name.lower()}")
+        handler = self.handler()
         seen_rows: dict[tuple[Any, ...], int] = {}
         for excel_row, values in sheet.rows:
             self.row = excel_row
@@ -450,7 +478,7 @@ class _SheetCheck:
             if records and not self.errors_in_row(before):
                 for table, rec in records:
                     rec["source_row"] = excel_row
-                    rec["line"] = self.tpl.line
+                    rec.setdefault("line", self.tpl.line)
                     self.report.records[table].append(rec)
         self.row = 0
         errors = sum(1 for i in self.report.issues if i.sheet == sheet.name and i.level == "error")

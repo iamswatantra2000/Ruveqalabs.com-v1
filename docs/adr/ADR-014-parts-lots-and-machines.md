@@ -76,7 +76,7 @@ counts as in stock, so it still gets sorted. This is added to step 4.
 |---|---|
 | 3 · 8D with no plant data | `ncr_items` columns, `plant_changes` |
 | 4 · Plant settings | location meanings |
-| 5 · Match your columns | the MES table columns, so saved layouts can fill them |
+| 5 · Match your columns | `import_layouts` only. *Changed 17 Dec:* the MES lot, quantity and machine columns move to step 6, the first to use them |
 | 6 · Better tracing | the rules in section 4 |
 
 Until step 6, a file that tracks lots is refused with a clear message, so no lot is ever counted as
@@ -92,7 +92,7 @@ are, and every added column has a safe default.
 - **Whole-lot suspicion can block more than needed.** Ingrid accepts this: blocking too much costs
   sorting time, blocking too little ships bad parts.
 - **Rule 3 trusts the newest export.** If it holds only part of a lot, the quantity will be too low.
-  Step 5 must warn when a lot's quantity drops between exports.
+  Step 6 must warn when a lot's quantity drops between exports.
 
 ## Not covered
 - Parts inside assemblies, more than one level deep.

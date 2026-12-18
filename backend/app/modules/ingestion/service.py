@@ -1,12 +1,14 @@
 """Public interface of the ingestion module; the only thing other modules may import.
 
-Flow (Slice 1): upload -> the file goes to object storage and is checked at once (detect
-template, validate every row) -> report -> load (re-read the stored file, check again, COPY
-into the MES tables in one transaction) -> rollback (delete every row of that job).
+Flow: upload -> the file goes to object storage -> its columns are known (the built-in template,
+or a layout the plant saved) or a person matches them once -> every row is checked -> report ->
+load (re-read the stored file, check again, COPY into the MES tables in one transaction) ->
+rollback (delete every row of that job).
 
-Statuses: needs_answer (the file doesn't say how its dates or numbers are written; see
-formats.py) | has_errors (report only) | ready (0 errors, can load) | loaded | rolled_back
-(was loaded) | discarded (never loaded; frees the file for a new upload).
+Statuses: needs_match (nobody has said what the columns hold; see layouts.py) | needs_answer (the
+file doesn't say how its dates or numbers are written; see formats.py) | has_errors (report only) |
+ready (0 errors, can load) | loaded | rolled_back (was loaded) | discarded (never loaded; frees the
+file for a new upload).
 """
 
 import hashlib
@@ -25,8 +27,9 @@ from app.core.errors import AppError
 from app.core.storage import ObjectStore
 from app.modules.audit import service as audit
 from app.modules.identity.service import Actor, context_of
-from app.modules.ingestion import repository
-from app.modules.ingestion.models import ImportJob
+from app.modules.ingestion import layouts, repository
+from app.modules.ingestion.matched import check_matched
+from app.modules.ingestion.models import ImportJob, ImportLayout
 from app.modules.ingestion.reader import FileBlocked, read_workbook
 from app.modules.ingestion.template import Rules
 from app.modules.ingestion.validate import Report, UnknownLayout, check
@@ -35,16 +38,11 @@ from app.modules.mesdata import service as mesdata
 from app.modules.tenancy import service as tenancy
 
 MAX_STORED_ISSUES = 2000
-OPEN = ("needs_answer", "has_errors", "ready")  # checked, not loaded yet
+OPEN = ("needs_match", "needs_answer", "has_errors", "ready")  # checked, not loaded yet
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 NOT_FOUND = AppError(404, "import_not_found", "That import doesn't exist or isn't in your plants.")
-UNKNOWN_LAYOUT = AppError(
-    422,
-    "unknown_layout",
-    "We don't recognise this export's sheets. It needs a mapping template first; send us one "
-    "sample file and we'll add it.",
-)
+CHANGED = AppError(409, "import_changed", "Someone else just answered this. Try again.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +65,8 @@ class ImportInfo:
     questions: list[dict[str, Any]]
     read_as: dict[str, str]
     time_zone: str
-    issues: list[dict[str, Any]] | None = None  # only on get_import
+    issues: list[dict[str, Any]] | None = None  # only on get_import, like `match`
+    match: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,14 +91,40 @@ def _info(
         job.file_size, job.template, job.sheets, job.summary, job.loaded_counts, job.created_by,
         job.created_at, job.loaded_at, job.rolled_back_at, job.questions, job.read_as,
         plants[job.plant_id].time_zone, job.issues if with_issues else None,
+        job.match if with_issues else None,
     )  # fmt: skip
 
 
 def _parse(
-    data: bytes, now: datetime, time_zone: str, rules: Rules, read_as: dict[str, str]
-) -> Report:
-    sheets, notes = read_workbook(data)
-    return check(sheets, notes, now=now, time_zone=time_zone, rules=rules, read_as=read_as)
+    data: bytes,
+    name: str,
+    now: datetime,
+    time_zone: str,
+    rules: Rules,
+    read_as: dict[str, str],
+    match: dict[str, Any] | None,
+    saved: list[dict[str, Any]],
+) -> tuple[Report, dict[str, Any] | None]:
+    """The file's check, and what its columns hold (None for the built-in template)."""
+    sheets, notes = read_workbook(data, name)
+    if match is None:
+        try:
+            return check(
+                sheets, notes, now=now, time_zone=time_zone, rules=rules, read_as=read_as
+            ), None
+        except UnknownLayout:
+            match = layouts.propose(sheets, saved)
+    if not match["answered"]:
+        known = [
+            {"name": s.name, "label": s.name, "rows": len(s.rows), "tables": [],
+             "header_row": s.header_row}
+            for s in sheets if s.rows
+        ]  # fmt: skip
+        return Report(match["layout_name"] or "", known, [], {}, unmatched=True), match
+    report = check_matched(
+        sheets, notes, match, now=now, time_zone=time_zone, rules=rules, read_as=read_as
+    )
+    return report, {**match, "preview": report.preview, "parts": report.parts}
 
 
 async def _rules(s: AsyncSession, plant: tenancy.PlantInfo) -> Rules:
@@ -107,15 +132,37 @@ async def _rules(s: AsyncSession, plant: tenancy.PlantInfo) -> Rules:
     return Rules(plant.serial_example, codes.names, codes.words)
 
 
-async def _report(data: bytes, time_zone: str, rules: Rules, read_as: dict[str, str]) -> Report:
+async def _report(
+    data: bytes,
+    file_name: str,
+    time_zone: str,
+    rules: Rules,
+    read_as: dict[str, str],
+    match: dict[str, Any] | None = None,
+    saved: list[dict[str, Any]] | None = None,
+) -> tuple[Report, dict[str, Any] | None]:
     try:
         return await anyio.to_thread.run_sync(
-            _parse, data, datetime.now(UTC), time_zone, rules, read_as
-        )
+            _parse, data, PurePath(file_name).stem[:80] or "File", datetime.now(UTC), time_zone,
+            rules, read_as, match, saved or [],
+        )  # fmt: skip
     except FileBlocked as exc:
         raise AppError(422, exc.code, exc.message) from exc
-    except UnknownLayout as exc:
-        raise UNKNOWN_LAYOUT from exc
+
+
+async def _saved(s: AsyncSession, plant_id: uuid.UUID) -> list[dict[str, Any]]:
+    return [
+        {"id": str(x.id), "name": x.name, "sheets": x.sheets, "confirmed": bool(x.confirmed_at)}
+        for x in await repository.layouts(s, plant_id)
+    ]
+
+
+def _store(job: ImportJob, report: Report, match: dict[str, Any] | None) -> None:
+    """Put a new check on the import."""
+    job.match, job.template = match, report.template
+    job.questions, job.status = report.questions, report.status
+    job.sheets, job.summary = report.sheets, report.summary()
+    job.issues = [i.to_dict() for i in report.issues[:MAX_STORED_ISSUES]]
 
 
 def _when(at: datetime, time_zone: str) -> str:
@@ -140,6 +187,7 @@ async def upload(
         prior = await repository.active_with_sha(s, sha)
         (plant,) = await tenancy.plants(s, [plant_id])
         rules = await _rules(s, plant)
+        saved = await _saved(s, plant_id)
     if prior is not None:
         verb = "imported" if prior.status == "loaded" else "uploaded"
         raise AppError(
@@ -151,12 +199,12 @@ async def upload(
             {"number": prior.number, "import_id": str(prior.id)},
         )
 
-    report = await _report(data, plant.time_zone, rules, {})
-    summary = report.summary()
     job_id = uuid.uuid4()
     name = PurePath(file_name).name[:200] or "upload.xlsx"
+    report, match = await _report(data, name, plant.time_zone, rules, {}, saved=saved)
+    summary = report.summary()
     key = f"{actor.tenant_id}/{plant_id}/imports/{job_id}/{sha}{PurePath(name).suffix.lower()}"
-    await store.put(key, data, XLSX)
+    await store.put(key, data, XLSX if data.startswith(b"PK") else "application/octet-stream")
 
     async with tenant_transaction(sessions, ctx) as s:
         (plant,) = await tenancy.plants(s, [plant_id])
@@ -178,6 +226,7 @@ async def upload(
                 issues=[i.to_dict() for i in report.issues[:MAX_STORED_ISSUES]],
                 questions=report.questions,
                 read_as={},
+                match=match,
                 created_by=actor.user_id,
             ),
         )
@@ -239,20 +288,21 @@ async def set_format(
         asked = {q["key"] for q in job.questions}
         if not answers or not answers.keys() <= asked:
             raise AppError(422, "not_asked", "This file already says how it writes these.")
-        key, before = job.storage_key, dict(job.read_as)
+        key, before, match, name = job.storage_key, dict(job.read_as), job.match, job.file_name
         (plant,) = await tenancy.plants(s, [job.plant_id])
         rules = await _rules(s, plant)
     read_as = before | answers
-    report = await _report(await store.get(key), plant.time_zone, rules, read_as)
+    report, checked = await _report(
+        await store.get(key), name, plant.time_zone, rules, read_as, match
+    )
 
     async with tenant_transaction(sessions, ctx) as s:
         job = await _visible(s, actor, job_id, lock=True)
         _require_open(job)
-        if job.read_as != before:
-            raise AppError(409, "import_changed", "Someone else just answered this. Try again.")
-        job.read_as, job.questions, job.status = read_as, report.questions, report.status
-        job.sheets, job.summary = report.sheets, report.summary()
-        job.issues = [i.to_dict() for i in report.issues[:MAX_STORED_ISSUES]]
+        if (job.read_as, job.match) != (before, match):
+            raise CHANGED
+        job.read_as = read_as
+        _store(job, report, checked)
         await audit.record(
             s,
             tenant_id=actor.tenant_id,
@@ -263,6 +313,109 @@ async def set_format(
             actor_type="user",
             actor_id=actor.user_id,
             data={"number": job.number, "read_as": read_as, "before": before},
+            ip=ip,
+        )
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+    return _info(job, {plant.id: plant}, with_issues=True)
+
+
+async def set_columns(
+    sessions: Sessions,
+    store: ObjectStore,
+    actor: Actor,
+    job_id: uuid.UUID,
+    *,
+    sheets: list[dict[str, Any]],
+    ip: str | None,
+) -> ImportInfo:
+    """Say what the file's columns hold (or change it before loading), check the file, and keep
+    the layout for the plant's next file."""
+    ctx = context_of(actor.session)
+    async with tenant_transaction(sessions, ctx) as s:
+        job = await _visible(s, actor, job_id)
+        _require_open(job)
+        if job.match is None:
+            raise AppError(422, "not_asked", "We already know this file's columns.")
+        before, key, name, read_as = job.match, job.storage_key, job.file_name, dict(job.read_as)
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+        rules = await _rules(s, plant)
+        taken = {lay.name for lay in await repository.layouts(s, plant.id)}
+    match = layouts.answer(before, sheets)
+    match["layout_name"] = match["layout_name"] or layouts.suggest_name(match, name, taken)
+    report, checked = await _report(
+        await store.get(key), name, plant.time_zone, rules, read_as, match
+    )
+    assert checked is not None
+
+    async with tenant_transaction(sessions, ctx) as s:
+        job = await _visible(s, actor, job_id, lock=True)
+        _require_open(job)
+        if job.match != before or job.read_as != read_as:
+            raise CHANGED
+        saved = (
+            await repository.layout(s, uuid.UUID(checked["layout_id"]))
+            if checked["layout_id"]
+            else None
+        )
+        if saved is None:
+            saved = await repository.insert_layout(
+                s,
+                ImportLayout(
+                    tenant_id=actor.tenant_id,
+                    plant_id=job.plant_id,
+                    name=checked["layout_name"],
+                    sheets=layouts.to_save(checked, []),
+                    created_by=actor.user_id,
+                ),
+            )
+            checked["layout_id"] = str(saved.id)
+        else:
+            saved.sheets = layouts.to_save(checked, saved.sheets)
+            saved.updated_at = datetime.now(UTC)
+            saved.confirmed_at = None  # read a row back again: the meaning of a column changed
+        checked["confirmed"] = False
+        _store(job, report, checked)
+        await audit.record(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=job.plant_id,
+            action="import.columns_matched",
+            entity_type="import_job",
+            entity_id=job.id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            data={"number": job.number, "layout": saved.name, "sheets": saved.sheets},
+            ip=ip,
+        )
+        (plant,) = await tenancy.plants(s, [job.plant_id])
+    return _info(job, {plant.id: plant}, with_issues=True)
+
+
+async def rename_layout(
+    sessions: Sessions, actor: Actor, job_id: uuid.UUID, *, name: str, ip: str | None
+) -> ImportInfo:
+    """Rename the saved layout this import used."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        job = await _visible(s, actor, job_id, lock=True)
+        saved = (
+            await repository.layout(s, uuid.UUID(job.match["layout_id"]))
+            if job.match and job.match["layout_id"]
+            else None
+        )
+        if saved is None or job.match is None:
+            raise AppError(404, "layout_not_found", "This import has no saved layout.")
+        old, saved.name = saved.name, name
+        job.match, job.template = {**job.match, "layout_name": name}, name
+        await audit.record(
+            s,
+            tenant_id=actor.tenant_id,
+            plant_id=job.plant_id,
+            action="import.layout_renamed",
+            entity_type="import_layout",
+            entity_id=saved.id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            data={"from": old, "to": name},
             ip=ip,
         )
         (plant,) = await tenancy.plants(s, [job.plant_id])
@@ -282,17 +435,20 @@ async def load(
     async with tenant_transaction(sessions, ctx) as s:
         job = await _visible(s, actor, job_id)
         _require_status(job, "ready")
-        key, read_as = job.storage_key, dict(job.read_as)
+        key, read_as, match, name = job.storage_key, dict(job.read_as), job.match, job.file_name
         (plant,) = await tenancy.plants(s, [job.plant_id])
         rules = await _rules(s, plant)
-    report = await _report(await store.get(key), plant.time_zone, rules, read_as)
+    report, _ = await _report(await store.get(key), name, plant.time_zone, rules, read_as, match)
     if report.status != "ready":  # the template or rules changed since upload
         raise AppError(409, "import_has_errors", "This file has errors now. Upload it again.")
 
     async with tenant_transaction(sessions, ctx) as s:
         job = await _visible(s, actor, job_id, lock=True)
         _require_status(job, "ready")  # a second click while the first load ran
-        if job.read_as != read_as:  # the answer was changed while this load was reading the file
+        if (job.read_as, job.match) != (
+            read_as,
+            match,
+        ):  # the answer was changed while this load was reading the file
             raise AppError(409, "import_changed", "The file's format was changed. Try again.")
         now = await tenancy.lock_plant(s, job.plant_id)  # no setting changes until this commits
         if (now.time_zone, await _rules(s, now)) != (plant.time_zone, rules):
@@ -304,6 +460,8 @@ async def load(
             import_job_id=job.id,
             records=report.records,
         )
+        if match and (saved := await repository.layout(s, uuid.UUID(match["layout_id"]))):
+            saved.confirmed_at = saved.confirmed_at or datetime.now(UTC)
         job.status, job.loaded_counts, job.loaded_at = "loaded", counts, datetime.now(UTC)
         await audit.record(
             s,
@@ -358,6 +516,8 @@ def _label(status: str) -> str:
 def _require_status(job: ImportJob, status: str) -> None:
     if job.status == status:
         return
+    if job.status == "needs_match":
+        raise AppError(409, "import_needs_match", "Say what this file's columns hold first.")
     if job.status == "needs_answer":
         raise AppError(
             409, "import_needs_answer", "Say how this file writes its dates and numbers first."

@@ -6,7 +6,7 @@ from sqlalchemy import Integer, cast, func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.ingestion.models import ImportJob
+from app.modules.ingestion.models import ImportJob, ImportLayout
 
 PREFIX = "IMP-"
 
@@ -74,3 +74,27 @@ async def last_loaded(
         .ext(distinct_on(ImportJob.plant_id))
     )
     return {j.plant_id: j for j in result.scalars()}
+
+
+async def layouts(session: AsyncSession, plant_id: uuid.UUID) -> list[ImportLayout]:
+    """A plant's saved layouts, newest first."""
+    result = await session.execute(
+        select(ImportLayout)
+        .where(ImportLayout.plant_id == plant_id)
+        .order_by(ImportLayout.updated_at.desc(), ImportLayout.id)
+    )
+    return list(result.scalars())
+
+
+async def layout(session: AsyncSession, layout_id: uuid.UUID) -> ImportLayout | None:
+    """One layout, locked: two people may answer for it at once."""
+    result = await session.execute(
+        select(ImportLayout).where(ImportLayout.id == layout_id).with_for_update()
+    )
+    return result.scalar_one_or_none()
+
+
+async def insert_layout(session: AsyncSession, row: ImportLayout) -> ImportLayout:
+    session.add(row)
+    await session.flush()
+    return row

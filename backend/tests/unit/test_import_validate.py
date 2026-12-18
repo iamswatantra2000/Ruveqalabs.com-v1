@@ -96,7 +96,6 @@ def test_broken_variant_gives_the_expected_issues(name: str) -> None:
     [
         ("b13_not_a_workbook.xlsx", "not_excel_or_csv"),
         ("b13_empty.xlsx", "no_rows"),
-        ("b12_csv_locale.csv", "csv_not_yet"),
     ],
 )
 def test_files_that_cant_be_checked_are_blocked(name: str, code: str) -> None:

@@ -24,6 +24,7 @@ CORE_TABLES = {
     "llm_calls",
     "waitlist_entries",
     "import_jobs",
+    "import_layouts",
     "production_events",
     "process_parameters",
     "material_consumption",
