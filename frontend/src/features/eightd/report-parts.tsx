@@ -2,6 +2,8 @@
  *  the report page renders it on the server. */
 import { Download } from "lucide-react";
 
+import { PhotoGrid } from "./photo-grid";
+import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
 import { btn, ByHand, Source, Tag, type Tone } from "@/features/ncr/flow-ui";
 import type { CapaAction, NcrDetail, Section } from "@/lib/api/types";
@@ -110,7 +112,9 @@ export function ReportSection({ ncr, id }: { ncr: NcrDetail; id: string }) {
         {SECTION_TITLES[id]}
         {src && <Tag tone={src.tone}>{src.label}</Tag>}
       </h2>
-      {s?.text ? <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-secondary">{s.text}</p> : <p className="type-body text-fg-muted">Not written.</p>}
+      {s?.text ? <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-secondary">{s.body ?? s.text}</p> : <p className="type-body text-fg-muted">Not written.</p>}
+      {s && <WhyList section={s} />}
+      <PhotoGrid ncr={ncr} section={id} />
       {typed !== undefined && <ByHand who={typed} />}
       {s && <Sources section={s} />}
     </section>
@@ -123,9 +127,14 @@ export function PdfLink(props: { id: string; primary?: boolean; small?: boolean 
   return <FileLink {...props} file="report.pdf" label="Download PDF" />;
 }
 
-/** The same 8D as an editable Word file, for a customer who wants it in their own form. */
+/** The same 8D as an editable Word file, to change something before it goes out. */
 export function WordLink(props: { id: string; small?: boolean }) {
-  return <FileLink {...props} file="report.docx" label="Download Word" />;
+  return <FileLink {...props} file="report.docx" label="Word" />;
+}
+
+/** The 8D in a customer-style Word form, every box filled from the record. */
+export function FormLink(props: { id: string; small?: boolean }) {
+  return <FileLink {...props} file="customer-form.docx" label="Customer form" />;
 }
 
 function FileLink({ id, file, label, primary = false, small = false }: { id: string; file: string; label: string; primary?: boolean; small?: boolean }) {

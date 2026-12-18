@@ -198,6 +198,16 @@ class NcrDetailOut(NcrOut):
     approvers: list[str] = Field(
         default_factory=list, description="Who can approve the 8D, never the sender."
     )
+    photos: list["PhotoOut"] = Field(default_factory=list)
+    plant_name: str = ""
+
+
+class PhotoOut(BaseModel):
+    id: uuid.UUID
+    section: str
+    caption: str
+    width: int
+    height: int
 
 
 class ActionOut(BaseModel):
@@ -248,9 +258,18 @@ class ChangeDecisionIn(BaseModel):
     why: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
 
 
+class WhyIn(BaseModel):
+    part: Literal["occurrence", "escape"]
+    why: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+    because: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600)]
+
+
 class SectionIn(BaseModel):
     text: Annotated[str, StringConstraints(max_length=12000)] | None = None
     accept: bool = False
+    whys: list[WhyIn] | None = Field(
+        None, max_length=20, description="D4 only: the whole 5-Why. Leave out to keep it."
+    )
 
 
 class ReviewIn(BaseModel):

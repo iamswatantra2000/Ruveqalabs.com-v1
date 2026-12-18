@@ -242,3 +242,19 @@ Design: `design-squad/match-columns/`. Contract: `docs/api/import-columns.md`.
 | Runs per machine, pieces from the newest export, partial matches, causes on lots | Priya, Aman | `test_lots_and_machines.py`, full suite |
 | Fake lot-only plant with an answer key | Tanvi | `database/seeds/demo_hsg40`, `test_lot_plant.py` |
 | Lots and pieces on every screen, "3 of 4 share this" | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 7: customer-ready 8D
+
+### Done when
+1. An engineer adds photos to the problem, containment, root cause and the finished fix. They show in the app, the PDF and the Word files, with their captions.
+2. The 5-Why is a list anyone can write, change or extend, with AI on or off. Each file prints it from that list.
+3. One customer-style Word form comes out filled: no field left empty that the app knows, nothing retyped.
+4. A photo is only seen by people who can see its NCR, and carries no location or camera data.
+5. The approved 8D can't change: after approval only photos of the fix can be added.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0017, `ncr_photos` | Sara | up, down, `tests/rls` |
+| Photo upload, 5-Why rows, form filler | Aman | `test_customer_ready.py`, unit tests |
+| Photos, 5-Why editor, form download | Naina, Ravi | `make web-check`, browser walk, light and dark |

@@ -17,6 +17,7 @@ CORE_TABLES = {
     "memberships",
     "ncrs",
     "ncr_items",
+    "ncr_photos",
     "containment_tasks",
     "plant_changes",
     "audit_events",

@@ -122,3 +122,13 @@
 - **A station whose tool changes name no machine gets no tool range when it has several machines.** *Why:* nobody can tell whose tool it was.
 - **`tool_position` from ADR-014 is not built.** *Why:* no file we have names one, and an unused column is a guess.
 - **The partial-match screen was built without a design round.** *Why:* Swatantra asked for the remaining steps to be finished. It reuses the approved range list, and he should look at it.
+
+## 8D for any plant, step 7: customer-ready 8D (18 Dec)
+- **Every photo is decoded and saved again as a JPEG of at most 1,600 pixels.** *Why:* phones write the location into a photo, and a customer would receive it. It also proves the file is a picture.
+- **Removing a photo deletes it for good; the history keeps its caption.** *Why:* a photo can show a person who never agreed to it.
+- **Photos go to D2, D3 and D4 until the 8D is sent, and to D6 once it is approved.** *Why:* what was approved must not change, but the fix is only photographed afterwards.
+- **People who can change the 8D add photos; a supervisor who only raises NCRs can't yet.** *Why:* thinnest slice. Floor photos need a tablet screen first.
+- **The 5-Why is stored as rows, apart from the D4 text.** *Why:* the app, PDF, Word file and form each lay it out differently. Inside the text it would have to be retyped.
+- **A why a person changes loses its sources.** *Why:* nobody checked the new words against those records.
+- **The customer form is a Word file with `{{fields}}`, and code only fills it.** *Why:* every customer has their own form. The next one should need typing, not code.
+- **The form is our own generic one.** *Why:* no customer has given us theirs. Uploading a form per customer waits for the first real one.

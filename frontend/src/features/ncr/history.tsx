@@ -53,6 +53,10 @@ function phrase({ action, data: d }: HistoryItem, ncr: NcrDetail): string {
       return `${d.source === "ai" ? "Accepted the AI draft of" : d.source === "ai_edited" ? "Edited the AI draft of" : "Wrote"} ${str(d.section)}`;
     case "ncr.reviewed":
       return d.approved ? "Approved the 8D" : `Returned the 8D: ${str(d.note)}`;
+    case "ncr.photo_added":
+      return `Added a photo to ${str(d.section)}: ${str(d.caption)}`;
+    case "ncr.photo_removed":
+      return `Removed a photo from ${str(d.section)}: ${str(d.caption)}`;
     case "capa.action_added":
       return `Added an action: ${str(d.title)}`;
     case "capa.action_removed":

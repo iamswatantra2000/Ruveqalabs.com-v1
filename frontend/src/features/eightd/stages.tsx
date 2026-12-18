@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
+import { Photos } from "./photos";
+import { dueDay, FormLink, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
+import { emptyWhys, filledWhys, unfinished, WhyEditor, type WhyRows } from "./why-editor";
+import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
 import { pieceWord, unitWord } from "@/features/ncr/by-hand";
 import { btn, ByHand, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
@@ -13,7 +16,7 @@ import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progr
 import { StepPage } from "@/features/ncr/step-page";
 import { dayTime, num, today } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
-import { ApiError, type CapaAction, type Factor, type NcrDetail, type Section } from "@/lib/api/types";
+import { ApiError, type CapaAction, type Factor, type NcrDetail, type PhotoSection, type Section } from "@/lib/api/types";
 
 /** Steps 2–5 of the NCR workspace (Figma 08–11). Numbers come from code; AI text carries its
  *  sources and needs a person's Accept. */
@@ -26,6 +29,7 @@ const SECTION_HINT: Record<string, string> = {
   D8: "Who closed it, what was learned, who to thank.",
 };
 const AI_SECTIONS = ["D2", "D4"];
+const PHOTO_SECTIONS = ["D2", "D3", "D4"]; // D6 gets its photos once the fix is made
 
 /** POST/PUT helper: busy flag, error text, refresh on success. */
 export function useAct() {
@@ -426,13 +430,15 @@ const SKELETON = ["w-full", "w-11/12", "w-2/3", "w-full", "w-1/2"];
 function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: NcrDetail; section?: Section; live: boolean; onSaved: () => void }) {
   const { busy, problem, run } = useAct();
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(section?.text ?? "");
+  const said = section?.body ?? section?.text ?? "";
+  const [text, setText] = useState(said);
+  const [whys, setWhys] = useState<WhyRows>(() => emptyWhys(section?.whys));
   const isAi = AI_SECTIONS.includes(id);
   const fromAi = Boolean(section && (section.source === "ai" || section.source === "ai_edited"));
   const aiDraft = fromAi && Boolean(section?.sentences);
   const drafting = busy === "draft";
   const save = (body?: string) =>
-    void run("save", () => apiPut(`/ncrs/${ncr.id}/report/${id}`, { text: body ?? null, accept: true })).then((ok) => {
+    void run("save", () => apiPut(`/ncrs/${ncr.id}/report/${id}`, { text: body ?? null, accept: true, ...(id === "D4" && body !== undefined ? { whys: filledWhys(whys) } : {}) })).then((ok) => {
       if (ok) {
         setEditing(false);
         onSaved();
@@ -478,7 +484,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
           <label htmlFor={`txt-${id}`} className="type-body-sm text-fg-secondary">
             {SECTION_HINT[id] ?? "Write this section."}
           </label>
-          <textarea id={`txt-${id}`} rows={id === "D4" ? 12 : 7} value={text} onChange={(e) => setText(e.target.value)} className="pt-field" maxLength={12000} />
+          <textarea id={`txt-${id}`} rows={id === "D4" ? 8 : 7} value={text} onChange={(e) => setText(e.target.value)} className="pt-field" maxLength={12000} />
+          {id === "D4" && <WhyEditor rows={whys} onChange={setWhys} />}
           {isAi && !ncr.ai_available && <p className="type-body-sm text-fg-muted">AI drafting is off in this workspace. Your confirmed causes are in Find cause.</p>}
         </div>
       ) : !section?.text ? (
@@ -491,7 +498,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
         </p>
       ) : (
         <>
-          {aiDraft && section.source === "ai" ? <AiBody section={section} /> : <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-primary">{section.text}</p>}
+          {aiDraft && section.source === "ai" ? <AiBody section={section} /> : <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-primary">{said}</p>}
+          {!(aiDraft && section.source === "ai") && <WhyList section={section} />}
           {section.sources && <Sources section={section} />}
           {section.gaps && section.gaps.length > 0 && (
             <Note tone="warning" title="Still to check">
@@ -519,6 +527,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
         </>
       )}
 
+      {!drafting && !showEditor && PHOTO_SECTIONS.includes(id) && <Photos ncr={ncr} section={id as PhotoSection} live={live} />}
+
       <Problem text={problem} />
 
       {live && !drafting && (
@@ -537,7 +547,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
                   Cancel
                 </button>
               )}
-              <button type="button" className={btn.primarySm} onClick={() => save(text)} disabled={!!busy || !text.trim()}>
+              <button type="button" className={btn.primarySm} onClick={() => save(text)} disabled={!!busy || !text.trim() || (id === "D4" && unfinished(whys))}>
                 <Spin on={busy === "save"} /> Save
               </button>
             </>
@@ -561,7 +571,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
                 type="button"
                 className={btn.ghostSm}
                 onClick={() => {
-                  setText(section.text);
+                  setText(said);
+                  setWhys(emptyWhys(section.whys));
                   setEditing(true);
                 }}
               >
@@ -910,6 +921,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
                 </Link>
                 {!closed && <PdfLink id={ncr.id} small />}
                 <WordLink id={ncr.id} small />
+                <FormLink id={ncr.id} small />
               </div>
             </Card>
             {closed && learned && (
@@ -949,6 +961,11 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
               Add an action
             </button>
           ))}
+        {total > 0 && (live || ncr.photos.some((p) => p.section === "D6")) && (
+          <Card title="Photos of the fix">
+            <Photos ncr={ncr} section="D6" live={live && canAct} />
+          </Card>
+        )}
       </Cols>
     </StepPage>
   );

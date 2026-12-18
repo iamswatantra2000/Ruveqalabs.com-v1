@@ -380,6 +380,7 @@ export type NcrDetail = Ncr & {
   ai_available: boolean;
   /** Who can approve this 8D (labels), never the sender. Empty: nobody can. */
   approvers: string[];
+  photos: Photo[];
 };
 
 // ---- 8D workflow (backend/app/modules/ncr/schemas.py, investigation/causes.py) --------------
@@ -420,6 +421,12 @@ export type Findings = {
 
 export type Sentence = { text: string; cites: string[]; part?: "occurrence" | "escape" | "ruled_out" };
 
+/** One step of a 5-Why. `cites` is empty once a person wrote or changed it. */
+export type Why = { part: "occurrence" | "escape"; why: string; because: string; cites: string[] };
+
+export type PhotoSection = "D2" | "D3" | "D4" | "D6";
+export type Photo = { id: string; section: PhotoSection; caption: string; width: number; height: number };
+
 export type Section = {
   source: "ai" | "ai_edited" | "person" | "code" | "actions";
   text: string;
@@ -427,7 +434,9 @@ export type Section = {
   model?: string;
   drafted_at?: string;
   sentences?: Sentence[];
-  whys?: { part: string; why: string; because: string; cites: string[] }[];
+  /** D4: the text without its 5-Why. The API always sends it there. */
+  body?: string;
+  whys?: Why[];
   gaps?: string[];
   removed?: { text: string; reason: string }[];
   sources?: Record<string, string>;

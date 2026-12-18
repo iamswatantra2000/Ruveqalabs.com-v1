@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import Integer, cast, delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
+from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem, NcrPhoto
 
 PIECES = func.coalesce(NcrItem.qty_affected, 1)
 
@@ -119,6 +119,29 @@ async def floor_tasks(
         .limit(limit)
     )
     return [(r[0], r[1]) for r in rows]
+
+
+async def photos(session: AsyncSession, ncr_id: uuid.UUID) -> list[NcrPhoto]:
+    rows = await session.execute(
+        select(NcrPhoto)
+        .where(NcrPhoto.ncr_id == ncr_id)
+        .order_by(NcrPhoto.section, NcrPhoto.created_at, NcrPhoto.id)
+    )
+    return list(rows.scalars())
+
+
+async def get_photo(session: AsyncSession, photo_id: uuid.UUID) -> NcrPhoto | None:
+    return await session.get(NcrPhoto, photo_id)
+
+
+async def add_photo(session: AsyncSession, photo: NcrPhoto) -> None:
+    session.add(photo)
+    await session.flush()
+
+
+async def delete_photo(session: AsyncSession, photo: NcrPhoto) -> None:
+    await session.delete(photo)
+    await session.flush()
 
 
 # ---- Pulse (Quality Intelligence dashboard) -------------------------------------------------

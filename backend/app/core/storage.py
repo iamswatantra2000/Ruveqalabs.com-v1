@@ -12,9 +12,14 @@ from fastapi import Depends, Request
 from app.core.config import Settings
 
 
+class ObjectMissing(Exception):
+    """Nothing is stored under that key."""
+
+
 class ObjectStore(Protocol):
     async def put(self, key: str, data: bytes, content_type: str) -> None: ...
-    async def get(self, key: str) -> bytes: ...
+    async def get(self, key: str) -> bytes: ...  # raises ObjectMissing
+    async def delete(self, key: str) -> None: ...
 
 
 class S3Store:
@@ -41,10 +46,19 @@ class S3Store:
 
     async def get(self, key: str) -> bytes:
         def _read() -> bytes:
-            body: bytes = self._client.get_object(Bucket=self._bucket, Key=key)["Body"].read()
+            try:
+                found = self._client.get_object(Bucket=self._bucket, Key=key)
+            except self._client.exceptions.NoSuchKey as exc:
+                raise ObjectMissing(key) from exc
+            body: bytes = found["Body"].read()
             return body
 
         return await anyio.to_thread.run_sync(_read)
+
+    async def delete(self, key: str) -> None:
+        await anyio.to_thread.run_sync(
+            lambda: self._client.delete_object(Bucket=self._bucket, Key=key)
+        )
 
 
 class MemoryStore:
@@ -57,7 +71,12 @@ class MemoryStore:
         self.objects[key] = data
 
     async def get(self, key: str) -> bytes:
+        if key not in self.objects:
+            raise ObjectMissing(key)
         return self.objects[key]
+
+    async def delete(self, key: str) -> None:
+        self.objects.pop(key, None)
 
 
 def make_store(settings: Settings) -> ObjectStore:

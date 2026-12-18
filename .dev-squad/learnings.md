@@ -81,3 +81,9 @@
 - `ts` is when a lot ended. Shown as "range starts", it was eight hours late; the start is kept apart as `made_from`.
 - Known gap: a lot split or joined between operations isn't followed (ADR-014 left it out). The lot number has to stay the same.
 - Going live needs a backup, migration 0016 and an API restart, before the new frontend.
+
+## 8D for any plant, step 7 (18 Dec)
+- Opening the finished files found what the tests could not: column widths ignored by some viewers, oversized captions and a stray dash in empty headings.
+- Word splits a field over several runs as soon as someone edits it. The filler has to join them first.
+- Known gap: photos and imports live in object storage, and the database backup does not include them. Elena's gate needs a backup of both.
+- Known gap: HEIC photos are refused. An iPhone sends JPEG from the browser, but a HEIC file copied to a laptop has to be converted.

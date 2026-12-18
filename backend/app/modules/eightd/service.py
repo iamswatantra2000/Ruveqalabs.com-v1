@@ -348,27 +348,61 @@ def check(
     return kept, removed
 
 
-def render(section: dict[str, Any]) -> str:
-    """Plain text of an AI section, for the report export and for editing."""
-    lines: list[str] = []
-    parts = [
-        ("occurrence", "Why it happened"),
-        ("escape", "Why it wasn't caught"),
-        ("ruled_out", "Ruled out"),
-    ]
+PARTS = {
+    "occurrence": "Why it happened",
+    "escape": "Why it wasn't caught",
+    "ruled_out": "Ruled out",
+}
+WHY_PARTS = ("occurrence", "escape")
+
+
+def statement(section: dict[str, Any]) -> str:
+    """Plain text of an AI section's sentences, without its 5-Why."""
     sentences = section.get("sentences", [])
-    if any("part" in s for s in sentences):
-        for key, head in parts:
-            ss = [s["text"] for s in sentences if s.get("part") == key]
-            if ss:
-                lines += [head, " ".join(ss), ""]
-            ws = [w for w in section.get("whys", []) if w.get("part") == key]
-            if ws:
-                lines += [f"{i}. {w['why']} {w['because']}" for i, w in enumerate(ws, start=1)]
-                lines.append("")
-    else:
-        lines.append(" ".join(s["text"] for s in sentences))
-    return "\n".join(lines).strip()
+    if not any("part" in s for s in sentences):
+        return " ".join(s["text"] for s in sentences)
+    blocks = []
+    for key, head in PARTS.items():
+        ss = [s["text"] for s in sentences if s.get("part") == key]
+        if ss:
+            blocks.append(f"{head}\n{' '.join(ss)}")
+    return "\n\n".join(blocks)
+
+
+def with_whys(body: str, whys: list[dict[str, Any]]) -> str:
+    """A section as one text: what it says, then its 5-Why lists."""
+    blocks = [body] if body else []
+    for part in WHY_PARTS:
+        rows = [w for w in whys if w["part"] == part]
+        if rows:
+            lines = [f"{i}. {w['why']} {w['because']}" for i, w in enumerate(rows, start=1)]
+            blocks.append("\n".join([f"5-Why: {PARTS[part].lower()}", *lines]))
+    return "\n\n".join(blocks)
+
+
+def split(section: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+    """(text without the 5-Why, the 5-Why rows). Sections saved before the 5-Why had its own
+    rows hold it inside the text; an AI draft can still be taken apart, a person's text can't."""
+    if "body" in section:
+        return section["body"], list(section.get("whys") or [])
+    if section.get("source") == "ai" and section.get("sentences"):
+        return statement(section), list(section.get("whys") or [])
+    return section.get("text") or "", []
+
+
+def readable(report: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The report as screens and files read it: D4 always has `body` and `whys`."""
+    if not report or not report.get("D4"):
+        return report
+    body, whys = split(report["D4"])
+    return {**report, "D4": {**report["D4"], "body": body, "whys": whys}}
+
+
+def edited_whys(old: list[dict[str, Any]], new: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """The 5-Why a person saved. A row they left alone keeps its sources; a changed one loses
+    them, because nobody checked the new words against those records."""
+    cites = {(w["part"], w["why"], w["because"]): w.get("cites") or [] for w in old}
+    return [{**w, "cites": cites.get((w["part"], w["why"], w["because"]), [])} for w in new]
 
 
 def _fake_d4(sources: dict[str, str]) -> dict[str, Any]:
@@ -377,7 +411,12 @@ def _fake_d4(sources: dict[str, str]) -> dict[str, Any]:
     sentences = [
         {"part": "occurrence", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in occ
     ] + [{"part": "escape", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in esc]
-    return {"sentences": sentences, "whys": [], "gaps": ["Fake provider: no reasoning was run."]}
+    whys = [
+        {"part": "occurrence", "why": "Why did it happen?", "because": x["text"], "cites": [k]}
+        for k, x in zip(occ[:1], sentences, strict=False)
+    ]
+    gaps = ["Fake provider: no reasoning was run."]
+    return {"sentences": sentences, "whys": whys, "gaps": gaps}
 
 
 def _fake_d2(sources: dict[str, str]) -> dict[str, Any]:
@@ -458,7 +497,8 @@ async def draft(
     )
     used = {c for item in out["sentences"] + out["whys"] for c in item["cites"]}
     out["sources"] = {k: v for k, v in sources.items() if k in used}
-    out["text"] = render(out)
+    out["body"] = statement(out)
+    out["text"] = with_whys(out["body"], out["whys"])
     return dict(out)
 
 
