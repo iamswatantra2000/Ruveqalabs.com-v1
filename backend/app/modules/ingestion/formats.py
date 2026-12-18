@@ -12,7 +12,7 @@ only "/" is used both ways. ISO dates (2026-11-05) are always clear.
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal
@@ -24,6 +24,10 @@ DT_RE = re.compile(
     r"^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})"
     r"(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP])\.?M\.?)?)?$",
     re.IGNORECASE,
+)
+# "21 Nov 2026 14:05", "21-NOV-2026": always clear, so never asked.
+MONTH_RE = re.compile(
+    r"(\d{1,2})[-/. ]([A-Za-z]{3,9})[-/., ]+(\d{4})(?:[ T]+(\d{1,2}:\d{2}.*))?", re.IGNORECASE
 )
 _PLAIN = re.compile(r"\d+")
 _SPACED = re.compile(r"[+-]?\d{1,3}(?:[   '’]\d{3})+(?:[.,]\d+)?")
@@ -117,20 +121,30 @@ class Formats:
     notes: list[tuple[str, str]]  # (code, message): what was read from the file itself
 
 
-def _cells(sheets: list[Sheet], tpl: Template) -> Iterator[tuple[str, Sheet, int, str, str]]:
-    """(kind, sheet, Excel row, header, text) for every text cell in a date or number column."""
-    for sheet in sheets:
+Columns = Callable[[Sheet], list[tuple[str, int]]]  # a sheet's ("time" | "number", column index)
+
+
+def template_columns(tpl: Template) -> Columns:
+    def columns(sheet: Sheet) -> list[tuple[str, int]]:
         spec = tpl.sheet(sheet.name)
         if spec is None:
-            continue
+            return []
         keys = {norm(h): i for i, h in enumerate(sheet.headers) if h}
-        cols = [
+        return [
             (col.kind, keys[norm(h)])
             for col in spec.cols
             if col.kind != "text"
             for h in (col.name, *col.alt_units)
             if norm(h) in keys
         ]
+
+    return columns
+
+
+def _cells(sheets: list[Sheet], columns: Columns) -> Iterator[tuple[str, Sheet, int, str, str]]:
+    """(kind, sheet, Excel row, header, text) for every text cell in a date or number column."""
+    for sheet in sheets:
+        cols = columns(sheet)
         for row, values in sheet.rows:
             for kind, i in cols:
                 v = values[i] if i < len(values) else None
@@ -163,11 +177,11 @@ def _question(key: Key, seen: _Seen) -> dict[str, Any]:
     }
 
 
-def find(sheets: list[Sheet], tpl: Template, read_as: dict[str, str]) -> Formats:
+def find(sheets: list[Sheet], columns: Columns, read_as: dict[str, str]) -> Formats:
     """Work out the file's formats from its clear values, then from `read_as` (the answers)."""
     dates, numbers = _Seen(), _Seen()
     day_first_elsewhere = False
-    for kind, sheet, row, header, text in _cells(sheets, tpl):
+    for kind, sheet, row, header, text in _cells(sheets, columns):
         if kind == "time":
             seen, says = dates, slash_order(text)
             m = DT_RE.match(text)

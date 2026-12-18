@@ -185,7 +185,6 @@ def test_tenant_b_never_sees_tenant_a_imports(
     [
         ("b13_not_a_workbook.xlsx", "not_excel_or_csv"),
         ("b13_empty.xlsx", "no_rows"),
-        ("b12_csv_locale.csv", "csv_not_yet"),
     ],
 )
 def test_unreadable_files_are_refused(client: TestClient, a: Seeded, name: str, code: str) -> None:

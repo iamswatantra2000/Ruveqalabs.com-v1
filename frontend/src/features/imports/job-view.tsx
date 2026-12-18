@@ -3,11 +3,13 @@
 import { ArrowRight, CircleCheck, Download, LoaderCircle, OctagonX, TriangleAlert, Undo2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { TABLE_LABEL, dayTime, fileSize, groupIssues, issuesCsv, num, splitMessage, where } from "./format";
 import { FormatAnswer, FormatQuestions } from "./format-questions";
 import { ImportStatusChip } from "./import-status";
+import { LayoutSaved } from "./layout-saved";
+import { MatchColumns, ReadBack } from "./match-columns";
 import { Stepper } from "./stepper";
 import { buttonClass } from "@/components/ui/button";
 import { Crumbs } from "@/features/ncr/flow-ui";
@@ -17,11 +19,16 @@ import { ApiError, type ImportDetail, type NewNames } from "@/lib/api/types";
 const primary = buttonClass("primary");
 const secondary = buttonClass("secondary");
 
-/** S06 steps 2–4 for one import job (Figma 10:892 Map, 12:879 Validate, 12:1100 Done). */
+/** S06 steps 2–4 for one import job (Figma 10:892 Map, 12:879 Validate, 12:1100 Done). A file
+ *  we haven't seen is matched and read back first (Figma page "Match your columns"). */
 export function JobView({ job, canImport, names, isAdmin }: { job: ImportDetail; canImport: boolean; names: NewNames | null; isAdmin: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"load" | "rollback" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [refreshing, refresh] = useTransition(); // the page is fetching the new state
+  const [matching, setMatching] = useState(false);
+  const [details, setDetails] = useState(false); // the full check, or the full import, was asked for
+  const [justLoaded, setJustLoaded] = useState(false);
   const loaded = job.status === "loaded";
   const closed = job.status === "rolled_back" || job.status === "discarded";
 
@@ -32,12 +39,43 @@ export function JobView({ job, canImport, names, isAdmin }: { job: ImportDetail;
     try {
       await apiPost(`/imports/${job.id}/${action}`);
       if (action === "rollback" && !loaded) router.push("/imports");
-      else router.refresh();
+      else {
+        if (action === "load") {
+          setJustLoaded(true);
+          setDetails(false);
+        }
+        refresh(() => router.refresh());
+      }
     } catch (err) {
       setProblem(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
     } finally {
       setBusy(null);
     }
+  }
+
+  const firstTime = job.match !== null && !job.match.confirmed;
+  if (canImport && (job.status === "needs_match" || (matching && !loaded && !closed))) {
+    return (
+      <MatchColumns
+        key={job.status}
+        job={job}
+        again={job.status !== "needs_match"}
+        waiting={refreshing || busy !== null}
+        onAnswered={() => {
+          setMatching(false);
+          setDetails(false);
+          setProblem(null);
+          refresh(() => router.refresh());
+        }}
+        onCancel={() => (job.status === "needs_match" ? void act("rollback") : setMatching(false))}
+      />
+    );
+  }
+  if (canImport && firstTime && job.status === "ready" && !details) {
+    return <ReadBack job={job} busy={busy === "load" || refreshing} problem={problem} onLoad={() => void act("load")} onChange={() => setMatching(true)} onNotes={() => setDetails(true)} />;
+  }
+  if (loaded && firstTime && justLoaded && !details) {
+    return <LayoutSaved job={job} names={names} isAdmin={isAdmin} onDetails={() => setDetails(true)} />;
   }
 
   return (
@@ -71,6 +109,7 @@ export function JobView({ job, canImport, names, isAdmin }: { job: ImportDetail;
           onLoad={() => void act("load")}
           onDiscard={() => void act("rollback")}
           onAnswered={() => router.refresh()}
+          onColumns={job.match ? () => setMatching(true) : undefined}
         />
       )}
     </div>
@@ -119,6 +158,7 @@ function Validate({
   onLoad,
   onDiscard,
   onAnswered,
+  onColumns,
 }: {
   job: ImportDetail;
   busy: string | null;
@@ -126,6 +166,7 @@ function Validate({
   onLoad: () => void;
   onDiscard: () => void;
   onAnswered: () => void;
+  onColumns?: () => void;
 }) {
   const [changing, setChanging] = useState(false);
   const s = job.summary;
@@ -146,6 +187,10 @@ function Validate({
       Discard
     </button>
   );
+
+  if (job.status === "needs_match") {
+    return <p className="app-card p-4 type-body-sm text-fg-secondary">Waiting for the person who uploads plant data to say what this file&apos;s columns hold.</p>;
+  }
 
   // Until the answer is in, the counts would be about half a check, so only the question shows.
   if (job.status === "needs_answer" || changing) {
@@ -262,6 +307,11 @@ function Validate({
       {canImport && (
         <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-subtle bg-canvas py-3">
           {discard}
+          {onColumns && (
+            <button type="button" onClick={onColumns} disabled={Boolean(busy)} className={secondary}>
+              Change columns
+            </button>
+          )}
           {errors ? (
             <Link href="/imports" className={secondary}>
               <Upload aria-hidden size={16} />

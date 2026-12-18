@@ -13,7 +13,7 @@ import { ApiError, type ImportJob } from "@/lib/api/types";
 type Plant = { id: string; name: string };
 type Problem = { message: string; importId?: string; number?: string };
 
-const ACCEPT = ".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const ACCEPT = ".xlsx,.xls,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /** Step 1: drop or choose the plant's export. The file is checked as soon as it arrives
  *  (template detection + every row), then the job page shows Map / Validate. */
@@ -73,12 +73,12 @@ export function UploadCard({ plants, maxMb }: { plants: Plant[]; maxMb: number }
           {sending ? <LoaderCircle aria-hidden size={20} strokeWidth={1.5} className="animate-spin" /> : <Upload aria-hidden size={20} strokeWidth={1.5} />}
         </span>
         <h2 id={`${id}-t`} className="type-title-3 text-fg-primary">
-          {sending ? `Checking ${sending}…` : "Drag the MES workbook here"}
+          {sending ? `Checking ${sending}…` : "Drag the plant's file here"}
         </h2>
         <p className="max-w-md type-body-sm text-fg-secondary">
           {sending
-            ? "Every row is checked against the template. A week's export takes a few seconds."
-            : "One sheet per table: parts, process results, genealogy, tool changes, inspections."}
+            ? "Every row is checked. A week's export takes a few seconds."
+            : "Any export with a serial number and a time. The first time, you say what its columns hold."}
         </p>
         <div className="mt-1 flex items-center gap-3">
           <button
@@ -108,7 +108,7 @@ export function UploadCard({ plants, maxMb }: { plants: Plant[]; maxMb: number }
           )}
         </div>
         <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void send(e.target.files?.[0])} />
-        <p className="type-caption text-fg-muted">Excel (.xlsx) · up to {num(maxMb)} MB · stored in the Mumbai region</p>
+        <p className="type-caption text-fg-muted">Excel or CSV · up to {num(maxMb)} MB · stored in the Mumbai region</p>
       </div>
       {problem && (
         <p role="alert" className="flex items-start gap-2 rounded-input border border-danger-border bg-danger-bg px-3 py-2 type-body-sm text-danger-fg">

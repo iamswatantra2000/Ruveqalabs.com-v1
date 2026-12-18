@@ -22,6 +22,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote, unquote
 
 from app.core.times import plant_time
 
@@ -47,6 +48,15 @@ def _pct(x: float) -> str:
     return f"{round(x * 100)}%"
 
 
+def _key(*parts: str) -> str:
+    """A factor's key. Plants name their own machines and lots, and a name may contain ":"."""
+    return ":".join(quote(p, safe=" /") if set(p) & {":", "%"} else p for p in parts)
+
+
+def _unkey(key: str) -> list[str]:
+    return [unquote(p) for p in key.split(":")]
+
+
 @dataclass(slots=True)
 class Feature:
     key: str
@@ -68,7 +78,7 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
     for p in rows["passes"]:
         if p["tool_id"]:
             add(
-                f"tool:{p['station']}:{p['tool_id']}",
+                _key("tool", p["station"], p["tool_id"]),
                 "tool",
                 f"Tool {p['tool_id']} at {p['station']}",
                 p["station"],
@@ -76,7 +86,7 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
             )
         if p["operator_id"] and p["operator_id"] != "AUTO":
             add(
-                f"operator:{p['station']}:{p['operator_id']}",
+                _key("operator", p["station"], p["operator_id"]),
                 "operator",
                 f"Operator {p['operator_id']} at {p['station']}",
                 p["station"],
@@ -84,7 +94,7 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
             )
     for m in rows["lots"]:
         add(
-            f"lot:{m['material_type']}:{m['lot_no']}",
+            _key("lot", m["material_type"], m["lot_no"]),
             "lot",
             f"{m['material_type'].title()} lot {m['lot_no']}",
             None,
@@ -95,7 +105,7 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
         unit = f" {pp['unit']}" if pp["unit"] else ""
         if pp["usl"] is not None and pp["value"] > pp["usl"]:
             add(
-                f"param:{pp['station']}:{pp['parameter']}:above",
+                _key("param", pp["station"], pp["parameter"], "above"),
                 "parameter",
                 f"{what.capitalize()} at {pp['station']} above {_n(pp['usl'])}{unit}",
                 pp["station"],
@@ -103,7 +113,7 @@ def _features(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Feature]:
             )
         elif pp["lsl"] is not None and pp["value"] < pp["lsl"]:
             add(
-                f"param:{pp['station']}:{pp['parameter']}:below",
+                _key("param", pp["station"], pp["parameter"], "below"),
                 "parameter",
                 f"{what.capitalize()} at {pp['station']} below {_n(pp['lsl'])}{unit}",
                 pp["station"],
@@ -130,7 +140,7 @@ def _evidence(
     """Source rows that show the factor on the returned parts (and the change that started it)."""
     out: list[dict[str, Any]] = []
     if f.kind == "parameter":
-        _, station, parameter, side = f.key.split(":")
+        _, station, parameter, side = _unkey(f.key)
         hits = sorted(
             (
                 pp
@@ -154,7 +164,7 @@ def _evidence(
                 )
             )
     elif f.kind == "tool":
-        _, station, tool = f.key.split(":")
+        _, station, tool = _unkey(f.key)
         for e in rows["events"]:
             if (
                 e["event_type"] == "tool_change"
@@ -171,7 +181,7 @@ def _evidence(
                     )
                 )
     elif f.kind == "lot":
-        _, mtype, lot = f.key.split(":")
+        _, mtype, lot = _unkey(f.key)
         first = min(
             (m for m in rows["lots"] if m["serial_no"] in returned and m["lot_no"] == lot),
             key=lambda r: r["ts"],
@@ -187,7 +197,7 @@ def _evidence(
                 )
             )
     elif f.kind in ("operator", "inspector"):
-        _, station, who = f.key.split(":")
+        _, station, who = _unkey(f.key)
         table, src = ("quality_results", rows["checks"]) if f.kind == "inspector" else (None, [])
         if table:
             passed = sorted(
@@ -240,7 +250,7 @@ def _escapes(
             continue
         out.append(
             {
-                "key": f"inspector:{station}:{who}",
+                "key": _key("inspector", station, who),
                 "kind": "inspector",
                 "group": "escape",
                 "label": f"Inspection by {who} at {station} let parts with {defect_name} through",

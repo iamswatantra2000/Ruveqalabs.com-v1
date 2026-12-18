@@ -205,3 +205,22 @@ Done when:
 | Migration 0014, three tables, two plant columns | Sara | up, down, up with data, `alembic check`, `tests/rls` |
 | `masterdata` API; limits and code names joined when reading | Aman | `test_plant_settings.py` (unit and integration), full suite |
 | Seven screens, defect list and place names across the 8D | Naina, Ravi | `make web-check`, browser walk as admin and engineer, light and dark |
+
+## 8D for any plant, step 5: match your columns (screens approved 17 Dec)
+
+Design: `design-squad/match-columns/`. Contract: `docs/api/import-columns.md`.
+
+### Done when
+1. An Excel or CSV file the app has never seen loads after its columns are matched, with any measurements.
+2. The next file of that shape needs no matching. If it has a new column, only that one is asked.
+3. One real row is read back before a layout's first load, and shows what will be stored.
+4. Nothing is guessed: an unclear column, date, number or result word is asked about or refused.
+5. A file that tracks lots is refused in plain words (lots are step 6).
+6. `import_layouts` passes the isolation suite. BRK-220 still gives 1,246 parts and the same causes.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0015, `import_layouts`, `import_jobs.match` | Sara | up, down, `alembic check`, `tests/rls` |
+| CSV, column guesses, layouts, checking any file | Aman | `test_import_columns.py` (unit and integration), full suite |
+| Matching screens on the import page and in Raise an NCR | Naina, Ravi | `make web-check`, browser walk, light and dark |

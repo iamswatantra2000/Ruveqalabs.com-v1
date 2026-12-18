@@ -13,11 +13,14 @@ from app.core.storage import StoreDep
 from app.modules.identity.service import Actor, require
 from app.modules.ingestion import service
 from app.modules.ingestion.schemas import (
+    ColumnsIn,
     DataHealth,
     FormatIn,
     ImportDetail,
     ImportList,
     ImportOut,
+    LayoutIn,
+    MatchOut,
     PlantHealthOut,
 )
 
@@ -30,6 +33,7 @@ Viewer = Annotated[Actor, Depends(require(Action.IMPORT_DATA, Access.VIEW))]
 def _out(info: service.ImportInfo) -> ImportOut:
     d = asdict(info)
     d.pop("issues")
+    d.pop("match")
     return ImportOut(**d)
 
 
@@ -88,7 +92,12 @@ async def get_import(import_id: uuid.UUID, actor: Viewer, sessions: SessionsDep)
 
 def _detail(info: service.ImportInfo) -> ImportDetail:
     issues = info.issues or []
-    return ImportDetail(**_out(info).model_dump(), issues=issues, issues_shown=len(issues))
+    return ImportDetail(
+        **_out(info).model_dump(),
+        issues=issues,
+        issues_shown=len(issues),
+        match=MatchOut.model_validate(info.match) if info.match else None,
+    )
 
 
 @router.post("/{import_id}/format")
@@ -105,6 +114,29 @@ async def set_format(
     return _detail(
         await service.set_format(sessions, store, actor, import_id, answers=answers, ip=ip)
     )
+
+
+@router.post("/{import_id}/columns")
+async def set_columns(
+    import_id: uuid.UUID,
+    body: ColumnsIn,
+    actor: Importer,
+    sessions: SessionsDep,
+    store: StoreDep,
+    ip: ClientIpDep,
+) -> ImportDetail:
+    """Say what the file's columns hold; checks the file and saves the layout."""
+    sheets = [s.model_dump() for s in body.sheets]
+    return _detail(
+        await service.set_columns(sessions, store, actor, import_id, sheets=sheets, ip=ip)
+    )
+
+
+@router.patch("/{import_id}/layout")
+async def rename_layout(
+    import_id: uuid.UUID, body: LayoutIn, actor: Importer, sessions: SessionsDep, ip: ClientIpDep
+) -> ImportDetail:
+    return _detail(await service.rename_layout(sessions, actor, import_id, name=body.name, ip=ip))
 
 
 @router.post("/{import_id}/load")

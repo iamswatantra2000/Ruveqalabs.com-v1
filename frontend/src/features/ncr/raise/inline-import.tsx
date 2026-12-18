@@ -5,16 +5,17 @@ import { useId, useRef, useState } from "react";
 
 import { groupIssues, issuesCsv, num, splitMessage, where } from "@/features/imports/format";
 import { FormatAnswer, FormatQuestions } from "@/features/imports/format-questions";
+import { MatchColumns, ReadBack } from "@/features/imports/match-columns";
 import { btn } from "@/features/ncr/flow-ui";
 import { apiGetClient, apiPost, apiUpload } from "@/lib/api/client";
 import { ApiError, type ImportDetail, type ImportJob, type NewNames } from "@/lib/api/types";
 
-const ACCEPT = ".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const ACCEPT = ".xlsx,.xls,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 type State =
   | { at: "choose"; problem?: string }
   | { at: "checking"; file: string }
-  | { at: "checked"; job: ImportDetail }
+  | { at: "checked"; job: ImportDetail; matching?: boolean }
   | { at: "loading"; job: ImportDetail }
   | { at: "loaded"; job: ImportDetail; newNames: number };
 
@@ -65,7 +66,8 @@ export function InlineImport({
   }
 
   async function checked(job: ImportDetail) {
-    if (autoAdd && job.status === "ready") await load(job);
+    // A layout's first file is read back by a person; after that, files load by themselves.
+    if (autoAdd && job.status === "ready" && (!job.match || job.match.confirmed)) await load(job);
     else setState({ at: "checked", job });
   }
 
@@ -85,6 +87,11 @@ export function InlineImport({
     } finally {
       onBusy?.(false);
     }
+  }
+  /** Not loaded, so nothing is lost; without this the same file couldn't be chosen again. */
+  async function discard(job: ImportDetail) {
+    await apiPost(`/imports/${job.id}/rollback`).catch(() => null);
+    setState({ at: "choose" });
   }
   function alertProblem(err: unknown) {
     setLoadProblem(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
@@ -106,6 +113,21 @@ export function InlineImport({
   if (state.at === "checked" || state.at === "loading") {
     const { job } = state;
     const s = job.summary;
+    if (job.status === "needs_match" || (state.at === "checked" && state.matching)) {
+      return (
+        <MatchColumns
+          key={job.status}
+          job={job}
+          inline
+          again={job.status !== "needs_match"}
+          onAnswered={checked}
+          onCancel={() => (job.status === "needs_match" ? void discard(job) : setState({ at: "checked", job }))}
+        />
+      );
+    }
+    if (job.status === "ready" && job.match && !job.match.confirmed) {
+      return <ReadBack job={job} inline busy={state.at === "loading"} problem={loadProblem} onLoad={() => void load(job)} onChange={() => setState({ at: "checked", job, matching: true })} />;
+    }
     if (job.status === "needs_answer") {
       return (
         <div className="flex flex-col gap-3">
@@ -142,6 +164,11 @@ export function InlineImport({
             <button type="button" className={btn.primarySm} onClick={() => setState({ at: "choose" })}>
               <Upload aria-hidden size={16} strokeWidth={1.75} /> Upload the fixed file
             </button>
+            {job.match && (
+              <button type="button" className={btn.ghostSm} onClick={() => setState({ at: "checked", job, matching: true })}>
+                Change columns
+              </button>
+            )}
             <button type="button" className={btn.ghostSm} onClick={() => download(job)}>
               <Download aria-hidden size={16} strokeWidth={1.75} /> All {num(job.issues.length)} problems (CSV)
             </button>
@@ -220,7 +247,7 @@ export function InlineImport({
           {checking ? `Checking ${state.file}…` : "Drop the MES export here"}
         </p>
         <p className="max-w-md type-body-sm text-fg-secondary">
-          {checking ? "Every row is checked. A week's export takes a few seconds." : "The plant's Excel export: parts, process results, genealogy, tool changes, inspections."}
+          {checking ? "Every row is checked. A week's export takes a few seconds." : "Any export with a serial number and a time. The first time, you say what its columns hold."}
         </p>
         {!checking && (
           <button type="button" className={btn.primarySm} onClick={() => input.current?.click()}>
@@ -228,7 +255,7 @@ export function InlineImport({
           </button>
         )}
         <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void send(e.target.files?.[0])} />
-        <p className="type-caption text-fg-muted">Excel (.xlsx) · up to {num(maxMb)} MB</p>
+        <p className="type-caption text-fg-muted">Excel or CSV · up to {num(maxMb)} MB</p>
       </div>
       {state.at === "choose" && state.problem && (
         <p role="alert" className="flex items-start gap-2 type-body-sm text-danger-fg">
