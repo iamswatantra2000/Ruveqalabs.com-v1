@@ -66,6 +66,11 @@ class Settings(BaseSettings):
     # Per-tenant guard: LLM tokens (in + out) allowed per calendar month.
     llm_monthly_token_cap: int = 2_000_000
 
+    # Reminder emails (core/mail.py). Empty SMTP_URL = email is off and nothing is sent.
+    smtp_url: str = ""
+    email_from: str = "no-reply@ruveqalabs.com"
+    app_url: str = "http://localhost:3000"  # where the link in an email points
+
     @model_validator(mode="after")
     def _real_pepper_outside_local(self) -> "Settings":
         if self.app_env in ("staging", "prod") and self.login_id_pepper.startswith("local-only"):

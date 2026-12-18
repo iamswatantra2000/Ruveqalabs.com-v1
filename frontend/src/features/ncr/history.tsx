@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Problem, Spin } from "./flow-ui";
 import { stageOf } from "./stage";
 import { dayTime, num } from "./ui";
+import { dueDay } from "@/features/eightd/report-parts";
 import { apiGetClient } from "@/lib/api/client";
 import { ApiError, type History as HistoryList, type HistoryItem, type NcrDetail, type NcrStatus } from "@/lib/api/types";
 
@@ -20,6 +21,7 @@ const FIELD: Record<string, string> = {
   description: "description",
   serials: "serials",
   lots: "lots",
+  due_on: "8D due date",
 };
 
 /** One recorded change as a sentence. An action this build doesn't know still shows. */
@@ -53,6 +55,12 @@ function phrase({ action, data: d }: HistoryItem, ncr: NcrDetail): string {
       return `${d.source === "ai" ? "Accepted the AI draft of" : d.source === "ai_edited" ? "Edited the AI draft of" : "Wrote"} ${str(d.section)}`;
     case "ncr.reviewed":
       return d.approved ? "Approved the 8D" : `Returned the 8D: ${str(d.note)}`;
+    case "ncr.due_changed":
+      return d.to ? `Set the 8D due date to ${dueDay(str(d.to))}${d.from ? ` (was ${dueDay(str(d.from))})` : ""}` : "Cleared the 8D due date";
+    case "capa.owner_reminded":
+      return `Emailed the owner of a late action: ${str(d.title)}`;
+    case "capa.email_changed":
+      return `${d.set ? "Set" : "Removed"} the reminder email of an action: ${str(d.title)}`;
     case "ncr.photo_added":
       return `Added a photo to ${str(d.section)}: ${str(d.caption)}`;
     case "ncr.photo_removed":
@@ -92,7 +100,14 @@ export function History({ ncr }: { ncr: NcrDetail }) {
   }, [open, ncr]);
 
   return (
-    <details className="group print:hidden" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details
+      // Opened before the page's script ran: that toggle was missed.
+      ref={(el) => {
+        if (el?.open) setOpen(true);
+      }}
+      className="group print:hidden"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 type-body-sm font-medium text-fg-secondary hover:text-fg-primary [&::-webkit-details-marker]:hidden">
         History
         <ChevronDown aria-hidden size={15} className="text-fg-muted duration-fast group-open:rotate-180" />

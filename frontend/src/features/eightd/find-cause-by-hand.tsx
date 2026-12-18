@@ -5,7 +5,8 @@
 import { ArrowRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { FactorRow, NewCause, useAct } from "./stages";
+import { FactorRow, NewCause } from "./stages";
+import { useAct } from "./use-act";
 import { btn, Group, Spin } from "@/features/ncr/flow-ui";
 import { StepPage } from "@/features/ncr/step-page";
 import { dateTime, fromLocal, toLocal } from "@/features/ncr/ui";

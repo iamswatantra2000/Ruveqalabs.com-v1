@@ -18,6 +18,7 @@ CORE_TABLES = {
     "ncrs",
     "ncr_items",
     "ncr_photos",
+    "reminders",
     "containment_tasks",
     "plant_changes",
     "audit_events",

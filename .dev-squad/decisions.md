@@ -132,3 +132,15 @@
 - **A why a person changes loses its sources.** *Why:* nobody checked the new words against those records.
 - **The customer form is a Word file with `{{fields}}`, and code only fills it.** *Why:* every customer has their own form. The next one should need typing, not code.
 - **The form is our own generic one.** *Why:* no customer has given us theirs. Uploading a form per customer waits for the first real one.
+
+## 8D for any plant, step 8: deadlines and reminders (18 Dec)
+- **Late starts the day after the due date, on the plant's calendar.** *Why:* the server's date is wrong for part of every day in India.
+- **An 8D stops being late once it is approved.** *Why:* the customer's date is for the report. Open fixes have their own dates.
+- **Anyone who works on the NCR can move the customer's date, and the history keeps both dates.** *Why:* customers do extend it, and a hidden change would hide a missed date.
+- **The owner stays a typed name, with an optional email.** *Why:* many owners are suppliers or a toolroom without an account.
+- **No email means no reminder; nobody else is emailed instead.** *Why:* the late list already shows it, and an unexpected email teaches people to ignore them.
+- **First late day, then every 7 days.** *Why:* daily emails get filtered.
+- **The email never names the customer, the part or the cause.** *Why:* it can leave the company.
+- **The job acts for one named workspace and finds its plants through their members.** *Why:* it needs no new way around the isolation between companies.
+- **Email is off until `SMTP_URL` is set, and no schedule is installed.** *Why:* sending needs an account and a sender address that only Swatantra can choose.
+- **Built without a design round.** *Why:* the same as step 6; it reuses existing parts, and he should look at it.

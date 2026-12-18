@@ -258,3 +258,19 @@ Design: `design-squad/match-columns/`. Contract: `docs/api/import-columns.md`.
 | Migration 0017, `ncr_photos` | Sara | up, down, `tests/rls` |
 | Photo upload, 5-Why rows, form filler | Aman | `test_customer_ready.py`, unit tests |
 | Photos, 5-Why editor, form download | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 8: deadlines and reminders
+
+### Done when
+1. An NCR holds the date the customer wants the 8D by. It can be changed until the NCR closes, and every change is in the history.
+2. One list shows every late 8D and action in the person's plants, most days late first. Late starts the day after the due date, on the plant's own calendar.
+3. The owner of a late action gets an email the first day it is late, then every 7 days until it is done. Running the job twice sends nothing twice.
+4. With no mail server set, nothing is sent and nothing is marked as sent.
+5. An email names the action and the NCR number only: no customer, no part, no cause.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0018: due date, owner's email, `reminders` | Sara | up, down, `tests/rls` |
+| Late list, due date, mail adapter, reminder job | Aman | `test_deadlines.py`, unit tests |
+| Due date, late list, email on screen | Naina, Ravi | `make web-check`, browser walk, light and dark |

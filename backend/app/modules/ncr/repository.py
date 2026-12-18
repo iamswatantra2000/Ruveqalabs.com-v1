@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import Integer, cast, delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -142,6 +142,22 @@ async def add_photo(session: AsyncSession, photo: NcrPhoto) -> None:
 async def delete_photo(session: AsyncSession, photo: NcrPhoto) -> None:
     await session.delete(photo)
     await session.flush()
+
+
+async def late_8ds(session: AsyncSession, plant_id: uuid.UUID, today: date) -> list[Ncr]:
+    """NCRs whose 8D isn't approved though the customer's date has passed."""
+    rows = await session.execute(
+        select(Ncr).where(
+            Ncr.plant_id == plant_id,
+            Ncr.due_on < today,
+            Ncr.status.not_in(("approved", "closed")),
+        )
+    )
+    return list(rows.scalars())
+
+
+async def by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> list[Ncr]:
+    return list((await session.execute(select(Ncr).where(Ncr.id.in_(ids)))).scalars())
 
 
 # ---- Pulse (Quality Intelligence dashboard) -------------------------------------------------

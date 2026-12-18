@@ -87,3 +87,9 @@
 - Word splits a field over several runs as soon as someone edits it. The filler has to join them first.
 - Known gap: photos and imports live in object storage, and the database backup does not include them. Elena's gate needs a backup of both.
 - Known gap: HEIC photos are refused. An iPhone sends JPEG from the browser, but a HEIC file copied to a laptop has to be converted.
+
+## 8D for any plant, step 8 (18 Dec)
+- `<details>` opened before the page's script loads never fires its toggle, so History waited for ever. Anything that loads on open has to check whether it is open already.
+- Asking for a due date on an approved 8D looked harmless in code and silly on screen. Walk each new control through every status.
+- Known gap: real delivery is not tested, only the conversation with the mail server. Send the first one to ourselves.
+- Known gap: if the database fails right after an email goes out, that one email can repeat.

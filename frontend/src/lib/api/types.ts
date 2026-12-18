@@ -84,6 +84,24 @@ export type Ncr = {
   created_at: string;
   contained_at: string | null;
   submitted_by: string | null;
+  /** When the customer wants the 8D (a plain date). */
+  due_on: string | null;
+  /** The due date has passed and the 8D isn't approved. */
+  late: boolean;
+};
+
+/** GET /ncrs/late, most days late first. `action_id` is null when the 8D itself is late. */
+export type LateItem = {
+  ncr_id: string;
+  number: string;
+  ncr_title: string;
+  title: string;
+  due_on: string;
+  days_late: number;
+  action_id: string | null;
+  owner: string | null;
+  has_email: boolean;
+  reminded_at: string | null;
 };
 
 export type NcrList = { items: Ncr[]; limit: number };
@@ -450,6 +468,7 @@ export type CapaAction = {
   kind: "corrective" | "preventive";
   title: string;
   owner: string;
+  owner_email: string | null;
   due_on: string;
   check: string | null;
   status: "open" | "done";

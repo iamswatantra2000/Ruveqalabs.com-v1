@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { btn, Calm, Card, FlowHeader, Group, Tag } from "@/features/ncr/flow-ui";
+import { LateItems } from "@/features/ncr/late-list";
 import { ago, byUrgency, metaLine, needsMe, nextAction, urgencyOf, whoFrom, type Who } from "@/features/ncr/queue";
 import { STAGES, StageTrack, stageOf, type Stage } from "@/features/ncr/stage";
 import { num } from "@/features/ncr/ui";
@@ -10,7 +11,7 @@ import { FreshnessCard, freshnessOf } from "@/features/portal/briefing";
 import { CountUp } from "@/features/portal/count-up";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
-import type { DataHealth, Me, Ncr, NcrList } from "@/lib/api/types";
+import type { DataHealth, LateItem, Me, Ncr, NcrList } from "@/lib/api/types";
 import { weekday } from "@/lib/plant-time";
 
 export const metadata: Metadata = { title: "NCRs and 8D" };
@@ -18,10 +19,11 @@ export const metadata: Metadata = { title: "NCRs and 8D" };
 
 /** 8D home (Figma 04, S1): what needs you, the five stages, the next NCR, then the queue. */
 export default async function Page() {
-  const [me, list, health] = await Promise.all([
+  const [me, list, health, late] = await Promise.all([
     apiGet<Me>("/auth/me"),
     apiGet<NcrList>("/ncrs"),
     apiGet<DataHealth>("/imports/health").catch(() => null),
+    apiGet<{ items: LateItem[] }>("/ncrs/late"),
   ]);
   const now = new Date();
   const canRaise = me.plants.some((p) => p.permissions.raise_ncr === "do");
@@ -74,6 +76,7 @@ export default async function Page() {
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="pt-rise pt-rise-3 flex min-w-0 flex-col gap-6">
+            <LateItems items={late.items} />
             {upNext ? (
               <>
                 <UpNext ncr={upNext} who={who} />

@@ -46,6 +46,7 @@ def fields(ncr: dict[str, Any]) -> dict[str, str]:
         "plant": ncr.get("plant_name"),
         "line": info.get("Line") or info.get("Machine"),
         "opened": info["Opened"],
+        "due": day(ncr["due_on"]) if ncr.get("due_on") else None,
         "returned": back,
         "suspect": f"{rng['parts']:,}" if rng.get("parts") else None,
     }

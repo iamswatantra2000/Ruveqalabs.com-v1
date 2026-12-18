@@ -65,3 +65,8 @@
 ## 17 Dec 2026 · Plant settings and new dates (Swatantra)
 - **ADR-015 approved.** Only the time zone is required, and the plant's own file fills most of the rest.
 - **6 January is replaced by two dates.** 8 January: three fake plants each close an 8D. 22 January: Elena's gate passed, so a real file can be uploaded. *Why:* the old date was written for the demo plant.
+
+## 18 Dec 2026 · 8D for any plant: all 8 steps built
+- **The plan's test is met:** three fake plants (no data, lots only, full data) each take a complaint to a closed 8D with no code change.
+- **Live: steps 1 to 5. Built, not live: 6, 7 and 8.** Swatantra decides when, after looking at the new screens.
+- **No real client file yet.** Elena's gate of 22 January still stands, and its backup must include photos and imported files, which are stored outside the database.

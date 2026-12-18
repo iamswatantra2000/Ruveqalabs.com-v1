@@ -85,6 +85,7 @@ def main() -> None:
             ["Supplier plant", "{{plant}}", "Supplier ref.", "{{ncr}}"],
             ["Part no.", "{{part}}", "Line or machine", "{{line}}"],
             ["Defect", "{{defect}}", "Opened", "{{opened}}"],
+            ["8D due", "{{due}}", "8D approved", "{{approved_on}}"],
             ["Quantity returned", "{{returned}}", "Suspect quantity", "{{suspect}}"],
         ],
         [32, 57, 32, 57],

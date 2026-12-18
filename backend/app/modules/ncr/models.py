@@ -1,12 +1,13 @@
 """Tables owned by the ncr module."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -49,6 +50,7 @@ class Ncr(Base):
     line: Mapped[str | None] = mapped_column(Text)
     defect_code: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
+    due_on: Mapped[date | None] = mapped_column(Date)  # when the customer wants the 8D
     # The confirmed suspect range and its counts, frozen at confirmation so a later import
     # can't change what was blocked.
     containment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

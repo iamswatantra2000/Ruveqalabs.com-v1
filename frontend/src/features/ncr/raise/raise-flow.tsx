@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { dueDay } from "@/features/eightd/report-parts";
 import { ComplaintReader } from "./complaint-reader";
 import { DefectField } from "./defect-field";
 import { InlineImport } from "./inline-import";
@@ -26,6 +27,8 @@ type Form = {
   plantId: string;
   customer: string;
   complaint: string;
+  /** When the customer wants the 8D; missing in answers saved by an older build. */
+  due?: string;
   part: string;
   defect: string;
   description: string;
@@ -81,6 +84,7 @@ function fromNcr(ncr: NcrDetail): Saved {
       plantId: ncr.plant_id,
       customer: ncr.customer ?? "",
       complaint: ncr.complaint_ref ?? "",
+      due: ncr.due_on ?? "",
       part: ncr.part_no ?? "",
       defect: ncr.defect_code ?? "",
       description: ncr.description ?? "",
@@ -241,6 +245,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         title: sameTitle ? existing.title : titleFor(partNo),
         customer: form.customer.trim() || null,
         complaint_ref: form.complaint.trim() || null,
+        due_on: form.due || null,
         part_no: partNo || null,
         defect_code: form.defect.trim() || null,
         description: form.description.trim() || null,
@@ -349,6 +354,12 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                 Defect
               </label>
               <DefectField id={`${id}-d`} choices={defects} value={form.defect} onChange={set("defect")} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={`${id}-due`} className={label}>
+                8D due (optional)
+              </label>
+              <input id={`${id}-due`} type="date" value={form.due ?? ""} onChange={(e) => set("due")(e.target.value)} className="pt-field" />
             </div>
             {plants.length > 1 && (
               <div className="flex flex-col gap-2 sm:col-span-2">
@@ -610,6 +621,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           <Row k="Plant" v={plant ? `${plant.name} (${plant.code})` : "—"} />
           <Row k="Customer" v={form.customer.trim() || "—"} />
           <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
+          {form.due && <Row k="8D due" v={dueDay(form.due)} />}
           <Row k="Defect" v={defect?.name ? `${defect.name} (${defect.code})` : form.defect || "Not chosen"} />
           <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} ${word}${current.found.length === 1 ? "" : "s"} · ${current.lines[0] ?? ""}` : `${num(serials.length)} numbers`} />
           {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}

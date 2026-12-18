@@ -16,6 +16,17 @@ Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, m
 Pieces = Annotated[int, Field(ge=1, le=100_000_000)]
 
 
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        max_length=254,
+        pattern=r"^[^\s@,;<>\"]+@[^\s@,;<>\"]+\.[^\s@,;<>\"]+$",
+    ),
+]
+
+
 class LotIn(BaseModel):
     number: Number
     pieces: Pieces | None = Field(None, description="Pieces that came back from this lot.")
@@ -31,6 +42,7 @@ class NcrUpdate(BaseModel):
     part_no: Short | None = None
     defect_code: Short | None = None
     description: Long | None = None
+    due_on: date | None = Field(None, description="When the customer wants the 8D.")
     serials: list[Serial] = Field(default_factory=list, max_length=500)
     investigate: bool = False
     by_hand: bool = Field(False, description="The numbers are typed: the plant has no data on them")
@@ -116,6 +128,8 @@ class NcrOut(BaseModel):
     created_at: datetime
     contained_at: datetime | None
     submitted_by: uuid.UUID | None = None
+    due_on: date | None = None
+    late: bool = Field(False, description="The due date has passed and the 8D isn't approved.")
 
 
 class PulseOut(BaseModel):
@@ -216,6 +230,7 @@ class ActionOut(BaseModel):
     kind: str
     title: str
     owner: str
+    owner_email: str | None
     due_on: date
     check: str | None
     status: str
@@ -281,8 +296,34 @@ class ActionIn(BaseModel):
     kind: Literal["corrective", "preventive"]
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
     owner: Short
+    owner_email: Email | None = None
     due_on: date
     check: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+class EmailIn(BaseModel):
+    email: Email | None
+
+
+class DueIn(BaseModel):
+    due_on: date | None
+
+
+class LateOut(BaseModel):
+    ncr_id: uuid.UUID
+    number: str
+    ncr_title: str
+    title: str
+    due_on: date
+    days_late: int
+    action_id: uuid.UUID | None = Field(description="None when the 8D itself is late.")
+    owner: str | None
+    has_email: bool
+    reminded_at: datetime | None
+
+
+class LateList(BaseModel):
+    items: list[LateOut]
 
 
 class ActionDoneIn(BaseModel):

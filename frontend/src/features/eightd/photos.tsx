@@ -4,7 +4,7 @@ import { ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PhotoGrid } from "./photo-grid";
-import { useAct } from "./stages";
+import { useAct } from "./use-act";
 import { btn, Problem, Spin } from "@/features/ncr/flow-ui";
 import { apiDelete, apiUpload } from "@/lib/api/client";
 import type { NcrDetail, PhotoSection } from "@/lib/api/types";

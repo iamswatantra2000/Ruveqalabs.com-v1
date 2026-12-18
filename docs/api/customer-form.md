@@ -27,7 +27,7 @@ form, `backend/app/modules/eightd/forms/customer_8d.docx`.
 
 | Fields | Where |
 |---|---|
-| `{{ncr}}` `{{title}}` `{{customer}}` `{{complaint}}` `{{part}}` `{{defect}}` `{{plant}}` `{{line}}` `{{opened}}` `{{returned}}` `{{suspect}}` | anywhere |
+| `{{ncr}}` `{{title}}` `{{customer}}` `{{complaint}}` `{{part}}` `{{defect}}` `{{plant}}` `{{line}}` `{{opened}}` `{{due}}` `{{returned}}` `{{suspect}}` | anywhere |
 | `{{D1}}` to `{{D8}}` | anywhere |
 | `{{written_by}}` `{{written_on}}`, and the same with `approved` and `closed` | anywhere |
 | `{{why.n}}` `{{why.why}}` `{{why.because}}`, and the same with `escape` | one table row; it repeats |

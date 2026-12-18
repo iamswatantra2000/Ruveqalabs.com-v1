@@ -2,11 +2,11 @@
 
 import { ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { Photos } from "./photos";
 import { dueDay, FormLink, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
+import { useAct } from "./use-act";
 import { emptyWhys, filledWhys, unfinished, WhyEditor, type WhyRows } from "./why-editor";
 import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
@@ -16,7 +16,7 @@ import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progr
 import { StepPage } from "@/features/ncr/step-page";
 import { dayTime, num, today } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
-import { ApiError, type CapaAction, type Factor, type NcrDetail, type PhotoSection, type Section } from "@/lib/api/types";
+import { type CapaAction, type Factor, type NcrDetail, type PhotoSection, type Section } from "@/lib/api/types";
 
 /** Steps 2–5 of the NCR workspace (Figma 08–11). Numbers come from code; AI text carries its
  *  sources and needs a person's Accept. */
@@ -30,31 +30,6 @@ const SECTION_HINT: Record<string, string> = {
 };
 const AI_SECTIONS = ["D2", "D4"];
 const PHOTO_SECTIONS = ["D2", "D3", "D4"]; // D6 gets its photos once the fix is made
-
-/** POST/PUT helper: busy flag, error text, refresh on success. */
-export function useAct() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  /** `advance`: the NCR moved to its next step, so drop ?step= and show the new current step. */
-  async function run(key: string, call: () => Promise<unknown>, advance = false): Promise<boolean> {
-    setBusy(key);
-    setProblem(null);
-    try {
-      await call();
-      if (advance) router.replace(pathname);
-      router.refresh();
-      return true;
-    } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
-      return false;
-    } finally {
-      setBusy(null);
-    }
-  }
-  return { busy, problem, run };
-}
 
 /* ---- Step 2 · Find cause ------------------------------------------------------------------- */
 
@@ -703,15 +678,17 @@ function NewAction({ ncrId, needCheck = false, title: heading, onAdded, onCancel
   const [kind, setKind] = useState<"corrective" | "preventive">("corrective");
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("");
+  const [email, setEmail] = useState("");
   const [due, setDue] = useState("");
   const [check, setCheck] = useState("");
   const label = "flex min-w-0 flex-col gap-2 type-caption text-fg-secondary";
   async function add() {
     onAdded?.();
-    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, due_on: due, check: check.trim() || null }));
+    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, owner_email: email.trim() || null, due_on: due, check: check.trim() || null }));
     if (ok) {
       setTitle("");
       setOwner("");
+      setEmail("");
       setDue("");
       setCheck("");
       onCancel?.();
@@ -738,6 +715,10 @@ function NewAction({ ncrId, needCheck = false, title: heading, onAdded, onCancel
         <label className={label}>
           Due
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="pt-field type-body" />
+        </label>
+        <label className={`${label} sm:col-span-3`}>
+          Owner&apos;s email, for a reminder if it&apos;s late (optional)
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" className="pt-field type-body" maxLength={254} />
         </label>
         <label className={`${label} sm:col-span-3`}>
           How you&apos;ll check it worked{needCheck ? "" : " (optional)"}
@@ -1028,6 +1009,45 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
         </form>
       )}
       <Problem text={problem} />
+      {live && !done && !finishing && <ReminderEmail a={a} ncrId={ncr.id} />}
     </li>
+  );
+}
+
+/** Who is emailed when this action is late. */
+function ReminderEmail({ a, ncrId }: { a: CapaAction; ncrId: string }) {
+  const { busy, problem, run } = useAct();
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft === null)
+    return (
+      <div className="-my-3 flex flex-wrap items-center gap-x-3 type-body-sm text-fg-muted">
+        {a.owner_email ? `If late, remind ${a.owner_email}` : "No email, so no reminder"}
+        <button type="button" className="min-h-11 font-medium text-accent-fg hover:underline" aria-label={`${a.owner_email ? "Change" : "Add"} the reminder email of ${a.title}`} onClick={() => setDraft(a.owner_email ?? "")}>
+          {a.owner_email ? "Change" : "Add email"}
+        </button>
+      </div>
+    );
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run("email", () => apiPut(`/ncrs/${ncrId}/actions/${a.id}/email`, { email: draft.trim() || null })).then((ok) => ok && setDraft(null));
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-0 flex-1 flex-col gap-2 type-caption text-fg-secondary">
+          Owner&apos;s email
+          <input autoFocus type="email" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="name@company.com" className="pt-field type-body" maxLength={254} />
+        </label>
+        <button type="submit" className={btn.primarySm} disabled={!!busy}>
+          <Spin on={busy === "email"} /> Save
+        </button>
+        <button type="button" className={btn.ghostSm} onClick={() => setDraft(null)}>
+          Cancel
+        </button>
+      </div>
+      <Problem text={problem} />
+    </form>
   );
 }

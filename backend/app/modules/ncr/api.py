@@ -31,10 +31,14 @@ from app.modules.ncr.schemas import (
     DecisionIn,
     DefectRejectsIn,
     DefectRejectsOut,
+    DueIn,
+    EmailIn,
     FloorTaskList,
     FloorTaskOut,
     HistoryItemOut,
     HistoryOut,
+    LateList,
+    LateOut,
     ManualRangeIn,
     NcrCreate,
     NcrDetailOut,
@@ -160,6 +164,25 @@ async def list_ncrs(
 async def get_pulse(actor: Viewer, sessions: SessionsDep) -> PulseOut:
     """Plant numbers for the Quality Intelligence dashboard. Declared before /{ncr_id}."""
     return PulseOut(**asdict(await service.pulse(sessions, actor)))
+
+
+@router.get("/late")
+async def list_late(actor: Viewer, sessions: SessionsDep) -> LateList:
+    """Late 8Ds and late actions, most days late first. Declared before /{ncr_id}."""
+    fields = LateOut.model_fields.keys() - {"has_email"}
+    return LateList(
+        items=[
+            LateOut(**{k: getattr(x, k) for k in fields}, has_email=bool(x.owner_email))
+            for x in await service.list_late(sessions, actor)
+        ]
+    )
+
+
+@router.put("/{ncr_id}/due")
+async def set_due(
+    ncr_id: uuid.UUID, body: DueIn, actor: Actioner, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    return _detail(await service.set_due(sessions, actor, ncr_id, body.due_on, ip=ip))
 
 
 @router.get("/{ncr_id}")
@@ -444,6 +467,7 @@ async def add_action(
         owner=body.owner,
         due_on=body.due_on,
         check=body.check or None,
+        owner_email=body.owner_email,
         ip=ip,
     )
     return _detail(detail)
@@ -458,6 +482,22 @@ async def remove_action(
     ip: ClientIpDep,
 ) -> NcrDetailOut:
     return _detail(await service.remove_action(sessions, actor, ncr_id, action_id, ip=ip))
+
+
+@router.put("/{ncr_id}/actions/{action_id}/email")
+async def set_action_email(
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    body: EmailIn,
+    actor: Actioner,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """Who is reminded when this action is late; null stops the reminders."""
+    detail = await service.set_action_email(
+        sessions, actor, ncr_id, action_id, email=body.email, ip=ip
+    )
+    return _detail(detail)
 
 
 @router.post("/{ncr_id}/actions/{action_id}/done")

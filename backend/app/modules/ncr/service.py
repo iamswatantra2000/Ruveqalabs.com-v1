@@ -11,7 +11,7 @@ contained = Find cause, drafting = Write 8D, in_review = Approve, approved = Act
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -32,6 +32,7 @@ from app.modules.ncr import by_hand as typed
 from app.modules.ncr import intake, repository
 from app.modules.ncr.by_hand import Listed, Unit
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem
+from app.modules.notifications import service as notifications
 from app.modules.tenancy import service as tenancy
 
 NOT_FOUND = AppError(404, "ncr_not_found", "That NCR doesn't exist or isn't in your plants.")
@@ -71,6 +72,25 @@ class NcrInfo:
     created_at: datetime
     contained_at: datetime | None
     submitted_by: uuid.UUID | None = None
+    due_on: date | None = None  # when the customer wants the 8D
+    late: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class LateItem:
+    """A late 8D (`action_id` None) or a late action."""
+
+    ncr_id: uuid.UUID
+    plant_id: uuid.UUID
+    number: str
+    ncr_title: str
+    title: str
+    due_on: date
+    days_late: int
+    action_id: uuid.UUID | None = None
+    owner: str | None = None
+    owner_email: str | None = None
+    reminded_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,6 +158,11 @@ class FloorTask:
 Codes = dict[uuid.UUID, masterdata.Defects]  # by plant
 
 
+def plant_today(time_zone: str, now: datetime | None = None) -> date:
+    """The date on the plant's calendar. Due today isn't late yet; due yesterday is."""
+    return (now or datetime.now(UTC)).astimezone(ZoneInfo(time_zone)).date()
+
+
 def _info(
     ncr: Ncr, plants: dict[uuid.UUID, tenancy.PlantInfo], codes: Codes, returned: int
 ) -> NcrInfo:
@@ -160,6 +185,10 @@ def _info(
         ncr.created_at,
         ncr.contained_at,
         ncr.submitted_by,
+        ncr.due_on,
+        ncr.due_on is not None
+        and ncr.status not in ("approved", "closed")
+        and ncr.due_on < plant_today(plants[ncr.plant_id].time_zone),
     )
 
 
@@ -391,6 +420,7 @@ async def raise_ncr(
     by_hand: bool = False,
     unit_kind: str = "serial",
     lots: list[tuple[str, int | None]] | None = None,
+    due_on: date | None = None,
 ) -> NcrInfo:
     """Create an NCR; with `investigate` it starts investigating at once, which needs at
     least one serial and every serial known, or typed lots or serials (`by_hand`).
@@ -426,6 +456,7 @@ async def raise_ncr(
                 line=line,
                 defect_code=defect_code,
                 description=description,
+                due_on=due_on,
                 created_by=actor.user_id,
             ),
         )
@@ -472,6 +503,7 @@ async def update_ncr(
     by_hand: bool = False,
     unit_kind: str = "serial",
     lots: list[tuple[str, int | None]] | None = None,
+    due_on: date | None = None,
 ) -> NcrInfo:
     """Finish a draft, or correct an NCR whose range isn't confirmed yet (a mistyped serial).
     After containment the facts are frozen: the range was computed from these serials."""
@@ -497,6 +529,7 @@ async def update_ncr(
             "line": line,
             "defect_code": defect_code,
             "description": description,
+            "due_on": due_on,
         }
         changed = [k for k, v in new.items() if getattr(ncr, k) != v]
         for k in changed:
@@ -543,6 +576,61 @@ async def list_ncrs(sessions: Sessions, actor: Actor, *, limit: int) -> list[Ncr
         codes = await masterdata.defects_by_plant(s, list(actor.plant_ids))
         counts = await repository.item_counts(s, [n.id for n in ncrs])
     return [_info(n, plants, codes, counts.get(n.id, 0)) for n in ncrs]
+
+
+async def find_late(
+    s: AsyncSession, plant_ids: list[uuid.UUID], *, now: datetime | None = None
+) -> list[LateItem]:
+    """Late 8Ds and late actions in these plants, most days late first."""
+    out: list[LateItem] = []
+    for plant in await tenancy.plants(s, plant_ids):
+        today = plant_today(plant.time_zone, now)
+        for n in await repository.late_8ds(s, plant.id, today):
+            assert n.due_on is not None  # the query asked for a date in the past
+            late = (today - n.due_on).days
+            out.append(LateItem(n.id, plant.id, n.number, n.title, n.title, n.due_on, late))
+        actions = await capa.late(s, plant.id, today)
+        ncrs = {n.id: n for n in await repository.by_ids(s, [a.ncr_id for a in actions])}
+        told = await notifications.last_sent(s, [a.id for a in actions])
+        for a in actions:
+            n = ncrs[a.ncr_id]
+            out.append(
+                LateItem(
+                    n.id,
+                    plant.id,
+                    n.number,
+                    n.title,
+                    a.title,
+                    a.due_on,
+                    (today - a.due_on).days,
+                    action_id=a.id,
+                    owner=a.owner,
+                    owner_email=a.owner_email,
+                    reminded_at=told.get(a.id),
+                )
+            )
+    return sorted(out, key=lambda x: (-x.days_late, x.number, x.title))
+
+
+async def list_late(sessions: Sessions, actor: Actor) -> list[LateItem]:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        return await find_late(s, list(actor.plant_ids))
+
+
+async def set_due(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, due_on: date | None, *, ip: str | None
+) -> NcrDetail:
+    """The customer moved the date (or gave one). Open until the NCR closes."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await load_ncr(s, actor, ncr_id, lock=True)
+        if ncr.status == "closed":
+            raise AppError(409, "wrong_step", "This NCR is closed.")
+        before = ncr.due_on
+        if before != due_on:
+            ncr.due_on = due_on
+            said = {"from": str(before) if before else None, "to": str(due_on) if due_on else None}
+            await audit_ncr(s, actor, ncr, "ncr.due_changed", said, ip)
+    return await get_detail(sessions, actor, ncr_id)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1466,6 +1554,7 @@ async def add_action(
     owner: str,
     due_on: Any,
     check: str | None = None,
+    owner_email: str | None = None,
     ip: str | None,
 ) -> NcrDetail:
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
@@ -1481,6 +1570,7 @@ async def add_action(
             owner=owner,
             due_on=due_on,
             check=check,
+            owner_email=owner_email,
             created_by=actor.user_id,
         )
         await _sync_actions(s, ncr)
@@ -1519,6 +1609,25 @@ async def remove_action(
         await capa.remove(s, action_id, ncr_id=ncr.id, plant_ids=(ncr.plant_id,))
         await _sync_actions(s, ncr)
         await audit_ncr(s, actor, ncr, "capa.action_removed", {"action_id": str(action_id)}, ip)
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def set_action_email(
+    sessions: Sessions,
+    actor: Actor,
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    *,
+    email: str | None,
+    ip: str | None,
+) -> NcrDetail:
+    """Where the reminders of an open action go. The approved 8D doesn't show it."""
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await load_ncr(s, actor, ncr_id)
+        _need(ncr, "drafting", "in_review", "approved", what="change who is reminded")
+        a = await capa.set_email(s, action_id, ncr_id=ncr.id, email=email)
+        said = {"action_id": str(a.id), "title": a.title, "set": email is not None}
+        await audit_ncr(s, actor, ncr, "capa.email_changed", said, ip)
     return await get_detail(sessions, actor, ncr_id)
 
 
