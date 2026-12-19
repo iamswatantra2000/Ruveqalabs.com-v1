@@ -75,3 +75,8 @@
 - **A plant without a line never sees one.** "Not given" stays in the trace data, which needs a value, and is dropped before any reader sees it. *Why:* customers read the report.
 - **The 8D summary takes a missing cause from the end of the accepted 5-Why.** A confirmed cause still comes first, and an unaccepted 5-Why is never used. Screen, PDF and Word follow the same rule.
 - **Act and close says how many fixes are late**, not a "next" date that has passed.
+
+## 19 Dec 2026 · 8D for any plant is live, steps 1 to 8 (Swatantra)
+- **Steps 6, 7 and 8 went live** after the screen review and three wording fixes. *Why now:* they only add to the database, so the old site kept working during the switch.
+- **The live API runs from its own copy of the released code** (`~/ruveqalabs-backups/live`), not from the working folder. *Why:* unfinished work in the folder can't break the live site after a restart.
+- **Reminder emails stay off** until a mail account, a sender address and a daily run exist.

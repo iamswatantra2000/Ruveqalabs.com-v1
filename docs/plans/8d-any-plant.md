@@ -1,6 +1,6 @@
 # 8D for any plant: final plan
 
-17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (ADR-014) approved the same day; step 3 (screens approved) built the same day; step 4 built the same day (4a time zone and 4b the other settings with their screens, both live); step 5 (screens approved) built the same day, live since 18 Dec; steps 6, 7 and 8 built on 18 Dec, not live yet. Three fake plants each close an 8D.**
+17 Dec 2026 · **Status: approved by Swatantra on 17 Dec 2026. Step 1 built on 17 Dec; step 2 (ADR-014) approved the same day; step 3 (screens approved) built the same day; step 4 built the same day (4a time zone and 4b the other settings with their screens, both live); step 5 (screens approved) built the same day, live since 18 Dec; steps 6, 7 and 8 built on 18 Dec, live since 19 Dec after the screen review. Three fake plants each close an 8D.**
 Teams: Architects (Vikram, Kiran, Elena), Developers (Aman, Sara, Naina, Ravi), MES (Rohan, Sanjay, Priya, Tanvi, Ingrid, Kavya).
 Once approved, this sets the order of work after the 8D v1 flow in `8d-capa-v1.md`.
 
