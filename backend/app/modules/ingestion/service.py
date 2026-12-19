@@ -589,3 +589,29 @@ async def health(sessions: Sessions, actor: Actor) -> list[PlantHealth]:
         )  # fmt: skip
         for p in plants
     ]
+
+
+async def record_sources(
+    s: AsyncSession, kind: str, job_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, str]:
+    """Where a person finds a record's row: the sheet of a workbook ("Serials"), or the file when
+    it is a CSV or when several sheets could hold it. `kind`: a key of RECORD_TABLES."""
+    out: dict[uuid.UUID, str] = {}
+    for job in await repository.by_ids(s, job_ids):
+        held = [x for x in job.sheets if RECORD_TABLES[kind] in x["tables"]]
+        if job.match is None and kind in ("made", "pass"):
+            # The built-in export logs passes with their measurements, and parts in another sheet.
+            held = [x for x in held if ("process_parameters" in x["tables"]) == (kind == "pass")]
+        one = len(held) == 1 and not job.file_name.lower().endswith(".csv")
+        out[job.id] = str(held[0]["name"]) if one else job.file_name
+    return out
+
+
+RECORD_TABLES = {
+    "made": "production_events",
+    "pass": "production_events",
+    "value": "process_parameters",
+    "material": "material_consumption",
+    "check": "quality_results",
+    "change": "equipment_events",
+}

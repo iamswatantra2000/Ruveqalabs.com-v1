@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.mesdata import repository, trace, vocabulary
+from app.modules.mesdata import lookups, repository, trace, vocabulary
 from app.modules.mesdata.models import PlantChange
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
@@ -281,6 +281,328 @@ async def window(
 async def lot_pieces(session: AsyncSession, plant_id: uuid.UUID, lots: list[str]) -> dict[str, int]:
     """Pieces of each of these lots in the plant data now (the newest export of a lot counts)."""
     return await trace.lot_pieces(session, plant_id, lots)
+
+
+# ---- Traceability Q&A (ADR-016) -------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Examples:
+    """The newest of each thing a person can ask about. None: the plant has no such records."""
+
+    lot: str | None
+    unit: str | None
+    unit_is_lot: bool
+    tool: str | None
+    station: str | None
+    station_is_machine: bool
+    failed_at: datetime | None
+    checked: bool
+    note: str | None
+
+
+async def examples(session: AsyncSession, plant_id: uuid.UUID) -> Examples:
+    return Examples(**await lookups.examples(session, plant_id))
+
+
+@dataclass(frozen=True, slots=True)
+class Asked:
+    """Which parts and lots a question is about. `kind`: "lot" (made with this material lot),
+    "tool" (ran on this tool, in [start, end)) or "note" (on this dispatch note)."""
+
+    kind: str
+    value: str
+    start: datetime | None = None
+    end: datetime | None = None
+
+    def params(self) -> tuple[str, dict[str, Any]]:
+        value = self.value.strip().upper()
+        return self.kind, {"value": value, "start": self.start, "end": self.end}
+
+
+@dataclass(frozen=True, slots=True)
+class PlaceCount:
+    location: str | None  # None: no file says where these are
+    pieces: int
+    units: int  # parts, or lots
+    notes: int  # dispatch notes they left on
+
+
+@dataclass(frozen=True, slots=True)
+class UnitsFound:
+    """The parts and lots asked about. `pieces` counts parts, and whole lots."""
+
+    units: int
+    pieces: int
+    has_lots: bool
+    note_at: list[datetime] | None  # the dates on their dispatch notes
+    shared: list[str]  # lots that were running when the tool was changed
+    places: list[PlaceCount]
+
+
+@dataclass(frozen=True, slots=True)
+class MadeRow:
+    """One part or lot in one place, and the plant row that says so (None: never finished).
+    `used_at`: when the material went in, when it ran on the tool; `note_at`: the date on the note.
+    `proof_job` and `proof_rows`: the pass on the tool, when that was the question."""
+
+    serial_no: str
+    used_at: datetime
+    stations: str | None
+    proof_job: uuid.UUID | None
+    proof_rows: list[int] | None
+    unit_kind: str
+    part_no: str | None
+    location: str | None
+    pieces: int
+    ts: datetime | None
+    source_row: int | None
+    import_job_id: uuid.UUID | None
+    note: str | None
+    note_at: datetime | None
+
+
+async def as_written(
+    session: AsyncSession, plant_id: uuid.UUID, kind: str, value: str
+) -> str | None:
+    """The plant's own spelling of a lot, unit, tool, station or note; None if it has none."""
+    return await lookups.as_written(session, plant_id, kind, value.strip().upper())
+
+
+async def as_typed(session: AsyncSession, plant_id: uuid.UUID, kind: str, value: str) -> str | None:
+    """Like `as_written`, and then also "t42" for T-42 when only one number has those letters.
+    A finished part's number has to be typed in full."""
+    exact = await as_written(session, plant_id, kind, value)
+    if exact or kind == "unit":
+        return exact
+    return await lookups.same_letters(session, plant_id, kind, value)
+
+
+async def units_found(
+    session: AsyncSession, plant_id: uuid.UUID, asked: Asked
+) -> UnitsFound | None:
+    found = await lookups.units_found(session, plant_id, *asked.params())
+    if found is None:
+        return None
+    places = [PlaceCount(**p) for p in found.pop("places")]
+    return UnitsFound(**found, places=places)
+
+
+async def unit_records(
+    session: AsyncSession, plant_id: uuid.UUID, asked: Asked, *, limit: int, offset: int
+) -> list[MadeRow]:
+    """`limit` and `offset` count parts or lots; a lot in two places gives two rows."""
+    kind, params = asked.params()
+    return [
+        MadeRow(**r)
+        for r in await lookups.unit_records(session, plant_id, kind, params, limit, offset)
+    ]
+
+
+@dataclass(frozen=True, slots=True)
+class Step:
+    """One pass of a part or lot through a station, with what was measured there."""
+
+    station: str
+    equipment_id: str | None
+    tools: list[str]
+    values: list[dict[str, Any]]  # parameter, value, unit, lsl, usl
+    at: datetime
+    import_job_id: uuid.UUID
+    rows: list[int]
+    measured_only: bool  # the plant's files hold no pass, only the value
+
+
+@dataclass(frozen=True, slots=True)
+class MaterialIn:
+    material_type: str
+    lot_no: str
+    at: datetime
+    import_job_id: uuid.UUID
+    rows: list[int]
+
+
+@dataclass(frozen=True, slots=True)
+class Check:
+    station: str
+    result: str
+    defect_code: str | None
+    checked: int | None
+    failed: int | None
+    at: datetime
+    import_job_id: uuid.UUID
+    rows: list[int]
+
+
+@dataclass(frozen=True, slots=True)
+class History:
+    """Everything the plant's files hold about one part or lot. `made` is empty until it is
+    finished, and has a row per place for a lot."""
+
+    made: list[MadeRow]
+    made_from: datetime | None
+    steps: list[Step]
+    materials: list[MaterialIn]
+    checks: list[Check]
+
+
+def _newest(rows: list[dict[str, Any]], *key: str) -> list[list[dict[str, Any]]]:
+    """Rows that state the same fact, from the newest file that states it: two exports of one week
+    hold most facts twice. One group per fact, oldest first. Rows come oldest first."""
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for r in rows:
+        groups.setdefault(tuple(r[k] for k in key), []).append(r)
+    out = []
+    for group in groups.values():
+        job = max(group, key=lambda r: r["id"])["import_job_id"]
+        out.append([r for r in group if r["import_job_id"] == job])
+    return out
+
+
+def _rows(group: list[dict[str, Any]]) -> list[int]:
+    return sorted({r["source_row"] for r in group})
+
+
+def _unique(values: Iterable[Any]) -> list[Any]:
+    return list(dict.fromkeys(v for v in values if v is not None))
+
+
+async def history(
+    session: AsyncSession, plant_id: uuid.UUID, number: str, limits: list[LimitFor]
+) -> History:
+    got = await lookups.history(session, plant_id, number, [asdict(x) for x in limits])
+    where = ("station", "equipment_id", "ts")
+    measured: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for group in _newest(got["values"], *where, "parameter"):
+        at = tuple(group[0][k] for k in where)
+        seen = {(r["value"], r["unit"]): r for r in group}  # a lot repeats its value on each row
+        measured.setdefault(at, []).extend(seen.values())
+    steps = []
+    for group in _newest(got["passes"], *where):
+        first = group[0]
+        values = measured.pop(tuple(first[k] for k in where), [])
+        tools = _unique(r["tool_id"] for r in group)
+        steps.append(
+            Step(first["station"], first["equipment_id"], tools, values, first["ts"],
+                 first["import_job_id"], _rows(group), False)
+        )  # fmt: skip
+    for values in measured.values():
+        first = values[0]
+        same_file = [r for r in values if r["import_job_id"] == first["import_job_id"]]
+        steps.append(
+            Step(first["station"], first["equipment_id"], [], values, first["ts"],
+                 first["import_job_id"], _rows(same_file), True)
+        )  # fmt: skip
+    materials = [
+        MaterialIn(g[0]["material_type"], g[0]["lot_no"], g[0]["ts"], g[0]["import_job_id"],
+                   _rows(g))
+        for g in _newest(got["materials"], "material_type", "lot_no")
+    ]  # fmt: skip
+    checks = [
+        Check(r["station"], r["result"], r["defect_code"], r["qty_checked"], r["qty_failed"],
+              r["ts"], r["import_job_id"], [r["source_row"]])
+        for g in _newest(got["checks"], "station", "check_code", "ts", "defect_code", "result")
+        for r in g
+    ]  # fmt: skip
+    return History(
+        [MadeRow(**r) for r in got["made"]],
+        got["made_from"],
+        sorted(steps, key=lambda x: (x.at, x.station)),
+        sorted(materials, key=lambda x: (x.at, x.material_type)),
+        sorted(checks, key=lambda x: (x.at, x.station)),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeRow:
+    station: str
+    equipment_id: str | None
+    tool_out: str | None
+    tool_in: str | None
+    started_at: datetime
+    ended_at: datetime | None
+    import_job_id: uuid.UUID
+    source_row: int
+
+
+async def changes_at(session: AsyncSession, plant_id: uuid.UUID, place: str) -> list[ChangeRow]:
+    """Every tool change at one station or machine, newest first. One loaded twice counts once."""
+    rows = await lookups.changes_at(session, plant_id, place.strip().upper())
+    out = [
+        ChangeRow(r["station"], r["equipment_id"], r["tool_out"], r["tool_in"], r["ts_start"],
+                  r["ts_end"], r["import_job_id"], r["source_row"])
+        for group in _newest(rows, "station", "equipment_id", "ts_start")
+        for r in group
+    ]  # fmt: skip
+    return sorted(out, key=lambda c: (c.ended_at or c.started_at, c.station), reverse=True)
+
+
+@dataclass(frozen=True, slots=True)
+class FailedCount:
+    defect: str | None
+    pieces: int
+
+
+@dataclass(frozen=True, slots=True)
+class FailuresFound:
+    """Failed checks. `pieces` counts a part once, however often it failed, and the failed pieces
+    of a lot. `uncounted`: lots that failed with no number of pieces."""
+
+    checks: int
+    units: int
+    pieces: int
+    has_lots: bool
+    uncounted: int
+    by_defect: list[FailedCount]
+
+
+@dataclass(frozen=True, slots=True)
+class FailedRow:
+    serial_no: str
+    station: str
+    ts: datetime
+    defect: str | None
+    checked: int | None
+    failed: int | None
+    import_job_id: uuid.UUID
+    rows: list[int]
+
+
+@dataclass(frozen=True, slots=True)
+class FailedIn:
+    """Failures in [start, end), of one defect or any. `codes` maps the way the files write each
+    defect to the plant's code for it; masterdata knows that, so it is passed in."""
+
+    start: datetime | None
+    end: datetime | None
+    defect: str | None
+    codes: dict[str, str]
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "start": self.start, "end": self.end, "defect": self.defect,
+            "raw": list(self.codes), "code": list(self.codes.values()),
+        }  # fmt: skip
+
+
+async def failures(session: AsyncSession, plant_id: uuid.UUID, asked: FailedIn) -> FailuresFound:
+    found = await lookups.failures(session, plant_id, asked.params())
+    by = [FailedCount(**d) for d in found.pop("by_defect")]
+    return FailuresFound(**found, by_defect=by)
+
+
+async def failure_records(
+    session: AsyncSession, plant_id: uuid.UUID, asked: FailedIn, *, limit: int, offset: int
+) -> list[FailedRow]:
+    rows = await lookups.failure_records(session, plant_id, asked.params(), limit, offset)
+    return [FailedRow(**r) for r in rows]
+
+
+async def any_checks(
+    session: AsyncSession, plant_id: uuid.UUID, start: datetime | None, end: datetime | None
+) -> bool:
+    """Whether anything was checked in [start, end): "nothing failed" needs a check."""
+    return await lookups.any_checks(session, plant_id, start, end)
 
 
 # ---- What changed (ADR-014) ----------------------------------------------------------------

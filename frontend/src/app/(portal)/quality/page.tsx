@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AskShortcut } from "@/features/ask/shortcut";
 import { byUrgency, needsMe, whoFrom } from "@/features/ncr/queue";
 import {
   Banner,
@@ -13,7 +14,7 @@ import {
   PulseStrip,
   ToolsRow,
 } from "@/features/portal/briefing";
-import { QUALITY } from "@/features/portal/catalog";
+import { openTools, QUALITY } from "@/features/portal/catalog";
 import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, Me, NcrList, Pulse } from "@/lib/api/types";
@@ -117,6 +118,8 @@ export default async function Page() {
             parts made before then.
           </Banner>
         )}
+
+        {openTools(QUALITY, me).some((t) => t.id === "trace-qa") && <AskShortcut />}
 
         {pulse && <PulseStrip pulse={pulse} />}
 

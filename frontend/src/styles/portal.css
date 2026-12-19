@@ -361,3 +361,63 @@
 }
 @media (prefers-reduced-motion: reduce) { .fl-skeleton { animation: none; } .fl-isle, .fl-isle-ring, .fl-isle-part, .fl-isle-more, .fl-isle-tip { transition: none; } }
 @media print { .pt-stage, .pt-bar { display: none; } .qi-card { border: 0; overflow: visible; } }
+
+/* ── Traceability Q&A (Figma "Traceability Q&A"): the question box and the records table. ── */
+@layer components {
+  .ask-box { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 8px 0 24px; border-radius: 16px; border: 1px solid var(--border-default); background: var(--bg-surface); transition: border-color 160ms var(--pt-ease), box-shadow 160ms var(--pt-ease); }
+  .ask-box:hover { border-color: var(--border-strong); }
+  .ask-box[data-strong], .ask-box:has(.ask-input:focus) { border-color: var(--accent-fg); }
+  .ask-box:has(.ask-input:focus) { box-shadow: var(--shadow-focus); }
+  .ask-input { flex: 1; min-width: 0; height: 62px; background: transparent; color: var(--fg-primary); font-size: 17px; line-height: 26px; outline: none; }
+  .pt .ask-input:focus-visible { box-shadow: none; }
+  .ask-input::placeholder { color: var(--fg-muted); }
+  .ask-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; text-align: left; color: var(--fg-secondary); }
+  .ask-table th, .ask-table td { padding: 14px 8px; font-weight: 400; overflow-wrap: anywhere; }
+  .ask-table :is(th, td):first-child { padding-left: 32px; }
+  .ask-table :is(th, td):last-child { padding-right: 32px; }
+  .ask-table thead th { padding-block: 12px; font-size: 12.5px; line-height: 18px; color: var(--fg-muted); }
+  .ask-table tbody tr { border-top: 1px solid var(--border-subtle); }
+  .ask-table .font-mono { font-size: 13px; color: var(--fg-primary); }
+  .ask-table tbody th { font-weight: 600; color: var(--fg-primary); }
+  .ask-table tbody th.font-mono { font-weight: 500; }
+}
+
+/* ── Traceability chat (Figma "Traceability chat, hi-fi"). Violet marks only the assistant and its
+   box; the plant's records stay cobalt, red and grey. ── */
+@layer components {
+  .chat { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 880px; min-height: calc(100dvh - 190px); margin: 0 auto -96px; }
+  .chat-box { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 8px 0 28px; border: 1.5px solid transparent; border-radius: 32px; background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box, linear-gradient(90deg, var(--accent-bg), var(--ai-solid)) border-box; box-shadow: 0 12px 40px -8px color-mix(in oklab, var(--ai-solid) 18%, transparent); transition: box-shadow 160ms var(--pt-ease); }
+  .chat-box:has(.chat-input:focus) { box-shadow: 0 12px 44px -6px color-mix(in oklab, var(--ai-solid) 34%, transparent), 0 0 0 3px color-mix(in oklab, var(--ai-solid) 22%, transparent); }
+  .chat-box-tall { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 12px 12px 28px; border-radius: 28px; }
+  .chat-input { flex: 1; min-width: 0; min-height: 48px; background: transparent; color: var(--fg-primary); font-size: 17px; line-height: 26px; outline: none; }
+  .pt .chat-input:focus-visible { box-shadow: none; }
+  .chat-input::placeholder { color: var(--fg-muted); opacity: 1; }
+  .chat-send { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 9999px; background: var(--fg-primary); color: var(--bg-canvas); transition: transform 160ms var(--pt-ease), opacity 160ms var(--pt-ease); }
+  .chat-send:hover:not(:disabled) { transform: translateY(-1px); }
+  .chat-send:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* The box stays in reach at the bottom; answers scroll away behind it. */
+  .chat-dock { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-block: 12px 24px; background: var(--bg-canvas); }
+  .chat-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 700px; }
+  .chat-turn .chat-picks { justify-content: flex-start; }
+  .chat-pick { display: flex; align-items: center; gap: 10px; width: 220px; min-height: 48px; padding-inline: 18px; border-radius: 9999px; border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--fg-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: left; transition: border-color 160ms var(--pt-ease), transform 160ms var(--pt-ease); }
+  .chat-pick:hover { border-color: var(--accent-fg); transform: translateY(-1px); }
+  .chat-turn { display: flex; flex-direction: column; gap: 28px; scroll-margin-top: 88px; }
+  .chat-mine { align-self: flex-end; max-width: 80%; padding: 12px 20px; border-radius: 22px 22px 6px 22px; background: var(--fg-primary); color: var(--bg-canvas); font-size: 15px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+  .chat-says { min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 25px; line-height: 32px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .chat-card { border-radius: 24px; border: 1px solid var(--border-default); background: var(--bg-surface); }
+  .chat-num { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 26px; letter-spacing: -0.01em; }
+  .chat-big { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; }
+  .chat-flow { animation: chat-draw 600ms var(--pt-ease) 120ms both; }
+  .chat-bar { transform-origin: left; animation: chat-grow 520ms var(--pt-ease) both; }
+  .chat-journey { display: grid; }
+  /* A stop: its dot sits on the line that runs on to the next one. */
+  .chat-stop { position: relative; min-width: 0; padding: 24px 16px 0 0; animation: pt-rise 360ms var(--pt-ease) both; }
+  .chat-stop::before { content: ""; position: absolute; top: 11px; left: 0; right: 0; height: 2px; background: var(--accent-bg); }
+  .chat-stop:last-child::before { display: none; }
+  .chat-stop::after { content: ""; position: absolute; top: 3px; left: 0; width: 18px; height: 18px; border-radius: 9999px; border: 3px solid var(--accent-bg); background: var(--bg-surface); }
+  .chat-stop[data-last]::after { background: var(--accent-bg); }
+  .chat-stop[data-alert]::after { border-color: var(--danger-border); background: var(--danger-solid); box-shadow: 0 0 0 3px var(--danger-border); }
+  @keyframes chat-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes chat-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+@media (prefers-reduced-motion: reduce) { .chat-flow, .chat-bar, .chat-stop { animation: none; } .chat-send, .chat-pick, .chat-box { transition: none; } }

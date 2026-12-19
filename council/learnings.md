@@ -8,3 +8,4 @@
 - 2026-12-16 · Removing a dead end can just move it one step on. Test an escape route to the end of the flow, not to the next screen.
 - 2026-12-18 · An answer key written from the planted facts, not from the app's own output, caught a wrong root cause that every other test had passed.
 - 2026-12-19 · A filler value that code needs ("Not given") will reach a customer unless one function turns it back into "nothing" where people read it. Reading the finished report as the customer found what the tests had not.
+- 2026-12-19 · Ask the demo data a question before planning around it. The demo plant holds week 47 twice, from two slightly different files, so a simple search put 4,874 parts in 4,928 places. The 8D already had the right rule; a new application must reuse it, not count again.

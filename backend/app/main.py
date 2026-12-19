@@ -14,6 +14,7 @@ from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.core.storage import make_store
+from app.modules.ask.api import router as ask_router
 from app.modules.identity.api import router as identity_router
 from app.modules.identity.api import users_router
 from app.modules.ingestion.api import router as ingestion_router
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(plant_settings_router)
     app.include_router(ncr_router)
     app.include_router(floor_router)
+    app.include_router(ask_router)
     app.include_router(waitlist_router)
     return app
 

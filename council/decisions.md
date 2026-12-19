@@ -80,3 +80,10 @@
 - **Steps 6, 7 and 8 went live** after the screen review and three wording fixes. *Why now:* they only add to the database, so the old site kept working during the switch.
 - **The live API runs from its own copy of the released code** (`~/ruveqalabs-backups/live`), not from the working folder. *Why:* unfinished work in the folder can't break the live site after a restart.
 - **Reminder emails stay off** until a mail account, a sender address and a daily run exist.
+
+## D-007 Traceability Q&A is the next application: plan first — 2026-12-19
+**Decision (by Swatantra):** write the plan for the basic version now, before a pilot plant uses the 8D. This sets aside the 6 Dec build plan's pilot-first rule for this version only.
+**Why:** the 8D flow is live, the basic version was always slice 6 of the first release (D-001, D-003), and it needs no new kind of data.
+**Plan approved by Swatantra the same day:** `docs/plans/traceability-qa.md` and ADR-016, with six fixed questions instead of the AI-written database searches in spec tab 10. *Why:* every answer can be tested against an answer key, and the AI never reaches the database. *Given up:* range of questions.
+**Disagreement kept visible:** no plant has asked for this yet, so Kiran wants a stop and review after the basic version.
+**Still first:** Elena's gate of 22 January. Fake data only until it passes.

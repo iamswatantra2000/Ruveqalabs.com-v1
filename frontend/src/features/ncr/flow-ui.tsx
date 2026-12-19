@@ -20,8 +20,8 @@ const ROOT: Crumb[] = [
 ];
 
 /** Where this page sits: every 8D page starts from the hub and the 8D home. */
-export function Crumbs({ items = [] }: { items?: Crumb[] }) {
-  const trail = [...ROOT, ...items];
+export function Crumbs({ items = [], root = ROOT }: { items?: Crumb[]; root?: Crumb[] }) {
+  const trail = [...root, ...items];
   return (
     <nav aria-label="Breadcrumb" className="print:hidden">
       <ol className="flex flex-wrap items-center gap-1.5 type-body-sm text-fg-muted">
