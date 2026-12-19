@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, WordLink } from "@/features/eightd/report-parts";
-import { btn, FlowHeader } from "@/features/ncr/flow-ui";
+import { dueDay, FormLink, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, WordLink } from "@/features/eightd/report-parts";
+import { FlowHeader } from "@/features/ncr/flow-ui";
 import { dayTime, defectName } from "@/features/ncr/ui";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGetOr404 } from "@/lib/api/server";
@@ -12,8 +11,8 @@ export const metadata: Metadata = { title: "8D report" };
 
 type Props = { params: Promise<{ ncrId: string }> };
 
-/** The 8D as one printable page (Figma 12), with PDF and Word downloads. Filling a
- *  customer's own template comes with the first pilot (D-001). */
+/** The 8D as one printable page (Figma 12), with PDF, Word and
+ *  customer form downloads. */
 export default async function Page({ params }: Props) {
   const { ncrId } = await params;
   const ncr = await apiGetOr404<NcrDetail>(`/ncrs/${ncrId}`);
@@ -36,10 +35,8 @@ export default async function Page({ params }: Props) {
           lead={`${ncr.title}.`}
           rest={ncr.closed_at ? `Closed ${dayTime(ncr.closed_at, ncr.time_zone)}.` : ncr.approved_at ? `Approved ${dayTime(ncr.approved_at, ncr.time_zone)}.` : "Not approved yet."}
         >
-          <Link href={`/ncrs/${ncr.id}`} transitionTypes={["nav-back"]} className={btn.ghost}>
-            Back to the NCR
-          </Link>
           <WordLink id={ncr.id} />
+          <FormLink id={ncr.id} />
           <PdfLink id={ncr.id} primary />
         </FlowHeader>
         <dl className="pt-rise pt-rise-2 flex flex-wrap gap-x-12 gap-y-5">

@@ -9,6 +9,7 @@ import { btn, Calm, FlowHeader, Group, Note } from "./flow-ui";
 import { TABS, ago, byUrgency, needsMe, nextAction, tabFilter, urgencyOf, type TabId, type Who } from "./queue";
 import { STAGES, StageTrack, stageIndex, stageOf } from "./stage";
 import { dayTime, defectName, num } from "./ui";
+import { dueDay } from "@/features/eightd/report-parts";
 import type { Ncr } from "@/lib/api/types";
 
 type Props = {
@@ -104,7 +105,7 @@ export function NcrListView({ ncrs, limit, plants, canRaise, tab: initialTab, q:
         </FlowHeader>
         <Calm title={canRaise ? "Start from a customer complaint" : "Nothing to show yet"}>
           {canRaise
-            ? "You need the serial numbers of the bad parts and a recent export from your MES."
+            ? "You need the serial or lot numbers of the bad parts and a recent export from your MES."
             : "NCRs raised in your plant will show here. Your role can view them, not raise them."}
         </Calm>
       </div>
@@ -243,6 +244,7 @@ function Row({ ncr: n, index, ref, selected, onFocus, onPeek }: RowProps) {
             <time dateTime={n.created_at} title={dayTime(n.created_at, n.time_zone)}>
               raised {ago(n.created_at)}
             </time>
+            {n.late && <span className="font-medium text-danger-fg"> · 8D late</span>}
           </span>
         </span>
         <span className="flex flex-col gap-2 xl:group-hover:invisible">
@@ -266,6 +268,7 @@ function Peek({ ncr: n, onClose, who }: { ncr: Ncr; onClose: () => void; who: Wh
     ["Complaint", n.complaint_ref],
     ["Affected", n.returned ? num(n.returned) : null],
     ["Line", n.line],
+    ["8D due", n.due_on && `${dueDay(n.due_on)}${n.late ? ", late" : ""}`],
     ["Defect", defectName(n)],
     ["Stage", stage === "Closed" ? "Closed" : `${stageIndex(stage) + 1} of ${STAGES.length} · ${stage}`],
   ];

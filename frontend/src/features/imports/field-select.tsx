@@ -7,28 +7,36 @@ import type { ColumnField } from "@/lib/api/types";
 
 export const FIELD: Record<ColumnField, string> = {
   serial: "Serial number",
+  made_lot: "Production lot",
+  qty: "Pieces",
   part_no: "Part number",
   location: "Location",
   time: "Time",
+  time_start: "Start time",
   clock: "Time of day",
+  station: "Operation",
   machine: "Machine",
   line: "Line",
   operator: "Staff ID",
   tool: "Tool or mould",
+  tool_out: "Tool taken out",
+  tool_in: "Tool put in",
   lot: "Material lot",
   supplier: "Supplier",
   result: "Result",
   defect: "Defect",
+  qty_checked: "Pieces checked",
+  qty_failed: "Pieces failed",
   measurement: "Measurement",
   check_point: "Check point",
   remarks: "Remarks",
   ignore: "Not needed",
 };
 const GROUPS: [string, ColumnField[]][] = [
-  ["Part", ["serial", "part_no", "location"]],
-  ["When and where", ["time", "clock", "machine", "line", "operator"]],
-  ["Made with", ["tool", "lot", "supplier"]],
-  ["Quality", ["result", "defect", "measurement", "check_point", "remarks"]],
+  ["Part", ["serial", "made_lot", "qty", "part_no", "location"]],
+  ["When and where", ["time", "time_start", "clock", "station", "machine", "line", "operator"]],
+  ["Made with", ["tool", "tool_out", "tool_in", "lot", "supplier"]],
+  ["Quality", ["result", "defect", "qty_checked", "qty_failed", "measurement", "check_point", "remarks"]],
 ];
 const WIDTH = 672;
 

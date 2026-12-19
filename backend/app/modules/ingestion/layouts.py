@@ -23,21 +23,30 @@ from app.modules.ingestion.reader import Sheet
 FieldId = Literal[
     "serial", "part_no", "location", "time", "clock", "machine", "line", "operator", "tool",
     "lot", "supplier", "result", "defect", "measurement", "check_point", "remarks", "ignore",
+    "made_lot", "qty", "time_start", "station", "qty_checked", "qty_failed", "tool_out", "tool_in",
 ]  # fmt: skip
 LABELS: dict[str, str] = {
     "serial": "Serial number",
+    "made_lot": "Production lot",
+    "qty": "Pieces",
     "part_no": "Part number",
     "location": "Location",
     "time": "Time",
+    "time_start": "Start time",
     "clock": "Time of day",
+    "station": "Operation",
     "machine": "Machine",
     "line": "Line",
     "operator": "Staff ID",
     "tool": "Tool or mould",
+    "tool_out": "Tool taken out",
+    "tool_in": "Tool put in",
     "lot": "Material lot",
     "supplier": "Supplier",
     "result": "Result",
     "defect": "Defect",
+    "qty_checked": "Pieces checked",
+    "qty_failed": "Pieces failed",
     "check_point": "Check point",
     "remarks": "Remarks",
 }
@@ -72,16 +81,25 @@ NAMES: dict[str, tuple[str, ...]] = {
         "completedat", "productiontime", "producedat", "time", "ts", "date", "checkedat",
         "testtime", "zeitstempel", "endzeit", "datum", "fecha", "horodatage", "data", "日期",
     ),
+    "time_start": (
+        "start", "starttime", "startts", "startedat", "started", "begin", "startzeit", "inicio",
+        "début",
+    ),
     "clock": ("time", "timeofday", "uhrzeit", "zeit", "hora", "heure", "ora"),
     "machine": (
         "machine", "machineid", "machineno", "machinename", "station", "stationid", "equipment",
         "equipmentid", "workcenter", "workcentre", "maschine", "maquina", "máquina",
         "macchina",
     ),
+    "station": ("operation", "station", "stationid", "process", "processstep", "arbeitsgang"),
     "line": ("line", "lineid", "productionline", "linie", "linea", "línea", "ligne"),
     "operator": (
         "operator", "operatorid", "opr", "staffid", "employeeid", "inspector", "inspectorid",
         "checkedby", "bediener", "operador", "opérateur",
+    ),
+    "tool_in": ("toolin", "newtool", "diein", "newdie", "mouldin", "newmould", "moldin", "newmold"),
+    "tool_out": (
+        "toolout", "oldtool", "dieout", "olddie", "mouldout", "oldmould", "moldout", "oldmold",
     ),
     "tool": (
         "tool", "toolid", "toolno", "mould", "mold", "mouldid", "moldid", "mouldno", "moldno",
@@ -106,6 +124,15 @@ NAMES: dict[str, tuple[str, ...]] = {
 }  # fmt: skip
 _LOT_NUMBER = frozenset((*NAMES["lot"], "lotid", "batchid", "lotserial"))
 _QUANTITY = frozenset(("qty", "quantity", "pieces", "pcs", "lotsize", "menge", "cantidad"))
+# Only in a file that counts pieces by lot: "Checked" beside one serial is a person or a tick.
+_LOT_COUNTS = {
+    "qty": _QUANTITY,
+    "qty_checked": frozenset(("qtychecked", "checked", "inspected", "samplesize", "qtyinspected")),
+    "qty_failed": frozenset(
+        ("qtyfailed", "failed", "rejects", "rejected", "ngqty", "qtyng", "defectqty", "ausschuss")
+    ),
+}
+COUNTS = tuple(_LOT_COUNTS)
 
 _UNITS = frozenset(
     "kN N MN mm cm m µm μm um in bar mbar psi MPa kPa Pa °C °F C F K s ms sec min h % rpm Nm N·m "
@@ -220,7 +247,7 @@ def _guess(columns: list[dict[str, Any]]) -> None:
             k = re.sub(r"\d+$", "", c["key"]) if c["key"] not in names else c["key"]
             if k not in names or c["field"]:
                 continue
-            if (field == "time") != c["time"] or (field == "clock") != c["clock"]:
+            if (field in ("time", "time_start")) != c["time"] or (field == "clock") != c["clock"]:
                 continue
             if field == "result" and not any(s.casefold() in PASS | FAIL for s in c["samples"]):
                 continue
@@ -239,6 +266,22 @@ def _guess(columns: list[dict[str, Any]]) -> None:
             c["field"] = None
         if not c["field"] and c["number"] and (found := name_and_unit(c["header"])):
             c["field"], (c["name"], c["unit"]) = "measurement", found
+
+
+def _guess_lots(columns: list[dict[str, Any]]) -> None:
+    """A sheet with a lot number and a count of pieces, and no serial, counts pieces by lot: the
+    lot is what was made, not a material that went in."""
+    if any(c["field"] == "serial" for c in columns):
+        return
+    lots = [c for c in columns if c["field"] == "lot"]
+    pieces = [c for c in columns if c["key"] in _QUANTITY and c["number"]]
+    if len(lots) != 1 or len(pieces) != 1:
+        return
+    lots[0]["field"] = "made_lot"
+    for field, names in _LOT_COUNTS.items():
+        fits = [c for c in columns if c["key"] in names and c["number"]]
+        if len(fits) == 1:
+            fits[0].update(field=field, name=None, unit=None)
 
 
 def _dates_only(column: dict[str, Any]) -> bool:
@@ -279,6 +322,8 @@ def propose(sheets: list[Sheet], layouts: list[dict[str, Any]]) -> dict[str, Any
         known = saved["columns"] if saved else {}
         new = [c for c in cols if c["key"] not in known]
         _guess(new)
+        if saved is None:
+            _guess_lots(new)
         taken = {m["field"] for m in known.values()}
         for c in new:
             if c["field"] in taken and c["field"] not in REPEATS:
@@ -352,22 +397,54 @@ def _require_parts(sheet: str, cols: list[dict[str, Any]]) -> None:
     for field, n in used.items():
         if n > 1 and field not in REPEATS:
             raise _bad(f"Two columns are matched to {LABELS[field]}. Keep one.", sheet)
+    if used["tool_in"] or used["tool_out"]:
+        _require_changes(sheet, used)
+        return
     names = Counter(c["name"].casefold() for c in cols if c["field"] == "measurement")
     if names and max(names.values()) > 1:
         raise _bad("Two measurements have the same name. Give each its own.", sheet)
     serial = next((c for c in cols if c["field"] == "serial"), None)
-    if serial is None:
-        raise _bad("Say which column is the serial number.", sheet)
+    if serial and used["made_lot"]:
+        raise _bad("Each row is one part or one lot. Keep the serial number or the lot.", sheet)
+    if serial is None and not used["made_lot"]:
+        raise _bad("Say which column is the serial number, or the production lot.", sheet)
     if not used["time"]:
         raise _bad("Say which column is the time. Without it, parts can't be traced.", sheet)
+    if serial is None:
+        if not used["qty"]:
+            raise _bad("Say which column is the number of pieces in each lot.", sheet)
+        return
+    if any(used[f] for f in COUNTS):
+        raise _bad(
+            "Pieces are counted by lot. Match the lot number to Production lot, or leave the "
+            "pieces out.",
+            sheet,
+        )
     pieces = [c for c in cols if c["key"] in _QUANTITY and set(c["samples"]) - {"0", "1"}]
     if serial["key"] in _LOT_NUMBER or (pieces and serial["key"] not in NAMES["serial"]):
         raise AppError(
             422,
-            "lots_not_yet",
-            "This file counts pieces by lot, not one part per row. Lot files can't be loaded yet. "
-            "You can still raise an NCR and type the lots.",
+            "lot_as_serial",
+            f"{serial['header']} looks like a lot of several pieces, not one part. Match it to "
+            "Production lot, and say which column is the pieces.",
+            {"sheet": sheet, "column": serial["header"]},
         )
+
+
+def _require_changes(sheet: str, used: Counter[Any]) -> None:
+    """A list of tool changes: no part, but a machine, a time and the tool that went in."""
+    if used["serial"] or used["made_lot"]:
+        raise _bad(
+            "A list of tool changes has no part number in its rows. Match the tool to Tool or "
+            "mould instead.",
+            sheet,
+        )
+    if not used["tool_in"]:
+        raise _bad("Say which column is the tool that was put in.", sheet)
+    if not used["time"] and not used["time_start"]:
+        raise _bad("Say when each tool was changed.", sheet)
+    if not used["machine"] and not used["station"]:
+        raise _bad("Say which machine each tool change was on.", sheet)
 
 
 def _name_lots(cols: list[dict[str, Any]]) -> None:

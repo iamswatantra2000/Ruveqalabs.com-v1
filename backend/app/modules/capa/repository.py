@@ -1,6 +1,7 @@
 """SQL for the capa module's own tables (tenant-scoped)."""
 
 import uuid
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +12,17 @@ from app.modules.capa.models import CapaAction
 async def for_ncr(session: AsyncSession, ncr_id: uuid.UUID) -> list[CapaAction]:
     rows = await session.execute(
         select(CapaAction).where(CapaAction.ncr_id == ncr_id).order_by(CapaAction.position)
+    )
+    return list(rows.scalars())
+
+
+async def late(session: AsyncSession, plant_id: uuid.UUID, today: date) -> list[CapaAction]:
+    rows = await session.execute(
+        select(CapaAction).where(
+            CapaAction.plant_id == plant_id,
+            CapaAction.status == "open",
+            CapaAction.due_on < today,
+        )
     )
     return list(rows.scalars())
 

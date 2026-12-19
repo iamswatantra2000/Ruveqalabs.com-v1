@@ -111,3 +111,36 @@
 - **A result word we don't know is refused; NG without a defect loads with a warning.** *Why:* a guessed pass would hide bad parts. A missing reason only makes the search harder.
 - **Two lot columns are told apart by their header.** *Why:* resin and insert lots must not be compared with each other.
 - **A part counts in its latest location only.** *Why:* a part that moved would be sorted twice.
+
+## 8D for any plant, step 6: better tracing (18 Dec)
+- **The plant data says whether a number is a lot or a part; the person isn't asked.** *Why:* the same box takes both, and a wrong answer would count one lot as one piece.
+- **A lot that ran across a tool change used both tools.** *Why:* its row names only the first. Counted once, the new tool looked absent from a bad lot, and a resin that changed the same morning ranked first.
+- **Below 3 returned or 10 good lots, differences are listed without a score, and nothing is ruled out.** *Why:* with 2 bad lots out of 7, a chance match is 1 in 21, and a file holds dozens of factors.
+- **Lots are compared with the 30 days before them.** *Why:* a lot is one observation, so the same length of time holds too few.
+- **A run is worth showing when it holds 60% of the returned parts, and at least two.** *Why:* fewer is more likely chance. It is never preselected.
+- **Choosing such a run needs a reason, and D3 prints it with the parts that don't fit.** *Why:* the customer will ask about them.
+- **A station whose tool changes name no machine gets no tool range when it has several machines.** *Why:* nobody can tell whose tool it was.
+- **`tool_position` from ADR-014 is not built.** *Why:* no file we have names one, and an unused column is a guess.
+- **The partial-match screen was built without a design round.** *Why:* Swatantra asked for the remaining steps to be finished. It reuses the approved range list, and he should look at it.
+
+## 8D for any plant, step 7: customer-ready 8D (18 Dec)
+- **Every photo is decoded and saved again as a JPEG of at most 1,600 pixels.** *Why:* phones write the location into a photo, and a customer would receive it. It also proves the file is a picture.
+- **Removing a photo deletes it for good; the history keeps its caption.** *Why:* a photo can show a person who never agreed to it.
+- **Photos go to D2, D3 and D4 until the 8D is sent, and to D6 once it is approved.** *Why:* what was approved must not change, but the fix is only photographed afterwards.
+- **People who can change the 8D add photos; a supervisor who only raises NCRs can't yet.** *Why:* thinnest slice. Floor photos need a tablet screen first.
+- **The 5-Why is stored as rows, apart from the D4 text.** *Why:* the app, PDF, Word file and form each lay it out differently. Inside the text it would have to be retyped.
+- **A why a person changes loses its sources.** *Why:* nobody checked the new words against those records.
+- **The customer form is a Word file with `{{fields}}`, and code only fills it.** *Why:* every customer has their own form. The next one should need typing, not code.
+- **The form is our own generic one.** *Why:* no customer has given us theirs. Uploading a form per customer waits for the first real one.
+
+## 8D for any plant, step 8: deadlines and reminders (18 Dec)
+- **Late starts the day after the due date, on the plant's calendar.** *Why:* the server's date is wrong for part of every day in India.
+- **An 8D stops being late once it is approved.** *Why:* the customer's date is for the report. Open fixes have their own dates.
+- **Anyone who works on the NCR can move the customer's date, and the history keeps both dates.** *Why:* customers do extend it, and a hidden change would hide a missed date.
+- **The owner stays a typed name, with an optional email.** *Why:* many owners are suppliers or a toolroom without an account.
+- **No email means no reminder; nobody else is emailed instead.** *Why:* the late list already shows it, and an unexpected email teaches people to ignore them.
+- **First late day, then every 7 days.** *Why:* daily emails get filtered.
+- **The email never names the customer, the part or the cause.** *Why:* it can leave the company.
+- **The job acts for one named workspace and finds its plants through their members.** *Why:* it needs no new way around the isolation between companies.
+- **Email is off until `SMTP_URL` is set, and no schedule is installed.** *Why:* sending needs an account and a sender address that only Swatantra can choose.
+- **Built without a design round.** *Why:* the same as step 6; it reuses existing parts, and he should look at it.

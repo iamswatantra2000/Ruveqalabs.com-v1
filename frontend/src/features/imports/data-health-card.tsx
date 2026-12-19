@@ -9,7 +9,7 @@ export function DataHealthCard({ plant }: { plant: PlantHealth }) {
   const rows: [string, React.ReactNode][] = has
     ? [
         ["Covered", plant.first_at && plant.last_at ? `${day(plant.first_at, plant.time_zone)} – ${day(plant.last_at, plant.time_zone)}` : "—"],
-        ["Parts", num(plant.parts)],
+        ...(plant.lots ? ([["Lots", num(plant.lots)], ["Pieces", num(plant.parts)]] as [string, string][]) : ([["Parts", num(plant.parts)]] as [string, string][])),
         ["Stations", plant.stations.join(", ") || "—"],
         ["Genealogy links", num(plant.rows.material_consumption ?? 0)],
         ["Inspections", num(plant.rows.quality_results ?? 0)],

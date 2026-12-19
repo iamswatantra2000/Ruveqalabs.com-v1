@@ -112,7 +112,10 @@ class MatchOut(BaseModel):
     answered: bool
     sheets: list[MatchSheetOut]
     preview: list[PreviewOut] = []
-    parts: int = 0
+    parts: int = 0  # single parts; the pieces of lots are counted apart
+    lots: int = 0
+    pieces: int = 0
+    changes: int = 0  # tool changes
 
 
 class ColumnIn(BaseModel):
@@ -186,6 +189,7 @@ class PlantHealthOut(BaseModel):
     plant_code: str
     plant_name: str
     parts: int
+    lots: int = Field(description="Above 0: the plant tracks lots, and `parts` counts pieces.")
     first_at: datetime | None
     last_at: datetime | None
     stations: list[str]

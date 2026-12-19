@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { DueDate } from "./due-date";
 import { FlowHeader, Problem, StepBar } from "./flow-ui";
 import { History } from "./history";
 import { STAGES } from "./stage";
@@ -46,6 +47,7 @@ export function StepPage({
       >
         {actions}
       </FlowHeader>
+      <DueDate ncr={ncr} />
       <StepBar
         label="Investigation steps"
         current={current}

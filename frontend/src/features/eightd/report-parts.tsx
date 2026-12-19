@@ -2,6 +2,8 @@
  *  the report page renders it on the server. */
 import { Download } from "lucide-react";
 
+import { PhotoGrid } from "./photo-grid";
+import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
 import { btn, ByHand, Source, Tag, type Tone } from "@/features/ncr/flow-ui";
 import type { CapaAction, NcrDetail, Section } from "@/lib/api/types";
@@ -67,13 +69,16 @@ export function Glance({ ncr }: { ncr: NcrDetail }) {
       .flatMap((f) => f.evidence)
       .slice(0, 3)
       .map((e) => `${(TABLE_LABEL[e.table] ?? e.table)} · row ${e.source_row}`);
+  const d4 = sectionOf(ncr, "D4");
+  // Where the accepted 5-Why ends, when no confirmed factor says it (same rule as the PDF).
+  const lastWhy = (part: string) => (d4?.accepted ? d4.whys?.filter((w) => w.part === part).at(-1)?.because : undefined);
   const done = ncr.actions.filter((a) => a.status === "done").length;
   const d2 = sectionOf(ncr, "D2")?.text?.split(". ").slice(0, 2).join(". ");
   const rows: { k: string; v?: string; cites?: string[] }[] = [
     { k: "Problem", v: d2 ? (d2.endsWith(".") ? d2 : `${d2}.`) : undefined },
     { k: "Contained", v: sectionOf(ncr, "D3")?.text },
-    { k: "Why it happened", v: of("occurrence").map((f) => f.label).join("; ") || undefined, cites: cites("occurrence") },
-    { k: "Why it wasn't caught", v: of("escape").map((f) => f.label).join("; ") || undefined, cites: cites("escape") },
+    { k: "Why it happened", v: of("occurrence").map((f) => f.label).join("; ") || lastWhy("occurrence"), cites: cites("occurrence") },
+    { k: "Why it wasn't caught", v: of("escape").map((f) => f.label).join("; ") || lastWhy("escape"), cites: cites("escape") },
     { k: "Fixes", v: ncr.actions.length ? `${done} of ${ncr.actions.length} done` : undefined },
   ];
   return (
@@ -110,7 +115,9 @@ export function ReportSection({ ncr, id }: { ncr: NcrDetail; id: string }) {
         {SECTION_TITLES[id]}
         {src && <Tag tone={src.tone}>{src.label}</Tag>}
       </h2>
-      {s?.text ? <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-secondary">{s.text}</p> : <p className="type-body text-fg-muted">Not written.</p>}
+      {s?.text ? <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-secondary">{s.body ?? s.text}</p> : <p className="type-body text-fg-muted">Not written.</p>}
+      {s && <WhyList section={s} />}
+      <PhotoGrid ncr={ncr} section={id} />
       {typed !== undefined && <ByHand who={typed} />}
       {s && <Sources section={s} />}
     </section>
@@ -123,9 +130,14 @@ export function PdfLink(props: { id: string; primary?: boolean; small?: boolean 
   return <FileLink {...props} file="report.pdf" label="Download PDF" />;
 }
 
-/** The same 8D as an editable Word file, for a customer who wants it in their own form. */
+/** The same 8D as an editable Word file, to change something before it goes out. */
 export function WordLink(props: { id: string; small?: boolean }) {
-  return <FileLink {...props} file="report.docx" label="Download Word" />;
+  return <FileLink {...props} file="report.docx" label="Word" />;
+}
+
+/** The 8D in a customer-style Word form, every box filled from the record. */
+export function FormLink(props: { id: string; small?: boolean }) {
+  return <FileLink {...props} file="customer-form.docx" label="Customer form" />;
 }
 
 function FileLink({ id, file, label, primary = false, small = false }: { id: string; file: string; label: string; primary?: boolean; small?: boolean }) {

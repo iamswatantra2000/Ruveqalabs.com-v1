@@ -23,6 +23,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image,
     KeepTogether,
     Paragraph,
     SimpleDocTemplate,
@@ -32,7 +33,7 @@ from reportlab.platypus import (
 )
 
 from app.core.times import plant_time
-from app.modules.eightd.service import SECTIONS, facts, how_known
+from app.modules.eightd.service import PARTS, SECTIONS, WHY_PARTS, facts, how_known
 
 INK = colors.HexColor("#1B1F2A")
 MUTED = colors.HexColor("#5B6273")
@@ -134,19 +135,32 @@ def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
     machines = {(f.get("change") or {}).get("equipment_id") for f in confirmed(ncr.get("findings"))}
     place = ("Machine", ", ".join(sorted(m for m in machines if m)) or None)
     lots = ncr.get("unit_kind") == "lot"
-    return [
+    units = ncr.get("units") or []
+    returned = str(ncr.get("returned", len(ncr.get("serials") or [])))
+    if lots and units and not all(u.get("pieces") for u in units):  # nobody counted the pieces
+        back = ("Lots returned", str(len(units)))
+    else:
+        back = ("Pieces returned" if lots else "Parts returned", returned)
+    if not ncr.get("by_hand"):
+        place = ("Line", ncr.get("line"))
+    rows = [
         ("NCR", ncr["number"]),
         ("Customer", ncr.get("customer")),
         ("Complaint", ncr.get("complaint_ref")),
         ("Part", ncr.get("part_no")),
-        place if ncr.get("by_hand") else ("Line", ncr.get("line")),
+        place,
         ("Defect", ncr.get("defect_code") or None),
         ("Opened", when(ncr.get("created_at"), ncr["time_zone"])),
-        (
-            "Pieces returned" if lots else "Parts returned",
-            str(ncr.get("returned", len(ncr.get("serials") or []))),
-        ),
+        back,
     ]
+    return [r for r in rows if r != ("Line", None)]  # not every plant has lines
+
+
+def _last_why(report: dict[str, Any], part: str) -> str | None:
+    """Where the accepted 5-Why ends: the cause in the person's words, when no factor has it."""
+    d4 = report.get("D4") or {}
+    rows = whys_of(d4, part) if d4.get("accepted") else []
+    return rows[-1]["because"] if rows else None
 
 
 def glance_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
@@ -161,8 +175,8 @@ def glance_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
     return [
         ("Problem", _first_sentences((report.get("D2") or {}).get("text")) or f.get("N1")),
         ("Contained", contained),
-        ("Why it happened", "; ".join(x["label"] for x in occ) or None),
-        ("Why it wasn't caught", "; ".join(x["label"] for x in esc) or None),
+        ("Why it happened", "; ".join(x["label"] for x in occ) or _last_why(report, "occurrence")),
+        ("Why it wasn't caught", "; ".join(x["label"] for x in esc) or _last_why(report, "escape")),
         (
             "Actions",
             f"{done} of {len(actions)} done"
@@ -231,8 +245,71 @@ def _evidence(ncr: dict[str, Any]) -> list[Any]:
     return out
 
 
-def build(ncr: dict[str, Any]) -> bytes:
-    """Render the 8D for one NCR (a NcrDetailOut as JSON) into PDF bytes."""
+def photos_of(ncr: dict[str, Any], section: str) -> list[dict[str, Any]]:
+    return [p for p in ncr.get("photos") or [] if p["section"] == section]
+
+
+def fit(photo: dict[str, Any], width: float, height: float) -> tuple[float, float]:
+    """The photo's size inside a box, in the box's unit."""
+    scale = min(width / photo["width"], height / photo["height"])
+    return photo["width"] * scale, photo["height"] * scale
+
+
+def whys_of(section: dict[str, Any], part: str) -> list[dict[str, Any]]:
+    return [w for w in section.get("whys") or [] if w["part"] == part]
+
+
+def _photos(ncr: dict[str, Any], section: str, pictures: dict[str, bytes]) -> list[Any]:
+    """The section's photos, two to a row, each over its caption."""
+    cells: list[list[Any]] = []
+    for p in photos_of(ncr, section):
+        data = pictures.get(p["id"])
+        if data is None:
+            cells.append([_p(f"Photo missing: {p['caption']}", SMALL)])
+            continue
+        w, h = fit(p, 82 * mm, 70 * mm)
+        image = Image(io.BytesIO(data), width=w, height=h, hAlign="LEFT")
+        cells.append([image, Spacer(1, 3), _p(p["caption"], SMALL)])
+    rows = [
+        [*cells[i : i + 2], *([""] * (2 - len(cells[i : i + 2])))] for i in range(0, len(cells), 2)
+    ]
+    if not rows:
+        return []
+    t = Table(rows, colWidths=[87 * mm, 87 * mm], hAlign="LEFT")
+    t.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+    return [t]
+
+
+def _whys(section: dict[str, Any]) -> list[Any]:
+    out: list[Any] = []
+    for part in WHY_PARTS:
+        rows = whys_of(section, part)
+        if rows:
+            head = [_p(h, LABEL) for h in (" ", "Why?", "Because")]
+            body = [
+                [_p(str(i), CELL_B), _p(w["why"], CELL), _p(w["because"], CELL)]
+                for i, w in enumerate(rows, start=1)
+            ]
+            widths = [8 * mm, 66 * mm, 100 * mm]
+            out += [
+                Spacer(1, 6),
+                _p(f"5-Why: {PARTS[part].lower()}", LABEL_NEXT),
+                _grid([head, *body], widths, head=True),
+            ]
+    return out
+
+
+def build(ncr: dict[str, Any], pictures: dict[str, bytes] | None = None) -> bytes:
+    """Render the 8D for one NCR (a NcrDetailOut as JSON) into PDF bytes. `pictures`: the JPEG
+    of each photo, by photo id."""
     buf = io.BytesIO()
     zone = ncr["time_zone"]
     stamp = f"{plant_time(datetime.now(UTC), zone, year=True)} · times in {zone}"
@@ -256,6 +333,8 @@ def build(ncr: dict[str, Any]) -> bytes:
         author="Ruveqalabs",
     )
     cells = [[_p(k, LABEL), _p(v, CELL)] for k, v in info_rows(ncr)]
+    if len(cells) % 2:
+        cells.append([_p("", LABEL), _p("", CELL)])
     pairs = [cells[i] + cells[i + 1] for i in range(0, len(cells), 2)]
     story: list[Any] = [
         _p("8D REPORT", LABEL),
@@ -274,10 +353,13 @@ def build(ncr: dict[str, Any]) -> bytes:
         if line := source_line(ncr, key):
             block.append(_p(line, SMALL))
         block.append(Spacer(1, 3))
-        block.append(_p(s.get("text") or "Not written.", BODY if s.get("text") else SMALL))
+        said = s.get("body") or s.get("text")  # D4's 5-Why gets its own tables
+        block.append(_p(said or "Not written.", BODY if said else SMALL))
         story.append(KeepTogether(block[:3]) if len(block) > 3 else KeepTogether(block))
         if len(block) > 3:
             story.extend(block[3:])
+        story += _whys(s)
+        story += _photos(ncr, key, pictures or {})
         if key == "D5" and (t := _actions(ncr)):
             story += [Spacer(1, 6), _p("Actions and how each was verified", LABEL_NEXT), t]
     ev = _evidence(ncr)
@@ -285,7 +367,7 @@ def build(ncr: dict[str, Any]) -> bytes:
         story += [_p("Evidence behind the confirmed causes", H2), Spacer(1, 3), *ev]
     people = ncr.get("people") or {}
     sign = [
-        [_p(h, LABEL) for h in ("", "Name", "When")],
+        [_p(h, LABEL) for h in (" ", "Name", "When")],
         [
             _p("Written", CELL_B),
             _p(people.get("submitted_by"), CELL),

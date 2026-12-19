@@ -150,6 +150,14 @@ def _typed_facts(ncr: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _size(rng: dict[str, Any]) -> str:
+    """ "1,246 parts", or "10,000 pieces in 2 lots"."""
+    if rng.get("unit_kind") != "lot":
+        return f"{_num(rng['parts'])} parts"
+    n = len({u["number"] for u in rng.get("units", [])})
+    return f"{_num(rng['parts'])} pieces in {_num(n)} lot{'s' if n != 1 else ''}"
+
+
 def entered_by(
     containment: dict[str, Any] | None, contained_by: str | None, findings: dict[str, Any] | None
 ) -> dict[str, str]:
@@ -188,34 +196,53 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
     )
     out["N2"] = (
         f"Part {ncr.get('part_no') or '?'}, "
-        f"{'' if by_hand else 'line ' + (ncr.get('line') or '?') + ', '}defect "
+        f"{'' if by_hand or not ncr.get('line') else 'line ' + ncr['line'] + ', '}defect "
         f"{ncr.get('defect_code') or '?'}"
         f"{' (' + ncr['defect_name'] + ')' if ncr.get('defect_name') else ''}."
     )
     serials = ncr.get("serials") or []
+    lots = (ncr.get("unit_kind") or (rng or {}).get("unit_kind")) == "lot"
     if by_hand:
         out |= _typed_facts(ncr)
+    elif serials and lots:
+        back = [
+            u["number"] + (f" ({_num(u['pieces'])} pieces)" if u.get("pieces") else "")
+            for u in ncr.get("units") or []
+        ]
+        more = f" and {len(back) - 10} more" if len(back) > 10 else ""
+        out["N3"] = f"Affected lots on this NCR: {_and(back[:10])}{more}."
     elif serials:
         out["N3"] = (
             f"{len(serials)} affected parts on this NCR, serials {serials[0]} to {serials[-1]}."
         )
     if rng and not by_hand:
         c = rng["candidate"]
-        start, end = (plant_time(c[k], ncr["time_zone"], year=True) for k in ("from_ts", "to_ts"))
+        ends = (c.get("made_from") or c["from_ts"], c["to_ts"])
+        start, end = (plant_time(x, ncr["time_zone"], year=True) for x in ends)
         out["N4"] = (
-            f"Suspect range: {_num(rng['parts'])} parts, {c['first_serial']} to "
+            f"Suspect range: {_size(rng)}, {c['first_serial']} to "
             f"{c['last_serial']}, made {start} to {end} "
             f"({c['label'].lower() if c.get('kind') == 'manual' else c['label']})."
         )
         if c.get("kind") == "manual":  # the customer should see why, as no tool or lot says it
             out["N4"] += f" Why this range: {c['reason'].removeprefix('Set by hand: ')}"
+        if missing := c.get("missing"):
+            n = len(serials)
+            out["N4"] += (
+                f" {n - len(missing)} of the {n} affected {'lots' if lots else 'parts'} share it; "
+                f"{_and(missing)} {'do' if len(missing) != 1 else 'does'} not. "
+                f"Why it was still chosen: {rng.get('why_not_all', '').rstrip('.')}."
+            )
+        unit = "lots" if lots else "parts"
         for i, lim in enumerate(rng.get("limits", [])[:3], start=5):
             out[f"N{i}"] = (
-                f"{_num(lim['parts'])} parts in the range had {lim['parameter'].replace('_', ' ')} "
+                f"{_num(lim['parts'])} {unit} in the range had "
+                f"{lim['parameter'].replace('_', ' ')} "
                 f"at {lim['station']} {lim['side']} {lim['lim']:g}"
                 f"{' ' + lim['unit'] if lim.get('unit') else ''}."
             )
-        out["N8"] = f"{_num(rng['caught_in_house'])} parts in the range were caught in house."
+        of = "pieces" if lots else "parts"
+        out["N8"] = f"{_num(rng['caught_in_house'])} {of} in the range were caught in house."
         places = rng.get("places", {})
         said = {"customer": " (at the customer)", "scrapped": " (scrapped)"}
         at = [f"{k} {_num(v)}{said.get(places.get(k), '')}" for k, v in rng["locations"].items()]
@@ -241,7 +268,11 @@ def finding_ids(
             continue
         tag = "why it escaped" if f["group"] == "escape" else "why it happened"
         basis = (
-            "entered by hand by the engineer" if f["kind"] == "person" else f"score {f['score']}"
+            "entered by hand by the engineer"
+            if f["kind"] == "person"
+            else "not scored, too few lots"
+            if f["score"] is None
+            else f"score {f['score']}"
         )
         out[f["id"]] = f"{f['label']} ({tag}, {basis}): {how_known(f, time_zone)}"
         for e in f.get("evidence", []):
@@ -317,27 +348,61 @@ def check(
     return kept, removed
 
 
-def render(section: dict[str, Any]) -> str:
-    """Plain text of an AI section, for the report export and for editing."""
-    lines: list[str] = []
-    parts = [
-        ("occurrence", "Why it happened"),
-        ("escape", "Why it wasn't caught"),
-        ("ruled_out", "Ruled out"),
-    ]
+PARTS = {
+    "occurrence": "Why it happened",
+    "escape": "Why it wasn't caught",
+    "ruled_out": "Ruled out",
+}
+WHY_PARTS = ("occurrence", "escape")
+
+
+def statement(section: dict[str, Any]) -> str:
+    """Plain text of an AI section's sentences, without its 5-Why."""
     sentences = section.get("sentences", [])
-    if any("part" in s for s in sentences):
-        for key, head in parts:
-            ss = [s["text"] for s in sentences if s.get("part") == key]
-            if ss:
-                lines += [head, " ".join(ss), ""]
-            ws = [w for w in section.get("whys", []) if w.get("part") == key]
-            if ws:
-                lines += [f"{i}. {w['why']} {w['because']}" for i, w in enumerate(ws, start=1)]
-                lines.append("")
-    else:
-        lines.append(" ".join(s["text"] for s in sentences))
-    return "\n".join(lines).strip()
+    if not any("part" in s for s in sentences):
+        return " ".join(s["text"] for s in sentences)
+    blocks = []
+    for key, head in PARTS.items():
+        ss = [s["text"] for s in sentences if s.get("part") == key]
+        if ss:
+            blocks.append(f"{head}\n{' '.join(ss)}")
+    return "\n\n".join(blocks)
+
+
+def with_whys(body: str, whys: list[dict[str, Any]]) -> str:
+    """A section as one text: what it says, then its 5-Why lists."""
+    blocks = [body] if body else []
+    for part in WHY_PARTS:
+        rows = [w for w in whys if w["part"] == part]
+        if rows:
+            lines = [f"{i}. {w['why']} {w['because']}" for i, w in enumerate(rows, start=1)]
+            blocks.append("\n".join([f"5-Why: {PARTS[part].lower()}", *lines]))
+    return "\n\n".join(blocks)
+
+
+def split(section: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+    """(text without the 5-Why, the 5-Why rows). Sections saved before the 5-Why had its own
+    rows hold it inside the text; an AI draft can still be taken apart, a person's text can't."""
+    if "body" in section:
+        return section["body"], list(section.get("whys") or [])
+    if section.get("source") == "ai" and section.get("sentences"):
+        return statement(section), list(section.get("whys") or [])
+    return section.get("text") or "", []
+
+
+def readable(report: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The report as screens and files read it: D4 always has `body` and `whys`."""
+    if not report or not report.get("D4"):
+        return report
+    body, whys = split(report["D4"])
+    return {**report, "D4": {**report["D4"], "body": body, "whys": whys}}
+
+
+def edited_whys(old: list[dict[str, Any]], new: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """The 5-Why a person saved. A row they left alone keeps its sources; a changed one loses
+    them, because nobody checked the new words against those records."""
+    cites = {(w["part"], w["why"], w["because"]): w.get("cites") or [] for w in old}
+    return [{**w, "cites": cites.get((w["part"], w["why"], w["because"]), [])} for w in new]
 
 
 def _fake_d4(sources: dict[str, str]) -> dict[str, Any]:
@@ -346,7 +411,12 @@ def _fake_d4(sources: dict[str, str]) -> dict[str, Any]:
     sentences = [
         {"part": "occurrence", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in occ
     ] + [{"part": "escape", "text": sources[k].split(" (")[0] + ".", "cites": [k]} for k in esc]
-    return {"sentences": sentences, "whys": [], "gaps": ["Fake provider: no reasoning was run."]}
+    whys = [
+        {"part": "occurrence", "why": "Why did it happen?", "because": x["text"], "cites": [k]}
+        for k, x in zip(occ[:1], sentences, strict=False)
+    ]
+    gaps = ["Fake provider: no reasoning was run."]
+    return {"sentences": sentences, "whys": whys, "gaps": gaps}
 
 
 def _fake_d2(sources: dict[str, str]) -> dict[str, Any]:
@@ -427,7 +497,8 @@ async def draft(
     )
     used = {c for item in out["sentences"] + out["whys"] for c in item["cites"]}
     out["sources"] = {k: v for k, v in sources.items() if k in used}
-    out["text"] = render(out)
+    out["body"] = statement(out)
+    out["text"] = with_whys(out["body"], out["whys"])
     return dict(out)
 
 

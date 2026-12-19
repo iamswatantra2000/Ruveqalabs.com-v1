@@ -9,6 +9,7 @@ dependencies = [
     "argon2-cffi>=23.1",
     "boto3>=1.44.19",
     "fastapi>=0.115",
+    "pillow>=13.0",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.6",
     "python-calamine>=0.10.0",

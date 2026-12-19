@@ -5,9 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ListedTasks, ListParts, pieceWord } from "./by-hand";
+import { ListedTasks, ListParts, pieceWord, unitWord } from "./by-hand";
 import { btn, Calm, Card, Cols, Group, Source, Spin, Tag } from "./flow-ui";
 import { ManualRange } from "./manual-range";
+import { MostShare } from "./most-share";
 import { Numbers, Where, placeOf } from "./range-parts";
 import { currentStep, StepPage } from "./step-page";
 import { FindCauseByHand } from "@/features/eightd/find-cause-by-hand";
@@ -42,8 +43,8 @@ export function Workspace({ ncr, trace, canRaise, canBlock, canTick, canInvestig
   if (shown === 4) return <ActClose ncr={ncr} canAct={canInvestigate || canApprove} canApprove={canApprove} />;
   if (ncr.status === "draft") return <Draft ncr={ncr} canRaise={canRaise} />;
   if (ncr.containment) return <Contained ncr={ncr} range={ncr.containment} canTick={canTick} canInvestigate={canInvestigate} />;
-  // Typed serials turn into plant data once an export holds them all; then they are traced.
-  const inData = ncr.unit_kind === "serial" && trace !== null && trace.check.found.length > 0 && trace.check.unknown.length === 0;
+  // Typed numbers turn into plant data once an export holds them all; then they are traced.
+  const inData = trace !== null && trace.check.found.length > 0 && trace.check.unknown.length === 0;
   if (ncr.by_hand && !inData) return <ListParts ncr={ncr} canRaise={canRaise} canBlock={canBlock} />;
   return <Contain ncr={ncr} trace={trace} canRaise={canRaise} canBlock={canBlock} />;
 }
@@ -69,7 +70,7 @@ function Draft({ ncr, canRaise }: { ncr: NcrDetail; canRaise: boolean }) {
       ncr={ncr}
       shown={0}
       lead="This NCR is a draft."
-      rest={ncr.by_hand ? "Finish it to start." : ncr.serials.length ? "Check its serials." : "It needs its serials."}
+      rest={ncr.by_hand ? "Finish it to start." : ncr.serials.length ? `Check its ${ncr.unit_kind}s.` : "It needs its serials or lots."}
       actions={
         canRaise && (
           <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={btn.primary}>
@@ -79,7 +80,7 @@ function Draft({ ncr, canRaise }: { ncr: NcrDetail; canRaise: boolean }) {
       }
     >
       <Calm title="The investigation hasn't started">
-        {ncr.by_hand ? "It starts once the affected parts are filled in." : "It starts once every affected serial is found in the plant's data."}
+        {ncr.by_hand ? "It starts once the affected parts are filled in." : `It starts once every affected ${ncr.unit_kind} is found in the plant's data.`}
         {ncr.serials.length > 0 && <SerialList serials={ncr.serials} />}
       </Calm>
     </StepPage>
@@ -97,11 +98,16 @@ function Why({ range }: { range: SuspectRange }) {
         {c.first_serial} → {c.last_serial}
       </p>
       <div className="flex flex-col items-start gap-2">
-        <Source>{c.kind === "manual" ? "production · finished parts" : "trace · genealogy"}</Source>
+        <Source>{c.kind === "manual" ? `production · finished ${unitWord(range.unit_kind ?? "serial", 2)}` : "trace · genealogy"}</Source>
         {c.started_by && (
           <Source>
             ToolChanges · row {c.started_by.source_row} · {c.started_by.tool_out} → {c.started_by.tool_in}
           </Source>
+        )}
+        {range.why_not_all && (
+          <p className="type-body-sm text-fg-secondary">
+            Not in it: <span className="font-mono">{c.missing?.join(", ")}</span>. {range.why_not_all}
+          </p>
         )}
         {range.limits[0] && (
           <Source>
@@ -122,6 +128,8 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const range = trace?.suggested ?? null;
+  const kind = trace?.check.unit_kind ?? ncr.unit_kind;
+  const pieces = range ? `${num(range.parts)} ${pieceWord(kind, range.parts)}` : "";
 
   function pick(id: string) {
     router.replace(id === trace?.candidates[0]?.id ? pathname : `${pathname}?pick=${encodeURIComponent(id)}`, { scroll: false });
@@ -144,6 +152,9 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
 
   if (byHand && trace) return <ManualRange ncr={ncr} check={trace.check} onCancel={() => setByHand(false)} />;
 
+  // No run holds them all, but some hold most (runs that miss a part are only listed then).
+  if (trace && trace.candidates.some((c) => c.missing?.length)) return <MostShare ncr={ncr} trace={trace} canRaise={canRaise} canBlock={canBlock} onByHand={() => setByHand(true)} />;
+
   if (!trace || !range) {
     const missing = trace?.check.unknown.length ?? 0;
     const canSet = canBlock && trace !== null && missing === 0 && trace.line !== null;
@@ -151,13 +162,13 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
       <StepPage
         ncr={ncr}
         shown={0}
-        lead={missing ? `${num(missing)} serial${missing === 1 ? " isn't" : "s aren't"} in the plant data.` : "No single range holds every part."}
-        rest={missing ? "Add the missing days." : canSet ? "Set it yourself." : "Check the serials."}
+        lead={missing ? `${num(missing)} ${kind}${missing === 1 ? " isn't" : "s aren't"} in the plant data.` : `No single range holds every ${unitWord(kind, 1)}.`}
+        rest={missing ? "Add the missing days." : canSet ? "Set it yourself." : `Check the ${kind}s.`}
         actions={
           <>
             {canRaise && (
               <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={btn.ghost}>
-                Change the serials
+                Change the {kind}s
               </Link>
             )}
             {canSet ? (
@@ -172,10 +183,10 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
           </>
         }
       >
-        <Calm title={missing ? "There's nothing to trace yet" : "These parts don't share a tool or a lot"}>
+        <Calm title={missing ? "There's nothing to trace yet" : `These ${unitWord(kind, 2)} don't share a tool or a material`}>
           {missing
             ? "Import the period these parts were made in, then come back to this NCR."
-            : "No run of one tool or one material lot holds every affected part, so there's no range to suggest. If the serials are right, choose where the suspect parts start and end."}
+            : "No run of one tool or one material lot holds most of them, so there's no range to suggest. If the numbers are right, choose where the suspect parts start and end."}
           <SerialList serials={missing ? trace!.check.unknown : ncr.serials} />
         </Calm>
       </StepPage>
@@ -188,7 +199,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
       <StepPage
         ncr={ncr}
         shown={0}
-        lead={`Block ${num(range.parts)} parts?`}
+        lead={`Block ${pieces}?`}
         rest="The range is then fixed on this NCR."
         problem={problem}
         actions={
@@ -213,7 +224,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
             </Card>
           }
         >
-          <Group title="Ranges that hold every affected part">
+          <Group title={`Ranges that hold every affected ${unitWord(kind, 1)}`}>
             <fieldset className="qi-card fl-list" disabled={busy}>
               <legend className="sr-only">Pick the range to block</legend>
               {trace.candidates.map((c, i) => {
@@ -223,10 +234,10 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
                     <input type="radio" name="range" checked={on} onChange={() => pick(c.id)} className="size-5 shrink-0 accent-accent-bg" />
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="type-body font-semibold text-fg-primary">
-                        {c.label} · {num(c.parts)} parts{i === 0 ? " · suggested" : ""}
+                        {c.label} · {num(c.parts)} {pieceWord(kind, c.parts)}{i === 0 ? " · suggested" : ""}
                       </span>
                       <span className="type-body-sm text-fg-muted tnum">
-                        {dayTime(c.from_ts, ncr.time_zone)} to {dayTime(c.to_ts, ncr.time_zone)}
+                        {dayTime(c.made_from ?? c.from_ts, ncr.time_zone)} to {dayTime(c.to_ts, ncr.time_zone)}
                       </span>
                     </span>
                   </label>
@@ -246,7 +257,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
     <StepPage
       ncr={ncr}
       shown={0}
-      lead={`${num(range.parts)} parts could be affected.`}
+      lead={`${pieces} could be affected.`}
       rest="Contain them first."
       actions={
         canBlock && (
@@ -257,7 +268,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
               </button>
             )}
             <button type="button" className={btn.primary} onClick={() => setConfirming(true)}>
-              Block {num(range.parts)} parts
+              Block {pieces}
             </button>
           </>
         )
@@ -270,7 +281,7 @@ function Contain({ ncr, trace, canRaise, canBlock }: { ncr: NcrDetail; trace: Tr
             <Why range={range} />
             {canRaise && (
               <Link href={`/ncrs/${ncr.id}/edit`} transitionTypes={["nav-forward"]} className={`${btn.ghostSm} self-start`}>
-                Change the complaint or serials
+                Change the complaint or {kind}s
               </Link>
             )}
           </>
@@ -301,7 +312,7 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
   const tasks = (
     <ul className="qi-card fl-list" aria-live="polite">
       {ncr.tasks.map((t) => (
-        <TaskRow tz={ncr.time_zone} key={t.id} task={t} unit={range.by_hand ? pieceWord(range.unit_kind, t.parts) : "parts"} canTick={canTick && t.kind === "customer"} />
+        <TaskRow tz={ncr.time_zone} key={t.id} task={t} unit={pieceWord(range.unit_kind ?? "serial", t.parts)} canTick={canTick && t.kind === "customer"} />
       ))}
     </ul>
   );
@@ -309,7 +320,7 @@ function Contained({ ncr, range, canTick, canInvestigate }: { ncr: NcrDetail; ra
     <StepPage
       ncr={ncr}
       shown={0}
-      lead={`${num(range.parts)} ${range.by_hand ? pieceWord(range.unit_kind, range.parts) : "parts"} ${range.parts === 1 ? "is" : "are"} blocked.`}
+      lead={`${num(range.parts)} ${pieceWord(range.unit_kind ?? "serial", range.parts)} ${range.parts === 1 ? "is" : "are"} blocked.`}
       rest={total ? `${num(done)} of ${num(total)} task${total === 1 ? " is" : "s are"} done.` : "There is nothing to sort."}
       actions={
         ncr.status === "contained" &&

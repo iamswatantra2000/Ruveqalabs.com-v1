@@ -1,8 +1,8 @@
 # ADR-014: Parts, lots, machines and "what changed" in the plant data
 
-- Status: Accepted (approved by Swatantra on 17 Dec 2026)
+- Status: Accepted (approved by Swatantra on 17 Dec 2026). Built in step 6, without `tool_position`
 - Date: 17 Dec 2026
-- Plan: step 2 of `docs/plans/8d-any-plant.md`. Design only; no table has changed.
+- Plan: step 2 of `docs/plans/8d-any-plant.md`; tables changed in migration 0016
 
 ## Context
 The MES tables assume one number is one part, made on one machine per station. Many plants track

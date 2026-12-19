@@ -63,6 +63,12 @@ async def update_plant(session: AsyncSession, plant_id: uuid.UUID, **values: str
     await repository.update_plant(session, plant_id, values)
 
 
+async def staffed_plants(session: AsyncSession) -> list[uuid.UUID]:
+    """Every plant of this tenant with at least one member, for jobs that act for nobody.
+    Needs only the tenant in the context: plants themselves are hidden until they are named."""
+    return await repository.staffed_plants(session)
+
+
 async def members(
     session: AsyncSession, plant_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, dict[uuid.UUID, list[str]]]:

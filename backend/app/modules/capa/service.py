@@ -25,6 +25,7 @@ class ActionInfo:
     kind: str
     title: str
     owner: str
+    owner_email: str | None
     due_on: date
     check: str | None
     status: str
@@ -40,6 +41,7 @@ def _info(a: CapaAction) -> ActionInfo:
         a.kind,
         a.title,
         a.owner,
+        a.owner_email,
         a.due_on,
         a.check,
         a.status,
@@ -53,6 +55,23 @@ async def for_ncr(s: AsyncSession, ncr_id: uuid.UUID) -> list[ActionInfo]:
     return [_info(a) for a in await repository.for_ncr(s, ncr_id)]
 
 
+async def late(s: AsyncSession, plant_id: uuid.UUID, today: date) -> list[ActionInfo]:
+    """Open actions due before `today`, the plant's own date."""
+    return [_info(a) for a in await repository.late(s, plant_id, today)]
+
+
+async def set_email(
+    s: AsyncSession, action_id: uuid.UUID, *, ncr_id: uuid.UUID, email: str | None
+) -> ActionInfo:
+    a = await repository.get(s, action_id, lock=True)
+    if a is None or a.ncr_id != ncr_id:
+        raise NOT_FOUND
+    if a.status == "done":
+        raise AppError(409, "action_done", "That action is already done.")
+    a.owner_email = email
+    return _info(a)
+
+
 async def add(
     s: AsyncSession,
     *,
@@ -64,6 +83,7 @@ async def add(
     owner: str,
     due_on: date,
     check: str | None = None,
+    owner_email: str | None = None,
     created_by: uuid.UUID,
 ) -> ActionInfo:
     if kind not in KINDS:
@@ -78,6 +98,7 @@ async def add(
             kind=kind,
             title=title,
             owner=owner,
+            owner_email=owner_email,
             due_on=due_on,
             check=check,
             created_by=created_by,

@@ -2,13 +2,16 @@
 
 Slice 2: trace the returned parts through the MES data and suggest the suspect range. Numbers
 come from code, never from AI. The rule for the suggestion: the shortest unbroken run that holds
-every returned part, where a run is all parts between two tool changes at one station, or one
-material lot. The QE confirms it or picks another run.
+every returned part, where a run is all parts between two tool changes on one machine, or one
+material lot. The QE confirms it or picks another run. When no run holds every part, the ones that
+hold most are listed with the parts they miss, and nothing is suggested: the QE decides (Ingrid's
+rule for mixed returns).
 """
 
 import uuid
-from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from collections import Counter
+from dataclasses import asdict, dataclass, field, replace
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +22,8 @@ from app.modules.investigation import causes
 from app.modules.masterdata import service as masterdata
 from app.modules.mesdata import service as mes
 
+LOT_WINDOW = timedelta(days=30)
+
 
 @dataclass(frozen=True, slots=True)
 class SerialCheck:
@@ -28,6 +33,7 @@ class SerialCheck:
     part_nos: list[str]
     first_at: datetime | None
     last_at: datetime | None
+    unit_kind: str = "serial"  # "lot" when the plant data knows these numbers as lots
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +44,7 @@ class Change:
     tool_in: str | None
     operator_id: str | None
     source_row: int
+    equipment_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +62,8 @@ class Candidate:
     last_serial: str
     started_by: Change | None
     open_end: bool
+    missing: list[str] = field(default_factory=list)  # affected parts this run doesn't hold
+    made_from: datetime | None = None  # lots: when the first one began; from_ts is when it ended
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +89,9 @@ class Range:
     # What the plant's location names mean, when not stock: {"CUSTOMER": "customer"} (ADR-015).
     places: dict[str, str] = field(default_factory=dict)
     limits_set: bool = True  # False: the plant has no limits for these parts, so 0 says nothing
+    unit_kind: str = "serial"
+    # The lots in the range and where their pieces are; empty for serials.
+    units: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,9 +124,21 @@ async def check_serials(
         unknown=[s for s in serials if s not in known],
         lines=sorted({f.line for f in found}),
         part_nos=sorted({f.part_no for f in found if f.part_no}),
-        first_at=min(times, default=None),
+        first_at=min((f.started_at for f in found), default=None),
         last_at=max(times, default=None),
+        unit_kind=_kind(found),
     )
+
+
+def _kind(found: list[mes.SerialFound]) -> str:
+    kinds = {f.unit_kind for f in found}
+    if len(kinds) > 1:
+        raise AppError(
+            422,
+            "mixed_kinds",
+            "Some of these are serials and some are lots. Raise one NCR for each.",
+        )
+    return kinds.pop() if kinds else "serial"
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,33 +182,50 @@ def _label(run: mes.Run) -> str:
     return f"{run.key.capitalize()} lot {run.value}"
 
 
-def _candidate(run: mes.Run, changes: list[mes.ToolChange], time_zone: str) -> Candidate:
+def _ours(c: mes.ToolChange, run: mes.Run) -> bool:
+    """Was this tool change on the run's machine? Same rule as trace.tool_runs."""
+    if c.equipment_id and run.key != run.station:
+        return c.equipment_id == run.key
+    return c.station == run.station
+
+
+def _candidate(
+    run: mes.Run, changes: list[mes.ToolChange], time_zone: str, *, lots: bool, several: bool
+) -> Candidate:
+    part = "lot" if lots else "part"
     started: Change | None = None
     open_end = True
     if run.kind == "tool":
-        at_station = [c for c in changes if c.station == run.key]
+        at_station = [c for c in changes if _ours(c, run)]
         before = [c for c in at_station if c.at <= run.from_ts]
         started = Change(**asdict(before[-1])) if before else None
         open_end = not any(c.at > run.to_ts for c in at_station)
         start = (
-            f"Starts at the first part on {run.key} after the tool change "
+            f"Starts at the first {part} on {run.key} after the tool change "
             f"{started.tool_out} → {started.tool_in} ({plant_time(started.at, time_zone)})"
             if started
-            else f"Starts at the first part on {run.key} in your data"
+            else f"Starts at the first {part} on {run.key} in your data"
         )
         end = (
-            "ends at the last part loaded; there is no later tool change in your data"
+            f"ends at the last {part} loaded; there is no later tool change in your data"
             if open_end
-            else "ends at the last part before the next tool change"
+            else f"ends at the last {part} before the next tool change"
         )
         reason = f"{start} and {end}."
+        if lots:
+            reason += " A lot that was running when the tool changed is included whole."
+    elif lots:
+        reason = (
+            f"{'Most' if run.missing else 'All'} returned lots used {run.key.lower()} lot "
+            f"{run.value}; the range is every lot made with it."
+        )
     else:
         reason = (
-            f"Every returned part used {run.key.lower()} lot {run.value}; the range is the "
-            f"whole unbroken run of that lot."
+            f"{'Most returned parts' if run.missing else 'Every returned part'} used "
+            f"{run.key.lower()} lot {run.value}; the range is the whole unbroken run of that lot."
         )
     return Candidate(
-        id=f"{run.kind}:{run.key}",
+        id=f"{run.kind}:{run.key}" + (f":{run.value}" if several else ""),
         kind=run.kind,
         key=run.key,
         value=run.value,
@@ -197,6 +238,8 @@ def _candidate(run: mes.Run, changes: list[mes.ToolChange], time_zone: str) -> C
         last_serial=run.last_serial,
         started_by=started,
         open_end=open_end,
+        missing=run.missing,
+        made_from=run.made_from,
     )
 
 
@@ -207,6 +250,7 @@ async def _profile(
     cand: Candidate,
     returned: int,
     defect_code: str | None,
+    unit_kind: str,
 ) -> Range:
     run = mes.Run(
         cand.kind,
@@ -227,7 +271,7 @@ async def _profile(
         limits=await masterdata.limits(session, plant_id),
     )
     return Range(
-        candidate=cand,
+        candidate=replace(cand, parts=p["parts"], made_from=p["made_from"]),
         line=line,
         returned=returned,
         parts=p["parts"],
@@ -239,6 +283,8 @@ async def _profile(
         locations=p["locations"],
         places=await masterdata.places(session, plant_id, list(p["locations"])),
         limits_set=p["limits_set"],
+        unit_kind=unit_kind,
+        units=p["units"],
     )
 
 
@@ -251,17 +297,27 @@ async def trace(
     pick: str | None = None,
 ) -> Trace:
     """Check the serials, list every run that holds all the known ones, and profile the
-    suggested run (or `pick`, a candidate id)."""
+    suggested run (or `pick`, a candidate id). A run that misses a part is never suggested, only
+    shown: it has to be picked."""
     check = await check_serials(session, plant_id, serials)
     if not check.found or len(check.lines) != 1:
         return Trace(check=check, line=check.lines[0] if len(check.lines) == 1 else None)
     line = check.lines[0]
     runs = await mes.runs_containing(session, plant_id, line, check.found)
     changes = await mes.tool_changes(session, plant_id, line)
-    candidates = [_candidate(r, changes, time_zone) for r in runs]
-    chosen = next((c for c in candidates if c.id == pick), candidates[0] if candidates else None)
+    names = Counter((r.kind, r.key) for r in runs)
+    candidates = [
+        _candidate(
+            r, changes, time_zone, lots=check.unit_kind == "lot", several=names[r.kind, r.key] > 1
+        )
+        for r in runs
+    ]
+    whole = [c for c in candidates if not c.missing]
+    chosen = next((c for c in candidates if c.id == pick), whole[0] if whole else None)
     suggested = (
-        await _profile(session, plant_id, line, chosen, len(check.found), defect_code)
+        await _profile(
+            session, plant_id, line, chosen, len(check.found), defect_code, check.unit_kind
+        )
         if chosen
         else None
     )
@@ -298,7 +354,7 @@ async def manual_range(
     if spec.from_serial and spec.to_serial:
         ends = normalise([spec.from_serial, spec.to_serial])
         known = {
-            f.serial_no: f.completed_at
+            f.serial_no: f
             for f in await mes.find_serials(session, plant_id, ends)
             if f.line == line
         }
@@ -307,11 +363,13 @@ async def manual_range(
             raise AppError(
                 422,
                 "unknown_serials",
-                f"{' and '.join(missing)} not found on line {line}.",
+                f"{' and '.join(missing)} not found"
+                + (f" on line {line}." if mes.named_line(line) else "."),
                 {"unknown": missing},
             )
         # Serials given the wrong way round still name the same two ends.
-        start, end = min(known.values()), max(known.values())
+        start = min(f.started_at for f in known.values())
+        end = max(f.completed_at for f in known.values())
     elif spec.from_ts and spec.to_ts:
         start, end = spec.from_ts, spec.to_ts
         if start > end:
@@ -321,7 +379,7 @@ async def manual_range(
     outside = [
         f.serial_no
         for f in await mes.find_serials(session, plant_id, check.found)
-        if not start <= f.completed_at <= end
+        if f.completed_at < start or f.started_at > end
     ]
     if outside:
         shown = ", ".join(sorted(outside)[:5]) + (" …" if len(outside) > 5 else "")
@@ -351,7 +409,9 @@ async def manual_range(
         started_by=None,
         open_end=False,
     )
-    return await _profile(session, plant_id, line, cand, len(check.found), defect_code)
+    return await _profile(
+        session, plant_id, line, cand, len(check.found), defect_code, check.unit_kind
+    )
 
 
 def to_json(value: Any) -> Any:
@@ -380,7 +440,9 @@ async def find_causes(
     comparing the confirmed suspect range with the same length of production before it."""
     c = containment["candidate"]
     start, end = datetime.fromisoformat(c["from_ts"]), datetime.fromisoformat(c["to_ts"])
-    win_from = start - (end - start)
+    lots = containment.get("unit_kind") == "lot"
+    # A lot is one observation however many pieces it holds, so lots need a longer look back.
+    win_from = start - (max(end - start, LOT_WINDOW) if lots else end - start)
     rows = await mes.window(
         session, plant_id, line, win_from, end, await masterdata.limits(session, plant_id)
     )
@@ -394,6 +456,7 @@ async def find_causes(
         codes.code(defect_code or "") or defect_code,
         time_zone,
         f'the defect "{name}"' if name else "the defect",
+        unit="lot" if lots else "part",
     )
     found["window"] = {"from_ts": win_from.isoformat(), "to_ts": end.isoformat()}
     found["range"] = {"from_ts": c["from_ts"], "to_ts": c["to_ts"], "label": c.get("label")}

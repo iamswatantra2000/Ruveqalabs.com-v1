@@ -75,3 +75,21 @@
 - Known gap: two-digit years aren't read. The error says so.
 - Going live needs a backup, migration 0015 and an API restart, before the new frontend.
 - The demo generator also lists stray files in `out/`. Delete copies there, or its checksum file changes.
+
+## 8D for any plant, step 6 (18 Dec)
+- The answer key, written from the planted events and not from the app, caught the mid-lot tool change ranking the wrong cause. The quantities were already right, so those tests alone would have passed.
+- `ts` is when a lot ended. Shown as "range starts", it was eight hours late; the start is kept apart as `made_from`.
+- Known gap: a lot split or joined between operations isn't followed (ADR-014 left it out). The lot number has to stay the same.
+- Going live needs a backup, migration 0016 and an API restart, before the new frontend.
+
+## 8D for any plant, step 7 (18 Dec)
+- Opening the finished files found what the tests could not: column widths ignored by some viewers, oversized captions and a stray dash in empty headings.
+- Word splits a field over several runs as soon as someone edits it. The filler has to join them first.
+- Known gap: photos and imports live in object storage, and the database backup does not include them. Elena's gate needs a backup of both.
+- Known gap: HEIC photos are refused. An iPhone sends JPEG from the browser, but a HEIC file copied to a laptop has to be converted.
+
+## 8D for any plant, step 8 (18 Dec)
+- `<details>` opened before the page's script loads never fires its toggle, so History waited for ever. Anything that loads on open has to check whether it is open already.
+- Asking for a due date on an approved 8D looked harmless in code and silly on screen. Walk each new control through every status.
+- Known gap: real delivery is not tested, only the conversation with the mail server. Send the first one to ourselves.
+- Known gap: if the database fails right after an email goes out, that one email can repeat.

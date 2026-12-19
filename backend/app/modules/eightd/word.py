@@ -1,6 +1,5 @@
 """The 8D report as a Word file: the PDF's content and order, but editable, because most
-customers want the 8D pasted into their own form. Filling a customer's own template comes when a
-pilot customer gives us one."""
+customers want to change something before it goes out. A customer's own form is in form.py."""
 
 from __future__ import annotations
 
@@ -13,13 +12,23 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
 from app.core.times import plant_time
-from app.modules.eightd.pdf import confirmed, day, glance_rows, info_rows, source_line, when
-from app.modules.eightd.service import SECTIONS, how_known
+from app.modules.eightd.pdf import (
+    confirmed,
+    day,
+    fit,
+    glance_rows,
+    info_rows,
+    photos_of,
+    source_line,
+    when,
+    whys_of,
+)
+from app.modules.eightd.service import PARTS, SECTIONS, WHY_PARTS, how_known
 
 MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-def _clean(text: str | None) -> str:
+def clean(text: str | None) -> str:
     """Word's XML can't hold control characters, which pasted complaint text can contain."""
     return "".join(c for c in (text or "—") if c in "\n\t" or ord(c) >= 32)
 
@@ -35,7 +44,7 @@ def _table(doc: Any, rows: list[list[str]], widths: list[int], *, head: bool = F
             cells[c].width = Mm(width)
             para = cells[c].paragraphs[0]
             para.paragraph_format.space_before = para.paragraph_format.space_after = Pt(2)
-            run = para.add_run(_clean(value))
+            run = para.add_run(clean(value))
             run.font.size = Pt(9)
             run.bold = (head and r == 0) or (not head and c == 0)
     doc.add_paragraph()
@@ -55,7 +64,24 @@ def _actions(ncr: dict[str, Any]) -> list[list[str]]:
     ]
 
 
-def build(ncr: dict[str, Any]) -> bytes:
+def picture(run: Any, photo: dict[str, Any], data: bytes, box: tuple[int, int]) -> None:
+    """Put a photo in a run, inside a box of (width, height) millimetres."""
+    width, _ = fit(photo, *box)
+    run.add_picture(io.BytesIO(data), width=Mm(width))
+
+
+def _photos(doc: Any, ncr: dict[str, Any], section: str, pictures: dict[str, bytes]) -> None:
+    for p in photos_of(ncr, section):
+        data = pictures.get(p["id"])
+        if data:
+            para = doc.add_paragraph()
+            para.paragraph_format.keep_with_next = True
+            picture(para.add_run(), p, data, (110, 90))
+        caption = p["caption"] if data else f"Photo missing: {p['caption']}"
+        doc.add_paragraph().add_run(clean(caption)).font.size = Pt(9)
+
+
+def build(ncr: dict[str, Any], pictures: dict[str, bytes] | None = None) -> bytes:
     """Render the 8D for one NCR (a NcrDetailOut as JSON) into .docx bytes."""
     doc = Document()
     page = doc.sections[0]
@@ -76,7 +102,7 @@ def build(ncr: dict[str, Any]) -> bytes:
     stamp = f"{plant_time(datetime.now(UTC), zone, year=True)} · times in {zone}"
     page.footer.paragraphs[0].text = f"{ncr['number']} · 8D report · generated {stamp}"
 
-    doc.add_heading(_clean(f"8D report · {ncr['title']}"), level=1)
+    doc.add_heading(clean(f"8D report · {ncr['title']}"), level=1)
     _table(doc, [[k, v or "—"] for k, v in info_rows(ncr)], [40, 134])
     doc.add_heading("8D at a glance", level=2)
     _table(doc, [[k, v or "—"] for k, v in glance_rows(ncr)], [40, 134])
@@ -87,7 +113,13 @@ def build(ncr: dict[str, Any]) -> bytes:
         doc.add_heading(f"{key}  {title}", level=2)
         if line := source_line(ncr, key):
             doc.add_paragraph().add_run(line).italic = True
-        doc.add_paragraph(_clean(s.get("text") or "Not written."))
+        doc.add_paragraph(clean(s.get("body") or s.get("text") or "Not written."))
+        for part in WHY_PARTS:
+            if whys := whys_of(s, part):
+                doc.add_paragraph().add_run(f"5-Why: {PARTS[part].lower()}").bold = True
+                chain = [[str(i), w["why"], w["because"]] for i, w in enumerate(whys, start=1)]
+                _table(doc, [["", "Why?", "Because"], *chain], [10, 64, 100], head=True)
+        _photos(doc, ncr, key, pictures or {})
         if key == "D6" and (rows := _actions(ncr)):
             head = ["Kind", "Action", "Owner", "Due", "Check", "Result"]
             _table(doc, [head, *rows], [20, 46, 26, 22, 32, 28], head=True)

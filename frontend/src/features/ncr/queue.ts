@@ -1,5 +1,4 @@
-/** Work-queue rules shared by Home and the NCR list. Only real API fields: no invented due dates
- *  or owners (they join with their slices). */
+/** Work-queue rules shared by Home and the NCR list. Only real API fields. */
 import { defectName } from "./ui";
 import type { Me, Ncr } from "@/lib/api/types";
 

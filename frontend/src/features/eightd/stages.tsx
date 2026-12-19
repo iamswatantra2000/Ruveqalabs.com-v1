@@ -2,17 +2,21 @@
 
 import { ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-import { dueDay, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
+import { Photos } from "./photos";
+import { dueDay, FormLink, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
+import { useAct } from "./use-act";
+import { emptyWhys, filledWhys, unfinished, WhyEditor, type WhyRows } from "./why-editor";
+import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
+import { pieceWord, unitWord } from "@/features/ncr/by-hand";
 import { btn, ByHand, Calm, Card, Cols, Group, Note, Problem, Source, Spin, Tag } from "@/features/ncr/flow-ui";
 import { isWritten, WRITE_ITEMS, writtenCount } from "@/features/ncr/stage-progress";
 import { StepPage } from "@/features/ncr/step-page";
 import { dayTime, num, today } from "@/features/ncr/ui";
 import { apiDelete, apiPost, apiPut } from "@/lib/api/client";
-import { ApiError, type CapaAction, type Factor, type NcrDetail, type Section } from "@/lib/api/types";
+import { type CapaAction, type Factor, type NcrDetail, type PhotoSection, type Section } from "@/lib/api/types";
 
 /** Steps 2–5 of the NCR workspace (Figma 08–11). Numbers come from code; AI text carries its
  *  sources and needs a person's Accept. */
@@ -25,31 +29,7 @@ const SECTION_HINT: Record<string, string> = {
   D8: "Who closed it, what was learned, who to thank.",
 };
 const AI_SECTIONS = ["D2", "D4"];
-
-/** POST/PUT helper: busy flag, error text, refresh on success. */
-export function useAct() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  /** `advance`: the NCR moved to its next step, so drop ?step= and show the new current step. */
-  async function run(key: string, call: () => Promise<unknown>, advance = false): Promise<boolean> {
-    setBusy(key);
-    setProblem(null);
-    try {
-      await call();
-      if (advance) router.replace(pathname);
-      router.refresh();
-      return true;
-    } catch (err) {
-      setProblem(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
-      return false;
-    } finally {
-      setBusy(null);
-    }
-  }
-  return { busy, problem, run };
-}
+const PHOTO_SECTIONS = ["D2", "D3", "D4"]; // D6 gets its photos once the fix is made
 
 /* ---- Step 2 · Find cause ------------------------------------------------------------------- */
 
@@ -82,13 +62,13 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
           <div className="grid gap-6 sm:grid-cols-2">
             <section className="qi-card flex flex-col gap-2 p-8">
               <h2 className="type-body font-semibold text-fg-secondary">
-                <span className="qi-value mr-2.5 text-fg-primary tnum">{num(ncr.containment?.parts ?? 0)}</span>suspect parts
+                <span className="qi-value mr-2.5 text-fg-primary tnum">{num(ncr.containment?.parts ?? 0)}</span>suspect {pieceWord(ncr.containment?.unit_kind ?? "serial", 2)}
               </h2>
               <p className="type-body-sm text-fg-muted">The range you blocked in Contain.</p>
             </section>
             <section className="qi-card flex flex-col justify-end gap-2 p-8">
-              <h2 className="type-body font-semibold text-fg-secondary">Good parts</h2>
-              <p className="type-body-sm text-fg-muted">The same length of production, just before them.</p>
+              <h2 className="type-body font-semibold text-fg-secondary">Good {unitWord(ncr.unit_kind, 2)}</h2>
+              <p className="type-body-sm text-fg-muted">{ncr.unit_kind === "lot" ? "The month before them." : "The same length of production, just before them."}</p>
             </section>
           </div>
           <Card title="What gets compared">
@@ -103,6 +83,8 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
   }
 
   const n = f.factors.filter((x) => x.kind !== "person").length;
+  const unit = f.counts?.unit ?? "part";
+  const few = f.counts?.too_few ?? false;
   const confirmed = f.factors.filter((x) => x.decision === "confirmed").length;
   const undecided = f.factors.filter((x) => !x.decision).length;
   const decide = (x: Factor, decision: string) =>
@@ -115,7 +97,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
     <StepPage
       ncr={ncr}
       shown={1}
-      lead={n === 0 ? "Nothing sets the bad parts apart." : `${n} thing${n === 1 ? " sets" : "s set"} the bad parts apart.`}
+      lead={n === 0 ? `Nothing sets the bad ${unit}s apart.` : few ? `${n} thing${n === 1 ? " is" : "s are"} different on the bad ${unit}s.` : `${n} thing${n === 1 ? " sets" : "s set"} the bad ${unit}s apart.`}
       rest={f.factors.length === 0 ? "Add the cause yourself." : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
       problem={problem}
       actions={
@@ -162,9 +144,14 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
         }
       >
         {n === 0 && (
-          <Calm title="No factor separates the bad parts from the good ones">
+          <Calm title={`No factor separates the bad ${unit}s from the good ones`}>
             Check the plant data covers the range, then rank again. If the cause is something the data can&apos;t show, such as a lab result, add it below.
           </Calm>
+        )}
+        {few && n > 0 && (
+          <Note tone="warning" title="Too few lots to rank the causes">
+            With {num(f.counts!.returned)} affected and {num(f.counts!.good)} good {f.counts!.good === 1 ? "lot" : "lots"}, a difference can be chance. Check each one on the line before you confirm it.
+          </Note>
         )}
         {groups.map(
           ([title, factors]) =>
@@ -188,7 +175,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
           ))}
         {f.counts && f.computed_at && (
           <p className="type-body-sm text-fg-muted">
-            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good parts. Ranked {dayTime(f.computed_at, ncr.time_zone)}.
+            {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good {unit}s. {few ? "Compared" : "Ranked"} {dayTime(f.computed_at, ncr.time_zone)}.
           </p>
         )}
       </Cols>
@@ -248,7 +235,7 @@ export function FactorRow({ x, live, busy, decide }: { x: Factor; live: boolean;
           <h3 className="fl-h3 text-fg-primary">{x.label}</h3>
           {x.why && <p className="type-body text-fg-secondary">{x.why}</p>}
         </div>
-        {x.kind !== "person" && <Score value={x.score} />}
+        {x.kind !== "person" && x.score !== null && <Score value={x.score} />}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {x.evidence.length > 0 ? (
@@ -418,13 +405,15 @@ const SKELETON = ["w-full", "w-11/12", "w-2/3", "w-full", "w-1/2"];
 function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: NcrDetail; section?: Section; live: boolean; onSaved: () => void }) {
   const { busy, problem, run } = useAct();
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(section?.text ?? "");
+  const said = section?.body ?? section?.text ?? "";
+  const [text, setText] = useState(said);
+  const [whys, setWhys] = useState<WhyRows>(() => emptyWhys(section?.whys));
   const isAi = AI_SECTIONS.includes(id);
   const fromAi = Boolean(section && (section.source === "ai" || section.source === "ai_edited"));
   const aiDraft = fromAi && Boolean(section?.sentences);
   const drafting = busy === "draft";
   const save = (body?: string) =>
-    void run("save", () => apiPut(`/ncrs/${ncr.id}/report/${id}`, { text: body ?? null, accept: true })).then((ok) => {
+    void run("save", () => apiPut(`/ncrs/${ncr.id}/report/${id}`, { text: body ?? null, accept: true, ...(id === "D4" && body !== undefined ? { whys: filledWhys(whys) } : {}) })).then((ok) => {
       if (ok) {
         setEditing(false);
         onSaved();
@@ -470,7 +459,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
           <label htmlFor={`txt-${id}`} className="type-body-sm text-fg-secondary">
             {SECTION_HINT[id] ?? "Write this section."}
           </label>
-          <textarea id={`txt-${id}`} rows={id === "D4" ? 12 : 7} value={text} onChange={(e) => setText(e.target.value)} className="pt-field" maxLength={12000} />
+          <textarea id={`txt-${id}`} rows={id === "D4" ? 8 : 7} value={text} onChange={(e) => setText(e.target.value)} className="pt-field" maxLength={12000} />
+          {id === "D4" && <WhyEditor rows={whys} onChange={setWhys} />}
           {isAi && !ncr.ai_available && <p className="type-body-sm text-fg-muted">AI drafting is off in this workspace. Your confirmed causes are in Find cause.</p>}
         </div>
       ) : !section?.text ? (
@@ -483,7 +473,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
         </p>
       ) : (
         <>
-          {aiDraft && section.source === "ai" ? <AiBody section={section} /> : <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-primary">{section.text}</p>}
+          {aiDraft && section.source === "ai" ? <AiBody section={section} /> : <p className="max-w-[72ch] whitespace-pre-line type-body text-fg-primary">{said}</p>}
+          {!(aiDraft && section.source === "ai") && <WhyList section={section} />}
           {section.sources && <Sources section={section} />}
           {section.gaps && section.gaps.length > 0 && (
             <Note tone="warning" title="Still to check">
@@ -511,6 +502,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
         </>
       )}
 
+      {!drafting && !showEditor && PHOTO_SECTIONS.includes(id) && <Photos ncr={ncr} section={id as PhotoSection} live={live} />}
+
       <Problem text={problem} />
 
       {live && !drafting && (
@@ -529,7 +522,7 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
                   Cancel
                 </button>
               )}
-              <button type="button" className={btn.primarySm} onClick={() => save(text)} disabled={!!busy || !text.trim()}>
+              <button type="button" className={btn.primarySm} onClick={() => save(text)} disabled={!!busy || !text.trim() || (id === "D4" && unfinished(whys))}>
                 <Spin on={busy === "save"} /> Save
               </button>
             </>
@@ -553,7 +546,8 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
                 type="button"
                 className={btn.ghostSm}
                 onClick={() => {
-                  setText(section.text);
+                  setText(said);
+                  setWhys(emptyWhys(section.whys));
                   setEditing(true);
                 }}
               >
@@ -684,15 +678,17 @@ function NewAction({ ncrId, needCheck = false, title: heading, onAdded, onCancel
   const [kind, setKind] = useState<"corrective" | "preventive">("corrective");
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("");
+  const [email, setEmail] = useState("");
   const [due, setDue] = useState("");
   const [check, setCheck] = useState("");
   const label = "flex min-w-0 flex-col gap-2 type-caption text-fg-secondary";
   async function add() {
     onAdded?.();
-    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, due_on: due, check: check.trim() || null }));
+    const ok = await run("add", () => apiPost(`/ncrs/${ncrId}/actions`, { kind, title, owner, owner_email: email.trim() || null, due_on: due, check: check.trim() || null }));
     if (ok) {
       setTitle("");
       setOwner("");
+      setEmail("");
       setDue("");
       setCheck("");
       onCancel?.();
@@ -719,6 +715,10 @@ function NewAction({ ncrId, needCheck = false, title: heading, onAdded, onCancel
         <label className={label}>
           Due
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="pt-field type-body" />
+        </label>
+        <label className={`${label} sm:col-span-3`}>
+          Owner&apos;s email, for a reminder if it&apos;s late (optional)
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" className="pt-field type-body" maxLength={254} />
         </label>
         <label className={`${label} sm:col-span-3`}>
           How you&apos;ll check it worked{needCheck ? "" : " (optional)"}
@@ -864,6 +864,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
   const total = ncr.actions.length;
   const open = ncr.actions.filter((a) => a.status !== "done");
   const next = open.map((a) => a.due_on).sort()[0];
+  const late = open.filter((a) => a.due_on < today(ncr.time_zone)).length;
   const days = ncr.closed_at ? Math.max(1, Math.round((new Date(ncr.closed_at).getTime() - new Date(ncr.created_at).getTime()) / DAY_MS)) : null;
   const learned = sectionOf(ncr, "D8")?.text;
   return (
@@ -872,7 +873,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
       shown={4}
       lead={closed ? "This NCR is closed." : total ? `${total - open.length} of ${total} fix${total === 1 ? "" : "es"} ${total === 1 || total - open.length === 1 ? "is" : "are"} done.` : "No fixes are planned yet."}
       rest={
-        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : next ? `The next is due ${dueDay(next)}.` : total ? (unsorted ? "Containment is still open." : canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
+        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : late ? `${late} ${late === 1 ? "is" : "are"} late.` : next ? `The next is due ${dueDay(next)}.` : total ? (unsorted ? "Containment is still open." : canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
       }
       problem={problem}
       actions={
@@ -902,6 +903,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
                 </Link>
                 {!closed && <PdfLink id={ncr.id} small />}
                 <WordLink id={ncr.id} small />
+                <FormLink id={ncr.id} small />
               </div>
             </Card>
             {closed && learned && (
@@ -941,6 +943,11 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
               Add an action
             </button>
           ))}
+        {total > 0 && (live || ncr.photos.some((p) => p.section === "D6")) && (
+          <Card title="Photos of the fix">
+            <Photos ncr={ncr} section="D6" live={live && canAct} />
+          </Card>
+        )}
       </Cols>
     </StepPage>
   );
@@ -1003,6 +1010,45 @@ function ActionRow({ a, ncr, live }: { a: CapaAction; ncr: NcrDetail; live: bool
         </form>
       )}
       <Problem text={problem} />
+      {live && !done && !finishing && <ReminderEmail a={a} ncrId={ncr.id} />}
     </li>
+  );
+}
+
+/** Who is emailed when this action is late. */
+function ReminderEmail({ a, ncrId }: { a: CapaAction; ncrId: string }) {
+  const { busy, problem, run } = useAct();
+  const [draft, setDraft] = useState<string | null>(null);
+  if (draft === null)
+    return (
+      <div className="-my-3 flex flex-wrap items-center gap-x-3 type-body-sm text-fg-muted">
+        {a.owner_email ? `If late, remind ${a.owner_email}` : "No email, so no reminder"}
+        <button type="button" className="min-h-11 font-medium text-accent-fg hover:underline" aria-label={`${a.owner_email ? "Change" : "Add"} the reminder email of ${a.title}`} onClick={() => setDraft(a.owner_email ?? "")}>
+          {a.owner_email ? "Change" : "Add email"}
+        </button>
+      </div>
+    );
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run("email", () => apiPut(`/ncrs/${ncrId}/actions/${a.id}/email`, { email: draft.trim() || null })).then((ok) => ok && setDraft(null));
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-0 flex-1 flex-col gap-2 type-caption text-fg-secondary">
+          Owner&apos;s email
+          <input autoFocus type="email" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="name@company.com" className="pt-field type-body" maxLength={254} />
+        </label>
+        <button type="submit" className={btn.primarySm} disabled={!!busy}>
+          <Spin on={busy === "email"} /> Save
+        </button>
+        <button type="button" className={btn.ghostSm} onClick={() => setDraft(null)}>
+          Cancel
+        </button>
+      </div>
+      <Problem text={problem} />
+    </form>
   );
 }

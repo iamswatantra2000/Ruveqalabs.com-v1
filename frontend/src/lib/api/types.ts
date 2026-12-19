@@ -84,6 +84,24 @@ export type Ncr = {
   created_at: string;
   contained_at: string | null;
   submitted_by: string | null;
+  /** When the customer wants the 8D (a plain date). */
+  due_on: string | null;
+  /** The due date has passed and the 8D isn't approved. */
+  late: boolean;
+};
+
+/** GET /ncrs/late, most days late first. `action_id` is null when the 8D itself is late. */
+export type LateItem = {
+  ncr_id: string;
+  number: string;
+  ncr_title: string;
+  title: string;
+  due_on: string;
+  days_late: number;
+  action_id: string | null;
+  owner: string | null;
+  has_email: boolean;
+  reminded_at: string | null;
 };
 
 export type NcrList = { items: Ncr[]; limit: number };
@@ -178,7 +196,8 @@ export type ImportJob = {
 /** What a column of a plant's own file can hold (backend ingestion/layouts.py). */
 export type ColumnField =
   | "serial" | "part_no" | "location" | "time" | "clock" | "machine" | "line" | "operator" | "tool"
-  | "lot" | "supplier" | "result" | "defect" | "measurement" | "check_point" | "remarks" | "ignore";
+  | "lot" | "supplier" | "result" | "defect" | "measurement" | "check_point" | "remarks" | "ignore"
+  | "made_lot" | "qty" | "time_start" | "station" | "qty_checked" | "qty_failed" | "tool_out" | "tool_in";
 
 export type MatchColumn = {
   key: string;
@@ -202,7 +221,11 @@ export type ImportMatch = {
   answered: boolean;
   sheets: MatchSheet[];
   preview: { sheet: string; rows: PreviewRow[] }[];
+  /** Single parts. Lots and tool changes are counted apart. */
   parts: number;
+  lots: number;
+  pieces: number;
+  changes: number;
 };
 
 export type ImportDetail = ImportJob & { issues: ImportIssue[]; issues_shown: number; match: ImportMatch | null };
@@ -213,7 +236,9 @@ export type PlantHealth = {
   plant_id: string;
   plant_code: string;
   plant_name: string;
+  /** Pieces, when the plant tracks lots (`lots` above 0). */
   parts: number;
+  lots: number;
   first_at: string | null;
   last_at: string | null;
   stations: string[];
@@ -253,6 +278,8 @@ export type SerialCheck = {
   part_nos: string[];
   first_at: string | null;
   last_at: string | null;
+  /** What the plant data knows these numbers as. */
+  unit_kind?: UnitKind;
 };
 
 export type ToolChangeInfo = {
@@ -274,10 +301,14 @@ export type Candidate = {
   parts: number;
   from_ts: string;
   to_ts: string;
+  /** Lots: when the first one began (from_ts is when it ended). */
+  made_from?: string | null;
   first_serial: string;
   last_serial: string;
   started_by: ToolChangeInfo | null;
   open_end: boolean;
+  /** Affected parts this run doesn't hold. Choosing it then needs a reason. */
+  missing?: string[];
 };
 
 export type OutOfLimit = { station: string; parameter: string; unit: string | null; side: "above" | "below"; lim: number; parts: number };
@@ -296,6 +327,10 @@ export type SuspectRange = {
   places?: Record<string, "customer" | "scrapped">;
   /** False: no limits cover these parts, so 0 outside says nothing. */
   limits_set?: boolean;
+  unit_kind?: UnitKind;
+  units?: { number: string; location: string; pieces: number }[];
+  /** Why a run that misses some affected parts was still chosen. */
+  why_not_all?: string;
 };
 
 export type UnitKind = "serial" | "lot";
@@ -363,6 +398,7 @@ export type NcrDetail = Ncr & {
   ai_available: boolean;
   /** Who can approve this 8D (labels), never the sender. Empty: nobody can. */
   approvers: string[];
+  photos: Photo[];
 };
 
 // ---- 8D workflow (backend/app/modules/ncr/schemas.py, investigation/causes.py) --------------
@@ -373,11 +409,12 @@ export type Factor = {
   id: string;
   key: string;
   /** "person": added by the engineer, with no score and no plant rows. */
-  kind: "parameter" | "tool" | "lot" | "operator" | "inspector" | "person";
+  kind: "parameter" | "tool" | "machine" | "lot" | "operator" | "inspector" | "person";
   group: "occurrence" | "escape";
   label: string;
   station: string | null;
-  score: number;
+  /** null: too few lots to score. */
+  score: number | null;
   why: string;
   stats: Record<string, number>;
   evidence: Evidence[];
@@ -395,12 +432,18 @@ export type Findings = {
   ruled_out: RuledOut[];
   timeline: { at: string; label: string; station: string; source_row: number }[];
   /** Absent when the causes were typed: nothing was compared. */
-  counts?: { parts: number; returned: number; bad: number; good: number };
+  counts?: { parts: number; returned: number; bad: number; good: number; unit?: "part" | "lot"; too_few?: boolean };
   window?: { from_ts: string; to_ts: string };
   computed_at?: string;
 };
 
 export type Sentence = { text: string; cites: string[]; part?: "occurrence" | "escape" | "ruled_out" };
+
+/** One step of a 5-Why. `cites` is empty once a person wrote or changed it. */
+export type Why = { part: "occurrence" | "escape"; why: string; because: string; cites: string[] };
+
+export type PhotoSection = "D2" | "D3" | "D4" | "D6";
+export type Photo = { id: string; section: PhotoSection; caption: string; width: number; height: number };
 
 export type Section = {
   source: "ai" | "ai_edited" | "person" | "code" | "actions";
@@ -409,7 +452,9 @@ export type Section = {
   model?: string;
   drafted_at?: string;
   sentences?: Sentence[];
-  whys?: { part: string; why: string; because: string; cites: string[] }[];
+  /** D4: the text without its 5-Why. The API always sends it there. */
+  body?: string;
+  whys?: Why[];
   gaps?: string[];
   removed?: { text: string; reason: string }[];
   sources?: Record<string, string>;
@@ -423,6 +468,7 @@ export type CapaAction = {
   kind: "corrective" | "preventive";
   title: string;
   owner: string;
+  owner_email: string | null;
   due_on: string;
   check: string | null;
   status: "open" | "done";

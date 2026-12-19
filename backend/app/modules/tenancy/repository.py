@@ -50,6 +50,11 @@ async def update_plant(
     )
 
 
+async def staffed_plants(session: AsyncSession) -> list[uuid.UUID]:
+    rows = await session.execute(select(Membership.plant_id).distinct())
+    return list(rows.scalars())
+
+
 async def members(
     session: AsyncSession, plant_ids: list[uuid.UUID]
 ) -> list[tuple[uuid.UUID, uuid.UUID, list[str]]]:

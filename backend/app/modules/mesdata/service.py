@@ -6,7 +6,7 @@ module, always inside the caller's tenant transaction.
 
 import uuid
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -21,11 +21,12 @@ COMMON = ("tenant_id", "plant_id", "import_job_id")
 COLUMNS: dict[str, tuple[str, ...]] = {
     "production_events": (
         "source_row", "line", "station", "serial_no", "event_type", "ts", "part_no", "part_rev",
-        "work_order", "result", "tool_id", "operator_id", "ref", "location",
+        "work_order", "result", "tool_id", "operator_id", "ref", "location", "unit_kind", "qty",
+        "ts_start", "equipment_id",
     ),
     "process_parameters": (
         "source_row", "line", "station", "serial_no", "ts", "parameter", "value", "unit", "lsl",
-        "usl",
+        "usl", "equipment_id",
     ),
     "material_consumption": (
         "source_row", "line", "serial_no", "material_type", "lot_no", "supplier_code", "qty",
@@ -33,7 +34,7 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     ),
     "quality_results": (
         "source_row", "line", "station", "serial_no", "check_code", "result", "defect_code",
-        "raw_value", "inspector_id", "ts", "remarks",
+        "raw_value", "inspector_id", "ts", "remarks", "equipment_id", "qty_checked", "qty_failed",
     ),
     "equipment_events": (
         "source_row", "line", "station", "event_type", "ts_start", "ts_end", "equipment_id",
@@ -41,15 +42,29 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     ),
 }  # fmt: skip
 TABLES = tuple(COLUMNS)
+# What a record means when it leaves these out: one part, on a machine nobody named.
+DEFAULTS: dict[str, Any] = {
+    "unit_kind": "serial", "qty": 1, "ts_start": None, "equipment_id": None,
+    "qty_checked": None, "qty_failed": None,
+}  # fmt: skip
+
+
+NO_LINE = "Not given"  # stored when a plant's file has no line column; tracing needs a value
+
+
+def named_line(line: str | None) -> str | None:
+    """The line as people should read it: None when the plant never named one."""
+    return None if line == NO_LINE else line
 
 
 @dataclass(frozen=True, slots=True)
 class PlantCoverage:
     plant_id: uuid.UUID
-    parts: int
+    parts: int  # pieces, when the plant tracks lots
     first_at: datetime | None
     last_at: datetime | None
     stations: list[str]
+    lots: int = 0
 
 
 async def load_rows(
@@ -66,7 +81,10 @@ async def load_rows(
     for table, rows in records.items():
         cols = COLUMNS[table]
         counts[table] = await repository.copy_rows(
-            session, table, COMMON + cols, (head + tuple(r[c] for c in cols) for r in rows)
+            session,
+            table,
+            COMMON + cols,
+            (head + tuple(r[c] if c in r else DEFAULTS[c] for c in cols) for r in rows),
         )
     await repository.analyze(session)  # the planner must see the new rows before any trace
     return counts
@@ -87,6 +105,7 @@ async def coverage(session: AsyncSession, plant_ids: list[uuid.UUID]) -> list[Pl
             rows[p][2] if p in rows else None,
             rows[p][3] if p in rows else None,
             stations.get(p, []),
+            int(rows[p][4]) if p in rows else 0,
         )
         for p in plant_ids
     ]
@@ -101,17 +120,22 @@ async def table_counts(session: AsyncSession, plant_ids: list[uuid.UUID]) -> dic
 
 @dataclass(frozen=True, slots=True)
 class SerialFound:
+    """A serial or lot the plant finished. A lot ran from `started_at` to `completed_at`."""
+
     serial_no: str
     line: str
     part_no: str | None
     completed_at: datetime
+    started_at: datetime
+    unit_kind: str
 
 
 @dataclass(frozen=True, slots=True)
 class Run:
-    """An unbroken stretch of parts: between two tool changes at one station (kind "tool",
-    key = station, value = tool), one material lot (kind "lot", key = material type), or the
-    parts between two times a person set (kind "manual")."""
+    """An unbroken stretch of parts: between two tool changes on one machine (kind "tool",
+    key = machine, or the station when no machine is named, value = tool), one material lot
+    (kind "lot", key = material type), or the parts between two times a person set ("manual").
+    `missing`: the asked parts it does not hold."""
 
     kind: str
     key: str
@@ -121,6 +145,9 @@ class Run:
     to_ts: datetime
     first_serial: str
     last_serial: str
+    station: str | None = None
+    missing: list[str] = field(default_factory=list)
+    made_from: datetime | None = None  # lots: when the first one began; from_ts is when it ended
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +158,7 @@ class ToolChange:
     tool_in: str | None
     operator_id: str | None
     source_row: int
+    equipment_id: str | None = None
 
 
 async def find_serials(
@@ -169,10 +197,21 @@ async def rejects(
 async def runs_containing(
     session: AsyncSession, plant_id: uuid.UUID, line: str, serials: list[str]
 ) -> list[Run]:
-    """Every tool run and lot run that holds all `serials`, shortest first (tool before lot)."""
+    """Every tool run and lot run that holds all `serials`, shortest first (tool before lot).
+    When none does, the ones that hold most of them, fullest first, with what they miss."""
     tools = [Run("tool", **r) for r in await trace.tool_runs(session, plant_id, line, serials)]
     lots = [Run("lot", **r) for r in await trace.lot_runs(session, plant_id, line, serials)]
-    return sorted(tools + lots, key=lambda r: (r.parts, r.kind != "tool", r.key))
+    runs = tools + lots
+    runs = [r for r in runs if not r.missing] or runs
+    if await trace.any_lots(session, plant_id, serials):
+        counted = []
+        for r in runs:
+            n, began = await trace.pieces(
+                session, plant_id, line, r.kind, r.key, r.value, r.from_ts, r.to_ts
+            )
+            counted.append(replace(r, parts=n, made_from=began))
+        runs = counted
+    return sorted(runs, key=lambda r: (len(r.missing), r.parts, r.kind != "tool", r.key, r.value))
 
 
 async def completed_run(
@@ -208,8 +247,10 @@ async def range_profile(
     defect_codes: list[str] | None,
     limits: list[LimitFor],
 ) -> dict[str, Any]:
-    """parts, out_of_limit, caught_in_house, limits_set, limits [{station, parameter, unit,
-    side, lim, parts}], locations {location: parts} for the parts in `run`."""
+    """parts, made_from (lots: when the first one began), out_of_limit, caught_in_house,
+    limits_set, limits [{station, parameter, unit, side, lim, parts}], locations
+    {location: parts}, units [{number, location, pieces}] (lots only) for the parts in `run`.
+    Lots count as pieces, but `out_of_limit` counts lots."""
     return await trace.range_profile(
         session,
         plant_id,
@@ -235,6 +276,11 @@ async def window(
     """Parts completed on `line` in [from_ts, to_ts] with their passes, parameters, lots,
     inspections, and the line's equipment events (see trace.window)."""
     return await trace.window(session, plant_id, line, from_ts, to_ts, [asdict(x) for x in limits])
+
+
+async def lot_pieces(session: AsyncSession, plant_id: uuid.UUID, lots: list[str]) -> dict[str, int]:
+    """Pieces of each of these lots in the plant data now (the newest export of a lot counts)."""
+    return await trace.lot_pieces(session, plant_id, lots)
 
 
 # ---- What changed (ADR-014) ----------------------------------------------------------------

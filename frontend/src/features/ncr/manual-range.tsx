@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { btn, Card, Cols, Spin } from "./flow-ui";
+import { pieceWord, unitWord } from "./by-hand";
 import { Numbers, Where } from "./range-parts";
 import { StepPage } from "./step-page";
 import { dayTime, fromLocal, num, toLocal } from "./ui";
@@ -13,6 +14,7 @@ import { ApiError, type NcrDetail, type SerialCheck, type SuspectRange } from "@
 /** Contain, when no tool run or lot fits: the person says where the suspect parts start and end
  *  and why. They see what it would block before they can block it. */
 export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: SerialCheck; onCancel: () => void }) {
+  const kind = check.unit_kind ?? "serial";
   const router = useRouter();
   const pathname = usePathname();
   const [by, setBy] = useState<"time" | "serial">("time");
@@ -60,7 +62,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
     <StepPage
       ncr={ncr}
       shown={0}
-      lead={range ? `Block ${num(range.parts)} parts?` : "Which parts are suspect?"}
+      lead={range ? `Block ${num(range.parts)} ${pieceWord(kind, range.parts)}?` : `Which ${unitWord(kind, 2)} are suspect?`}
       rest={range ? (reason.trim().length < 5 ? "Say why first." : "The range is then fixed on this NCR.") : "Say where they start and end."}
       problem={problem}
       actions={
@@ -70,7 +72,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
           </button>
           {range ? (
             <button type="button" className={btn.primary} onClick={() => void block()} disabled={busy || reason.trim().length < 5}>
-              <Spin on={busy} /> Block {num(range.parts)} parts
+              <Spin on={busy} /> Block {num(range.parts)} {pieceWord(kind, range.parts)}
             </button>
           ) : (
             <button type="button" className={btn.primary} onClick={() => void look()} disabled={busy || !value.from.trim() || !value.to.trim()}>
@@ -84,7 +86,7 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
         side={
           <Card title="Choosing the range">
             <p className="type-body-sm text-fg-secondary">
-              Every part finished between the two ends is blocked, so it has to hold every affected part.
+              {kind === "lot" ? "Every lot that ran between the two ends is blocked whole, so it has to hold every affected lot." : "Every part finished between the two ends is blocked, so it has to hold every affected part."}
               {check.first_at && check.last_at ? ` Those were finished from ${dayTime(check.first_at, ncr.time_zone)} to ${dayTime(check.last_at, ncr.time_zone)}.` : ""}
             </p>
             <p className="type-body-sm text-fg-secondary">If you aren&apos;t sure when the problem began, start earlier.</p>
@@ -107,18 +109,18 @@ export function ManualRange({ ncr, check, onCancel }: { ncr: NcrDetail; check: S
                   }}
                   className="size-5 accent-accent-bg"
                 />
-                {k === "time" ? "By time" : "By serial"}
+                {k === "time" ? "By time" : kind === "lot" ? "By lot" : "By serial"}
               </label>
             ))}
           </div>
           {(["from", "to"] as const).map((k) => (
             <label key={`${by}-${k}`} className={label}>
-              {k === "from" ? "First suspect part" : "Last suspect part"}
+              {k === "from" ? "First" : "Last"} suspect {by === "time" && kind === "lot" ? "time" : unitWord(kind, 1)}
               <input
                 type={by === "time" ? "datetime-local" : "text"}
                 value={value[k]}
                 maxLength={64}
-                placeholder={by === "serial" ? "Serial number" : undefined}
+                placeholder={by === "serial" ? (kind === "lot" ? "Lot number" : "Serial number") : undefined}
                 onChange={(e) => change(k, e.target.value)}
                 className={`pt-field type-body ${by === "serial" ? "font-mono" : ""}`}
               />

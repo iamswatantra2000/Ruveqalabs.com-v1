@@ -224,3 +224,53 @@ Design: `design-squad/match-columns/`. Contract: `docs/api/import-columns.md`.
 | Migration 0015, `import_layouts`, `import_jobs.match` | Sara | up, down, `alembic check`, `tests/rls` |
 | CSV, column guesses, layouts, checking any file | Aman | `test_import_columns.py` (unit and integration), full suite |
 | Matching screens on the import page and in Raise an NCR | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 6: better tracing (ADR-014)
+
+### Done when
+1. A plant that only tracks lots gets the right suspect quantity. The ADR's example gives 10,000 pieces, 7,000 in the warehouse and 3,000 at the customer.
+2. Two machines at one station are kept apart. A tool change that names no machine proves nothing where there are several.
+3. When no run holds every returned part, the ones that hold most are shown with the parts they miss. Nothing is chosen for the engineer, and a choice needs a reason.
+4. The fake lot-only plant goes from a complaint to a closed 8D and matches its answer key.
+5. BRK-220 still gives 1,246 parts and the same causes.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0016: lot, pieces, start time, machine, pieces checked and failed | Sara | up, down, `tests/rls` |
+| Lot files and tool-change lists in the column matching | Aman | `test_import_columns.py`, `test_lots_and_machines.py` |
+| Runs per machine, pieces from the newest export, partial matches, causes on lots | Priya, Aman | `test_lots_and_machines.py`, full suite |
+| Fake lot-only plant with an answer key | Tanvi | `database/seeds/demo_hsg40`, `test_lot_plant.py` |
+| Lots and pieces on every screen, "3 of 4 share this" | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 7: customer-ready 8D
+
+### Done when
+1. An engineer adds photos to the problem, containment, root cause and the finished fix. They show in the app, the PDF and the Word files, with their captions.
+2. The 5-Why is a list anyone can write, change or extend, with AI on or off. Each file prints it from that list.
+3. One customer-style Word form comes out filled: no field left empty that the app knows, nothing retyped.
+4. A photo is only seen by people who can see its NCR, and carries no location or camera data.
+5. The approved 8D can't change: after approval only photos of the fix can be added.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0017, `ncr_photos` | Sara | up, down, `tests/rls` |
+| Photo upload, 5-Why rows, form filler | Aman | `test_customer_ready.py`, unit tests |
+| Photos, 5-Why editor, form download | Naina, Ravi | `make web-check`, browser walk, light and dark |
+
+## 8D for any plant, step 8: deadlines and reminders
+
+### Done when
+1. An NCR holds the date the customer wants the 8D by. It can be changed until the NCR closes, and every change is in the history.
+2. One list shows every late 8D and action in the person's plants, most days late first. Late starts the day after the due date, on the plant's own calendar.
+3. The owner of a late action gets an email the first day it is late, then every 7 days until it is done. Running the job twice sends nothing twice.
+4. With no mail server set, nothing is sent and nothing is marked as sent.
+5. An email names the action and the NCR number only: no customer, no part, no cause.
+
+### Tasks, in order
+| Task | Owner | Verified by |
+|---|---|---|
+| Migration 0018: due date, owner's email, `reminders` | Sara | up, down, `tests/rls` |
+| Late list, due date, mail adapter, reminder job | Aman | `test_deadlines.py`, unit tests |
+| Due date, late list, email on screen | Naina, Ravi | `make web-check`, browser walk, light and dark |

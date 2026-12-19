@@ -1,12 +1,13 @@
 """Tables owned by the ncr module."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -49,6 +50,7 @@ class Ncr(Base):
     line: Mapped[str | None] = mapped_column(Text)
     defect_code: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
+    due_on: Mapped[date | None] = mapped_column(Date)  # when the customer wants the 8D
     # The confirmed suspect range and its counts, frozen at confirmation so a later import
     # can't change what was blocked.
     containment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
@@ -96,6 +98,34 @@ class NcrItem(Base):
     unit_kind: Mapped[str] = mapped_column(Text, nullable=False, server_default="serial")
     qty_affected: Mapped[int | None] = mapped_column(Integer)  # pieces back from a lot
     by_hand: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+
+
+class NcrPhoto(Base):
+    """A photo in one section of the 8D. The picture itself is in object storage, saved again
+    as a plain JPEG (ncr/photos.py), so it holds no location or camera data."""
+
+    __tablename__ = "ncr_photos"
+    __table_args__ = (
+        CheckConstraint("section IN ('D2', 'D3', 'D4', 'D6')", name="section"),
+        ForeignKeyConstraint(
+            ["tenant_id", "ncr_id"], ["ncrs.tenant_id", "ncrs.id"], ondelete="CASCADE"
+        ),
+        ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
+        ForeignKeyConstraint(["tenant_id", "added_by"], ["users.tenant_id", "users.id"]),
+        Index("ix_ncr_photos_ncr_id", "ncr_id"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    tenant_id: Mapped[uuid.UUID] = tenant_id_col()
+    plant_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    ncr_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    section: Mapped[str] = mapped_column(Text, nullable=False)
+    caption: Mapped[str] = mapped_column(Text, nullable=False)
+    storage_key: Mapped[str] = mapped_column(Text, nullable=False)
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    height: Mapped[int] = mapped_column(Integer, nullable=False)
+    added_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = created_at_col()
 
 
 class ContainmentTask(Base):

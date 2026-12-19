@@ -39,6 +39,21 @@ function Frame({ job, inline, lead, rest, actions, children }: { job: ImportDeta
 }
 
 const said = (c: MatchColumn) => (c.field === "measurement" ? `${c.name}${c.unit ? ` (${c.unit})` : ""}` : c.field ? FIELD[c.field] : undefined);
+
+/** What one row of a sheet stands for, and the column that says which one. */
+const ROWS = {
+  serial: { label: "One part", lead: "Which column is the serial number?" },
+  made_lot: { label: "A lot of pieces", lead: "Which column is the lot number?" },
+  tool_in: { label: "A tool change", lead: "Which column is the tool put in?" },
+} as const;
+type RowKind = keyof typeof ROWS;
+const KINDS = Object.keys(ROWS) as RowKind[];
+
+const count = (n: number, word: string) => `${num(n)} ${word}${n === 1 ? "" : "s"}`;
+/** "5 lots, 25,000 pieces": what loading the file adds. */
+const adds = (m: { parts: number; lots: number; pieces: number; changes: number }) =>
+  [m.parts > 0 && count(m.parts, "part"), m.lots > 0 && `${count(m.lots, "lot")}, ${count(m.pieces, "piece")}`, m.changes > 0 && count(m.changes, "tool change")].filter(Boolean).join(" and ") || "0 parts";
+
 const missing = (c: MatchColumn) => !c.field || (c.field === "measurement" && !c.name?.trim());
 
 /** Say what the columns of an unseen file hold (Figma "Match your columns" 1, 2, 3, 6 and 7). Only
@@ -60,6 +75,7 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
   const sheet = sheets[index];
   // Asked once, a column stays in its place while it is answered.
   const [open, setOpen] = useState<Set<string>>(() => new Set((match?.sheets ?? []).flatMap((s, i) => s.columns.filter((c) => c.asked || !c.field).map((c) => `${i}|${c.key}`))));
+  const [rowKind, setRowKind] = useState<RowKind>("serial");
   const [named, setNamed] = useState<string | null>(null); // the serial column picked on its own screen
   if (!match || !sheet) return null;
 
@@ -124,24 +140,33 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
   );
   const place = many ? `Sheet ${index + 1} of ${sheets.length}.` : "";
 
-  if (!sheet.columns.some((c) => c.field === "serial")) {
-    const choices = sheet.columns.filter((c) => c.field !== "time" && c.field !== "clock").sort((a, b) => b.distinct - a.distinct);
+  if (!sheet.columns.some((c) => KINDS.some((k) => k === c.field))) {
+    const choices = sheet.columns.filter((c) => c.field !== "time" && c.field !== "time_start" && c.field !== "clock").sort((a, b) => b.distinct - a.distinct);
     return (
       <Frame
         job={job}
         inline={inline}
-        lead="Which column is the serial number?"
+        lead={ROWS[rowKind].lead}
         rest={many ? `${sheet.name}.` : undefined}
         actions={
           <>
             {back}
-            <button type="button" className={btn.primary} disabled={!named} onClick={() => named && change(named, { field: "serial", name: null, unit: null })}>
+            <button type="button" className={btn.primary} disabled={!named} onClick={() => named && change(named, { field: rowKind, name: null, unit: null })}>
               Continue
             </button>
           </>
         }
       >
         <Problem text={problem} />
+        <div role="radiogroup" aria-label="What each row is" className="flex flex-wrap items-center gap-x-7 gap-y-1">
+          <span className="type-body-sm text-fg-secondary">Each row is</span>
+          {KINDS.map((k) => (
+            <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3 type-body-sm text-fg-primary">
+              <input type="radio" name={`${job.id}-row`} checked={rowKind === k} onChange={() => setRowKind(k)} className="size-5 accent-accent-bg" />
+              {ROWS[k].label}
+            </label>
+          ))}
+        </div>
         <fieldset className="qi-card fl-list">
           <legend className="sr-only">Columns, with how many different values each has</legend>
           {choices.map((c) => (
@@ -160,7 +185,7 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
           ))}
         </fieldset>
         <p className="type-body-sm text-fg-secondary">
-          No serial numbers in this file?{" "}
+          No part or lot numbers in this file?{" "}
           {inline ? (
             "Cancel, then type the lots instead."
           ) : (
@@ -176,7 +201,8 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
   const ask = sheet.columns.filter(isOpen);
   const known = sheet.columns.filter((c) => !isOpen(c));
   const left = ask.filter(missing);
-  const untimed = !sheet.columns.some((c) => c.field === "time");
+  const has = (f: ColumnField) => sheet.columns.some((c) => c.field === f);
+  const need = !has("time") && !(has("tool_in") && has("time_start")) ? "No column is the time yet. Without it, parts can't be traced." : has("made_lot") && !has("qty") ? "No column is the number of pieces yet. Without it, the suspect quantity can't be counted." : null;
   const inLayout = Boolean(match.layout_id) && !again && ask.length > 0 && known.length > 0;
   const used = new Map(sheet.columns.filter((c) => c.field && !REPEATS.includes(c.field)).map((c) => [c.field as ColumnField, c.header]));
   const clock = sheet.columns.some((c) => c.clock);
@@ -193,7 +219,7 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
       actions={
         <>
           {back}
-          <button type="button" className={btn.primary} disabled={busy || left.length > 0 || untimed} onClick={() => void next(false)}>
+          <button type="button" className={btn.primary} disabled={busy || left.length > 0 || need !== null} onClick={() => void next(false)}>
             <Spin on={busy} /> {busy ? "Checking…" : last ? "Continue" : "Next sheet"}
           </button>
         </>
@@ -240,9 +266,9 @@ export function MatchColumns({ job, inline, again, waiting, onAnswered, onCancel
           </div>
         </section>
       )}
-      {untimed && left.length === 0 && (
+      {need && left.length === 0 && (
         <p role="status" className="type-body-sm text-warning-fg">
-          No column is the time yet. Without it, parts can&apos;t be traced.
+          {need}
         </p>
       )}
       {!inLayout && known.length > 0 && (
@@ -292,7 +318,7 @@ export function ReadBack({ job, inline, busy, problem, onLoad, onChange, onNotes
             Change columns
           </button>
           <button type="button" className={btn.primary} disabled={busy} onClick={onLoad}>
-            <Spin on={busy} /> {busy ? "Adding…" : `Add ${num(match.parts)} ${match.parts === 1 ? "part" : "parts"}`}
+            <Spin on={busy} /> {busy ? "Adding…" : `Add ${adds(match)}`}
           </button>
         </>
       }

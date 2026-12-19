@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { dueDay } from "@/features/eightd/report-parts";
 import { ComplaintReader } from "./complaint-reader";
 import { DefectField } from "./defect-field";
 import { InlineImport } from "./inline-import";
@@ -26,6 +27,8 @@ type Form = {
   plantId: string;
   customer: string;
   complaint: string;
+  /** When the customer wants the 8D; missing in answers saved by an older build. */
+  due?: string;
   part: string;
   defect: string;
   description: string;
@@ -39,7 +42,12 @@ type Form = {
   byHand?: boolean;
   unitKind?: UnitKind;
   lots?: LotRow[];
+  /** Lots found in the plant data: how many pieces came back from each, if the person knows. */
+  back?: Record<string, string>;
 };
+
+/** " · Line 3", or nothing when the plant's files name no line (mesdata NO_LINE). */
+const lineNote = (c: SerialCheck) => (c.lines[0] && c.lines[0] !== "Not given" ? ` · ${c.lines[0]}` : "");
 
 type Rejects = { state: "idle"; key?: undefined } | { state: "done"; key: string; result: DefectRejects } | { state: "failed"; key: string };
 
@@ -79,13 +87,15 @@ function fromNcr(ncr: NcrDetail): Saved {
       plantId: ncr.plant_id,
       customer: ncr.customer ?? "",
       complaint: ncr.complaint_ref ?? "",
+      due: ncr.due_on ?? "",
       part: ncr.part_no ?? "",
       defect: ncr.defect_code ?? "",
       description: ncr.description ?? "",
-      serialText: ncr.unit_kind === "serial" ? ncr.serials.join("\n") : "",
+      serialText: ncr.by_hand && ncr.unit_kind === "lot" ? "" : ncr.serials.join("\n"),
+      back: Object.fromEntries(ncr.units.filter((u) => u.pieces).map((u) => [u.number, String(u.pieces)])),
       byHand: ncr.by_hand,
       unitKind: ncr.by_hand ? ncr.unit_kind : undefined,
-      lots: ncr.unit_kind === "lot" ? ncr.units.map((u) => ({ number: u.number, pieces: u.pieces ? String(u.pieces) : "" })) : undefined,
+      lots: ncr.by_hand && ncr.unit_kind === "lot" ? ncr.units.map((u) => ({ number: u.number, pieces: u.pieces ? String(u.pieces) : "" })) : undefined,
     },
     // A draft starts at the top; a running NCR opens on its serials, the usual thing to fix.
     step: ncr.status === "draft" ? 0 : 2,
@@ -192,6 +202,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   // Typed serials that an export turns out to hold are plant data after all.
   const typed = Boolean(form.byHand) && !(unitKind === "serial" && current !== null && serials.length > 0 && unknown.length === 0);
   const typedOk = unitKind === "lot" ? lotsReady(lots) : serials.length > 0;
+  const word = current?.unit_kind === "lot" ? "lot" : "serial"; // what the plant data calls them
   const partsOk = typed ? typedOk : serials.length > 0 && current !== null && unknown.length === 0 && current.lines.length === 1;
 
   const canLeave: Record<StepIndex, boolean> = { 0: true, 1: (fresh !== "missing" || typed) && !importBusy, 2: partsOk, 3: true };
@@ -237,13 +248,16 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
         title: sameTitle ? existing.title : titleFor(partNo),
         customer: form.customer.trim() || null,
         complaint_ref: form.complaint.trim() || null,
+        due_on: form.due || null,
         part_no: partNo || null,
         defect_code: form.defect.trim() || null,
         description: form.description.trim() || null,
         investigate,
         ...(typed && unitKind === "lot"
           ? { by_hand: true, unit_kind: "lot", lots: filled(lots).filter((r) => r.number.trim()).map((r) => ({ number: r.number, pieces: Number(r.pieces) || null })) }
-          : { by_hand: typed, serials }),
+          : !typed && word === "lot"
+            ? { lots: serials.map((s) => ({ number: s, pieces: Number(form.back?.[s.toUpperCase()]) || null })) }
+            : { by_hand: typed, serials }),
       };
       const ncr = existing ? await apiPut<Ncr>(`/ncrs/${existing.id}`, body) : await apiPost<Ncr>("/ncrs", { plant_id: form.plantId, ...body });
       if (!existing) sessionStorage.removeItem(STORE);
@@ -274,7 +288,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
     { icon: Database, note: plantHealth?.last_at ? `Up to ${day(plantHealth.last_at, tz)}` : typed ? "Entered by hand" : "No data yet", progress: plantHealth?.last_at ? 1 : 0 },
     {
       icon: ScanLine,
-      note: typed ? typedNote : serials.length === 0 ? "Add the serial numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} serial${serials.length === 1 ? "" : "s"} found`,
+      note: typed ? typedNote : serials.length === 0 ? "Add the serial or lot numbers" : !current ? (check.state === "failed" ? "Couldn't check them" : "Checking…") : unknown.length ? `${num(current.found.length)} of ${num(serials.length)} found` : `${num(serials.length)} ${word}${serials.length === 1 ? "" : "s"} found`,
       progress: typed ? (typedOk ? 1 : 0) : current && serials.length ? current.found.length / serials.length : 0,
     },
     { icon: ListChecks, note: "Look it over once", progress: 0 },
@@ -343,6 +357,12 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                 Defect
               </label>
               <DefectField id={`${id}-d`} choices={defects} value={form.defect} onChange={set("defect")} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={`${id}-due`} className={label}>
+                8D due (optional)
+              </label>
+              <input id={`${id}-due`} type="date" value={form.due ?? ""} onChange={(e) => set("due")(e.target.value)} className="pt-field" />
             </div>
             {plants.length > 1 && (
               <div className="flex flex-col gap-2 sm:col-span-2">
@@ -423,7 +443,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
               <span className="type-body font-semibold text-fg-primary">{plant.name}</span>
               <span className="type-body-sm text-fg-secondary">
                 {plantHealth?.last_at && plantHealth.first_at
-                  ? `MES data from ${dayRange(plantHealth.first_at, plantHealth.last_at, tz)} · ${num(plantHealth.parts)} parts`
+                  ? `MES data from ${dayRange(plantHealth.first_at, plantHealth.last_at, tz)} · ${num(plantHealth.parts)} ${plantHealth.lots ? "pieces" : "parts"}`
                   : "No MES data yet"}
               </span>
             </div>
@@ -536,7 +556,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           >
             <div className="qi-card flex flex-col gap-3 p-8">
               <label htmlFor={`${id}-s`} className={label}>
-                Affected serials, one per line
+                Affected serials or lots, one per line
               </label>
               <textarea
                 id={`${id}-s`}
@@ -554,25 +574,45 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                   <span className="text-fg-muted">Needed to investigate. You can save a draft without them.</span>
                 ) : check.state === "checking" || (check.state === "done" && !current) ? (
                   <span className="flex items-center gap-2 text-fg-muted">
-                    <Spin /> Looking up {num(serials.length)} serials…
+                    <Spin /> Looking up {num(serials.length)} numbers…
                   </span>
                 ) : check.state === "failed" ? (
-                  <span className="text-danger-fg">Couldn&apos;t look up the serials. Try again.</span>
+                  <span className="text-danger-fg">Couldn&apos;t look them up. Try again.</span>
                 ) : current && unknown.length > 0 ? (
                   <span className="text-danger-fg">
                     {num(unknown.length)} of {num(serials.length)} not found.
                   </span>
                 ) : current && current.lines.length > 1 ? (
-                  <span className="text-danger-fg">These serials come from lines {current.lines.join(", ")}. Raise one NCR per line.</span>
+                  <span className="text-danger-fg">These {word}s come from lines {current.lines.join(", ")}. Raise one NCR per line.</span>
                 ) : current ? (
                   <span className="flex items-center gap-2 text-success-fg">
                     <CircleCheck aria-hidden size={15} className="shrink-0" />
-                    {num(current.found.length)} found · {current.lines[0]}
+                    {num(current.found.length)} {word}{current.found.length === 1 ? "" : "s"} found{lineNote(current)}
                     {suggestedPart ? ` · ${suggestedPart}` : ""}
                     {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at, tz)}` : ""}
                   </span>
                 ) : null}
               </div>
+              {current && word === "lot" && current.found.length > 0 && current.found.length <= 20 && (
+                <fieldset className="flex flex-col gap-2.5 border-t border-subtle pt-5">
+                  <legend className="sr-only">Pieces that came back</legend>
+                  <span aria-hidden className={label}>
+                    Pieces that came back, if you know
+                  </span>
+                  {current.found.map((lot) => (
+                    <label key={lot} className="flex items-center justify-between gap-5">
+                      <span className="truncate font-mono type-body-sm text-fg-primary">{lot}</span>
+                      <input
+                        inputMode="numeric"
+                        aria-label={`Pieces that came back from ${lot}`}
+                        value={form.back?.[lot] ?? ""}
+                        onChange={(e) => set("back")({ ...form.back, [lot]: e.target.value.replace(/\D/g, "").slice(0, 9) })}
+                        className="pt-field w-32! text-right type-body-sm tnum"
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
             </div>
           </Cols>
         </div>
@@ -584,8 +624,9 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           <Row k="Plant" v={plant ? `${plant.name} (${plant.code})` : "—"} />
           <Row k="Customer" v={form.customer.trim() || "—"} />
           <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
+          {form.due && <Row k="8D due" v={dueDay(form.due)} />}
           <Row k="Defect" v={defect?.name ? `${defect.name} (${defect.code})` : form.defect || "Not chosen"} />
-          <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} serials · ${current.lines[0] ?? ""}` : `${num(serials.length)} serials`} />
+          <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} ${word}${current.found.length === 1 ? "" : "s"}${lineNote(current)}` : `${num(serials.length)} numbers`} />
           {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}
         </dl>
       )}
@@ -614,11 +655,12 @@ function headlineFor(step: StepIndex, fresh: "missing" | "stale" | "fresh", type
     if (fresh === "missing") return ["No plant data yet.", "Choose how to go on."];
     return ["Plant data is out of date.", "Add the latest export."];
   }
-  if (!typed || !check) return ["Which parts are affected?", "Paste their serials."];
+  if (!typed || !check) return ["Which parts are affected?", "Paste their serials or lots."];
   const n = check.unknown.length;
-  if (n) return [n === 1 ? "1 serial wasn't found." : `${num(n)} serials weren't found.`, n === 1 ? "Check it once." : "Check them once."];
+  const word = check.unit_kind === "lot" ? "lot" : "serial";
+  if (n) return [n === 1 ? "1 number wasn't found." : `${num(n)} numbers weren't found.`, n === 1 ? "Check it once." : "Check them once."];
   if (check.lines.length > 1) return [`These come from ${check.lines.length} lines.`, "Raise one NCR per line."];
-  return [typed === 1 ? "The serial was found." : `All ${num(typed)} serials were found.`, typed === 1 ? "" : "They come from one line."];
+  return [typed === 1 ? `The ${word} was found.` : `All ${num(typed)} ${word}s were found.`, typed === 1 ? "" : "They come from one line."];
 }
 
 /** The plant's own rejects for the defect, ticked: confirm them as the affected parts, untick

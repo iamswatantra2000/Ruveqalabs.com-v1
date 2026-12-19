@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { DueAccess } from "@/features/ncr/due-date";
 import { Workspace } from "@/features/ncr/workspace";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet, apiGetOr404 } from "@/lib/api/server";
@@ -18,6 +19,7 @@ export default async function Page({ params, searchParams }: Props) {
   const perms = me.plants.find((p) => p.id === ncr.plant_id)?.permissions ?? {};
   return (
     <PageTransition>
+    <DueAccess canSet={["raise_ncr", "investigate_8d", "approve_8d"].some((k) => perms[k as keyof typeof perms] === "do")}>
     <Workspace
       ncr={ncr}
       trace={trace}
@@ -29,6 +31,7 @@ export default async function Page({ params, searchParams }: Props) {
       meId={me.user.id}
       view={step && /^[0-4]$/.test(step) ? Number(step) : null}
     />
+    </DueAccess>
     </PageTransition>
   );
 }

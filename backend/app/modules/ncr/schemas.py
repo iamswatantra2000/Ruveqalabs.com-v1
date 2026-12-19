@@ -16,6 +16,17 @@ Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, m
 Pieces = Annotated[int, Field(ge=1, le=100_000_000)]
 
 
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        max_length=254,
+        pattern=r"^[^\s@,;<>\"]+@[^\s@,;<>\"]+\.[^\s@,;<>\"]+$",
+    ),
+]
+
+
 class LotIn(BaseModel):
     number: Number
     pieces: Pieces | None = Field(None, description="Pieces that came back from this lot.")
@@ -31,17 +42,14 @@ class NcrUpdate(BaseModel):
     part_no: Short | None = None
     defect_code: Short | None = None
     description: Long | None = None
+    due_on: date | None = Field(None, description="When the customer wants the 8D.")
     serials: list[Serial] = Field(default_factory=list, max_length=500)
     investigate: bool = False
     by_hand: bool = Field(False, description="The numbers are typed: the plant has no data on them")
-    unit_kind: Literal["serial", "lot"] = "serial"
+    unit_kind: Literal["serial", "lot"] = Field(
+        "serial", description="Only for typed numbers; otherwise the plant data decides."
+    )
     lots: list[LotIn] = Field(default_factory=list, max_length=500)
-
-    @model_validator(mode="after")
-    def lots_are_typed(self) -> "NcrUpdate":
-        if self.unit_kind == "lot" and not self.by_hand:
-            raise ValueError("lots can only be entered by hand for now")
-        return self
 
 
 class NcrCreate(NcrUpdate):
@@ -74,6 +82,7 @@ class SerialCheckOut(BaseModel):
     part_nos: list[str]
     first_at: datetime | None
     last_at: datetime | None
+    unit_kind: str = "serial"
 
 
 class DefectRejectsIn(BaseModel):
@@ -119,6 +128,8 @@ class NcrOut(BaseModel):
     created_at: datetime
     contained_at: datetime | None
     submitted_by: uuid.UUID | None = None
+    due_on: date | None = None
+    late: bool = Field(False, description="The due date has passed and the 8D isn't approved.")
 
 
 class PulseOut(BaseModel):
@@ -201,6 +212,16 @@ class NcrDetailOut(NcrOut):
     approvers: list[str] = Field(
         default_factory=list, description="Who can approve the 8D, never the sender."
     )
+    photos: list["PhotoOut"] = Field(default_factory=list)
+    plant_name: str = ""
+
+
+class PhotoOut(BaseModel):
+    id: uuid.UUID
+    section: str
+    caption: str
+    width: int
+    height: int
 
 
 class ActionOut(BaseModel):
@@ -209,6 +230,7 @@ class ActionOut(BaseModel):
     kind: str
     title: str
     owner: str
+    owner_email: str | None
     due_on: date
     check: str | None
     status: str
@@ -251,9 +273,18 @@ class ChangeDecisionIn(BaseModel):
     why: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
 
 
+class WhyIn(BaseModel):
+    part: Literal["occurrence", "escape"]
+    why: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+    because: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600)]
+
+
 class SectionIn(BaseModel):
     text: Annotated[str, StringConstraints(max_length=12000)] | None = None
     accept: bool = False
+    whys: list[WhyIn] | None = Field(
+        None, max_length=20, description="D4 only: the whole 5-Why. Leave out to keep it."
+    )
 
 
 class ReviewIn(BaseModel):
@@ -265,8 +296,34 @@ class ActionIn(BaseModel):
     kind: Literal["corrective", "preventive"]
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
     owner: Short
+    owner_email: Email | None = None
     due_on: date
     check: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+class EmailIn(BaseModel):
+    email: Email | None
+
+
+class DueIn(BaseModel):
+    due_on: date | None
+
+
+class LateOut(BaseModel):
+    ncr_id: uuid.UUID
+    number: str
+    ncr_title: str
+    title: str
+    due_on: date
+    days_late: int
+    action_id: uuid.UUID | None = Field(description="None when the 8D itself is late.")
+    owner: str | None
+    has_email: bool
+    reminded_at: datetime | None
+
+
+class LateList(BaseModel):
+    items: list[LateOut]
 
 
 class ActionDoneIn(BaseModel):
@@ -282,6 +339,7 @@ class ChangeOut(BaseModel):
     tool_in: str | None
     operator_id: str | None
     source_row: int
+    equipment_id: str | None = None
 
 
 class CandidateOut(BaseModel):
@@ -294,10 +352,15 @@ class CandidateOut(BaseModel):
     parts: int
     from_ts: datetime
     to_ts: datetime
+    made_from: datetime | None = Field(None, description="Lots: when the first one began.")
     first_serial: str
     last_serial: str
     started_by: ChangeOut | None
     open_end: bool
+    missing: list[str] = Field(
+        default_factory=list,
+        description="Affected parts this run doesn't hold; choosing it then needs a reason.",
+    )
 
 
 class LimitOut(BaseModel):
@@ -307,6 +370,12 @@ class LimitOut(BaseModel):
     side: str
     lim: float
     parts: int
+
+
+class RangeUnitOut(BaseModel):
+    number: str
+    location: str
+    pieces: int
 
 
 class RangeOut(BaseModel):
@@ -320,6 +389,10 @@ class RangeOut(BaseModel):
     locations: dict[str, int]
     places: dict[str, str] = Field(description="Location name -> customer | scrapped; else stock.")
     limits_set: bool = Field(description="False: no limits cover these parts, so 0 says nothing.")
+    unit_kind: str = "serial"
+    units: list[RangeUnitOut] = Field(
+        default_factory=list, description="The lots in the range and where their pieces are."
+    )
 
 
 class TraceOut(BaseModel):
@@ -352,6 +425,9 @@ class ByHandIn(BaseModel):
 
 class ConfirmIn(BaseModel):
     pick: str | None = Field(None, description="Candidate id to block instead of the suggestion.")
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
+        "", description="Needed when the picked run misses affected parts: why they differ."
+    )
     manual: ManualRangeIn | None = Field(
         None, description="A range set by hand instead; `reason` is then required."
     )

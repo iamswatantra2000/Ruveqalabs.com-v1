@@ -2,16 +2,20 @@
 
 import uuid
 from dataclasses import asdict
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Path, Query, Response, status
+from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
+from pydantic import StringConstraints
 
 from app.core.deps import ClientIpDep, SessionsDep
+from app.core.errors import AppError
 from app.core.permissions import TICK_CONTAINMENT, VIEW_NCRS, Access, Action
-from app.modules.eightd import pdf, word
+from app.core.storage import StoreDep
+from app.modules.eightd import form, pdf, word
 from app.modules.identity.service import Actor, require, require_any
 from app.modules.investigation.service import ManualRange, to_json
-from app.modules.ncr import service
+from app.modules.ncr import photos, service
 from app.modules.ncr.by_hand import Listed
 from app.modules.ncr.schemas import (
     ActionDoneIn,
@@ -27,16 +31,21 @@ from app.modules.ncr.schemas import (
     DecisionIn,
     DefectRejectsIn,
     DefectRejectsOut,
+    DueIn,
+    EmailIn,
     FloorTaskList,
     FloorTaskOut,
     HistoryItemOut,
     HistoryOut,
+    LateList,
+    LateOut,
     ManualRangeIn,
     NcrCreate,
     NcrDetailOut,
     NcrList,
     NcrOut,
     NcrUpdate,
+    PhotoOut,
     PulseOut,
     RangeOut,
     RejectOut,
@@ -97,6 +106,8 @@ def _detail(d: service.NcrDetail) -> NcrDetailOut:
         closed_at=d.closed_at,
         ai_available=d.ai_available,
         approvers=d.approvers,
+        photos=[PhotoOut(**asdict(p)) for p in d.photos],
+        plant_name=d.plant_name,
     )
 
 
@@ -155,6 +166,25 @@ async def get_pulse(actor: Viewer, sessions: SessionsDep) -> PulseOut:
     return PulseOut(**asdict(await service.pulse(sessions, actor)))
 
 
+@router.get("/late")
+async def list_late(actor: Viewer, sessions: SessionsDep) -> LateList:
+    """Late 8Ds and late actions, most days late first. Declared before /{ncr_id}."""
+    fields = LateOut.model_fields.keys() - {"has_email"}
+    return LateList(
+        items=[
+            LateOut(**{k: getattr(x, k) for k in fields}, has_email=bool(x.owner_email))
+            for x in await service.list_late(sessions, actor)
+        ]
+    )
+
+
+@router.put("/{ncr_id}/due")
+async def set_due(
+    ncr_id: uuid.UUID, body: DueIn, actor: Actioner, sessions: SessionsDep, ip: ClientIpDep
+) -> NcrDetailOut:
+    return _detail(await service.set_due(sessions, actor, ncr_id, body.due_on, ip=ip))
+
+
 @router.get("/{ncr_id}")
 async def get_ncr(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> NcrDetailOut:
     return _detail(await service.get_detail(sessions, actor, ncr_id))
@@ -174,27 +204,90 @@ async def get_history(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -
     return HistoryOut(items=[HistoryItemOut(**asdict(i)) for i in items])
 
 
-@router.get("/{ncr_id}/report.docx")
-async def get_report_word(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Response:
-    """The same 8D as an editable Word file, to paste into a customer's own form."""
+async def _report(
+    sessions: SessionsDep, store: StoreDep, actor: Viewer, ncr_id: uuid.UUID
+) -> tuple[NcrDetailOut, dict[str, Any], dict[str, bytes]]:
     detail = _detail(await service.get_detail(sessions, actor, ncr_id))
-    return Response(
-        word.build(detail.model_dump(mode="json")),
-        media_type=word.MEDIA_TYPE,
-        headers={"content-disposition": f'attachment; filename="8D-{detail.number}.docx"'},
-    )
+    pictures = await photos.read_all(sessions, store, actor, ncr_id) if detail.photos else {}
+    return detail, detail.model_dump(mode="json"), pictures
+
+
+def _file(data: bytes, media_type: str, name: str) -> Response:
+    headers = {"content-disposition": f'attachment; filename="{name}"'}
+    return Response(data, media_type=media_type, headers=headers)
+
+
+@router.get("/{ncr_id}/report.docx")
+async def get_report_word(
+    ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep, store: StoreDep
+) -> Response:
+    """The same 8D as an editable Word file."""
+    detail, ncr, pictures = await _report(sessions, store, actor, ncr_id)
+    data = await run_in_threadpool(word.build, ncr, pictures)
+    return _file(data, word.MEDIA_TYPE, f"8D-{detail.number}.docx")
+
+
+@router.get("/{ncr_id}/customer-form.docx")
+async def get_customer_form(
+    ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep, store: StoreDep
+) -> Response:
+    """The 8D in the customer's form: a Word template with its {{fields}} filled."""
+    detail, ncr, pictures = await _report(sessions, store, actor, ncr_id)
+    data = await run_in_threadpool(form.build, ncr, pictures)
+    return _file(data, word.MEDIA_TYPE, f"8D-{detail.number}-customer-form.docx")
 
 
 @router.get("/{ncr_id}/report.pdf")
-async def get_report_pdf(ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep) -> Response:
-    detail = _detail(await service.get_detail(sessions, actor, ncr_id))
-    body = pdf.build(detail.model_dump(mode="json"))
-    name = f"8D-{detail.number}.pdf"
-    return Response(
-        body,
-        media_type="application/pdf",
-        headers={"content-disposition": f'attachment; filename="{name}"'},
+async def get_report_pdf(
+    ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep, store: StoreDep
+) -> Response:
+    detail, ncr, pictures = await _report(sessions, store, actor, ncr_id)
+    data = await run_in_threadpool(pdf.build, ncr, pictures)
+    return _file(data, "application/pdf", f"8D-{detail.number}.pdf")
+
+
+@router.post("/{ncr_id}/photos", status_code=status.HTTP_201_CREATED)
+async def add_photo(
+    ncr_id: uuid.UUID,
+    actor: Actioner,
+    sessions: SessionsDep,
+    store: StoreDep,
+    ip: ClientIpDep,
+    section: Annotated[Literal["D2", "D3", "D4", "D6"], Form()],
+    caption: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200), Form()
+    ],
+    file: Annotated[UploadFile, File()],
+) -> NcrDetailOut:
+    limit = photos.MAX_MB * 1024 * 1024
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise AppError(413, "file_too_large", f"This photo is over {photos.MAX_MB} MB.")
+    detail = await photos.add(
+        sessions, store, actor, ncr_id, section=section, caption=caption, data=data, ip=ip
     )
+    return _detail(detail)
+
+
+@router.get("/{ncr_id}/photos/{photo_id}")
+async def get_photo(
+    ncr_id: uuid.UUID, photo_id: uuid.UUID, actor: Viewer, sessions: SessionsDep, store: StoreDep
+) -> Response:
+    data = await photos.read(sessions, store, actor, ncr_id, photo_id)
+    headers = {"cache-control": "private, max-age=3600", "x-content-type-options": "nosniff"}
+    return Response(data, media_type="image/jpeg", headers=headers)
+
+
+@router.delete("/{ncr_id}/photos/{photo_id}")
+async def remove_photo(
+    ncr_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    actor: Actioner,
+    sessions: SessionsDep,
+    store: StoreDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    return _detail(await photos.remove(sessions, store, actor, ncr_id, photo_id, ip=ip))
 
 
 @router.get("/{ncr_id}/trace")
@@ -231,7 +324,7 @@ async def confirm_containment(
             )
         )
     detail = await service.confirm_containment(
-        sessions, actor, ncr_id, pick=body.pick, manual=manual, ip=ip
+        sessions, actor, ncr_id, pick=body.pick, manual=manual, reason=body.reason, ip=ip
     )
     return _detail(detail)
 
@@ -335,8 +428,9 @@ async def save_section(
     sessions: SessionsDep,
     ip: ClientIpDep,
 ) -> NcrDetailOut:
+    whys = None if body.whys is None else [w.model_dump() for w in body.whys]
     detail = await service.save_section(
-        sessions, actor, ncr_id, section, text=body.text, accept=body.accept, ip=ip
+        sessions, actor, ncr_id, section, text=body.text, accept=body.accept, whys=whys, ip=ip
     )
     return _detail(detail)
 
@@ -373,6 +467,7 @@ async def add_action(
         owner=body.owner,
         due_on=body.due_on,
         check=body.check or None,
+        owner_email=body.owner_email,
         ip=ip,
     )
     return _detail(detail)
@@ -387,6 +482,22 @@ async def remove_action(
     ip: ClientIpDep,
 ) -> NcrDetailOut:
     return _detail(await service.remove_action(sessions, actor, ncr_id, action_id, ip=ip))
+
+
+@router.put("/{ncr_id}/actions/{action_id}/email")
+async def set_action_email(
+    ncr_id: uuid.UUID,
+    action_id: uuid.UUID,
+    body: EmailIn,
+    actor: Actioner,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """Who is reminded when this action is late; null stops the reminders."""
+    detail = await service.set_action_email(
+        sessions, actor, ncr_id, action_id, email=body.email, ip=ip
+    )
+    return _detail(detail)
 
 
 @router.post("/{ncr_id}/actions/{action_id}/done")
