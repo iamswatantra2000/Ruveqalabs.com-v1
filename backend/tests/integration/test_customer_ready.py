@@ -149,8 +149,10 @@ def test_the_8d_goes_out_in_the_customers_form(
         *(w["because"] for w in WHYS),
     ):
         assert want in text, want
-    _, pictures = _words(client.get(f"{url}/report.docx").content)
+    word, pictures = _words(client.get(f"{url}/report.docx").content)
     assert pictures == 4
+    assert "Not given" not in text + word + str(client.get(url).json()["report"])
+    assert client.get(url).json()["line"] is None  # this plant's files name no line
     small = client.get(f"{url}/report.pdf").content
     assert small.startswith(b"%PDF") and small.count(b"/Subtype /Image") == 4
     said = [i["action"] for i in client.get(f"{url}/history").json()["items"]]

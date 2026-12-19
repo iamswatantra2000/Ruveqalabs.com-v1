@@ -196,7 +196,7 @@ def facts(ncr: dict[str, Any]) -> dict[str, str]:
     )
     out["N2"] = (
         f"Part {ncr.get('part_no') or '?'}, "
-        f"{'' if by_hand else 'line ' + (ncr.get('line') or '?') + ', '}defect "
+        f"{'' if by_hand or not ncr.get('line') else 'line ' + ncr['line'] + ', '}defect "
         f"{ncr.get('defect_code') or '?'}"
         f"{' (' + ncr['defect_name'] + ')' if ncr.get('defect_name') else ''}."
     )

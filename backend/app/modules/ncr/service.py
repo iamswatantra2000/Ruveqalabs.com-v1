@@ -177,7 +177,7 @@ def _info(
         ncr.customer,
         ncr.complaint_ref,
         ncr.part_no,
-        ncr.line,
+        mes.named_line(ncr.line),
         ncr.defect_code,
         codes[ncr.plant_id].name(ncr.defect_code) if ncr.plant_id in codes else None,
         returned,

@@ -70,3 +70,8 @@
 - **The plan's test is met:** three fake plants (no data, lots only, full data) each take a complaint to a closed 8D with no code change.
 - **Live: steps 1 to 5. Built, not live: 6, 7 and 8.** Swatantra decides when, after looking at the new screens.
 - **No real client file yet.** Elena's gate of 22 January still stands, and its backup must include photos and imported files, which are stored outside the database.
+
+## 19 Dec 2026 · Report wording fixed during the screen review
+- **A plant without a line never sees one.** "Not given" stays in the trace data, which needs a value, and is dropped before any reader sees it. *Why:* customers read the report.
+- **The 8D summary takes a missing cause from the end of the accepted 5-Why.** A confirmed cause still comes first, and an unaccepted 5-Why is never used. Screen, PDF and Word follow the same rule.
+- **Act and close says how many fixes are late**, not a "next" date that has passed.

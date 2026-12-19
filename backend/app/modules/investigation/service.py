@@ -363,7 +363,8 @@ async def manual_range(
             raise AppError(
                 422,
                 "unknown_serials",
-                f"{' and '.join(missing)} not found on line {line}.",
+                f"{' and '.join(missing)} not found"
+                + (f" on line {line}." if mes.named_line(line) else "."),
                 {"unknown": missing},
             )
         # Serials given the wrong way round still name the same two ends.

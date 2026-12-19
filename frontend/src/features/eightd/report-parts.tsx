@@ -69,13 +69,16 @@ export function Glance({ ncr }: { ncr: NcrDetail }) {
       .flatMap((f) => f.evidence)
       .slice(0, 3)
       .map((e) => `${(TABLE_LABEL[e.table] ?? e.table)} · row ${e.source_row}`);
+  const d4 = sectionOf(ncr, "D4");
+  // Where the accepted 5-Why ends, when no confirmed factor says it (same rule as the PDF).
+  const lastWhy = (part: string) => (d4?.accepted ? d4.whys?.filter((w) => w.part === part).at(-1)?.because : undefined);
   const done = ncr.actions.filter((a) => a.status === "done").length;
   const d2 = sectionOf(ncr, "D2")?.text?.split(". ").slice(0, 2).join(". ");
   const rows: { k: string; v?: string; cites?: string[] }[] = [
     { k: "Problem", v: d2 ? (d2.endsWith(".") ? d2 : `${d2}.`) : undefined },
     { k: "Contained", v: sectionOf(ncr, "D3")?.text },
-    { k: "Why it happened", v: of("occurrence").map((f) => f.label).join("; ") || undefined, cites: cites("occurrence") },
-    { k: "Why it wasn't caught", v: of("escape").map((f) => f.label).join("; ") || undefined, cites: cites("escape") },
+    { k: "Why it happened", v: of("occurrence").map((f) => f.label).join("; ") || lastWhy("occurrence"), cites: cites("occurrence") },
+    { k: "Why it wasn't caught", v: of("escape").map((f) => f.label).join("; ") || lastWhy("escape"), cites: cites("escape") },
     { k: "Fixes", v: ncr.actions.length ? `${done} of ${ncr.actions.length} done` : undefined },
   ];
   return (

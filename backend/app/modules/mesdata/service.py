@@ -49,6 +49,14 @@ DEFAULTS: dict[str, Any] = {
 }  # fmt: skip
 
 
+NO_LINE = "Not given"  # stored when a plant's file has no line column; tracing needs a value
+
+
+def named_line(line: str | None) -> str | None:
+    """The line as people should read it: None when the plant never named one."""
+    return None if line == NO_LINE else line
+
+
 @dataclass(frozen=True, slots=True)
 class PlantCoverage:
     plant_id: uuid.UUID

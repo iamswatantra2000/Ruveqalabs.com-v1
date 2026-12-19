@@ -864,6 +864,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
   const total = ncr.actions.length;
   const open = ncr.actions.filter((a) => a.status !== "done");
   const next = open.map((a) => a.due_on).sort()[0];
+  const late = open.filter((a) => a.due_on < today(ncr.time_zone)).length;
   const days = ncr.closed_at ? Math.max(1, Math.round((new Date(ncr.closed_at).getTime() - new Date(ncr.created_at).getTime()) / DAY_MS)) : null;
   const learned = sectionOf(ncr, "D8")?.text;
   return (
@@ -872,7 +873,7 @@ export function ActClose({ ncr, canAct, canApprove }: { ncr: NcrDetail; canAct: 
       shown={4}
       lead={closed ? "This NCR is closed." : total ? `${total - open.length} of ${total} fix${total === 1 ? "" : "es"} ${total === 1 || total - open.length === 1 ? "is" : "are"} done.` : "No fixes are planned yet."}
       rest={
-        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : next ? `The next is due ${dueDay(next)}.` : total ? (unsorted ? "Containment is still open." : canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
+        closed ? (days ? `It took ${days} day${days === 1 ? "" : "s"}.` : undefined) : late ? `${late} ${late === 1 ? "is" : "are"} late.` : next ? `The next is due ${dueDay(next)}.` : total ? (unsorted ? "Containment is still open." : canApprove ? "Ready to close." : "The quality head closes it.") : "Add the first one."
       }
       problem={problem}
       actions={

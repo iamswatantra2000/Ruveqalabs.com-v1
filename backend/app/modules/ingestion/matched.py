@@ -26,8 +26,9 @@ from app.modules.ingestion.layouts import COUNTS, FAIL, LABELS, PASS, as_clock, 
 from app.modules.ingestion.reader import Sheet
 from app.modules.ingestion.template import Col, Rules, SheetSpec, Template
 from app.modules.ingestion.validate import MAX_CODE, Record, Report, SheetCheck
+from app.modules.mesdata.service import NO_LINE
 
-NO_LINE, NO_MACHINE = "Not given", "line"
+NO_MACHINE = "line"
 KINDS = {"time": "time", "time_start": "time", "measurement": "number"} | dict.fromkeys(
     COUNTS, "number"
 )

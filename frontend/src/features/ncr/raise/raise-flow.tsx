@@ -46,6 +46,9 @@ type Form = {
   back?: Record<string, string>;
 };
 
+/** " · Line 3", or nothing when the plant's files name no line (mesdata NO_LINE). */
+const lineNote = (c: SerialCheck) => (c.lines[0] && c.lines[0] !== "Not given" ? ` · ${c.lines[0]}` : "");
+
 type Rejects = { state: "idle"; key?: undefined } | { state: "done"; key: string; result: DefectRejects } | { state: "failed"; key: string };
 
 type Check = { state: "idle" } | { state: "checking" } | { state: "done"; key: string; result: SerialCheck } | { state: "failed" };
@@ -584,7 +587,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
                 ) : current ? (
                   <span className="flex items-center gap-2 text-success-fg">
                     <CircleCheck aria-hidden size={15} className="shrink-0" />
-                    {num(current.found.length)} {word}{current.found.length === 1 ? "" : "s"} found · {current.lines[0]}
+                    {num(current.found.length)} {word}{current.found.length === 1 ? "" : "s"} found{lineNote(current)}
                     {suggestedPart ? ` · ${suggestedPart}` : ""}
                     {current.first_at && current.last_at ? ` · made ${dayRange(current.first_at, current.last_at, tz)}` : ""}
                   </span>
@@ -623,7 +626,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
           <Row k="Complaint" v={form.complaint.trim() || "—"} mono />
           {form.due && <Row k="8D due" v={dueDay(form.due)} />}
           <Row k="Defect" v={defect?.name ? `${defect.name} (${defect.code})` : form.defect || "Not chosen"} />
-          <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} ${word}${current.found.length === 1 ? "" : "s"} · ${current.lines[0] ?? ""}` : `${num(serials.length)} numbers`} />
+          <Row k="Affected parts" v={typed ? typedNote : current ? `${num(current.found.length)} ${word}${current.found.length === 1 ? "" : "s"}${lineNote(current)}` : `${num(serials.length)} numbers`} />
           {form.description.trim() && <Row k="What the customer saw" v={form.description.trim()} />}
         </dl>
       )}

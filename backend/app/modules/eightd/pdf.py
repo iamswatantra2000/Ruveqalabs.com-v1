@@ -141,16 +141,26 @@ def info_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
         back = ("Lots returned", str(len(units)))
     else:
         back = ("Pieces returned" if lots else "Parts returned", returned)
-    return [
+    if not ncr.get("by_hand"):
+        place = ("Line", ncr.get("line"))
+    rows = [
         ("NCR", ncr["number"]),
         ("Customer", ncr.get("customer")),
         ("Complaint", ncr.get("complaint_ref")),
         ("Part", ncr.get("part_no")),
-        place if ncr.get("by_hand") else ("Line", ncr.get("line")),
+        place,
         ("Defect", ncr.get("defect_code") or None),
         ("Opened", when(ncr.get("created_at"), ncr["time_zone"])),
         back,
     ]
+    return [r for r in rows if r != ("Line", None)]  # not every plant has lines
+
+
+def _last_why(report: dict[str, Any], part: str) -> str | None:
+    """Where the accepted 5-Why ends: the cause in the person's words, when no factor has it."""
+    d4 = report.get("D4") or {}
+    rows = whys_of(d4, part) if d4.get("accepted") else []
+    return rows[-1]["because"] if rows else None
 
 
 def glance_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
@@ -165,8 +175,8 @@ def glance_rows(ncr: dict[str, Any]) -> list[tuple[str, str | None]]:
     return [
         ("Problem", _first_sentences((report.get("D2") or {}).get("text")) or f.get("N1")),
         ("Contained", contained),
-        ("Why it happened", "; ".join(x["label"] for x in occ) or None),
-        ("Why it wasn't caught", "; ".join(x["label"] for x in esc) or None),
+        ("Why it happened", "; ".join(x["label"] for x in occ) or _last_why(report, "occurrence")),
+        ("Why it wasn't caught", "; ".join(x["label"] for x in esc) or _last_why(report, "escape")),
         (
             "Actions",
             f"{done} of {len(actions)} done"
@@ -323,6 +333,8 @@ def build(ncr: dict[str, Any], pictures: dict[str, bytes] | None = None) -> byte
         author="Ruveqalabs",
     )
     cells = [[_p(k, LABEL), _p(v, CELL)] for k, v in info_rows(ncr)]
+    if len(cells) % 2:
+        cells.append([_p("", LABEL), _p("", CELL)])
     pairs = [cells[i] + cells[i + 1] for i in range(0, len(cells), 2)]
     story: list[Any] = [
         _p("8D REPORT", LABEL),

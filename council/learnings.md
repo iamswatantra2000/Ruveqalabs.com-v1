@@ -7,3 +7,4 @@
 - 2026-12-16 · "Built" and "complete" are different checks: every 8D step existed, but no test or person had gone from a saved draft to a closed NCR, and both ends had dead ends. Walk the whole record once before calling a module done.
 - 2026-12-16 · Removing a dead end can just move it one step on. Test an escape route to the end of the flow, not to the next screen.
 - 2026-12-18 · An answer key written from the planted facts, not from the app's own output, caught a wrong root cause that every other test had passed.
+- 2026-12-19 · A filler value that code needs ("Not given") will reach a customer unless one function turns it back into "nothing" where people read it. Reading the finished report as the customer found what the tests had not.
