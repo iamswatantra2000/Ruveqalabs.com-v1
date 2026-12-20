@@ -7,4 +7,4 @@
 - Repositories touch tenant data only inside `tenant_transaction(...)`; `unscoped_transaction` is for pre-sign-in lookups only.
 - UI: Signal is `design-system/signal` (copied in unchanged; never edit it). Semantic tokens only; never hard-code a colour (`make web-check` fails on one).
 - Never touch `~/Desktop/Ruveqa` or `~/Desktop/Ruveqalabs.tar.gz`.
-- Teams: Founder's Arena (`founders-arena/README.md`) is the roster of all 10 teams and overrides team plugin rosters; each team is a plugin in `plugins/` (rebuild: `python3 plugins/build.py`).
+- Teams: Founder's Arena (`founders-arena/README.md`) is the roster of all 11 teams and overrides team plugin rosters; each team is a plugin in `plugins/` (rebuild: `python3 plugins/build.py`).

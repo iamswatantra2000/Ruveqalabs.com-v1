@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>Guess the part</title>
+<link rel="stylesheet" href="../../../../design-system/signal/tokens.css"><link rel="stylesheet" href="../../framework/social.css">
+<style>
+.stage { position: relative; margin-top: 40px; height: 560px; }
+.bottle { position: absolute; left: 30px; top: 10px; width: 300px; height: 540px; }
+.lens { position: absolute; right: 0; top: 30px; width: 520px; height: 520px; border-radius: 50%; overflow: hidden; background: var(--bg-surface);
+  border: 3px solid var(--border-strong); box-shadow: 0 0 0 12px color-mix(in oklab, var(--accent-bg) 16%, transparent); }
+.lens svg { position: absolute; left: -20px; top: 90px; width: 560px; height: 340px; }
+.link { position: absolute; left: 250px; top: 120px; width: 330px; height: 200px; }
+.o { fill: var(--bg-raised); stroke: var(--fg-secondary); stroke-width: 4; stroke-linejoin: round; }
+.cap { fill: var(--bg-raised); stroke: var(--fg-primary); stroke-width: 4; }
+.ring { fill: none; stroke: var(--accent-fg); stroke-width: 5; }
+.ribs line { stroke: var(--border-strong); stroke-width: 7; }
+.br { fill: var(--accent-fg); }
+.ring2 { fill: var(--bg-raised); stroke: var(--accent-fg); stroke-width: 5; }
+.neck { fill: var(--bg-sunken); stroke: var(--border-strong); stroke-width: 3; }
+.dash { stroke: var(--accent-fg); stroke-width: 3; stroke-dasharray: 6 9; fill: none; }
+.opts { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.opts .tile { display: flex; align-items: center; gap: 16px; font: 600 32px/38px var(--font-sans); }
+</style></head><body>
+<section class="slide tr"><div class="glow"></div><div class="wash"></div><div class="page">
+<div class="top"><div class="label">Warm-up · Day 4 of 5</div><div class="chip accent">Pick A–D</div></div>
+<h1 class="h-l" style="margin-top:36px">You see it every day.<br><span class="accent">What is this ring for?</span></h1>
+<div class="stage">
+ <svg class="bottle" viewBox="0 0 300 540">
+  <path class="o" d="M110 120 h80 v40 c0 30 70 50 70 110 v230 a20 20 0 0 1 -20 20 h-180 a20 20 0 0 1 -20 -20 v-230 c0 -60 70 -80 70 -110 z"/>
+  <rect class="cap" x="98" y="40" width="104" height="66" rx="8"/>
+  <rect class="ring" x="102" y="112" width="96" height="16" rx="4"/>
+ </svg>
+ <svg class="link" viewBox="0 0 330 200"><path class="dash" d="M0 0 C120 0 200 60 320 120"/></svg>
+ <div class="lens"><svg viewBox="0 0 560 340">
+  <rect class="neck" x="0" y="270" width="560" height="70"/>
+  <rect class="cap" x="30" y="40" width="500" height="190" rx="14"/>
+  <g class="ribs"><line x1="64" y1="70" x2="64" y2="214"/><line x1="88" y1="70" x2="88" y2="214"/><line x1="112" y1="70" x2="112" y2="214"/><line x1="136" y1="70" x2="136" y2="214"/><line x1="160" y1="70" x2="160" y2="214"/><line x1="184" y1="70" x2="184" y2="214"/><line x1="208" y1="70" x2="208" y2="214"/><line x1="232" y1="70" x2="232" y2="214"/><line x1="256" y1="70" x2="256" y2="214"/><line x1="280" y1="70" x2="280" y2="214"/><line x1="304" y1="70" x2="304" y2="214"/><line x1="328" y1="70" x2="328" y2="214"/><line x1="352" y1="70" x2="352" y2="214"/><line x1="376" y1="70" x2="376" y2="214"/><line x1="400" y1="70" x2="400" y2="214"/><line x1="424" y1="70" x2="424" y2="214"/><line x1="448" y1="70" x2="448" y2="214"/><line x1="472" y1="70" x2="472" y2="214"/><line x1="496" y1="70" x2="496" y2="214"/></g>
+  <rect class="br" x="70" y="236" width="12" height="26" rx="3"/><rect class="br" x="126" y="236" width="12" height="26" rx="3"/><rect class="br" x="182" y="236" width="12" height="26" rx="3"/><rect class="br" x="238" y="236" width="12" height="26" rx="3"/><rect class="br" x="294" y="236" width="12" height="26" rx="3"/><rect class="br" x="350" y="236" width="12" height="26" rx="3"/><rect class="br" x="406" y="236" width="12" height="26" rx="3"/><rect class="br" x="462" y="236" width="12" height="26" rx="3"/>
+  <rect class="ring2" x="30" y="260" width="500" height="44" rx="8"/>
+ </svg></div>
+</div>
+<div class="opts"><div class="tile"><span class="key">A</span>Decoration</div><div class="tile"><span class="key">B</span>Better grip</div>
+<div class="tile"><span class="key">C</span>Safety</div><div class="tile"><span class="key">D</span>Something else</div></div>
+<div class="foot"><span>Comment A, B, C or D · Answer at 17:00</span><img src="../../../../design-system/signal/assets/Logos/ruveqalabs-horizontal-white.svg" alt="Ruveqalabs"></div>
+</div></section></body></html>

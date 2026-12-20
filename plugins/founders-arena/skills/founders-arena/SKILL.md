@@ -1,6 +1,6 @@
 ---
 name: founders-arena
-description: Convene Swatantra's Founder's Arena, the 10 Ruveqalabs teams and 30 seats (Founder, MES, Vision AI, Developers, Designers, Architects, Business, Marketing, Deployment, Content for docs), or any one team in it. Use for "Founder's Arena", "arena", "all teams", "which team", "who owns", "Vision AI team", "developers team", "deployment team", "marketing team", "founder team", "co-founder", "Arjun", or "who owns X".
+description: Convene Swatantra's Founder's Arena, the 11 Ruveqalabs teams and 35 seats (Founder, MES, Vision AI, Developers, Designers, Architects, Business, Marketing, Social Media, Deployment, Content for docs), or any one team in it. Use for "Founder's Arena", "arena", "all teams", "which team", "who owns", "Vision AI team", "developers team", "deployment team", "marketing team", "social media team", "founder team", "co-founder", "Arjun", or "who owns X".
 ---
 
 # Founder's Arena
@@ -17,6 +17,7 @@ cross-team sessions.
    | Team | Skill |
    |---|---|
    | Founder | `founder-team` |
+   | Daily meeting, status, what's left (Tina) | `scrum-master` |
    | MES | `mes-team` |
    | Vision AI | `vision-ai-team` |
    | Developers | `developers-team` |
@@ -24,6 +25,7 @@ cross-team sessions.
    | Architects | `architects-team` |
    | Business | `business-team` |
    | Marketing | `marketing-team` |
+   | Social Media (LinkedIn) | `social-media-team` |
    | Deployment | `deployment-team` |
    | Content for docs | `content-docs-team` |
 
@@ -35,7 +37,7 @@ cross-team sessions.
 
 Members with an agent brief (in their team's plugin and in the repo's `.claude/agents/`) (Tanvi `mes-data-engineer`, Kavya
 `junior-quality-engineer`, Farhan `computer-vision-engineer`, Aman `backend-engineer`, Sara
-`database-engineer`, Yash `devops-engineer`) can run as subagents for hands-on work. Give each
+`database-engineer`, Yash `devops-engineer`, Nikhil `ai-architect`) can run as subagents for hands-on work. Give each
 one the charter, the ask and the definition of done.
 
 ## Method (cross-team sessions)

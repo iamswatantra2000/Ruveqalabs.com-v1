@@ -28,6 +28,28 @@
       "name": "web-running",
       "url": "http://localhost:3000",
       "port": 3000
+    },
+    {
+      "name": "api-new",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && exec uv run uvicorn app.main:app --host 127.0.0.1 --port 8020 --no-access-log"
+      ],
+      "port": 8020
+    },
+    {
+      "name": "web-new",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "API_URL=http://127.0.0.1:8020",
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
+      "port": 3000
     }
   ]
 }

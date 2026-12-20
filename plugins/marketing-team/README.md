@@ -1,6 +1,6 @@
 # marketing-team
 
-Marketing team: positioning, website and waitlist, launches, LinkedIn, SEO, articles and copy.
+Marketing team: positioning, website and waitlist, launches, SEO, articles and copy.
 
 Part of Founder's Arena. Skill: `marketing-team`. Say the team's name to use it.
 
