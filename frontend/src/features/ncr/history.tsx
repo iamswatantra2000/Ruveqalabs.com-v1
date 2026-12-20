@@ -1,9 +1,10 @@
 "use client";
 
+import { Loader } from "@/features/portal/loader";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Problem, Spin } from "./flow-ui";
+import { Problem } from "./flow-ui";
 import { stageOf } from "./stage";
 import { dayTime, num } from "./ui";
 import { dueDay } from "@/features/eightd/report-parts";
@@ -126,9 +127,7 @@ export function History({ ncr }: { ncr: NcrDetail }) {
           </ol>
         ) : (
           !problem && (
-            <p role="status" className="flex items-center gap-2 type-body-sm text-fg-muted">
-              <Spin /> Loading the history…
-            </p>
+            <Loader text="Loading the history" />
           )
         )}
       </div>

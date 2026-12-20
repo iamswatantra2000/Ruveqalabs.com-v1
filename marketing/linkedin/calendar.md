@@ -7,6 +7,7 @@ Status: idea → draft → approved → posted.
 
 | Date | Profile | Pillar | Idea | Format | Owner | Status |
 |---|---|---|---|---|---|---|
+| Tue 22 Dec 2026 | swatantra | product | Meet Ruveqalabs: 14 cracked parts came back (`posts/2026-12-22-introducing-ruveqalabs.md`) | video | Jonas, Ishaan | draft |
 | 28 Dec – 3 Jan | swatantra | building | Stage 0 · profile: banner, headline, About; 50 connection requests (`posts/2026-12-28-profile-kit.md`) | profile | Ishaan, Jonas → Swatantra | draft |
 | Mon 4 Jan 2027 | swatantra | building | Warm-up · Hello: your story + hello carousel or your photo (`posts/2027-01-04-hello.md`) | carousel | Jonas + Swatantra | draft |
 | Tue 5 Jan | swatantra | industry | Warm-up · You visited 7 factories before breakfast (`posts/2027-01-05-seven-factories.md`) | carousel | Jonas, Ishaan | draft |

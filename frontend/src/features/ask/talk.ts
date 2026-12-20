@@ -54,12 +54,12 @@ function change(id: number, next: Partial<Turn>) {
   put({ ...talk, turns: talk.turns.map((t) => (t.id === id ? { ...t, ...next } : t)) });
 }
 
-async function find(plant: string, id: number, asked: Asked, text: string) {
+async function find(plant: string, id: number, asked: Asked, text: string, latest = false) {
   const chat = talk.id; // an answer to a chat that is no longer open is dropped
   change(id, { text, asked, about: undefined, state: { is: "finding" } });
   let state: State;
   try {
-    state = { is: "done", answer: await apiPost<AskAnswer>("/ask/answer", { plant_id: plant, text, chat: { id: chat, n: id }, ...days(asked) }) };
+    state = { is: "done", answer: await apiPost<AskAnswer>("/ask/answer", { plant_id: plant, text, latest, chat: { id: chat, n: id }, ...days(asked) }) };
   } catch {
     state = { is: "failed" };
   }
@@ -103,7 +103,7 @@ async function read(plant: string, id: number, text: string) {
     const { asked, about, state } = readState(r);
     if (about) await tell(plant, id, about, text);
     else if (state) change(id, { asked, state });
-    else if (asked) await find(plant, id, asked, text);
+    else if (asked) await find(plant, id, asked, text, r.latest);
   } catch (err) {
     if (chat !== talk.id) return;
     const off = noAi(err);

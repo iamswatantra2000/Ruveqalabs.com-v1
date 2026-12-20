@@ -3,8 +3,9 @@
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { Loader } from "@/features/portal/loader";
 import type { Talking } from "./talk";
-import { btn, Problem, Spin } from "@/features/ncr/flow-ui";
+import { btn, Problem } from "@/features/ncr/flow-ui";
 import { apiDelete, apiGetClient } from "@/lib/api/client";
 import type { AskChat } from "@/lib/api/types";
 import { dayTime } from "@/lib/plant-time";
@@ -56,7 +57,7 @@ export function PastChats({ plant, timeZone, talk, onDone }: Props) {
   return (
     <section aria-labelledby="past-chats" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="past-chats" className="agent-says text-fg-primary">
+        <h2 id="past-chats" className="fl-h3 text-fg-primary">
           Past chats
         </h2>
         <button type="button" onClick={onDone} className="agent-link">
@@ -64,9 +65,7 @@ export function PastChats({ plant, timeZone, talk, onDone }: Props) {
         </button>
       </div>
       {!chats && !problem && (
-        <p role="status" className="flex items-center gap-3 type-body-sm text-fg-secondary">
-          <Spin /> Loading your chats
-        </p>
+        <Loader text="Loading your chats" />
       )}
       {chats?.length === 0 && <p className="type-body-sm text-fg-secondary">No past chats yet. What you ask is kept here, only for you.</p>}
       {chats && chats.length > 0 && (

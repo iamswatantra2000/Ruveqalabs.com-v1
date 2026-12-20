@@ -1,3 +1,4 @@
+import { Loader } from "@/features/portal/loader";
 import Link from "next/link";
 
 import { type Asked, query } from "./questions";
@@ -52,7 +53,7 @@ export async function Answer({ plant, asked }: { plant: Plant; asked: Asked }) {
       )}
       {a.note && <p className="-mt-6 type-body-sm text-fg-secondary">{a.note}</p>}
       {a.tables.map((t) => (
-        <Records key={`${t.title} ${Object.values(read).join(" ")}`} plant={plant.id} asked={read} table={t} timeZone={a.time_zone} />
+        <Records key={`${t.title} ${Object.values(read).join(" ")}`} plant={plant.id} asked={read} table={t} timeZone={a.time_zone} link />
       ))}
     </>
   );
@@ -80,18 +81,7 @@ export function Looking({ plant, asked }: { plant: Plant; asked: Asked }) {
   return (
     <>
       <Question plant={plant.id} asked={asked} />
-      <div role="status" className="flex flex-col gap-10">
-        <Heading eyebrow={plant.name} lead={asked.question === "failures" ? "Looking up failures." : `Looking up ${asked.value}.`} />
-        <div aria-hidden className="qi-card fl-list">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex min-h-14 items-center gap-4 px-8">
-              <span className="fl-skeleton h-3 w-44" />
-              <span className="fl-skeleton h-3 w-20" />
-              <span className="fl-skeleton h-3 w-64" />
-            </div>
-          ))}
-        </div>
-      </div>
+      <Loader text={asked.question === "failures" ? "Looking up failures" : `Looking up ${asked.value}`} />
     </>
   );
 }

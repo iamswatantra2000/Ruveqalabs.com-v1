@@ -26,7 +26,7 @@ from tests.integration.test_lots_and_machines import SAID, _load
 from tests.integration.test_ncr_flow import _ai
 
 SEEDS = Path(__file__).resolve().parents[3] / "database" / "seeds"
-PATHS = ("/ask", "/ask/answer", "/ask/answer/records")
+PATHS = ("/ask", "/ask/answer", "/ask/answer/records", "/ask/answer/file")
 INDIA = ZoneInfo("Asia/Kolkata")
 KEY = json.loads((SEEDS / "ask" / "answer_key.json").read_text())
 
@@ -501,6 +501,70 @@ def test_signed_out_people_cannot_ask(client: TestClient, path: str) -> None:  #
     assert client.get(path).status_code == 401
 
 
+def _sheet(c: TestClient, t: Seeded, question: str, value: str = "", **more: str) -> Any:
+    r = c.get("/ask/answer/file", params=_q(t, question, value, **more))
+    assert r.status_code == 200, r.text
+    rows = [
+        list(x) for x in load_workbook(io.BytesIO(r.content)).active.iter_rows(values_only=True)
+    ]
+    return r, [x[0] for x in rows[:4]], rows[4], rows[5:]
+
+
+@needs_generated
+def test_the_whole_list_can_be_taken_as_a_file(
+    client: TestClient,  # noqa: F811
+    a: Seeded,  # noqa: F811
+    b: Seeded,  # noqa: F811
+    owner: psycopg.Connection,
+) -> None:
+    job = _upload(_as(client, a), a, WEEK47_FIXED).json()
+    assert client.post(f"/imports/{job['id']}/load").status_code == 200
+    want = _case("demo_brk220", "ML-8815")
+    r, about, head, rows = _sheet(client, a, "lot_used", "ml-8815")
+    assert r.headers["content-disposition"] == 'attachment; filename="ML-8815-Parts.xlsx"'
+    assert about[0] == "ML-8815 is in 4,874 parts. 4,778 are with the customer."
+    assert head == ["Part", "Used", "Where now", "Dispatch note", "Source"]
+    assert len({x[0] for x in rows}) == len(rows) == want["pieces"]
+    places = dict.fromkeys(want["locations"], 0)
+    for x in rows:
+        places[x[2].removeprefix("Customer (").removeprefix("Scrapped (").rstrip(")")] += 1
+    assert places == want["locations"]
+    assert rows[0][1] == datetime(2026, 11, 18, 6, 9, 50)  # the plant's clock
+    assert rows[0][2:4] == ["Customer (CUST)", "DSP-8842"]
+
+    (cracked, _) = _cases("demo_brk220", "failures")
+    _, about, _, rows = _sheet(
+        client, a, "failures", "CRK-01", **{"from": "2026-11-21", "to": "2026-11-21"}
+    )
+    assert len(rows) == 159 and "OP2" not in str(rows)  # never who checked or made it
+    assert about[0].startswith("159 parts failed on 21 November.")
+    tool = _ask(client, a, "T-42", "tool_parts", **{"from": "2026-11-20"})
+    _, _, head, rows = _sheet(client, a, "tool_parts", "T-42", **{"from": "2026-11-20"})
+    assert len(rows) == tool["tables"][0]["total"] and "Dispatch note" in head
+    assert len(_sheet(client, a, "dispatch", "DSP-8844")[3]) == 515
+
+    # Who took which list is kept; a question without a list has no file.
+    with owner.transaction():
+        set_context(owner, a.tenant_id, a.plant_ids)
+        taken = owner.execute(
+            "SELECT data, actor_id FROM audit_events WHERE action = 'ask.list_downloaded' "
+            "ORDER BY occurred_at"
+        ).fetchall()
+    assert [(d["question"], d["value"], d["rows"]) for d, _ in taken][0] == (
+        "lot_used", "ML-8815", want["pieces"],
+    )  # fmt: skip
+    assert len(taken) == 4 and all(who for _, who in taken)
+    for q, v in (
+        ("lot_used", "ML-9999"),
+        ("history", "BRK220-L3-0047815"),
+        ("tool_changes", "ST20"),
+    ):
+        assert client.get("/ask/answer/file", params=_q(a, q, v)).status_code == 404, q
+    _as(client, b)
+    assert client.get("/ask/answer/file", params=_q(a, "lot_used", "ML-8815")).status_code == 403
+    assert client.get("/ask/answer/file", params=_q(b, "lot_used", "ML-8815")).status_code == 404
+
+
 def _typed(c: TestClient, t: Seeded, text: str, last: dict[str, Any] | None = None) -> Any:
     return c.post("/ask/read", json={"plant_id": str(t.plants["MNS"]), "text": text, "last": last})
 
@@ -526,7 +590,7 @@ def test_a_typed_question_is_read_as_one_of_the_six(
     assert client.get("/ask", params=start).json()["typing"] is True
     read = _typed(client, a, "where did ml-8815 go?").json()
     nothing: dict[str, Any] = {"from": None, "to": None, "need": None, "next": []}
-    nothing |= {"talk": None, "say": []}
+    nothing |= {"talk": None, "say": [], "latest": False}
     assert read == {"question": "lot_used", "value": "ML-8815", **nothing}
     # Letters and digits are enough when only one number has them; an unknown one stays as typed.
     assert _typed(client, a, "where did ml8815 go").json()["value"] == "ML-8815"
@@ -554,7 +618,12 @@ def test_a_typed_question_is_read_as_one_of_the_six(
     assert (why["question"], [n["text"] for n in why["next"]]) == (
         None, ["Show BRK220-L3-0047815"],
     )  # fmt: skip
-    assert _typed(client, a, "which parts failed?").json()["need"] == "days"
+    # "Which parts failed?" means lately. The answer says which days it took.
+    lately = _typed(client, a, "which parts failed?").json()
+    assert (lately["need"], lately["latest"]) == (None, True)
+    assert (lately["from"], lately["to"]) == ("2026-11-15", "2026-11-21")
+    assert _typed(client, a, "parts failed on 2026-11-17").json()["latest"] is False
+    assert _typed(client, a, "parts failed on all days").json()["from"] is None
     last = {"question": "failures", "value": "", "from": "2026-11-21", "to": "2026-11-21"}
     assert _typed(client, a, "and on 2026-11-17", last).json()["from"] == "2026-11-17"
 
@@ -573,7 +642,7 @@ def test_a_typed_question_is_read_as_one_of_the_six(
             "AND tenant_id = %s",
             (a.tenant_id,),
         ).fetchall()
-    assert len(sent) == 14  # "hello there" needs no AI
+    assert len(sent) == 16  # "hello there" needs no AI
     assert not any(staff[0] in p for (p,) in sent) and any("[P1]" in p for (p,) in sent)
 
     for bad in ("", "  ", "x" * 301):
@@ -658,7 +727,14 @@ def test_each_person_keeps_their_own_chats(
     given = ask(1, "where did ML-8815 go?", question="lot_used", value="ML-8815").json()
     assert given == _ask(client, a, "ML-8815")
     assert read(2, "hello there").json()["question"] is None
-    assert read(3, "which parts failed?").json()["need"] == "days"
+    assert read(3, "which parts failed?").json()["latest"] is True
+    week = {"question": "failures", "from": "2026-11-15", "to": "2026-11-21"}
+    said = ask(3, "which parts failed?", **week, latest=True).json()
+    assert said["lead"].endswith("failed from 15 to 21 November.")
+    assert said["note"] == "No days were given, so these are the last 7 days of data."
+    assert said["next"][-1]["text"] == "What failed on all days?"
+    assert (said["next"][-1]["from"], said["next"][-1]["to"]) == (None, None)
+    assert ask(3, "which parts failed?", **week).json()["note"] is None
     again = {"question": "failures", "from": "2026-11-21", "to": "2026-11-21"}
     assert ask(3, "which parts failed?", **again).status_code == 200  # takes the place of the first
 

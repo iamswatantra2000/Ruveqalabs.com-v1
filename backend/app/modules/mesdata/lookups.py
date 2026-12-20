@@ -490,6 +490,14 @@ async def failure_records(
     return [dict(r._mapping) for r in rows]
 
 
+async def last_check(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    row = await session.execute(
+        text("SELECT max(ts) FROM quality_results WHERE plant_id = :plant"), {"plant": plant_id}
+    )
+    at: datetime | None = row.scalar_one()
+    return at
+
+
 async def any_checks(
     session: AsyncSession, plant_id: uuid.UUID, start: datetime | None, end: datetime | None
 ) -> bool:

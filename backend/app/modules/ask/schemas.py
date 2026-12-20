@@ -59,9 +59,11 @@ class ReadIn(BaseModel):
 
 
 class AnswerIn(AskedIn):
-    """A question asked in a chat. `text`: what the person typed or clicked."""
+    """A question asked in a chat. `text`: what the person typed or clicked. `latest`: the days
+    are ours, not theirs, as /ask/read said; the answer then says so."""
 
     plant_id: uuid.UUID
+    latest: bool = False
     text: Typed
     chat: ChatIn
 
@@ -96,6 +98,7 @@ class ReadOut(BaseModel):
     first: date | None = Field(serialization_alias="from")
     last: date | None = Field(serialization_alias="to")
     need: Literal["value", "days"] | None
+    latest: bool = False  # no days were typed, so these are the latest with data
     talk: str | None = None  # small talk, which kind; `say` is the reply
     say: list[str] = []
     next: list[NextOut] = []  # only when it can't be answered: questions that can
@@ -156,12 +159,14 @@ class RowOut(BaseModel):
 
 class TableOut(BaseModel):
     """Records, each with the row of the plant's file. `total` counts all of them; `rows` holds
-    the first ones, and the rest come from /ask/answer/records."""
+    the first ones, and the rest come from /ask/answer/records. `file`: the whole list can be
+    downloaded from /ask/answer/file."""
 
     title: str
     columns: list[ColumnOut]
     rows: list[RowOut]
     total: int
+    file: bool
 
 
 class AnswerOut(BaseModel):

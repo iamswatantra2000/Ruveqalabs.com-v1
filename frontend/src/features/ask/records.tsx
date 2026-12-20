@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ListLink } from "./list-link";
 import { type Asked, query } from "./questions";
 import { count, label } from "./ui";
 import { Problem, Spin } from "@/features/ncr/flow-ui";
@@ -10,7 +11,7 @@ import { ApiError, type AskRow, type AskTable } from "@/lib/api/types";
 import { day, dayTime } from "@/lib/plant-time";
 
 /** The records behind the answer, each with the row of the plant's file. */
-export function Records({ plant, asked, table, timeZone }: { plant: string; asked: Asked; table: AskTable; timeZone: string }) {
+export function Records({ plant, asked, table, timeZone, link = false }: { plant: string; asked: Asked; table: AskTable; timeZone: string; link?: boolean }) {
   const [rows, setRows] = useState<AskRow[]>(table.rows);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -38,10 +39,13 @@ export function Records({ plant, asked, table, timeZone }: { plant: string; aske
   }
   return (
     <section aria-label={table.title} className="pt-rise pt-rise-3 flex flex-col gap-3">
-      <h2 className={`${label} tnum`}>
-        {table.title}
-        {!history && ` · ${rows.length < table.total ? `${count(rows.length)} of ` : ""}${count(table.total)}`}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className={`${label} tnum`}>
+          {table.title}
+          {!history && ` · ${rows.length < table.total ? `${count(rows.length)} of ` : ""}${count(table.total)}`}
+        </h2>
+        {link && table.file && <ListLink plant={plant} asked={asked} />}
+      </div>
       <div className="qi-card">
         <table className={`ask-table tnum ${five ? "table-fixed" : ""}`}>
           {five && (

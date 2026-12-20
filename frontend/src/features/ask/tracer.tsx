@@ -4,8 +4,8 @@ import { useEffect, useId, useRef } from "react";
 
 /** The assistant: a ball of dots (Figma "Chat/Tracer"). The large one turns once as it arrives;
  *  any of them turns while it looks something up, then slows to a stop. Never when reduced motion
- *  is on. */
-export function Tracer({ size, px, busy = false }: { size: "large" | "small"; px?: number; busy?: boolean }) {
+ *  is on. `plain`: without the assistant's violet, for the loader. */
+export function Tracer({ size, px, busy = false, plain = false }: { size: "large" | "small"; px?: number; busy?: boolean; plain?: boolean }) {
   const { dots, dot, px: usual } = BALLS[size];
   const side = px ?? usual;
   const id = useId();
@@ -34,7 +34,7 @@ export function Tracer({ size, px, busy = false }: { size: "large" | "small"; px
     <svg aria-hidden viewBox="0 0 100 100" width={side} height={side} className="shrink-0">
       <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="90" y2="90">
         <stop offset="0" stopColor="var(--accent-bg)" />
-        <stop offset="1" stopColor="var(--ai-solid)" />
+        <stop offset="1" stopColor={plain ? "var(--accent-bg)" : "var(--ai-solid)"} />
       </linearGradient>
       <g ref={ball} fill={`url(#${id})`}>
         {dots.map((d, i) => (

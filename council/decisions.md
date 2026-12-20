@@ -106,3 +106,11 @@
 **Asked by Swatantra:** people should be able to type anything in simple words, "hey" and "bye" included, with the MES and Architects teams testing it together.
 **Done:** small talk gets short fixed replies; eight faults found by Ingrid and Kavya are fixed.
 **List, owners and disagreements:** `docs/plans/quality-agent-improvements.md`. First: Elena's review before real plant data, then real engineers trying it.
+
+## D-011 The quality engineers' five suggestions: two now, one next, two later — 2026-12-20
+**Asked by Swatantra:** are Ingrid's and Kavya's suggestions good enough to do, or should we skip them?
+**Now (built the same day):** download the parts list as Excel; "which parts failed?" without days takes the last 7 days of data and says so.
+**Next, changed:** raise an NCR from an answer. Failed parts are filled in for the engineer to check; a lot answer carries only the lot number. *Why:* traced parts are suspect, not bad, and an NCR takes 500 serials at most.
+**Later:** a "This is wrong" button before the first pilot; top defects and trend wait for the five quality engineer interviews.
+**Elena's conditions for the download:** only for people who can already see the parts, every download recorded, no operator names.
+**First if time is tight:** Elena's gate of 22 January.

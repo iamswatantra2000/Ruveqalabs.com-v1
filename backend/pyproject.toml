@@ -19,6 +19,7 @@ dependencies = [
     "reportlab>=5.1.3",
     "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32",
+    "xlsxwriter>=3.3.5",
 ]
 
 [dependency-groups]
@@ -33,7 +34,6 @@ dev = [
 seed = [
     "numpy>=2.5.5",
     "openpyxl>=3.1.5",
-    "xlsxwriter>=3.3.5",
 ]
 
 [tool.uv]

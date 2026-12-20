@@ -87,3 +87,14 @@
 34. **The Quality agent button is not on this page.** Why: the Traceability card opens the same chat, and two
     ways to ask on one screen is one too many. It stays on the NCR pages.
 35. **A card, its page and its breadcrumb use the same name.** Why: people should land where the card said.
+36. **Light pages and cards are pure white, on every signed-in app screen (asked by Swatantra, 20 Dec 2026).**
+    Set once in `frontend/src/styles/portal.css`; Signal is unchanged. Why: the warm off-white looked tinted.
+    Given up: cards no longer stand out by tone in light mode, only by their border. Dark mode, the public site and Docs stay.
+37. **One animated loader while content loads (asked by Swatantra, 20 Dec 2026):** a turning ball of dots with soft rings
+    (`frontend/src/features/portal/loader.tsx`). It replaces the grey bars. Why: one sign for waiting, in the app's own dots; and the
+    dashboard, Quality Intelligence, People and plant settings showed nothing at all. Violet only when the AI is at work.
+    It waits 160 ms, so quick loads don't flash. Small spinners inside buttons stay: the button already says what happens.
+    Given up: grey bars hint at the page's shape; the loader doesn't.
+38. **Chat text is plain sans, at reading size (asked by Swatantra, 20 Dec 2026):** answers are 16 px in Traceability and 15 px in the
+    Quality agent (were 25 and 21 px in Funnel Display). Why: a chat is read, not announced. Funnel Display stays for page titles,
+    "What do you want to know?" and other headings.

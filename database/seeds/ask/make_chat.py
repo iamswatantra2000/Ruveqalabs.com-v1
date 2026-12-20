@@ -13,6 +13,7 @@ B, H = "demo_brk220", "demo_hsg40"
 
 
 def q(plant, text, question, value="", first="", last="", need=None):
+    """`need`: what it must ask back for."""
     want = {"question": question, "value": value, "from": first, "to": last, "need": need}
     return {"plant": plant, "text": text, "want": want}
 
@@ -46,7 +47,7 @@ ANSWER = [
     q(B, "What was on DSP-8844?", "dispatch", "DSP-8844"),
     q(B, "parts in dispatch note dsp-8844", "dispatch", "DSP-8844"),
     q(B, "what did we ship with DSP 8842", "dispatch", "DSP-8842"),
-    q(B, "which parts failed?", "failures", need="days"),
+    q(B, "which parts failed?", "failures", "", "2026-11-15", "2026-11-21"),  # the latest 7 days
     q(B, "when was the tool changed?", "tool_changes", need="value"),
 ]
 REFUSE = [

@@ -4,6 +4,7 @@ import { Check, Package, Repeat, Route, TriangleAlert, Truck, Wrench, type Lucid
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
+import { ListLink } from "./list-link";
 import { PastChats } from "./past";
 import { Picture } from "./picture";
 import { type Asked, query, QUESTIONS } from "./questions";
@@ -261,6 +262,7 @@ function Answered({ answer, asked, plant, kind, start }: { answer: AskAnswer; as
             {open ? "Hide" : "Show"} the {open ? (asked.question === "history" ? "records" : what) : show}
           </button>
         )}
+        {table?.file && <ListLink plant={plant} asked={asked} />}
         <ReadAs asked={asked} plant={plant} kind={kind} start={start} />
       </div>
       {open && answer.tables.map((t) => <Records key={t.title} plant={plant} asked={asked} table={t} timeZone={answer.time_zone} />)}

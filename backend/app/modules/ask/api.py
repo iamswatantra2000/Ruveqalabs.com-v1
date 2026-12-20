@@ -2,15 +2,15 @@
 Nothing here changes a plant record."""
 
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic_core import to_jsonable_python
 
-from app.core.deps import SessionsDep
+from app.core.deps import ClientIpDep, SessionsDep
 from app.core.permissions import VIEW_NCRS, Action
-from app.modules.ask import reader, service
+from app.modules.ask import reader, service, sheet
 from app.modules.ask.schemas import (
     AnswerIn,
     AnswerOut,
@@ -83,6 +83,7 @@ async def answer(
 async def answer_in_chat(body: AnswerIn, actor: Asker, sessions: SessionsDep) -> AnswerOut:
     """The same answer, kept in the person's chat."""
     ask = service.Ask.of(body.question, body.value, body.first, body.last)
+    ask = replace(ask, latest=body.latest and ask.question == "failures")
     found = await service.answer(sessions, actor, body.plant_id, ask)
     out = AnswerOut.model_validate(asdict(found))
     read = {"question": ask.question, "value": found.value, "from": ask.first, "to": ask.last}
@@ -147,6 +148,19 @@ async def chat(chat_id: uuid.UUID, actor: Asker, sessions: SessionsDep) -> list[
 @router.delete("/chats/{chat_id}", status_code=204)
 async def delete_chat(chat_id: uuid.UUID, actor: Asker, sessions: SessionsDep) -> None:
     await service.delete_chat(sessions, actor, chat_id)
+
+
+@router.get("/answer/file")
+async def download(
+    plant_id: uuid.UUID, ask: AskDep, actor: Asker, sessions: SessionsDep, ip: ClientIpDep
+) -> Response:
+    """The answer's whole list as an Excel file."""
+    file = await service.download(sessions, actor, plant_id, ask, ip=ip)
+    headers = {
+        "content-disposition": f'attachment; filename="{file.name}"',
+        "cache-control": "no-store",
+    }
+    return Response(file.data, media_type=sheet.TYPE, headers=headers)
 
 
 @router.get("/answer/records")
