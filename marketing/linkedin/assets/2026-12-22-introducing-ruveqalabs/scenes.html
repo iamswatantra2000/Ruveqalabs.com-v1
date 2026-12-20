@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- LinkedIn intro video, 1080 x 1350, 32 s. Every frame is drawn by render(t). Signal tokens only.
+     Scene 5 is a real screen of the app on the fake demo plant; the other cards are simplified drawings. -->
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>Meet Ruveqalabs</title>
+<link rel="stylesheet" href="../../../../design-system/signal/tokens.css"><link rel="stylesheet" href="../../framework/social.css">
+<style>
+html, body { height: 1350px; overflow: hidden; }
+.sc { position: absolute; inset: 0; padding: 150px 76px 140px; display: flex; flex-direction: column; justify-content: center; gap: 48px; opacity: 0; }
+.fixed { position: absolute; left: 76px; right: 76px; z-index: 5; }
+h1 { font: 650 104px/110px var(--font-display); letter-spacing: -.03em; }
+.num { font: 650 400px/330px var(--font-display); letter-spacing: -.05em; }
+.lead { font: 500 44px/58px var(--font-sans); color: var(--fg-secondary); }
+.step { font: 600 34px/40px var(--font-sans); color: var(--accent-fg); margin-bottom: -24px; }
+.card { padding: 48px; background: var(--bg-surface); }
+.files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.f { font: 600 34px/42px var(--font-sans); padding: 34px 26px; border-radius: 22px; background: var(--bg-raised); border: 2px solid var(--border-default); color: var(--fg-secondary); }
+.f::before { content: ""; display: block; height: 60px; margin-bottom: 22px; border-radius: 8px; background: repeating-linear-gradient(var(--border-strong) 0 6px, transparent 6px 20px); opacity: .7; }
+.drop { display: flex; align-items: center; gap: 26px; font: 600 42px/50px var(--font-sans); }
+.xl { font: 600 30px/30px var(--font-mono); padding: 24px 20px; border-radius: 16px; color: var(--success-fg); background: var(--success-bg); border: 2px solid var(--success-border); }
+.track { height: 18px; border-radius: 9px; background: var(--bg-sunken); margin-top: 42px; overflow: hidden; } .track i { display: block; height: 100%; width: 0; background: var(--accent-bg); }
+.win { height: 760px; border-radius: 30px; overflow: hidden; border: 2px solid var(--border-strong); position: relative; }
+.win img { position: absolute; left: 0; top: 0; width: 928px; transform-origin: 0 0; }
+.ai { display: inline-block; font: 600 30px/36px var(--font-sans); padding: 10px 24px; border-radius: 99px; color: var(--ai-fg); background: var(--ai-bg); border: 2px solid var(--ai-border); }
+.txt { font: 600 48px/64px var(--font-sans); margin: 34px 0; min-height: 192px; }
+.src { display: flex; gap: 16px; flex-wrap: wrap; } .src span { font: 500 29px/36px var(--font-mono); padding: 12px 20px; border-radius: 12px; color: var(--accent-fg); background: var(--accent-subtle); }
+.ck { display: flex; gap: 26px; align-items: center; font: 600 42px/52px var(--font-sans); padding: 18px 0; } .ck b { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-bg); color: var(--fg-on-accent); font-size: 36px; }
+.opt { display: flex; gap: 30px; align-items: center; font: 600 46px/56px var(--font-sans); padding: 30px 34px; border-radius: 24px; background: var(--bg-raised); border: 2px solid var(--border-default); margin-bottom: 20px; } .opt b { font: 600 46px/56px var(--font-mono); color: var(--accent-fg); }
+</style></head><body><section class="slide tr"><div class="glow"></div><div class="wash"></div>
+<div class="fixed" style="top:64px"><div class="top"><div class="label">Meet Ruveqalabs</div></div></div>
+
+<div class="sc"><svg data-in="0" viewBox="0 0 360 190" style="width:560px;fill:none;stroke:var(--accent-fg);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"><path d="M20 170 V120 H150 V40 Q150 20 170 20 H340 V70 H200 V170 Z"/><circle cx="75" cy="145" r="10"/><circle cx="290" cy="45" r="10"/><path id="crack" style="stroke:var(--danger-solid)" d="M150 108 l14 10 l-6 12 l18 8 l-4 14 l16 6" pathLength="1" stroke-dasharray="1"/></svg>
+<div class="num" id="n14">14</div><h1 data-in=".7">cracked parts<br><span class="accent">came back.</span></h1></div>
+
+<div class="sc"><h1 data-in="0">What<br><span class="accent">went wrong?</span></h1><div class="files"><div class="f" data-in=".7">Excel</div><div class="f" data-in=".85">Machine records</div><div class="f" data-in="1">Old<br>reports</div><div class="f" data-in="1.15">Test results</div><div class="f" data-in="1.3">Tool<br>changes</div><div class="f" data-in="1.45">Shift<br>notes</div></div><p class="lead" data-in="1.9">The answer is in there. Somewhere.</p></div>
+
+<div class="sc" style="gap:70px"><img data-in="0" src="../../../../design-system/signal/assets/Logos/ruveqalabs-horizontal-white.svg" style="width:860px" alt=""><h1 data-in=".7" style="font-size:80px;line-height:92px">It finds the answer<br><span class="accent">in your own data.</span></h1></div>
+
+<div class="sc"><div class="step" data-in="0">Step 1</div><h1 data-in="0">Give it<br><span class="accent">your files.</span></h1><div class="card" data-in=".5"><div class="drop"><span class="xl">XLS</span>press_line_3.xlsx</div><div class="track"><i id="bar"></i></div><p class="lead" id="ok" style="margin-top:34px">✓ Read. Nothing to install.</p></div><p class="lead" data-in="1">Excel or CSV is enough to start.</p></div>
+
+<div class="sc" style="gap:36px"><div class="step" data-in="0">Step 2</div><h1 data-in="0" style="font-size:88px;line-height:94px">See every part<br><span class="accent">to check.</span></h1><div class="win" data-in=".3"><img id="shot" src="app-screen.png" alt=""></div></div>
+
+<div class="sc"><div class="step" data-in="0">Step 3</div><h1 data-in="0">AI drafts the<br>cause. <span class="accent">With proof.</span></h1><div class="card" data-in=".4"><span class="ai">AI draft</span><div class="txt" id="type"></div><div class="src"><span data-in="2.6">Press records</span><span data-in="2.85">Tool changes</span></div></div></div>
+
+<div class="sc"><div class="step" data-in="0">Step 4</div><h1 data-in="0">Your engineer<br><span class="accent">decides.</span></h1><div class="card" data-in=".3"><div class="ck" data-in=".7"><b>✓</b>Cause checked</div><div class="ck" data-in="1">  <b>✓</b>Fix written</div><div class="ck" data-in="1.3"><b>✓</b>Report signed</div><svg viewBox="0 0 420 110" style="width:420px;margin-top:20px;fill:none;stroke:var(--fg-primary);stroke-width:5;stroke-linecap:round"><path id="sig" pathLength="1" stroke-dasharray="1" d="M10 80 C30 10 50 10 50 60 S70 100 90 50 S120 30 125 70 S160 90 180 50 S230 40 240 65 S320 60 410 35"/></svg></div></div>
+
+<div class="sc" style="gap:40px"><h1 data-in="0" style="font-size:84px;line-height:92px">What takes longest<br><span class="accent">where you work?</span></h1><div><div class="opt" data-in=".4"><b>A</b>Finding the bad parts</div><div class="opt" data-in=".6"><b>B</b>Finding the cause</div><div class="opt" data-in=".8"><b>C</b>Writing the report</div></div><p class="lead" data-in="1.1">Reply with one letter.</p></div>
+
+<div class="fixed foot" style="bottom:54px;font-size:24px"><span id="note">Made-up example data</span><img src="../../../../design-system/signal/assets/Logos/ruveqalabs-horizontal-white.svg" alt="Ruveqalabs"></div></section>
+<script>
+const AT = [0, 4, 8.2, 11.2, 15, 20.2, 24.8, 28, 32.4], sc = [...document.querySelectorAll(".sc")], $ = (i) => document.getElementById(i);
+const c = (x) => Math.max(0, Math.min(1, x)), e = (x) => 1 - (1 - c(x)) ** 3, io = (x) => ((x = c(x)), x * x * (3 - 2 * x));
+const CAUSE = "Press force went above the limit after tool T-42 was fitted.";
+window.render = (t) => {
+  sc.forEach((s, i) => {
+    const l = t - AT[i], last = i === sc.length - 1, out = last ? 0 : c((t - AT[i + 1] + 0.25) / 0.25);
+    s.style.visibility = l < 0 || out >= 1 ? "hidden" : "visible"; s.style.opacity = 1 - out; s.style.transform = `translateY(${-out * 40}px)`;
+    s.querySelectorAll("[data-in]").forEach((x) => { const p = i === 0 && x.dataset.in === "0" ? 1 : e((l - x.dataset.in) / 0.5); x.style.opacity = p; x.style.transform = `translateY(${(1 - p) * 50}px)`; });
+  });
+  $("n14").textContent = t < 0.04 ? 14 : Math.max(1, Math.round(14 * e(t / 1)));
+  $("crack").style.strokeDashoffset = t < 0.04 ? 0 : 1 - io((t - 0.3) / 1);
+  const u = t - AT[3]; $("bar").style.width = 100 * io((u - 0.9) / 1.2) + "%"; $("ok").style.opacity = c((u - 2.1) / 0.3);
+  const v = t - AT[4], z = io((v - 1.1) / 1.1); // whole screen, then the answer
+  const k = 1 + z * 0.42, x = -z * 12, y = -z * 445; $("shot").style.transform = `translate(${x}px,${y}px) scale(${k})`;
+  $("note").textContent = t < AT[7] ? "Made-up example data" : "ruveqalabs.com";
+  const w = t - AT[5]; $("type").textContent = CAUSE.slice(0, Math.floor(CAUSE.length * c((w - 0.8) / 1.7)));
+  $("sig").style.strokeDashoffset = 1 - io((t - AT[6] - 1.6) / 0.9);
+};
+render(0);
+</script></body></html>
