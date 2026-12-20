@@ -2,30 +2,36 @@
 
 import { useEffect, useId, useRef } from "react";
 
-/** The assistant: a ball of dots (Figma "Chat/Tracer"). It turns only while it looks something
- *  up, and never when reduced motion is on. */
-export function Tracer({ size, busy = false }: { size: "large" | "small"; busy?: boolean }) {
-  const { dots, px, dot } = BALLS[size];
+/** The assistant: a ball of dots (Figma "Chat/Tracer"). The large one turns once as it arrives;
+ *  any of them turns while it looks something up, then slows to a stop. Never when reduced motion
+ *  is on. */
+export function Tracer({ size, px, busy = false }: { size: "large" | "small"; px?: number; busy?: boolean }) {
+  const { dots, dot, px: usual } = BALLS[size];
+  const side = px ?? usual;
   const id = useId();
   const ball = useRef<SVGGElement>(null);
   const turned = useRef(0);
+  const speed = useRef(size === "large" ? 1.6 : 0);
 
   useEffect(() => {
-    if (!busy || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ((!busy && speed.current < 0.02) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let before = performance.now();
     let frame = requestAnimationFrame(function turn(now) {
-      turned.current += (now - before) / 900;
+      const passed = Math.min(now - before, 64);
       before = now;
+      // It gathers speed and comes to rest, it never jumps or stops dead.
+      speed.current += ((busy ? 1 : 0) - speed.current) * (1 - Math.exp(-passed / 520));
+      turned.current += (passed / 900) * speed.current;
       Array.from(ball.current?.children ?? []).forEach((c, i) => {
         for (const [k, v] of Object.entries(place(dots[i]!, turned.current, dot))) c.setAttribute(k, v);
       });
-      frame = requestAnimationFrame(turn);
+      if (busy || speed.current > 0.01) frame = requestAnimationFrame(turn);
     });
     return () => cancelAnimationFrame(frame);
   }, [busy, dots, dot]);
 
   return (
-    <svg aria-hidden viewBox="0 0 100 100" width={px} height={px} className="shrink-0">
+    <svg aria-hidden viewBox="0 0 100 100" width={side} height={side} className="shrink-0">
       <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="90" y2="90">
         <stop offset="0" stopColor="var(--accent-bg)" />
         <stop offset="1" stopColor="var(--ai-solid)" />

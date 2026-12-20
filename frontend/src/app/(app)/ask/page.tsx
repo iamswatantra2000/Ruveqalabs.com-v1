@@ -12,7 +12,7 @@ import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { AskQuestion, AskStart, Me, Plant } from "@/lib/api/types";
 
-export const metadata: Metadata = { title: "Traceability" };
+export const metadata: Metadata = { title: "Traceability Q&A" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 

@@ -3,7 +3,9 @@
 
 import io
 import json
+import uuid
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -14,9 +16,10 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook  # type: ignore[import-untyped]
 
 from app.core.permissions import Role
+from app.modules.ask import knowledge
 from tests.demo_data import WEEK47_FIXED, needs_generated
 from tests.helpers import Seeded, seed_tenant, set_context
-from tests.integration.test_containment import _add_user, _sign_in
+from tests.integration.test_containment import _add_user, _form, _sign_in
 from tests.integration.test_import_columns import plant  # noqa: F401 - fixture
 from tests.integration.test_imports import _as, _upload, a, b, client  # noqa: F401 - fixtures
 from tests.integration.test_lots_and_machines import SAID, _load
@@ -128,6 +131,7 @@ def test_a_material_lot_on_a_plant_that_tracks_parts(
         "pieces": want["locations"]["CUST"],
         "detail": f"{len(notes)} dispatch notes",
         "meaning": "customer",
+        "value": "CUST",
     }
     # Nobody has explained WH-2 here, so the screen says that and claims nothing.
     assert got["group"]["rows"][2]["label"] == "WH-2"
@@ -521,7 +525,8 @@ def test_a_typed_question_is_read_as_one_of_the_six(
     _ai(monkeypatch, "fake")
     assert client.get("/ask", params=start).json()["typing"] is True
     read = _typed(client, a, "where did ml-8815 go?").json()
-    nothing = {"from": None, "to": None, "need": None}
+    nothing: dict[str, Any] = {"from": None, "to": None, "need": None, "next": []}
+    nothing |= {"talk": None, "say": []}
     assert read == {"question": "lot_used", "value": "ML-8815", **nothing}
     # Letters and digits are enough when only one number has them; an unknown one stays as typed.
     assert _typed(client, a, "where did ml8815 go").json()["value"] == "ML-8815"
@@ -529,7 +534,26 @@ def test_a_typed_question_is_read_as_one_of_the_six(
     # The records, not the reader, know what kind of thing a number is.
     wrong = _typed(client, a, "brk history of ML-8815").json()
     assert (wrong["question"], wrong["value"]) == ("lot_used", "ML-8815")
-    assert _typed(client, a, "why is it late?").json()["question"] is None
+    # What people read off a part: the last block of its number, with or without the zeros.
+    for short in ("brk part 0047815", "brk part 47815"):
+        assert _typed(client, a, short).json()["value"] == "BRK220-L3-0047815"
+    assert _typed(client, a, "brk 8815").json()["value"] == "ML-8815"
+    # A tool in a question about changes means the station where it was changed.
+    put_in = _typed(client, a, "when was T-42 changed").json()
+    assert (put_in["question"], put_in["value"]) == ("tool_changes", "ST20")
+    # A part's number kept for a question about lots is no lot: ask which.
+    part = {"question": "history", "value": "BRK220-L3-0047815", "from": None, "to": None}
+    assert _typed(client, a, "ml for the same coil", part).json()["need"] == "value"
+    # Anything else about quality goes to the second lane, whole.
+    late = _typed(client, a, "what is late?").json()
+    assert (late["question"], late["value"]) == ("quality", "what is late?")
+    none = _typed(client, a, "hello there").json()
+    assert (none["question"], none["next"]) == (None, [])
+    # It can't say why, but it can offer what it does know about that number.
+    why = _typed(client, a, "why did 0047815 crack").json()
+    assert (why["question"], [n["text"] for n in why["next"]]) == (
+        None, ["Show BRK220-L3-0047815"],
+    )  # fmt: skip
     assert _typed(client, a, "which parts failed?").json()["need"] == "days"
     last = {"question": "failures", "value": "", "from": "2026-11-21", "to": "2026-11-21"}
     assert _typed(client, a, "and on 2026-11-17", last).json()["from"] == "2026-11-17"
@@ -549,10 +573,221 @@ def test_a_typed_question_is_read_as_one_of_the_six(
             "AND tenant_id = %s",
             (a.tenant_id,),
         ).fetchall()
-    assert len(sent) == 8
+    assert len(sent) == 14  # "hello there" needs no AI
     assert not any(staff[0] in p for (p,) in sent) and any("[P1]" in p for (p,) in sent)
 
     for bad in ("", "  ", "x" * 301):
         assert _typed(client, a, bad).status_code == 422
     _as(client, b)
     assert _typed(client, a, "Where did ML-8815 go?").status_code == 403
+
+
+@needs_generated
+def test_numbers_offered_while_typing_and_questions_offered_after(
+    client: TestClient,  # noqa: F811
+    a: Seeded,  # noqa: F811
+    b: Seeded,  # noqa: F811
+) -> None:
+    job = _upload(_as(client, a), a, WEEK47_FIXED).json()
+    assert client.post(f"/imports/{job['id']}/load").status_code == 200
+
+    def offered(text: str) -> list[tuple[str, str]]:
+        q = {"plant_id": str(a.plants["MNS"]), "text": text}
+        return [(x["label"], x["value"]) for x in client.get("/ask/suggest", params=q).json()]
+
+    assert offered("ml-8815") == [("Material lot", "ML-8815")]
+    assert {x for x, _ in offered("88")} >= {"Material lot", "Dispatch note"}
+    assert offered("t42") == [("Tool", "T-42")]
+    assert ("Part or lot", "BRK220-L3-0047815") in offered("0047815")
+    assert len(offered("88")) <= 4
+    # Too little to help, or not a number: nothing. A typed % or _ is not a wildcard.
+    assert offered("8") == offered("where") == offered("%_1") == []
+
+    # Each offered question works, and comes from this answer's own records.
+    lot = _ask(client, a, "ML-8815")
+    part = _ask(client, a, "BRK220-L3-0047815", "history")
+    assert [n["text"] for n in part["next"]] == ["What else ran on T-42?", "Where did ML-8815 go?"]
+    others = [
+        _ask(client, a, "T-42", "tool_parts"),
+        _ask(client, a, "ST20", "tool_changes"),
+        _ask(client, a, "DSP-8844", "dispatch"),
+        _ask(client, a, "", "failures"),
+    ]
+    for answer in (lot, part, *others):
+        assert 1 <= len(answer["next"]) <= 2
+        for n in answer["next"]:
+            days = {k: n[k] for k in ("from", "to") if n[k]}
+            assert _ask(client, a, n["value"], n["question"], **days)["status"] == "answered", n
+
+    # One place of an answer: only the parts that are there, and all of them.
+    for row in lot["group"]["rows"]:
+        there = _all(client, a, "ML-8815", row["pieces"], place=row["value"])
+        assert len(there) == row["pieces"]
+        assert len({x["where"] for x in there}) == 1
+
+    _as(client, b)
+    q = {"plant_id": str(a.plants["MNS"]), "text": "8815"}
+    assert client.get("/ask/suggest", params=q).status_code == 403
+
+
+@needs_generated
+def test_each_person_keeps_their_own_chats(
+    client: TestClient,  # noqa: F811
+    a: Seeded,  # noqa: F811
+    b: Seeded,  # noqa: F811
+    owner: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _ai(monkeypatch, "fake")
+    job = _upload(_as(client, a), a, WEEK47_FIXED).json()
+    assert client.post(f"/imports/{job['id']}/load").status_code == 200
+    plant_id, chat = str(a.plants["MNS"]), str(uuid.uuid4())
+    here = {"plant_id": plant_id}
+
+    def ask(n: int, text: str, **asked: Any) -> Any:
+        body = {**here, "text": text, "chat": {"id": chat, "n": n}, **asked}
+        return client.post("/ask/answer", json=body)
+
+    def read(n: int, text: str) -> Any:
+        return client.post("/ask/read", json={**here, "text": text, "chat": {"id": chat, "n": n}})
+
+    assert client.get("/ask/chats", params=here).json() == []
+    # A question that was read is kept with its answer, not before.
+    assert read(1, "where did ML-8815 go?").json()["value"] == "ML-8815"
+    assert client.get("/ask/chats", params=here).json() == []
+    given = ask(1, "where did ML-8815 go?", question="lot_used", value="ML-8815").json()
+    assert given == _ask(client, a, "ML-8815")
+    assert read(2, "hello there").json()["question"] is None
+    assert read(3, "which parts failed?").json()["need"] == "days"
+    again = {"question": "failures", "from": "2026-11-21", "to": "2026-11-21"}
+    assert ask(3, "which parts failed?", **again).status_code == 200  # takes the place of the first
+
+    (listed,) = client.get("/ask/chats", params=here).json()
+    assert (listed["id"], listed["title"]) == (chat, "where did ML-8815 go?")
+    turns = client.get(f"/ask/chats/{chat}").json()
+    assert [(t["n"], t["outcome"]) for t in turns] == [(1, "done"), (2, "cant"), (3, "done")]
+    assert turns[0]["answer"] == given
+    assert turns[2]["read"] == {"question": "failures", "value": "", **_days("2026-11-21")}
+
+    # A colleague in the same plant, and another company: no list, no chat, no adding, no deleting.
+    colleague = _add_user(owner, a, Role.QUALITY_ENGINEER.value, "ZZ90")
+    for sign_in in (partial(_sign_in, client, colleague), partial(_as, client, b)):
+        sign_in()
+        mine = client.get("/ask/chats", params=here)
+        assert mine.status_code == 403 or mine.json() == []
+        assert client.get(f"/ask/chats/{chat}").status_code == 404
+        assert client.delete(f"/ask/chats/{chat}").status_code == 404
+        assert ask(4, "x", question="lot_used", value="ML-8815").status_code in (403, 404)
+
+    _as(client, a)
+    assert len(client.get(f"/ask/chats/{chat}").json()) == 3
+    assert client.delete(f"/ask/chats/{chat}").status_code == 204
+    assert client.get("/ask/chats", params=here).json() == []
+    assert client.get(f"/ask/chats/{chat}").status_code == 404
+
+
+def _days(day: str) -> dict[str, str]:
+    return {"from": day, "to": day}
+
+
+@needs_generated
+def test_anything_about_quality_is_answered_from_the_plants_own_records(
+    client: TestClient,  # noqa: F811
+    a: Seeded,  # noqa: F811
+    b: Seeded,  # noqa: F811
+    owner: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _ai(monkeypatch, "fake")
+    job = _upload(_as(client, a), a, WEEK47_FIXED).json()
+    assert client.post(f"/imports/{job['id']}/load").status_code == 200
+    made = client.post("/ncrs", json=_form(a, [], investigate=False))
+    assert made.status_code == 201, made.text
+    number, ncr_id = made.json()["number"], made.json()["id"]
+    plant_id, chat = str(a.plants["MNS"]), str(uuid.uuid4())
+
+    def tell(text: str, n: int = 1, to: str = plant_id, chat_id: str = chat) -> Any:
+        body = {"plant_id": to, "text": text, "about": text, "chat": {"id": chat_id, "n": n}}
+        return client.post("/ask/tell", json=body)
+
+    told = tell(f"who is the customer of {number}?").json()
+    assert told["status"] == "answered"
+    # The two sentences the test provider makes up never reach the person.
+    assert (len(told["lines"]), told["left_out"]) == (1, 2)
+    assert number in told["lines"][0]["text"]
+    assert {"kind": "ncr", "ref": ncr_id}.items() <= told["sources"][0].items()
+    assert tell("nothing about this?", 2).json()["status"] == "nothing"
+
+    # Customers stay here: the AI only ever gets a stand-in.
+    with owner.transaction():
+        set_context(owner, a.tenant_id, a.plant_ids)
+        sent = owner.execute(
+            "SELECT request->>'prompt' FROM llm_calls WHERE purpose = 'ask.tell' "
+            "AND tenant_id = %s",
+            (a.tenant_id,),
+        ).fetchall()
+    assert len(sent) == 2
+    assert all("OEM-A" not in p and number in p for (p,) in sent)
+    assert any("[CUSTOMER 1]" in p for (p,) in sent)
+    with owner.transaction():
+        set_context(owner, a.tenant_id, a.plant_ids)
+        hidden = owner.execute(
+            "SELECT customer, display_name FROM ncrs JOIN users ON users.id = ncrs.created_by "
+            "WHERE ncrs.id = %s",
+            (ncr_id,),
+        ).fetchone()
+    assert hidden and not any(name in p for name in hidden for (p,) in sent)
+
+    # Kept in the chat like any other answer.
+    kept = client.get(f"/ask/chats/{chat}").json()
+    assert [t["read"]["question"] for t in kept] == ["quality", "quality"]
+    assert kept[0]["answer"] == told
+
+    # Small talk is answered without AI, and the first real question names the chat.
+    talk = {"id": str(uuid.uuid4()), "n": 1}
+    body = {"plant_id": plant_id, "text": "good morning", "chat": talk}
+    hi = client.post("/ask/read", json=body).json()
+    assert (hi["question"], hi["talk"], hi["say"][0]) == (None, "hello", "Good morning.")
+    assert (
+        client.get("/ask/chats", params={"plant_id": plant_id}).json()[0]["title"] == "good morning"
+    )
+    body = {"plant_id": plant_id, "text": "what is late?", "about": "what is late?"}
+    assert client.post("/ask/tell", json={**body, "chat": {**talk, "n": 2}}).status_code == 200
+    assert (
+        client.get("/ask/chats", params={"plant_id": plant_id}).json()[0]["title"]
+        == "what is late?"
+    )
+    kept = client.get(f"/ask/chats/{talk['id']}").json()
+    assert [t["read"].get("talk") for t in kept] == ["hello", None]
+
+    # A reply with nothing that holds up is asked for once more, then given up on.
+    asked: list[int] = []
+
+    def slips(then: list[dict[str, Any]]) -> None:
+        asked.clear()
+
+        def fake(_: str, sources: list[knowledge.Source]) -> dict[str, Any]:
+            asked.append(1)
+            return then[min(len(asked), len(then)) - 1]
+
+        monkeypatch.setattr(knowledge, "fake", fake)
+
+    bad = {"found": True, "sentences": [{"text": "Two are late.", "cites": []}]}
+    good = {"found": True, "sentences": [{"text": "One NCR is here.", "cites": ["C1"]}]}
+    slips([bad, good])
+    assert (tell("what is here?", 3).json()["status"], len(asked)) == ("answered", 2)
+    slips([bad])
+    assert (tell("what is here?", 4).json()["status"], len(asked)) == ("nothing", 2)
+
+    # Another company, even with the same plant code, can't ask here and finds none of it.
+    _as(client, b)
+    assert tell("what is late?").status_code == 403
+    there = str(b.plants["MNS"])
+    assert tell("what is late?", to=there).status_code == 404  # nor write in this person's chat
+    theirs = tell(f"who is the customer of {number}?", to=there, chat_id=str(uuid.uuid4()))
+    assert theirs.status_code == 200, theirs.text
+    assert ncr_id not in theirs.text and "OEM-A" not in theirs.text
+
+    _ai(monkeypatch, "")
+    off = tell("what is late?", to=there, chat_id=str(uuid.uuid4()))
+    assert (off.status_code, off.json()["error"]["code"]) == (503, "ai_unavailable")

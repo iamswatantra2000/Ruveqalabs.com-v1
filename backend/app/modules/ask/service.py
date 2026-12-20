@@ -1,9 +1,12 @@
 """Public interface of the ask module; the only thing other modules may import.
 
-Traceability Q&A (ADR-016): six fixed questions, each a tested search in mesdata. This module
+Six fixed questions about parts and lots (ADR-016), each a tested search in mesdata: this module
 checks the plant and the value, says what the plant's own names mean, and writes the sentence.
+Everything else about quality is answered from gathered sources (ADR-017, knowledge.py).
 """
 
+import asyncio
+import logging
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
@@ -11,19 +14,22 @@ from datetime import UTC, date, datetime, time, timedelta
 from itertools import groupby
 from zoneinfo import ZoneInfo
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
 from app.modules.ai_gateway import service as ai
-from app.modules.ask import reader, words
+from app.modules.ask import knowledge, reader, repository, smalltalk, words
 from app.modules.ask.words import count, names
-from app.modules.eightd import service as eightd
 from app.modules.identity.service import Actor, context_of
 from app.modules.ingestion import service as ingestion
 from app.modules.masterdata import service as masterdata
 from app.modules.mesdata import service as mesdata
+from app.modules.ncr import service as ncr
 from app.modules.tenancy import service as tenancy
+
+log = logging.getLogger("ruveqalabs.ask")
 
 FIRST = 5  # records shown with the answer; the rest come on "Show more"
 
@@ -87,6 +93,7 @@ class Place:
     pieces: int
     detail: str
     meaning: str | None = None  # customer, scrapped or stock, when the plant has said so
+    value: str | None = None  # the plant's own name for it, to open only these records
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +124,17 @@ class Table:
 
 
 @dataclass(frozen=True, slots=True)
+class Next:
+    """A question the answer's own records lead to. Ready to look up: no AI reads it."""
+
+    text: str
+    question: str
+    value: str
+    first: date | None = None
+    last: date | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Said:
     """What one question found, before the plant's name and dates are put on it."""
 
@@ -128,6 +146,7 @@ class Said:
     note: str | None = None
     group: Group | None = None
     tables: list[Table] = field(default_factory=list)
+    next: list[Next] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +164,7 @@ class Answer:
     note: str | None
     group: Group | None
     tables: list[Table]
+    next: list[Next]
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,12 +230,14 @@ async def read(
 ) -> reader.Read:
     """A typed question as one of the six, with its values. The search itself is `answer`."""
     actor.check_plant(plant_id)
+    if kind := smalltalk.kind_of(text):
+        return reader.small(kind, text)
     ctx = context_of(actor.session)
     async with tenant_transaction(sessions, ctx) as s:
         (plant,) = await tenancy.plants(s, [plant_id])
         (cov,) = await mesdata.coverage(s, [plant_id])
         book = await masterdata.defects(s, plant_id)
-        mask = eightd.Mask(None, await masterdata.staff_ids(s, plant_id))
+        mask = await _mask(s, plant_id)
     zone = ZoneInfo(plant.time_zone)
     first, end = (t.astimezone(zone).date() if t else None for t in (cov.first_at, cov.last_at))
     masked = mask(reader.prompt(text, last))
@@ -237,16 +259,148 @@ async def read(
     found = reader.checked(mask.undo_all(said.data), text, last, book)
     if found.question in KINDS and found.value:
         async with tenant_transaction(sessions, ctx) as s:
-            return await _by_number(s, plant_id, found)
+            return await _by_number(s, plant_id, found, text, last)
     return found
 
 
-async def _by_number(s: AsyncSession, plant_id: uuid.UUID, found: reader.Read) -> reader.Read:
+async def _mask(s: AsyncSession, plant_id: uuid.UUID) -> knowledge.Mask:
+    """Staff IDs, customers and action owners: the AI never sees who they are."""
+    customers, owners = await ncr.names(s, plant_id)
+    return knowledge.Mask(await masterdata.staff_ids(s, plant_id), customers, owners)
+
+
+@dataclass(frozen=True, slots=True)
+class Told:
+    """An answer from the plant's quality records and the guides. `status` "nothing": they don't
+    say, and `lines` tell what is missing. `left_out`: sentences dropped
+    because their source didn't hold up."""
+
+    status: str
+    about: str  # the question as it was read, complete on its own
+    lines: list[knowledge.Line]
+    sources: list[knowledge.Source]
+    left_out: int
+    next: list[Next]
+
+
+TELL_SECONDS = 40
+
+
+async def tell(
+    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, text: str, about: str
+) -> Told:
+    """Answers a question about quality. `actor` may both ask and view NCRs in this plant."""
+    actor.check_plant(plant_id)
+    ctx = context_of(actor.session)
+    typed = [w.strip(".,;:!?()'\"") for w in about.split() if sum(c.isdigit() for c in w) > 3]
+    async with tenant_transaction(sessions, ctx) as s:
+        (plant,) = await tenancy.plants(s, [plant_id])
+        mask = await _mask(s, plant_id)
+    today = datetime.now(UTC).astimezone(ZoneInfo(plant.time_zone)).date()
+    q = await ncr.plant_quality(sessions, actor, plant_id, typed[:5])
+    ranked = knowledge.rank(q, about)
+    wanted = knowledge.wants_detail(q, ranked, about)
+    details, nexts = await asyncio.gather(
+        asyncio.gather(*(ncr.get_detail(sessions, actor, i) for i in wanted)),
+        instead(sessions, actor, plant_id, about, None),
+    )
+    sources = knowledge.gather(q, about, list(details), today, mask.staff_ids)
+    for i, n in enumerate(nexts, start=1):
+        found = await answer(sessions, actor, plant_id, Ask.of(n.question, n.value, None, None))
+        sources.append(knowledge.Source(f"T{i}", "trace", n.value, _as_text(found), n.question))
+    masked = [replace(x, text=mask(x.text)) for x in sources]
+    question = mask(about)
+    # When the first sentence fails the check, the rest rarely stands on its own ("It starts
+    # with…"), so the AI is asked once more.
+    for _ in range(2):
+        said = await ai.structured(
+            sessions,
+            ctx,
+            plant_id=plant_id,
+            user_id=actor.user_id,
+            entity_id=None,
+            purpose="ask.tell",
+            system=knowledge.system(today),
+            prompt=knowledge.prompt(question, mask(text), masked),
+            schema=knowledge.SCHEMA,
+            fast=True,
+            fake=lambda: knowledge.fake(about, sources),
+            max_tokens=4000,
+            within=TELL_SECONDS,
+        )
+        told = knowledge.checked(said.data, question, masked, today)
+        if told.opens or said.data.get("found") is not True:
+            break
+    real = {x.id: x for x in sources}
+    return Told(
+        "answered" if told.found else "nothing",
+        about,
+        [replace(x, text=mask.undo(x.text)) for x in told.lines],
+        [real.get(x.id, x) for x in told.sources],
+        told.removed,
+        _next_told(told, about, nexts),
+    )
+
+
+def _as_text(a: Answer) -> str:
+    """An answer about a part, lot or tool as one source: its sentence, places and first rows."""
+    said = [a.lead, a.rest or "", a.note or ""]
+    if a.group:
+        said.append(
+            f"{a.group.title}: " + ", ".join(f"{r.label} {r.pieces:,}" for r in a.group.rows)
+        )
+    zone = ZoneInfo(a.time_zone)
+    for t in a.tables:
+        for row in t.rows[:8]:
+            cells = []
+            for c in t.columns:
+                if (value := row.cells.get(c.key)) and c.key != "source":
+                    if c.kind == "time" and "T" in value:
+                        value = f"{datetime.fromisoformat(value).astimezone(zone):%d %B %Y %H:%M}"
+                    cells.append(f"{c.label.lower()} {value}")
+            over = ", outside its limit" if row.alert == "value" else ""
+            said.append(f"{t.title}: {', '.join(cells)}{over}.")
+    return " ".join(x for x in said if x)
+
+
+def _next_told(told: knowledge.Told, about: str, nexts: list[Next]) -> list[Next]:
+    """About the NCR the answer rests on most, what it hasn't said yet; else the numbers asked
+    about."""
+    on = [x.label for x in told.sources if x.kind in ("ncr", "late") and x.ref]
+    if not on:
+        return nexts
+    number = max(dict.fromkeys(on), key=on.count)
+    ask = (
+        ("caus why", f"What caused {number}?"),
+        ("action own late", f"What is still open on {number}?"),
+        ("before simil", f"Have we seen a problem like {number} before?"),
+    )
+    asked = set(knowledge.stems(about))
+    return [
+        Next(text, reader.QUALITY, text) for words_, text in ask if not asked & set(words_.split())
+    ][:2]
+
+
+async def _by_number(
+    s: AsyncSession,
+    plant_id: uuid.UUID,
+    found: reader.Read,
+    text: str,
+    last: reader.Last | None,
+) -> reader.Read:
     """The plant's records know what a number is, the reader can only guess: "where did PP-5524
     go" is about a lot, not a part. A number that is nothing here keeps the question as read."""
     assert found.question
     if known := await mesdata.as_typed(s, plant_id, KINDS[found.question], found.value):
         return replace(found, value=known)
+    if last and found.question != last.question and not reader.typed(found.value, text):
+        # Kept from a question about another kind of thing: ask, don't guess.
+        return replace(found, value="", need="value")
+    if found.question == "tool_changes" and (
+        tool := await mesdata.as_typed(s, plant_id, "tool", found.value)
+    ):  # "when did we put T-42 in?"
+        if place := await mesdata.place_of_tool(s, plant_id, tool):
+            return replace(found, value=place)
     others = [
         (question, known)
         for question, kind in KINDS.items()
@@ -259,6 +413,33 @@ async def _by_number(s: AsyncSession, plant_id: uuid.UUID, found: reader.Read) -
     if question == "tool_parts":
         return replace(found, question=question, value=value)
     return replace(found, question=question, value=value, first=None, last=None)
+
+
+ABOUT = {
+    "lot_used": "Where did {} go?",
+    "history": "Show {}",
+    "tool_parts": "Which parts ran on {}?",
+    "tool_changes": "When was the tool changed at {}?",
+    "dispatch": "What was on {}?",
+}
+
+
+async def instead(
+    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, text: str, last: reader.Last | None
+) -> list[Next]:
+    """Questions that work, about the numbers in one that doesn't: "why did 0047815 crack?".
+    With no number in it, about the one before."""
+    actor.check_plant(plant_id)
+    typed = [w.strip(".,;:!?()'\"") for w in text.split() if any(c.isdigit() for c in w)]
+    if not typed and last and last.value:
+        typed = [last.value]
+    out: list[Next] = []
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        for word in typed[:3]:
+            for question, kind in KINDS.items():
+                if known := await mesdata.as_typed(s, plant_id, kind, word):
+                    out.append(Next(ABOUT[question].format(known), question, known))
+    return out[:2]
 
 
 async def answer(sessions: Sessions, actor: Actor, plant_id: uuid.UUID, ask: Ask) -> Answer:
@@ -288,19 +469,28 @@ async def answer(sessions: Sessions, actor: Actor, plant_id: uuid.UUID, ask: Ask
         said.note,
         said.group,
         said.tables,
+        said.next,
     )
 
 
 async def records(
-    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, ask: Ask, *, limit: int, offset: int
+    sessions: Sessions,
+    actor: Actor,
+    plant_id: uuid.UUID,
+    ask: Ask,
+    *,
+    limit: int,
+    offset: int,
+    place: str | None = None,
 ) -> list[Row]:
-    """More records of an answer. The history of one part is always sent whole."""
+    """More records of an answer, or only those in one place. The history of one part is always
+    sent whole."""
     actor.check_plant(plant_id)
     async with tenant_transaction(sessions, context_of(actor.session)) as s:
         (plant,) = await tenancy.plants(s, [plant_id])
         p = Plant(s, plant_id, plant.time_zone, None)
         if ask.question in UNITS:
-            return await _unit_rows(p, _units_asked(p, ask), None, limit, offset)
+            return await _unit_rows(p, _units_asked(p, ask), None, limit, offset, place)
         if ask.question == "failures":
             book = await masterdata.defects(s, plant_id)
             return await _failed_rows(p, await _failed_in(p, ask, book), book, limit, offset)
@@ -337,7 +527,7 @@ def _units_asked(p: Plant, ask: Ask) -> mesdata.Asked:
 
 async def _units(p: Plant, ask: Ask) -> Said:
     asked = _units_asked(p, ask)
-    name = await mesdata.as_written(p.s, p.id, asked.kind, ask.value)
+    name = await mesdata.as_typed(p.s, p.id, asked.kind, ask.value)
     if name is None:
         what = {"lot": "material lot", "tool": "tool", "note": "dispatch note"}[asked.kind]
         return _missing(what, ask.value)
@@ -366,6 +556,7 @@ async def _units(p: Plant, ask: Ask) -> Said:
         zone = ZoneInfo(p.time_zone)
         on = sorted({t.astimezone(zone).date() for t in found.note_at or []})
         note = f"Dated {' and '.join(words.day(d, p.year) for d in on)}."
+    first = await _unit_rows(p, asked, meaning, FIRST, 0)
     return Said(
         name,
         lead,
@@ -377,11 +568,27 @@ async def _units(p: Plant, ask: Ask) -> Said:
             Table(
                 "Lots" if found.has_lots else "Parts",
                 _unit_columns(asked.kind, found),
-                await _unit_rows(p, asked, meaning, FIRST, 0),
+                first,
                 found.units,
             )
         ],
+        next=await _next_units(p, asked, name, first, found.has_lots),
     )
+
+
+async def _next_units(
+    p: Plant, asked: mesdata.Asked, name: str, rows: list[Row], lots: bool
+) -> list[Next]:
+    out = []
+    if asked.kind == "tool" and (place := await mesdata.place_of_tool(p.s, p.id, name)):
+        out.append(Next(f"When was the tool changed at {place}?", "tool_changes", place))
+    # Parts in stock can already have a note; only one that left has been shipped.
+    left = [r.cells["note"] for r in rows if r.cells["where"] == "Customer" and r.cells["note"]]
+    if asked.kind != "note" and left and left[0] and ", " not in left[0]:
+        out.append(Next(f"What was on {left[0]}?", "dispatch", left[0]))
+    if rows and (number := rows[0].cells["number"]):
+        out.append(Next(f"Show {'lot' if lots else 'part'} {number}", "history", number))
+    return out[:2]
 
 
 def _unit_columns(kind: str, found: mesdata.UnitsFound) -> list[Column]:
@@ -402,9 +609,14 @@ def _unit_columns(kind: str, found: mesdata.UnitsFound) -> list[Column]:
 
 
 async def _unit_rows(
-    p: Plant, asked: mesdata.Asked, meaning: Meaning | None, limit: int, offset: int
+    p: Plant,
+    asked: mesdata.Asked,
+    meaning: Meaning | None,
+    limit: int,
+    offset: int,
+    place: str | None = None,
 ) -> list[Row]:
-    found = await mesdata.unit_records(p.s, p.id, asked, limit=limit, offset=offset)
+    found = await mesdata.unit_records(p.s, p.id, asked, limit=limit, offset=offset, place=place)
     if meaning is None:
         meaning = await _meanings(p, [r.location for r in found])
     passes = await _sources(p, "pass", [r.proof_job for r in found])
@@ -453,7 +665,7 @@ def _places(found: mesdata.UnitsFound, meaning: Meaning) -> list[Place]:
                 label += f", {x.location}"
         if found.has_lots and not detail:
             detail = f"In {count(x.units, 'lot')}"
-        out.append(Place(label, x.pieces, detail, m))
+        out.append(Place(label, x.pieces, detail, m, x.location))
     return out
 
 
@@ -461,7 +673,7 @@ def _places(found: mesdata.UnitsFound, meaning: Meaning) -> list[Place]:
 
 
 async def _history(p: Plant, ask: Ask) -> Said:
-    number = await mesdata.as_written(p.s, p.id, "unit", ask.value)
+    number = await mesdata.as_typed(p.s, p.id, "unit", ask.value)
     if number is None:
         return _missing("part or lot", ask.value)
     limits = await masterdata.limits(p.s, p.id)
@@ -487,12 +699,17 @@ async def _history(p: Plant, ask: Ask) -> Said:
             lead, rest = f"{number} has no place in any file.", made_on
     steps = await _step_table(p, h.steps)
     rest_of_it = await _facts_table(p, h, meaning)
+    # A tool with a value outside the limits is the one to ask about.
+    tools = [t for r in sorted(steps.rows, key=lambda r: r.alert is None) if (t := r.cells["tool"])]
+    nexts = [Next(f"What else ran on {t}?", "tool_parts", t) for t in tools[:1] if ", " not in t]
+    nexts += [Next(f"Where did {m.lot_no} go?", "lot_used", m.lot_no) for m in h.materials[:1]]
     return Said(
         number,
         lead,
         rest,
         pieces=sum(r.pieces for r in h.made) or 1,
         tables=[t for t in (steps, rest_of_it) if t.rows],
+        next=nexts,
     )
 
 
@@ -598,7 +815,7 @@ async def _facts_table(p: Plant, h: mesdata.History, meaning: Meaning) -> Table:
 
 
 async def _tool_changes(p: Plant, ask: Ask) -> Said:
-    place = await mesdata.as_written(p.s, p.id, "station", ask.value)
+    place = await mesdata.as_typed(p.s, p.id, "station", ask.value)
     if place is None:
         return _missing("station or machine", ask.value)
     changes = await mesdata.changes_at(p.s, p.id, place)
@@ -619,7 +836,12 @@ async def _tool_changes(p: Plant, ask: Ask) -> Said:
     ]
     rows = await _change_rows(p, changes[:FIRST])
     table = Table("Tool changes", columns, rows, len(changes))
-    return Said(place, lead, words.swapped(last.tool_out, last.tool_in), tables=[table])
+    day = at.date()
+    nexts = [Next(f"What failed since {words.day(day, p.year)}?", "failures", "", day)]
+    if last.tool_in:
+        nexts.insert(0, Next(f"Which parts ran on {last.tool_in}?", "tool_parts", last.tool_in))
+    swapped = words.swapped(last.tool_out, last.tool_in)
+    return Said(place, lead, swapped, tables=[table], next=nexts)
 
 
 async def _change_rows(p: Plant, changes: list[mesdata.ChangeRow]) -> list[Row]:
@@ -664,7 +886,13 @@ async def _failures(p: Plant, ask: Ask) -> Said:
     when = words.period(ask.first, ask.last, p.year)
     start, end = asked.start, asked.end
     if not await mesdata.any_checks(p.s, p.id, start, end):
-        return Said(value, f"No checks are recorded{when}.")
+        (cov,) = await mesdata.coverage(p.s, [p.id])
+        zone = ZoneInfo(p.time_zone)
+        since, until = (
+            t.astimezone(zone).date() if t else None for t in (cov.first_at, cov.last_at)
+        )
+        covers = f"The data is{words.period(since, until, p.year)}."
+        return Said(value, f"No checks are recorded{when}.", covers)
     found = await mesdata.failures(p.s, p.id, asked)
     name = words.defect(asked.defect, book.name(asked.defect)) if asked.defect else None
     if not found.checks:
@@ -680,6 +908,7 @@ async def _failures(p: Plant, ask: Ask) -> Said:
             book.name(d.defect) or d.defect or "No defect given",
             d.pieces,
             "" if d.defect is None else d.defect if book.name(d.defect) else "New code, not explained yet",  # noqa: E501
+            value=d.defect,
         )
         for d in found.by_defect
     ]  # fmt: skip
@@ -701,6 +930,11 @@ async def _failures(p: Plant, ask: Ask) -> Said:
         note=note,
         group=None if asked.defect else Group("By defect", by),
         tables=[Table("Failed checks", columns, rows, found.checks)],
+        next=[
+            Next(f"Show {'lot' if lots else 'part'} {n}", "history", n)
+            for r in rows[:1]
+            if (n := r.cells["number"])
+        ],
     )
 
 
@@ -734,6 +968,108 @@ ANSWERS: dict[str, Callable[[Plant, Ask], Awaitable[Said]]] = {
     "failures": _failures,
     "dispatch": _units,
 }
+
+
+# ---- Typing help, and each person's own chats -------------------------------------------------
+
+LABELS = {
+    "lot": "Material lot",
+    "note": "Dispatch note",
+    "tool": "Tool",
+    "station": "Station",
+    "unit": "Part or lot",
+}
+
+
+async def suggest(
+    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, text: str
+) -> list[tuple[str, str]]:
+    """The plant's numbers that fit what is being typed, as (what it is, number)."""
+    actor.check_plant(plant_id)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        found = await mesdata.containing(s, plant_id, text, 4)
+    return [(LABELS[kind], number) for kind, number in found]
+
+
+@dataclass(frozen=True, slots=True)
+class At:
+    """Where a question stands: which chat, and its place in it."""
+
+    chat_id: uuid.UUID
+    n: int
+
+
+async def save(
+    sessions: Sessions,
+    actor: Actor,
+    plant_id: uuid.UUID,
+    at: At,
+    text: str,
+    outcome: str,
+    read: dict[str, object] | None,
+    answer: dict[str, object] | None = None,
+) -> None:
+    """Keeps one question in the person's chat. The answer matters more than its copy: if saving
+    fails it is logged, and the person still gets the answer."""
+    ctx = context_of(actor.session)
+    try:
+        async with tenant_transaction(sessions, ctx) as s:
+            tenant = actor.session.tenant_uuid
+            mine = await repository.open_chat(
+                s, at.chat_id, tenant_id=tenant, plant_id=plant_id, user_id=actor.user_id,
+                title=text[:120],
+            )  # fmt: skip
+            if not mine:
+                raise AppError(404, "not_found", "This chat isn’t here any more.")
+            if not (read or {}).get("talk") and smalltalk.kind_of(mine):
+                # It began with "hi": the first real question names it better.
+                await repository.rename(s, at.chat_id, text[:120])
+            await repository.save_turn(
+                s, tenant_id=tenant, plant_id=plant_id, chat_id=at.chat_id, n=at.n, text=text,
+                outcome=outcome, read=read, answer=answer,
+            )  # fmt: skip
+    except SQLAlchemyError:
+        log.exception("ask_chat_not_saved")
+
+
+@dataclass(frozen=True, slots=True)
+class Chat:
+    id: uuid.UUID
+    title: str
+    updated_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Turn:
+    n: int
+    text: str
+    outcome: str
+    read: dict[str, object] | None
+    answer: dict[str, object] | None
+    asked_at: datetime
+
+
+async def chats(sessions: Sessions, actor: Actor, plant_id: uuid.UUID) -> list[Chat]:
+    actor.check_plant(plant_id)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        found = await repository.chats(s, plant_id, actor.user_id)
+        return [Chat(c.id, c.title, c.updated_at) for c in found]
+
+
+async def chat(sessions: Sessions, actor: Actor, chat_id: uuid.UUID) -> list[Turn]:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        found = await repository.turns(s, chat_id, actor.user_id)
+        turns = [Turn(t.n, t.text, t.outcome, t.read, t.answer, t.created_at) for t in found]
+    if not found:
+        raise AppError(404, "not_found", "This chat isn’t here any more.")
+    actor.check_plant(found[0].plant_id)
+    return turns
+
+
+async def delete_chat(sessions: Sessions, actor: Actor, chat_id: uuid.UUID) -> None:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        if not await repository.delete_chat(s, chat_id, actor.user_id):
+            raise AppError(404, "not_found", "This chat isn’t here any more.")
 
 
 # ---- Shared ----------------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -12,8 +12,12 @@ Value = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 Day = Annotated[date, Field(ge=date(1970, 1, 1), le=date(2999, 12, 31))]
 
 
+AnyQuestion = Question | Literal["quality"]
+About = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
+
+
 class AskedIn(BaseModel):
-    """The question before this one in the chat, so "and on 17 november?" can follow it."""
+    """One of the six questions, with its values."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -23,23 +27,78 @@ class AskedIn(BaseModel):
     last: Day | None = Field(default=None, alias="to")
 
 
+class LastIn(AskedIn):
+    """The question before this one in the chat, so "and on 17 november?" or "who owns it?" can
+    follow it. `said`: what it was answered, for a question about quality."""
+
+    question: AnyQuestion  # type: ignore[assignment]
+    value: Annotated[str, StringConstraints(strip_whitespace=True, max_length=400)] = ""
+    said: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1500)] = ""
+
+
+Typed = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
+class ChatIn(BaseModel):
+    """Which chat to keep the question in, and its place there. The app picks a new id for a new
+    chat, so nothing is stored before something is asked."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: uuid.UUID
+    n: Annotated[int, Field(ge=1, le=1000)]
+
+
 class ReadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     plant_id: uuid.UUID
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
-    last: AskedIn | None = None
+    text: Typed
+    last: LastIn | None = None
+    chat: ChatIn | None = None
+
+
+class AnswerIn(AskedIn):
+    """A question asked in a chat. `text`: what the person typed or clicked."""
+
+    plant_id: uuid.UUID
+    text: Typed
+    chat: ChatIn
+
+
+class TellIn(BaseModel):
+    """A question about quality. `about`: it complete on its own, as /ask/read gave it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plant_id: uuid.UUID
+    text: Typed
+    about: About
+    chat: ChatIn
+
+
+class NextOut(BaseModel):
+    """A question to ask next, ready for /ask/answer, or for /ask/tell when it is "quality"."""
+
+    text: str
+    question: AnyQuestion
+    value: str
+    first: date | None = Field(serialization_alias="from")
+    last: date | None = Field(serialization_alias="to")
 
 
 class ReadOut(BaseModel):
     """How a typed question was read. `question` null: the app can't answer it. `need`: ask the
     person for the number or the days first. The answer comes from /ask/answer."""
 
-    question: Question | None
-    value: str
+    question: AnyQuestion | None
+    value: str  # for "quality": the question complete on its own
     first: date | None = Field(serialization_alias="from")
     last: date | None = Field(serialization_alias="to")
     need: Literal["value", "days"] | None
+    talk: str | None = None  # small talk, which kind; `say` is the reply
+    say: list[str] = []
+    next: list[NextOut] = []  # only when it can't be answered: questions that can
 
 
 class ExampleOut(BaseModel):
@@ -72,6 +131,7 @@ class PlaceOut(BaseModel):
     pieces: int
     detail: str
     meaning: Literal["customer", "scrapped", "stock"] | None
+    value: str | None  # a place or a defect: what to ask to see only its records
 
 
 class GroupOut(BaseModel):
@@ -121,6 +181,56 @@ class AnswerOut(BaseModel):
     note: str | None
     group: GroupOut | None
     tables: list[TableOut]
+    next: list[NextOut]
+
+
+class LineOut(BaseModel):
+    text: str
+    cites: list[str]  # ids in `sources`
+
+
+class SourceOut(BaseModel):
+    """What a sentence rests on. `ref`: the NCR's id, the guide's address, or for "trace" which
+    of the six questions shows the records."""
+
+    id: str
+    kind: Literal["ncr", "list", "late", "guide", "trace", "general"]
+    label: str
+    ref: str
+
+
+class ToldOut(BaseModel):
+    """An answer written by AI from the sources it names; our code dropped what they don't hold
+    up (`left_out`). "nothing": the plant's records don't say."""
+
+    status: Literal["answered", "nothing"]
+    about: str
+    lines: list[LineOut]
+    sources: list[SourceOut]
+    left_out: int
+    next: list[NextOut]
+
+
+class SuggestionOut(BaseModel):
+    label: str  # what it is: "Material lot"
+    value: str
+
+
+class ChatOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    updated_at: datetime
+
+
+class TurnOut(BaseModel):
+    """A saved question. `read` and `answer` are what /ask/read and /ask/answer sent then."""
+
+    n: int
+    text: str
+    outcome: Literal["done", "need", "cant"]
+    read: dict[str, Any] | None
+    answer: dict[str, Any] | None
+    asked_at: datetime
 
 
 class RecordsOut(BaseModel):

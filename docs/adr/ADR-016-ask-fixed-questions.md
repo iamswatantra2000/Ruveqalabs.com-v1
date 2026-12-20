@@ -3,6 +3,7 @@
 - Status: Accepted (approved by Swatantra on 19 Dec 2026)
 - Date: 19 Dec 2026
 - Plan: `docs/plans/traceability-qa.md`
+- Extended by: ADR-017 (the Quality agent). The rules below still hold for the six questions.
 - Changes: spec tab 10, "Ask the MES" (the AI writes SQL against read-only views, checked by a parser)
 
 ## Context

@@ -87,3 +87,22 @@
 **Plan approved by Swatantra the same day:** `docs/plans/traceability-qa.md` and ADR-016, with six fixed questions instead of the AI-written database searches in spec tab 10. *Why:* every answer can be tested against an answer key, and the AI never reaches the database. *Given up:* range of questions.
 **Disagreement kept visible:** no plant has asked for this yet, so Kiran wants a stop and review after the basic version.
 **Still first:** Elena's gate of 22 January. Fake data only until it passes.
+
+## D-008 Rlabs Studio goes on the roadmap as "later", with human approval before production — 2026-12-20
+**Decision (by Swatantra):** add Rlabs Studio to the roadmap as "later". No change reaches a production server until an architect or a named head approves it.
+**Why later:** the 8D pilot dates come first (8 and 22 January), there are no clients yet, and the contract check is still open.
+**Why the approval rule:** Studio would change how a station runs, so a wrong change could stop a line or pass a bad part.
+**Options rejected:** build it now (a second product puts the first at risk); replace the whole MES (years of work); drop it (the problem is real, and the link from 8D to station check could set it apart).
+**Scope and start conditions:** `council/roadmap.md`, "Later".
+**Open, settle when the design starts:** who the approver is at each plant, whether a second approver is needed for safety-related stations, and what happens in an emergency.
+
+## D-009 One Quality agent for everything about quality — 2026-12-20
+**Decision (by Swatantra):** a Quality agent in the bottom right corner within Quality Intelligence, with the whole quality knowledge base, and each person's chats saved. The Traceability screen stays.
+**Where it shows now:** the NCR and 8D pages. The Quality Intelligence page has a Traceability card instead, which opens the same chat (`design-squad/quality-intelligence-dashboard/decisions.md`, 34).
+**How (Vikram, Elena):** ADR-017. The six counting questions keep their tested searches. Every other sentence must name a source that code checks.
+**Still open:** Elena's review before real plant data, because masked NCR text now goes to the AI; and how long saved chats are kept.
+
+## D-010 Everyday language in the Quality agent, and what to improve next — 2026-12-20
+**Asked by Swatantra:** people should be able to type anything in simple words, "hey" and "bye" included, with the MES and Architects teams testing it together.
+**Done:** small talk gets short fixed replies; eight faults found by Ingrid and Kavya are fixed.
+**List, owners and disagreements:** `docs/plans/quality-agent-improvements.md`. First: Elena's review before real plant data, then real engineers trying it.

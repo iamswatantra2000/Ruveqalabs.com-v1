@@ -1,142 +1,100 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { AskShortcut } from "@/features/ask/shortcut";
-import { byUrgency, needsMe, whoFrom } from "@/features/ncr/queue";
-import {
-  Banner,
-  FreshnessCard,
-  freshnessOf,
-  headline,
-  NeedsYou,
-  PatternsSoon,
-  PulseStrip,
-  ToolsRow,
-} from "@/features/portal/briefing";
-import { openTools, QUALITY } from "@/features/portal/catalog";
+import { Crumbs } from "@/features/ncr/flow-ui";
+import { ago, needsMe, whoFrom } from "@/features/ncr/queue";
+import { freshnessOf } from "@/features/portal/briefing";
+import { QUALITY, toolState, type ToolId } from "@/features/portal/catalog";
 import { PageTransition, Shared } from "@/features/portal/page-transition";
+import { ToolIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
-import type { DataHealth, Me, NcrList, Pulse } from "@/lib/api/types";
-import { weekday } from "@/lib/plant-time";
+import type { DataHealth, Me, NcrList } from "@/lib/api/types";
 
-export const metadata: Metadata = { title: "Quality Intelligence" };
+export const metadata: Metadata = { title: QUALITY.title };
 
-/** Quality Intelligence · Briefing (Direction A, design-squad/quality-intelligence-dashboard):
- *  one sentence on how the plant is, its four numbers, the NCRs that need this person, data
- *  freshness, then the tools. One primary action. A person without NCR access gets the tools
- *  and a note, never an error. */
+/** Quality Intelligence: one choice between its built tools, each with one live line. The work
+ *  itself (what needs you, stages, data status) is on the tool's own first screen. */
 export default async function Page() {
-  const [me, list, pulse, health] = await Promise.all([
+  const [me, list, health] = await Promise.all([
     apiGet<Me>("/auth/me"),
     apiGet<NcrList>("/ncrs").catch(() => null),
-    apiGet<Pulse>("/ncrs/pulse").catch(() => null),
     apiGet<DataHealth>("/imports/health").catch(() => null),
   ]);
-  const now = new Date();
-  const tz = me.plants[0]?.time_zone ?? "UTC";
-  const who = whoFrom(me);
-  const mine = list
-    ? list.items.filter((n) => needsMe(n, who)).sort(byUrgency)
-    : [];
-  const fresh = freshnessOf(health, now);
-  const stale = fresh?.at && fresh.stale ? weekday(fresh.at, tz) : null;
-  const [lead, rest] = headline(mine.length, pulse);
-  const canOpen = list !== null;
+  const tools = QUALITY.tools.filter((t) => toolState(t, me) !== "soon");
+  const status: Partial<Record<ToolId, string | null>> = {
+    "ncr-8d": ncrStatus(list, me),
+    "trace-qa": dataStatus(health),
+  };
+  const firstOpen = tools.find((t) => toolState(t, me) === "open")?.id;
 
   return (
     <PageTransition>
-      <div className="flex flex-col gap-10">
-        {/* Never wraps: the headline takes the room left and wraps itself; the action stays on the right. */}
-        <header className="pt-rise flex items-end justify-between gap-8">
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex items-center gap-1.5 type-body-sm text-fg-muted">
-                <li>
-                  <Link
-                    href="/dashboard"
-                    transitionTypes={["nav-back"]}
-                    className="-mx-1 rounded-[6px] px-1 duration-fast hover:text-fg-primary"
-                  >
-                    Products
-                  </Link>
-                </li>
-                <li aria-hidden>
-                  <ChevronRight size={14} strokeWidth={1.75} />
-                </li>
-                <li aria-current="page" className="text-fg-secondary">
-                  <Shared name="section-quality">
-                    <span className="inline-block">{QUALITY.title}</span>
-                  </Shared>
-                </li>
-              </ol>
-            </nav>
-            <p className="pt-eyebrow text-fg-muted">
-              {weekday(now, tz)} · {me.plants.map((p) => p.name).join(" · ")}
-            </p>
-            <h1 className="pt-h1 text-balance text-fg-primary">
-              {lead} <span className="text-fg-muted">{rest}</span>
-            </h1>
-          </div>
-          {canOpen && (
-            <Link
-              href="/home"
-              transitionTypes={["nav-forward"]}
-              className="pt-btn pt-btn-primary shrink-0 whitespace-nowrap"
-            >
-              Open NCRs and 8D{" "}
-              <ArrowRight
-                aria-hidden
-                size={16}
-                strokeWidth={2}
-                className="pt-arrow"
-              />
-            </Link>
-          )}
+      <div className="flex flex-col gap-12">
+        <header className="pt-rise flex flex-col gap-3">
+          <Crumbs root={[{ label: "Products", href: "/dashboard" }, { label: QUALITY.title }]} />
+          <Shared name="section-quality">
+            <h1 className="pt-h1 self-start text-fg-primary">{QUALITY.title}</h1>
+          </Shared>
+          <p className="type-body text-fg-secondary">What do you want to do?</p>
         </header>
 
-        {!pulse && (
-          <Banner tone="neutral">
-            You don&apos;t have access to NCRs in your plants yet. Ask your
-            admin if you need it.
-          </Banner>
-        )}
-        {pulse && stale && (
-          <Banner
-            tone="warning"
-            action={
-              <Link
-                href="/imports"
-                transitionTypes={["nav-forward"]}
-                className="shrink-0 font-medium underline underline-offset-2"
-              >
-                Import MES data
-              </Link>
-            }
-          >
-            MES data was last loaded {stale}. Traces and suspect ranges only see
-            parts made before then.
-          </Banner>
-        )}
-
-        {openTools(QUALITY, me).some((t) => t.id === "trace-qa") && <AskShortcut />}
-
-        {pulse && <PulseStrip pulse={pulse} />}
-
-        {pulse && (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-            <NeedsYou mine={mine} who={who} />
-            <div className="flex flex-col gap-4">
-              <PatternsSoon />
-              <FreshnessCard f={fresh} />
-            </div>
-          </div>
-        )}
-
-        <div className="pt-4">
-          <ToolsRow me={me} />
-        </div>
+        <ul className="pt-rise pt-rise-2 grid gap-6 md:grid-cols-2">
+          {tools.map((t) => {
+            const open = toolState(t, me) === "open";
+            const inner = (
+              <>
+                <span className={`pt-icon size-14 ${open ? "" : "pt-icon-muted"}`}>
+                  <ToolIcon id={t.id} size={26} />
+                </span>
+                <span className="flex flex-col gap-2">
+                  <span className={`pt-h2 ${open ? "text-fg-primary" : "text-fg-secondary"}`}>{t.title}</span>
+                  <span className="type-body text-fg-secondary">{t.body}</span>
+                </span>
+                <span className="mt-auto flex min-h-12 items-center justify-between gap-4">
+                  <span className="type-body-sm text-fg-muted">{open ? status[t.id] : "No access · ask your admin"}</span>
+                  {open ? (
+                    <span className={`pt-btn ${t.id === firstOpen ? "pt-btn-primary" : "pt-btn-ghost"}`}>
+                      Open <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />
+                    </span>
+                  ) : (
+                    <Lock aria-hidden size={18} strokeWidth={1.75} className="text-fg-muted" />
+                  )}
+                </span>
+              </>
+            );
+            const tile = "pt-glass pt-tile group h-full min-h-[288px] gap-8 p-8";
+            return (
+              <li key={t.id}>
+                {open ? (
+                  <Link href={t.href!} transitionTypes={["nav-forward"]} className={tile}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div aria-disabled="true" className={tile}>
+                    {inner}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </PageTransition>
   );
+}
+
+function ncrStatus(list: NcrList | null, me: Me): string | null {
+  if (!list) return null;
+  const who = whoFrom(me);
+  const mine = list.items.filter((n) => needsMe(n, who)).length;
+  if (mine) return `${mine} need${mine === 1 ? "s" : ""} you`;
+  const open = list.items.filter((n) => n.status !== "closed").length;
+  return open ? `${open} open, none need you` : "Nothing open";
+}
+
+function dataStatus(health: DataHealth | null): string | null {
+  const fresh = freshnessOf(health, new Date());
+  if (!fresh) return null;
+  return fresh.at ? `Plant data added ${ago(fresh.at.toISOString())}` : "No plant data yet";
 }

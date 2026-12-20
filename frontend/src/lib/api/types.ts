@@ -136,7 +136,26 @@ export type AskStart = AskPlant & {
   typing: boolean;
 };
 /** How a typed question was read. `question` null: it can't be answered. `need`: ask back first. */
-export type AskRead = { question: AskQuestion | null; value: string; from: string | null; to: string | null; need: "value" | "days" | null };
+export type AskRead = { question: AskQuestion | "quality" | null; value: string; from: string | null; to: string | null; need: "value" | "days" | null; next: AskNext[]; talk?: AskTalk | null; say?: string[] };
+/** Small talk the agent answers: a greeting, thanks, a complaint about an answer. */
+export type AskTalk = "hello" | "how" | "thanks" | "bye" | "ok" | "about" | "sorry";
+/** A question that works, ready to look up without AI. */
+export type AskNext = { text: string; question: AskQuestion | "quality"; value: string; from: string | null; to: string | null };
+export type AskSuggestion = { label: string; value: string };
+export type AskChat = { id: string; title: string; updated_at: string };
+export type AskTurn = { n: number; text: string; outcome: "done" | "need" | "cant"; read: AskRead | null; answer: AskAnswer | AskTold | null; asked_at: string };
+/** An answer about quality: sentences written by AI, each resting on sources our code checked. */
+export type AskTold = {
+  status: "answered" | "nothing";
+  about: string;
+  lines: { text: string; cites: string[] }[];
+  sources: AskSource[];
+  /** Sentences dropped because their source didn't hold them up. */
+  left_out: number;
+  next: AskNext[];
+};
+/** `ref`: the NCR's id, the guide's address, or for "trace" which question shows the records. */
+export type AskSource = { id: string; kind: "ncr" | "list" | "late" | "guide" | "trace" | "general"; label: string; ref: string };
 export type AskRow = {
   cells: Record<string, string | null>;
   /** The cell that shows something wrong: outside the plant's limits, or a failed check. */
@@ -159,8 +178,9 @@ export type AskAnswer = AskPlant & {
   rest: string | null;
   pieces: number;
   note: string | null;
-  group: { title: string; rows: { label: string; pieces: number; detail: string; meaning: "customer" | "scrapped" | "stock" | null }[] } | null;
+  group: { title: string; rows: { label: string; pieces: number; detail: string; meaning: "customer" | "scrapped" | "stock" | null; /** The plant's own name: a place or a defect. */ value: string | null }[] } | null;
   tables: AskTable[];
+  next: AskNext[];
 };
 
 /** The backend's error body (backend/app/core/errors.py). */

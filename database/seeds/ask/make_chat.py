@@ -50,7 +50,7 @@ ANSWER = [
     q(B, "when was the tool changed?", "tool_changes", need="value"),
 ]
 REFUSE = [
-    "Why did the press force rise on 20 November?",
+    "Which inspector passed BRK220-L3-0047815?",
     "How many parts did we make yesterday?",
     "Who was the operator on ST20 on 20 November?",
     "What is the OEE of line 3 this week?",
@@ -64,6 +64,8 @@ REFUSE = [
 LOT = {"question": "lot_used", "value": "ML-8815", "from": "", "to": ""}
 FAIL = {"question": "failures", "value": "", "from": "2026-11-21", "to": "2026-11-21"}
 TOOL = {"question": "tool_parts", "value": "T-42", "from": "", "to": ""}
+PART = {"question": "history", "value": "BRK220-L3-0047815", "from": "", "to": ""}
+
 FOLLOW = [
     (LOT, q(B, "what about CL-3109?", "lot_used", "CL-3109")),
     (LOT, q(B, "and DSP-8844?", "dispatch", "DSP-8844")),
@@ -79,12 +81,39 @@ FOLLOW = [
         {"question": "tool_changes", "value": "ST20", "from": "", "to": ""},
         q(B, "T-42 since 20 nov", "tool_parts", "T-42", "2026-11-20"),
     ),
+    # From Kavya's walkthrough.
+    (
+        {"question": "failures", "value": "CRK-01", "from": "2026-12-18", "to": "2026-12-18"},
+        q(B, "scrap on 21 nov", "failures", "", "2026-11-21", "2026-11-21"),
+    ),
+    (PART, q(B, "which other parts used the same coil?", "lot_used", "", need="value")),
+    (PART, {"plant": B, "text": "thanks", "want": None}),
+    (LOT, {"plant": B, "text": "hi", "want": None}),
+    (LOT, q(B, "when did we put T-42 in?", "tool_changes", "ST20")),
+    (LOT, q(B, "what happened to part 0047815", "history", "BRK220-L3-0047815")),
+    (PART, q(B, "8815 kitne parts mein gaya", "lot_used", "ML-8815")),
+]
+
+# About quality in general or the plant's NCRs: read as "quality", whatever words it is turned into.
+ABOUT = [
+    "Why did the press force rise on 20 November?",
+    "why did 0047815 crack?",
+    "what is late?",
+    "open NCRs?",
+    "who owns the action on NCR-MNS-2026-001",
+    "kaunse action late hain?",
+    "what caused the scratches complaint from Delta Motors",
+    "how do I write D4",
+    "difference between corrective and preventive action",
+    "what is OEE?",
+    "which parts should my line sort today?",
 ]
 
 if __name__ == "__main__":
     out = {
         "about": "Read by evals/runner/ask_chat.py. Gate: 27 of 30 read right, 10 of 10 refused.",
         "answer": ANSWER,
+        "quality": [{"plant": B, "text": t, "want": {"question": "quality"}} for t in ABOUT],
         "refuse": [{"plant": B, "text": t, "want": None} for t in REFUSE],
         "follow_up": [{"last": last, **case} for last, case in FOLLOW],
     }

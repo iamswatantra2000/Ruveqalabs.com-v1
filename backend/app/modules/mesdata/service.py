@@ -370,12 +370,33 @@ async def as_written(
 
 
 async def as_typed(session: AsyncSession, plant_id: uuid.UUID, kind: str, value: str) -> str | None:
-    """Like `as_written`, and then also "t42" for T-42 when only one number has those letters.
-    A finished part's number has to be typed in full."""
-    exact = await as_written(session, plant_id, kind, value)
-    if exact or kind == "unit":
+    """Like `as_written`, and then also "t42" for T-42 and "47815" for BRK220-L3-0047815, when
+    only one number fits."""
+    if exact := await as_written(session, plant_id, kind, value):
         return exact
+    digits = value.strip()
+    if len(digits) > 1 and digits.isascii() and digits.isdigit():
+        return await lookups.same_ending(session, plant_id, kind, digits)
+    if kind == "unit":
+        return None
     return await lookups.same_letters(session, plant_id, kind, value)
+
+
+async def containing(
+    session: AsyncSession, plant_id: uuid.UUID, typed: str, limit: int
+) -> list[tuple[str, str]]:
+    """The plant's numbers that hold what was typed so far, as (kind, number). Needs two
+    characters and a digit: anything less fits too many to help."""
+    bare = "".join(c for c in typed.upper() if c.isalnum())
+    if len(bare) < 2 or not any(c.isdigit() for c in bare):
+        return []
+    return await lookups.containing(session, plant_id, bare, limit)
+
+
+async def place_of_tool(session: AsyncSession, plant_id: uuid.UUID, tool: str) -> str | None:
+    """The one station or machine where this tool was changed; None if none or several."""
+    places = await lookups.places_of(session, plant_id, tool)
+    return places[0] if len(places) == 1 else None
 
 
 async def units_found(
@@ -389,13 +410,19 @@ async def units_found(
 
 
 async def unit_records(
-    session: AsyncSession, plant_id: uuid.UUID, asked: Asked, *, limit: int, offset: int
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    asked: Asked,
+    *,
+    limit: int,
+    offset: int,
+    place: str | None = None,
 ) -> list[MadeRow]:
     """`limit` and `offset` count parts or lots; a lot in two places gives two rows."""
     kind, params = asked.params()
     return [
         MadeRow(**r)
-        for r in await lookups.unit_records(session, plant_id, kind, params, limit, offset)
+        for r in await lookups.unit_records(session, plant_id, kind, params, limit, offset, place)
     ]
 
 

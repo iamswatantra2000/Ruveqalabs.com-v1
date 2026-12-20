@@ -182,19 +182,22 @@ async def unit_records(
     params: dict[str, Any],
     limit: int,
     offset: int,
+    place: str | None,
 ) -> list[dict[str, Any]]:
-    """Those parts or lots, in the order they were used. One row per place."""
+    """Those parts or lots, in the order they were used. One row per place; `place` keeps one."""
     rows = await session.execute(
         text(f"""
             WITH {_asked(kind)},
             page AS (
                 SELECT DISTINCT used_at, serial_no FROM found
+                WHERE CAST(:place AS text) IS NULL OR location = :place
                 ORDER BY used_at, serial_no LIMIT :limit OFFSET :offset
             )
             SELECT {_MADE_COLS} FROM found JOIN page USING (serial_no, used_at)
+            WHERE CAST(:place AS text) IS NULL OR location = :place
             ORDER BY used_at, serial_no, pieces DESC, source_row
         """),  # noqa: S608
-        params | {"plant": plant_id, "limit": limit, "offset": offset},
+        params | {"plant": plant_id, "limit": limit, "offset": offset, "place": place},
     )
     return [dict(r._mapping) for r in rows]
 
@@ -252,6 +255,70 @@ async def same_letters(
     )
     found, many = row.one()
     return str(found) if many == 1 else None
+
+
+async def same_ending(
+    session: AsyncSession, plant_id: uuid.UUID, kind: str, digits: str
+) -> str | None:
+    """The one number whose last block is these digits: "47815" for BRK220-L3-0047815. None if
+    none or several."""
+    written = (
+        "SELECT serial_no AS v FROM production_events WHERE plant_id = :plant"
+        if kind == "unit"
+        else _WRITTEN[kind]
+    )
+    row = await session.execute(
+        text(f"""
+            SELECT min(v), count(*) FROM (SELECT DISTINCT btrim(v) AS v FROM ({written}) x) y
+            WHERE ltrim(substring(v FROM '[0-9]+$'), '0') = ltrim(:digits, '0')
+              AND v ~ '(^|[^[:alnum:]])[0-9]+$'"""),  # noqa: S608
+        {"plant": plant_id, "digits": digits},
+    )
+    found, many = row.one()
+    return str(found) if many == 1 else None
+
+
+async def containing(
+    session: AsyncSession, plant_id: uuid.UUID, typed: str, limit: int
+) -> list[tuple[str, str]]:
+    """(kind, number) of the plant's numbers that hold these letters and digits. There can be
+    thousands of parts, so the other kinds come first. Two of each kind at most: an ending match
+    first, then the newest number."""
+    kinds = ("lot", "note", "tool", "station", "unit")
+    units = "SELECT serial_no AS v FROM production_events WHERE plant_id = :plant"
+    union = " UNION ALL ".join(
+        f"SELECT {i} AS kind, v FROM ({units if k == 'unit' else _WRITTEN[k]}) k{i}"  # noqa: S608
+        for i, k in enumerate(kinds)
+    )
+    rows = await session.execute(
+        text(f"""
+            SELECT kind, v FROM (
+                SELECT kind, v, row_number() OVER (
+                    PARTITION BY kind ORDER BY right(bare, length(:typed)) <> :typed, v DESC
+                ) AS n
+                FROM (
+                    SELECT DISTINCT kind, btrim(v) AS v,
+                           translate(upper(v), '-_/. ', '') AS bare FROM ({union}) x
+                ) y WHERE bare LIKE '%' || :typed || '%'
+            ) found
+            WHERE n <= 2 ORDER BY kind, n LIMIT :limit
+        """),  # noqa: S608
+        {"plant": plant_id, "typed": typed, "limit": limit},
+    )
+    return [(kinds[r.kind], r.v) for r in rows]
+
+
+async def places_of(session: AsyncSession, plant_id: uuid.UUID, tool: str) -> list[str]:
+    """The stations or machines where a tool went in or came out."""
+    rows = await session.execute(
+        text("""
+            SELECT DISTINCT btrim(coalesce(equipment_id, station)) FROM equipment_events
+            WHERE plant_id = :plant AND event_type = 'tool_change'
+              AND coalesce(equipment_id, station) IS NOT NULL
+              AND :tool IN (upper(btrim(tool_in)), upper(btrim(tool_out)))"""),
+        {"plant": plant_id, "tool": tool.strip().upper()},
+    )
+    return [str(v) for v in rows.scalars()]
 
 
 async def examples(session: AsyncSession, plant_id: uuid.UUID) -> dict[str, Any]:

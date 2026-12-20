@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 
 import { DeviceGate } from "@/components/shell/device-gate";
 import { PortalBar } from "@/components/shell/portal-bar";
+import { QualityAgent } from "@/features/ask/agent";
+import { askPlants } from "@/features/ask/plants";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
@@ -28,6 +30,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <main id="main" className="mx-auto max-w-[1120px] px-8 pt-14 pb-24">
           {children}
         </main>
+        <QualityAgent plants={askPlants(me)} person={me.user.id} />
       </div>
     </DeviceGate>
     </PageTransition>

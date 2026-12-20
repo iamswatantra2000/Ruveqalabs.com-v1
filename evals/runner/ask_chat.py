@@ -1,6 +1,7 @@
 """Scores how the Traceability chat reads typed questions, with the real model on fake data.
 
-Reads database/seeds/ask/chat_questions.json (30 to answer, 10 to refuse, 10 follow-ups), types
+Reads database/seeds/ask/chat_questions.json (30 to answer, 11 about
+quality, 10 to refuse, 18 follow-ups), types
 each one into a running backend (POST /ask/read, so through ai_gateway like the app) and writes a
 report. The backend must hold the two fake plants, loaded as in backend/tests/integration.
 IDs are read from files, so none is typed on a command line.
@@ -22,7 +23,7 @@ from typing import Any
 import httpx2 as httpx
 
 CASES = Path(__file__).resolve().parents[2] / "database/seeds/ask/chat_questions.json"
-GATE = {"answer": 27, "refuse": 10, "follow_up": 10}
+GATE = {"answer": 27, "quality": 11, "refuse": 10, "follow_up": 17}
 
 
 def client(base: str, id_file: str) -> tuple[httpx.Client, str]:

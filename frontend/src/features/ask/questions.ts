@@ -1,4 +1,5 @@
 import type { AskQuestion } from "@/lib/api/types";
+import { dayMonth } from "@/lib/plant-time";
 
 type Question = {
   title: string;
@@ -50,4 +51,29 @@ export function query(plant: string, a: Asked, offset?: number): URLSearchParams
   if (a.to) q.set("to", a.to);
   if (offset !== undefined) q.set("offset", String(offset));
   return q;
+}
+
+/** The days a question is kept to, in words. */
+export function daysOf({ from, to }: Asked): string {
+  if (from && to) return from === to ? `on ${dayMonth(from)}` : `from ${dayMonth(from)} to ${dayMonth(to)}`;
+  return from ? `since ${dayMonth(from)}` : to ? `up to ${dayMonth(to)}` : "";
+}
+
+/** A picked question in words, as a person would have typed it. */
+export function say(a: Asked, defect = a.value): string {
+  const when = daysOf(a) && ` ${daysOf(a)}`;
+  switch (a.question) {
+    case "lot_used":
+      return `Where did ${a.value} go?`;
+    case "history":
+      return `What happened to ${a.value}?`;
+    case "tool_parts":
+      return `Which parts ran on ${a.value}${when}?`;
+    case "tool_changes":
+      return `When was the tool changed at ${a.value}?`;
+    case "dispatch":
+      return `What was on ${a.value}?`;
+    case "failures":
+      return defect ? `Which parts failed for ${defect}${when}?` : `Which parts failed${when}?`;
+  }
 }

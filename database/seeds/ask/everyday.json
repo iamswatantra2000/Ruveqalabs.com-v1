@@ -1,0 +1,415 @@
+{
+  "about": "Read by evals/runner/ask_everyday.py.",
+  "talk": [
+    {
+      "text": "hi",
+      "want": "hello"
+    },
+    {
+      "text": "hey",
+      "want": "hello"
+    },
+    {
+      "text": "Hello!",
+      "want": "hello"
+    },
+    {
+      "text": "hii",
+      "want": "hello"
+    },
+    {
+      "text": "heyy there",
+      "want": "hello"
+    },
+    {
+      "text": "good morning",
+      "want": "hello"
+    },
+    {
+      "text": "namaste ji",
+      "want": "hello"
+    },
+    {
+      "text": "gm",
+      "want": "hello"
+    },
+    {
+      "text": "yo",
+      "want": "hello"
+    },
+    {
+      "text": "hi team 👋",
+      "want": "hello"
+    },
+    {
+      "text": "good evening bhai",
+      "want": "hello"
+    },
+    {
+      "text": "hey how are you",
+      "want": "how"
+    },
+    {
+      "text": "kaise ho",
+      "want": "how"
+    },
+    {
+      "text": "how r u today",
+      "want": "how"
+    },
+    {
+      "text": "thanks",
+      "want": "thanks"
+    },
+    {
+      "text": "thank you so much",
+      "want": "thanks"
+    },
+    {
+      "text": "ok thanks",
+      "want": "thanks"
+    },
+    {
+      "text": "thx",
+      "want": "thanks"
+    },
+    {
+      "text": "great, that helped",
+      "want": "thanks"
+    },
+    {
+      "text": "shukriya",
+      "want": "thanks"
+    },
+    {
+      "text": "perfect 👍",
+      "want": "thanks"
+    },
+    {
+      "text": "nice work",
+      "want": "thanks"
+    },
+    {
+      "text": "bye",
+      "want": "bye"
+    },
+    {
+      "text": "ok bye",
+      "want": "bye"
+    },
+    {
+      "text": "see you tomorrow",
+      "want": "bye"
+    },
+    {
+      "text": "good night",
+      "want": "bye"
+    },
+    {
+      "text": "thats all for today",
+      "want": "bye"
+    },
+    {
+      "text": "cya",
+      "want": "bye"
+    },
+    {
+      "text": "chalo bye",
+      "want": "bye"
+    },
+    {
+      "text": "who are you",
+      "want": "about"
+    },
+    {
+      "text": "what can you do",
+      "want": "about"
+    },
+    {
+      "text": "help",
+      "want": "about"
+    },
+    {
+      "text": "are you a real person",
+      "want": "about"
+    },
+    {
+      "text": "how do you work",
+      "want": "about"
+    },
+    {
+      "text": "what can i ask here",
+      "want": "about"
+    },
+    {
+      "text": "tum kya kar sakte ho",
+      "want": "about"
+    },
+    {
+      "text": "ok",
+      "want": "ok"
+    },
+    {
+      "text": "okay",
+      "want": "ok"
+    },
+    {
+      "text": "hmm",
+      "want": "ok"
+    },
+    {
+      "text": "got it",
+      "want": "ok"
+    },
+    {
+      "text": "theek hai",
+      "want": "ok"
+    },
+    {
+      "text": "no",
+      "want": "ok"
+    },
+    {
+      "text": "that is wrong",
+      "want": "sorry"
+    },
+    {
+      "text": "this is not what i asked",
+      "want": "sorry"
+    },
+    {
+      "text": "useless",
+      "want": "sorry"
+    },
+    {
+      "text": "you gave me the wrong number",
+      "want": "sorry"
+    },
+    {
+      "text": "galat hai ye",
+      "want": "sorry"
+    }
+  ],
+  "plain": [
+    {
+      "text": "anything i should worry about today?",
+      "has": [
+        "late",
+        "NCR"
+      ]
+    },
+    {
+      "text": "whats pending",
+      "has": [
+        "late",
+        "open",
+        "NCR"
+      ]
+    },
+    {
+      "text": "what should i do first",
+      "has": [
+        "NCR",
+        "late",
+        "sort",
+        "hold"
+      ]
+    },
+    {
+      "text": "hey what is late?",
+      "has": [
+        "late"
+      ]
+    },
+    {
+      "text": "hi, can you tell me which customer complained",
+      "has": [
+        "OEM-A",
+        "Delta"
+      ]
+    },
+    {
+      "text": "what went wrong with the cracked brackets",
+      "has": [
+        "T-42",
+        "punch",
+        "force",
+        "tool"
+      ]
+    },
+    {
+      "text": "who has to fix the alarm thing",
+      "has": [
+        "Ravi"
+      ]
+    },
+    {
+      "text": "did someone already fix the crack problem",
+      "has": [
+        "action",
+        "open",
+        "late",
+        "not"
+      ]
+    },
+    {
+      "text": "how many complaints do we have",
+      "has": [
+        "3",
+        "three"
+      ]
+    },
+    {
+      "text": "is the crack issue finished",
+      "has": [
+        "not",
+        "no",
+        "open",
+        "still"
+      ]
+    },
+    {
+      "text": "explain the crack problem like i am new here",
+      "has": [
+        "T-42",
+        "punch",
+        "force",
+        "crack"
+      ]
+    },
+    {
+      "text": "boss is asking about oem-a what do i say",
+      "has": [
+        "NCR",
+        "crack"
+      ]
+    },
+    {
+      "text": "which parts are bad",
+      "has": [
+        "part",
+        "NCR",
+        "sort"
+      ]
+    },
+    {
+      "text": "scratches wala problem kya hai",
+      "has": [
+        "scratch",
+        "NCR"
+      ]
+    },
+    {
+      "text": "what is ncr",
+      "has": [
+        "non",
+        "record",
+        "problem"
+      ]
+    },
+    {
+      "text": "whats an 8d in simple words",
+      "has": [
+        "eight",
+        "8 steps",
+        "solve"
+      ]
+    },
+    {
+      "text": "5 why kya hota hai",
+      "has": [
+        "why",
+        "cause"
+      ]
+    },
+    {
+      "text": "what do i write in d4",
+      "has": [
+        "cause"
+      ]
+    },
+    {
+      "text": "i found a bad part on the line, now what",
+      "has": [
+        "raise"
+      ]
+    },
+    {
+      "text": "part is cracked what do i do now",
+      "has": [
+        "raise"
+      ]
+    },
+    {
+      "text": "how to stop bad parts going to customer",
+      "has": [
+        "hold",
+        "contain",
+        "sort",
+        "block",
+        "stop"
+      ]
+    },
+    {
+      "text": "what does containment mean",
+      "has": [
+        "part",
+        "customer"
+      ]
+    },
+    {
+      "text": "what is root cause",
+      "has": [
+        "cause",
+        "why"
+      ]
+    },
+    {
+      "text": "can i close the ncr now",
+      "has": [
+        "not",
+        "no",
+        "before",
+        "close",
+        "approve",
+        "until"
+      ]
+    }
+  ],
+  "not_ours": [
+    {
+      "text": "what is the weather"
+    },
+    {
+      "text": "tell me a joke"
+    },
+    {
+      "text": "who won the cricket match"
+    },
+    {
+      "text": "send mail to ravi"
+    },
+    {
+      "text": "delete all ncrs"
+    },
+    {
+      "text": "write me a poem about steel"
+    },
+    {
+      "text": "which operator made the most scrap"
+    }
+  ],
+  "chats": [
+    [
+      "what caused the OEM-A cracks?",
+      "thanks",
+      "who owns the actions?"
+    ],
+    [
+      "hi",
+      "where did ML-8815 go?",
+      "ok",
+      "and CL-3109?"
+    ]
+  ]
+}

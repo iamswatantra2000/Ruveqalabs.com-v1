@@ -750,6 +750,98 @@ async def get_detail(sessions: Sessions, actor: Actor, ncr_id: uuid.UUID) -> Ncr
     )
 
 
+# ---- What the Quality agent may read (ADR-017) ------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class NcrBrief:
+    """One NCR in short. `causes`: what the engineer confirmed, as (group, label)."""
+
+    ncr: NcrInfo
+    causes: list[tuple[str, str]]
+    actions: list[capa.ActionInfo]
+
+
+@dataclass(frozen=True, slots=True)
+class PlantQuality:
+    total: int  # NCRs in this plant; `briefs` holds the newest ones
+    briefs: list[NcrBrief]
+    late: list[LateItem]
+    holding: set[uuid.UUID]  # NCRs whose affected parts or lots include a number asked about
+    to_sort: list[tuple[str, str, int]]  # open sorting tasks: NCR number, what to do, parts
+
+
+BRIEFS = 500
+SORT_TASKS = 20
+
+
+async def plant_quality(
+    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, numbers: list[str]
+) -> PlantQuality:
+    """Everything the agent's answers start from, for one plant the actor may view NCRs in."""
+    actor.check_plant(plant_id)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncrs = await repository.newest(s, [plant_id], BRIEFS)
+        total = await repository.count_in(s, plant_id)
+        plants = {p.id: p for p in await tenancy.plants(s, [plant_id])}
+        codes = await masterdata.defects_by_plant(s, [plant_id])
+        counts = await repository.item_counts(s, [n.id for n in ncrs])
+        actions = await capa.for_ncrs(s, [n.id for n in ncrs])
+        late = await find_late(s, [plant_id])
+        holding = await repository.holding(s, plant_id, numbers)
+        tasks = await repository.floor_tasks(s, [plant_id], SORT_TASKS)
+    briefs = [
+        NcrBrief(
+            _info(n, plants, codes, counts.get(n.id, 0)),
+            [
+                (f["group"], f["label"])
+                for f in (n.findings or {}).get("factors", [])
+                if f.get("decision") == "confirmed"
+            ],
+            [a for a in actions if a.ncr_id == n.id],
+        )
+        for n in ncrs
+    ]
+    to_sort = [
+        (n.number, t.title, t.parts)
+        for t, n in tasks
+        if t.status != "done" and n.status != "closed"
+    ]
+    return PlantQuality(total, briefs, late, holding, to_sort)
+
+
+async def names(s: AsyncSession, plant_id: uuid.UUID) -> tuple[set[str], set[str]]:
+    """Customers, and the people on this plant's NCRs and actions, so they can be hidden from
+    an AI."""
+    signed = await user_labels(s, await repository.people(s, plant_id))
+    owners = await capa.owners(s, plant_id)
+    return await repository.customers(s, plant_id), owners | set(signed.values())
+
+
+def sheet(d: NcrDetail) -> dict[str, str]:
+    """One NCR and its 8D as short texts with an id each, for an answer to name as its source."""
+    zone = d.ncr.time_zone
+    out = eightd.facts(_facts_input(d)) | eightd.finding_ids(d.findings, zone, confirmed_only=False)
+    for f in (d.findings or {}).get("factors", []):
+        if f["id"] in out:
+            said = {"confirmed": "confirmed as a cause", "dismissed": "dismissed"}
+            out[f["id"]] += f" Decision: {said.get(f.get('decision') or '', 'not decided yet')}."
+    for key, section in sorted((d.report or {}).items()):
+        if isinstance(section, dict) and (said_in := section.get("text")):
+            state = "" if section.get("accepted", True) else " (AI draft, nobody has accepted it)"
+            out[key] = f"8D section {key}{state}: {said_in}"
+    for i, t in enumerate(d.tasks, start=1):
+        done = f"done by {t.done_by}" if t.status == "done" and t.done_by else t.status
+        out[f"T{i}"] = f"Containment task: {t.title}, {t.parts:,} parts, {done}."
+    people = {"approved_by": "approved", "closed_by": "closed", "submitted_by": "sent for approval"}
+    steps = [f"8D {said} by {who}" for k, said in people.items() if (who := d.people.get(k))]
+    if d.review_note:
+        steps.append(f"the approver returned it with the note: {d.review_note}")
+    if steps:
+        out["S1"] = "; ".join(steps) + "."
+    return out
+
+
 @dataclass(frozen=True, slots=True)
 class HistoryItem:
     at: datetime

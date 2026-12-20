@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import Integer, cast, delete, func, select, text, update
+from sqlalchemy import Integer, cast, delete, func, or_, select, text, union, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.ncr.models import ContainmentTask, Ncr, NcrItem, NcrPhoto
@@ -45,6 +45,36 @@ async def newest(session: AsyncSession, plant_ids: list[uuid.UUID], limit: int) 
         .limit(limit)
     )
     return list(rows.scalars())
+
+
+async def count_in(session: AsyncSession, plant_id: uuid.UUID) -> int:
+    n = await session.scalar(select(func.count()).select_from(Ncr).where(Ncr.plant_id == plant_id))
+    return int(n or 0)
+
+
+async def customers(session: AsyncSession, plant_id: uuid.UUID) -> set[str]:
+    rows = await session.execute(select(Ncr.customer).where(Ncr.plant_id == plant_id).distinct())
+    return {c for c in rows.scalars() if c}
+
+
+async def people(session: AsyncSession, plant_id: uuid.UUID) -> list[uuid.UUID]:
+    """Who raised, contained, sent, approved or closed an NCR here, or did a containment task."""
+    on_ncr = (Ncr.created_by, Ncr.contained_by, Ncr.submitted_by, Ncr.approved_by, Ncr.closed_by)
+    asked = [select(c).where(Ncr.plant_id == plant_id) for c in on_ncr]
+    done = select(ContainmentTask.done_by).where(ContainmentTask.plant_id == plant_id)
+    rows = await session.execute(union(*asked, done))
+    return [who for who in rows.scalars() if who]
+
+
+async def holding(session: AsyncSession, plant_id: uuid.UUID, numbers: list[str]) -> set[uuid.UUID]:
+    """NCRs whose affected parts or lots are one of these numbers, or end in one (0047815)."""
+    if not numbers:
+        return set()
+    fits = [NcrItem.serial_no.iendswith(n, autoescape=True) for n in numbers]
+    rows = await session.execute(
+        select(NcrItem.ncr_id).where(NcrItem.plant_id == plant_id, or_(*fits)).distinct()
+    )
+    return set(rows.scalars())
 
 
 async def get(session: AsyncSession, ncr_id: uuid.UUID, *, lock: bool = False) -> Ncr | None:

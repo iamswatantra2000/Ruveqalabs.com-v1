@@ -79,3 +79,11 @@
     empty ring. Why: a made-up percentage would break trust.
 32. **Icon names show on hover and keyboard focus, and "Next" (or "Now", when looking back) is written
     beside the capsule.** Why: icons alone have to be learned.
+33. **The Quality Intelligence page is two cards: NCRs and 8D, and Traceability Q&A (asked by Swatantra, 20 Dec 2026).**
+    It replaces the briefing (headline, four numbers, NCR list, Patterns, data status, tools row). Each card
+    has one live line. Why: the page held about ten things before the choice people came to make; what needs
+    you and the data status are already on the NCRs and 8D page. Given up: the spark line, median days to
+    close, complaints in 30 days and parts to sort are on no screen now (`/ncrs/pulse` still returns them).
+34. **The Quality agent button is not on this page.** Why: the Traceability card opens the same chat, and two
+    ways to ask on one screen is one too many. It stays on the NCR pages.
+35. **A card, its page and its breadcrumb use the same name.** Why: people should land where the card said.

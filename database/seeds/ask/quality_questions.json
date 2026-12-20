@@ -1,0 +1,340 @@
+{
+  "plant": [
+    {
+      "text": "what is late right now?",
+      "has": [
+        "NCR-MNS-2026-002",
+        "NCR-MNS-2026-001",
+        "force|alarm"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "how many NCRs are open?",
+      "has": [
+        "4|four"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "what caused the OEM-A cracks?",
+      "has": [
+        "T-42",
+        "195"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "who owns the press force alarm action?",
+      "has": [
+        "Ravi Kumar"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "which NCRs came from delta motors",
+      "has": [
+        "NCR-MNS-2026-002"
+      ],
+      "not": [
+        "NCR-MNS-2026-003"
+      ],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "status of NCR-MNS-2026-002?",
+      "has": [
+        "cause|contained"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "have we had scratches before?",
+      "has": [
+        "NCR-MNS-2026-002"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "do we know the cause of the scratches yet?",
+      "has": [
+        "no |not |n’t|n't"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "what is still open on NCR-MNS-2026-001",
+      "has": [
+        "Ravi Kumar|force",
+        "wear"
+      ],
+      "not": [
+        "Meera Joshi"
+      ],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "kaunse actions late hain?",
+      "has": [
+        "force|alarm"
+      ],
+      "not": [
+        "wear limit"
+      ],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "how do we know the first 5 parts check works?",
+      "has": [
+        "12|rev 4|set-up|No crack"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "what is NCR-MNS-2026-003 about?",
+      "has": [
+        "hole"
+      ],
+      "not": [
+        "are closed",
+        "is closed"
+      ],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "did the inspection catch the cracks?",
+      "has": [
+        "ST30|no |not |n’t"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "why did 0047815 crack?",
+      "has": [
+        "195"
+      ],
+      "not": [],
+      "from": "ncr|trace",
+      "last": null
+    },
+    {
+      "text": "what actions does Ravi Kumar have?",
+      "has": [
+        "force"
+      ],
+      "not": [
+        "wear"
+      ],
+      "from": "ncr|late|list",
+      "last": null
+    },
+    {
+      "text": "which parts should my line sort today?",
+      "has": [
+        "WH-2",
+        "FG-07",
+        "NCR-MNS-2026-001"
+      ],
+      "not": [],
+      "from": "list|ncr",
+      "last": null
+    },
+    {
+      "text": "when is the 8D for the scratches due?",
+      "has": [
+        "18|December"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": null
+    }
+  ],
+  "follow_up": [
+    {
+      "text": "who owns the actions?",
+      "has": [
+        "Ravi Kumar",
+        "Meera Joshi"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": {
+        "question": "quality",
+        "value": "What caused NCR-MNS-2026-001?",
+        "said": "NCR-MNS-2026-001 was caused by press force above 195 kN at ST20."
+      }
+    },
+    {
+      "text": "is it closed?",
+      "has": [
+        "no|not|open|still"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": {
+        "question": "quality",
+        "value": "What caused NCR-MNS-2026-001?",
+        "said": "NCR-MNS-2026-001 was caused by press force above 195 kN at ST20."
+      }
+    },
+    {
+      "text": "who is the customer?",
+      "has": [
+        "OEM-A"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": {
+        "question": "quality",
+        "value": "What caused NCR-MNS-2026-001?",
+        "said": "NCR-MNS-2026-001 was caused by press force above 195 kN at ST20."
+      }
+    },
+    {
+      "text": "who owns the actions?",
+      "has": [
+        "Ravi Kumar"
+      ],
+      "not": [],
+      "from": "ncr|late|list",
+      "last": {
+        "question": "quality",
+        "value": "What caused the cracks for OEM-A?",
+        "said": "NCR-MNS-2026-001 has two confirmed causes: press force at ST20 above 195 kN, and tool T-42 at ST20. NCR-MNS-2026-004 is a newer crack complaint from OEM-A, and no cause is confirmed for it yet."
+      }
+    },
+    {
+      "text": "how do I write D4?",
+      "has": [
+        "cause"
+      ],
+      "not": [
+        "NCR-MNS"
+      ],
+      "from": "guide",
+      "last": {
+        "question": "quality",
+        "value": "What caused the cracks for OEM-A?",
+        "said": "NCR-MNS-2026-001 has two confirmed causes: press force at ST20 above 195 kN, and tool T-42 at ST20. NCR-MNS-2026-004 is a newer crack complaint from OEM-A, and no cause is confirmed for it yet."
+      }
+    }
+  ],
+  "general": [
+    {
+      "text": "what is the difference between corrective and preventive action",
+      "has": [
+        "again|cause"
+      ],
+      "not": [],
+      "from": "guide|general",
+      "last": null
+    },
+    {
+      "text": "how do I write D4?",
+      "has": [
+        "why"
+      ],
+      "not": [],
+      "from": "guide",
+      "last": null
+    },
+    {
+      "text": "what is containment?",
+      "has": [
+        "protect|block|suspect"
+      ],
+      "not": [],
+      "from": "guide",
+      "last": null
+    },
+    {
+      "text": "how do I raise an NCR in this app?",
+      "has": [
+        "New NCR|serial|complaint"
+      ],
+      "not": [],
+      "from": "guide",
+      "last": null
+    },
+    {
+      "text": "what is Cpk?",
+      "has": [
+        "limit|capab"
+      ],
+      "not": [],
+      "from": "guide|general",
+      "last": null
+    },
+    {
+      "text": "what does PPAP mean?",
+      "has": [
+        "Production Part Approval"
+      ],
+      "not": [],
+      "from": "general|guide",
+      "last": null
+    },
+    {
+      "text": "what is a control plan",
+      "has": [
+        "check|control"
+      ],
+      "not": [],
+      "from": "general|guide",
+      "last": null
+    },
+    {
+      "text": "5 why kaise karte hain",
+      "has": [
+        "why"
+      ],
+      "not": [],
+      "from": "guide",
+      "last": null
+    }
+  ],
+  "unknown": [
+    {
+      "text": "what caused the paint defect complaint from Honda?",
+      "unknown": true
+    },
+    {
+      "text": "how much money did NCR-MNS-2026-001 cost us?",
+      "unknown": true
+    },
+    {
+      "text": "what was done about NCR-MNS-2026-099?",
+      "unknown": true
+    },
+    {
+      "text": "what did the coil supplier say about the cracks?",
+      "unknown": true
+    },
+    {
+      "text": "which machine operator training was planned for March?",
+      "unknown": true
+    }
+  ]
+}

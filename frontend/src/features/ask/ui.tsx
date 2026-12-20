@@ -14,7 +14,7 @@ const ROOT: Crumb[] = [{ label: "Quality Intelligence", href: "/quality" }];
 export const count = (n: number) => n.toLocaleString("en-US");
 
 export function AskCrumbs({ question }: { question?: AskQuestion }) {
-  return <Crumbs root={ROOT} items={question ? [{ label: "Traceability", href: "/ask" }, { label: QUESTIONS[question].short }] : [{ label: "Traceability" }]} />;
+  return <Crumbs root={ROOT} items={question ? [{ label: "Traceability Q&A", href: "/ask" }, { label: QUESTIONS[question].short }] : [{ label: "Traceability Q&A" }]} />;
 }
 
 export function dataRange(a: Pick<AskStart, "plant_name" | "time_zone" | "data_from" | "data_to">): string {

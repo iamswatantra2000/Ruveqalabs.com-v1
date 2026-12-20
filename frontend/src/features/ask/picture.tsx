@@ -1,3 +1,5 @@
+import { useState, type CSSProperties } from "react";
+
 import { count } from "./ui";
 import type { AskAnswer } from "@/lib/api/types";
 import { day, dayTime, time } from "@/lib/plant-time";
@@ -15,8 +17,10 @@ const TONE = { customer: "var(--accent-bg)", scrapped: "var(--danger-solid)", st
 const BAND = 152;
 const GAP = 8;
 
-/** A lot, a tool's parts or a note's parts, flowing to where they are now. */
+/** A lot, a tool's parts or a note's parts, flowing to where they are now: each band draws in, the
+ *  largest first, and dots run along it for a few seconds. Pointing at a place runs only its own. */
 function Flow({ answer, group, kind }: { answer: AskAnswer; group: Group; kind: string }) {
+  const [on, setOn] = useState<string | null>(null);
   // On a dispatch note's own answer, "1 dispatch note" says nothing new.
   const rows = group.rows.map((r) => (answer.question === "dispatch" && r.meaning === "customer" ? { ...r, detail: "" } : r));
   const all = rows.reduce((n, r) => n + r.pieces, 0) || 1;
@@ -36,26 +40,27 @@ function Flow({ answer, group, kind }: { answer: AskAnswer; group: Group; kind: 
   const tall = Math.max(height, left);
   const pieces = answer.tables[0]?.title === "Lots" ? "piece" : "part";
   return (
-    <section aria-label={group.title} className="chat-card flex items-center p-8">
-      <div className="w-[21%] shrink-0 pr-4">
+    <section aria-label={group.title} data-on={on !== null || undefined} className="chat-card chat-lanes flex items-center p-8" onMouseLeave={() => setOn(null)}>
+      <div className="chat-from w-[21%] shrink-0 pr-4">
         <p className="pt-eyebrow text-fg-muted">{kind}</p>
         <p className="chat-num mt-1 break-words text-fg-primary">{answer.value}</p>
         <p className="mt-1 type-body-sm text-fg-secondary tnum">{many(answer.pieces, pieces)}</p>
       </div>
-      <svg aria-hidden viewBox={`0 0 100 ${tall}`} preserveAspectRatio="none" style={{ height: tall }} className="chat-flow min-w-0 flex-1">
-        {flows.map((f) => (
-          <path key={f.label} d={`M0 ${f.from} C50 ${f.from} 50 ${f.to} 100 ${f.to} v${f.thick} C50 ${f.to + f.thick} 50 ${f.from + f.thick} 0 ${f.from + f.thick} Z`} fill={f.tone} opacity={f.meaning === "customer" ? 0.2 : 0.45} />
-        ))}
-        {flows.map((f) => (
-          <g key={f.label} fill={f.tone}>
+      <svg aria-hidden viewBox={`0 0 100 ${tall}`} preserveAspectRatio="none" style={{ height: tall }} className="min-w-0 flex-1">
+        {flows.map((f, i) => (
+          <g key={f.label} fill={f.tone} data-on={on === f.label || undefined} className="chat-lane" style={{ animationDelay: `${140 + i * 140}ms` }} onMouseEnter={() => setOn(f.label)}>
+            <path className="chat-band" d={`M0 ${f.from} C50 ${f.from} 50 ${f.to} 100 ${f.to} v${f.thick} C50 ${f.to + f.thick} 50 ${f.from + f.thick} 0 ${f.from + f.thick} Z`} opacity={f.meaning === "customer" ? 0.18 : 0.4} />
+            {(f.thick >= 64 ? [0.2, 0.4, 0.6, 0.8] : f.thick >= 24 ? [0.3, 0.7] : [0.5]).map((at, n) => (
+              <path key={at} className="chat-dots" fill="none" stroke={f.tone} vectorEffect="non-scaling-stroke" style={{ animationDelay: `${640 + i * 140 - n * 230}ms, ${640 + i * 140}ms` }} d={`M1 ${f.from + f.thick * at} C50 ${f.from + f.thick * at} 50 ${f.to + f.thick * at} 99 ${f.to + f.thick * at}`} />
+            ))}
             <rect x="0" y={f.from} width="1.4" height={f.thick} />
             <rect x="98.6" y={f.to} width="1.4" height={f.thick} />
           </g>
         ))}
       </svg>
       <dl className="flex w-[38%] shrink-0 flex-col pl-6" style={{ gap: GAP, height: tall }}>
-        {flows.map((f) => (
-          <div key={f.label} style={{ minHeight: f.slot }} className={f.slot >= 64 ? "flex flex-col justify-center" : "flex items-center gap-3"}>
+        {flows.map((f, i) => (
+          <div key={f.label} data-on={on === f.label || undefined} onMouseEnter={() => setOn(f.label)} style={{ minHeight: f.slot, animationDelay: `${460 + i * 140}ms` }} className={`chat-place ${f.slot >= 64 ? "flex flex-col justify-center" : "flex items-center gap-3"}`}>
             <dd className={`tnum text-fg-primary ${f.slot >= 64 ? "chat-big order-1" : "type-body-sm font-semibold"}`}>{count(f.pieces)}</dd>
             <dt className={`type-body-sm text-fg-secondary ${f.slot >= 64 ? "order-2" : "min-w-0 leading-[18px]"}`}>
               {[f.label, f.detail && lower(f.detail)].filter(Boolean).join(", ")}
@@ -84,9 +89,9 @@ function Bars({ group }: { group: Group }) {
               {r.detail && <span className="block font-mono text-[12.5px] font-medium text-fg-muted">{r.detail}</span>}
             </dt>
             <dd aria-hidden className="h-3 overflow-hidden rounded-full bg-sunken">
-              <span className="chat-bar block h-full rounded-full bg-danger-solid" style={{ width: `${Math.max(2, (r.pieces / most) * 100)}%`, animationDelay: `${i * 60}ms` }} />
+              <span className="chat-bar block h-full rounded-full bg-danger-solid" style={{ width: `${Math.max(2, (r.pieces / most) * 100)}%`, animationDelay: `${100 + i * 80}ms` }} />
             </dd>
-            <dd className="chat-num text-right text-fg-primary tnum">{count(r.pieces)}</dd>
+            <dd className="chat-place chat-num text-right text-fg-primary tnum" style={{ animationDelay: `${220 + i * 80}ms` }}>{count(r.pieces)}</dd>
           </div>
         ))}
       </dl>
@@ -94,33 +99,44 @@ function Bars({ group }: { group: Group }) {
   );
 }
 
-/** One part's way through its stations to where it is now. More than five stops read better as
- *  the records table. */
-function Journey({ answer }: { answer: AskAnswer }) {
+export type Stop = { name: string; value: string | undefined; at: string; tool: string | null; more: string[]; alert: boolean; last: boolean };
+
+/** A part's stops, from its first station to where it is now, and what went into it. None when
+ *  there are more than five stations: the records read better then. */
+export function wayOf(answer: AskAnswer): { stops: Stop[]; used: AskAnswer["tables"][number]["rows"] } | null {
   const made = answer.tables.find((t) => t.title === "How it was made")?.rows ?? [];
   const facts = answer.tables.find((t) => t.title !== "How it was made")?.rows ?? [];
   const end = facts.find((r) => r.cells.what === "Dispatch" || r.cells.what === "Finished");
-  const used = facts.filter((r) => r !== end);
   if (!made.length || made.length > 5) return null;
-  const stops = [
-    ...made.map(({ cells: c, alert }) => {
-      // "195.4 kN, limit 195": the value, then what is said about it.
-      const [value, ...more] = (c.value ?? "").split(", ");
-      return { name: c.station ?? "", value, at: c.at ? time(c.at, answer.time_zone) : "", more: [c.tool && `Tool ${c.tool}`, ...more.map(upper)], alert: alert === "value", last: false };
-    }),
-    ...(end ? [{ name: end.cells.result ?? "", value: end.cells.number ?? "", at: when(end.cells.at, answer.time_zone), more: [end.cells.what === "Dispatch" && "Dispatch note"], alert: false, last: true }] : []),
-  ];
+  const stops: Stop[] = made.map(({ cells: c, alert }) => {
+    // "195.4 kN, limit 195": the value, then what is said about it.
+    const [value, ...more] = (c.value ?? "").split(", ");
+    return { name: c.station ?? "", value, at: c.at ? time(c.at, answer.time_zone) : "", tool: c.tool ?? null, more, alert: alert === "value", last: false };
+  });
+  if (end) {
+    const more = end.cells.what === "Dispatch" ? ["dispatch note"] : [];
+    stops.push({ name: end.cells.result ?? "", value: end.cells.number ?? "", at: when(end.cells.at, answer.time_zone), tool: null, more, alert: false, last: true });
+  }
+  return { stops, used: facts.filter((r) => r !== end) };
+}
+
+/** One part's way through its stations to where it is now. More than five stops read better as
+ *  the records table. */
+function Journey({ answer }: { answer: AskAnswer }) {
+  const way = wayOf(answer);
+  if (!way) return null;
+  const { stops, used } = way;
   return (
     <section aria-label="How it was made" className="chat-card flex flex-col gap-6 p-8">
       <ol className="chat-journey" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }}>
         {stops.map((s, i) => (
-          <li key={i} className="chat-stop" data-alert={s.alert || undefined} data-last={s.last || undefined} style={{ animationDelay: `${i * 90}ms` }}>
+          <li key={i} className="chat-stop" data-alert={s.alert || undefined} data-last={s.last || undefined} style={{ "--at": `${120 + i * 170}ms` } as CSSProperties}>
             <p className="mt-5 type-body-sm font-semibold text-fg-primary">{s.name}</p>
             {s.value && <p className={`chat-num mt-1 break-words ${s.alert ? "text-danger-fg" : "text-fg-primary"}`}>{s.value}</p>}
             <p className="mt-1 type-body-sm text-fg-muted tnum">{s.at}</p>
-            {s.more.filter(Boolean).map((m) => (
-              <p key={String(m)} className={`mt-1 type-caption ${s.alert && /^Limit/.test(String(m)) ? "text-danger-fg" : "text-fg-secondary"}`}>
-                {m}
+            {[s.tool && `Tool ${s.tool}`, ...s.more].filter((m) => m !== null).map((m) => (
+              <p key={m} className={`mt-1 type-caption ${s.alert && m.startsWith("limit") ? "text-danger-fg" : "text-fg-secondary"}`}>
+                {upper(m)}
               </p>
             ))}
           </li>

@@ -332,10 +332,89 @@
       }
     }
   ],
-  "refuse": [
+  "quality": [
     {
       "plant": "demo_brk220",
       "text": "Why did the press force rise on 20 November?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "why did 0047815 crack?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "what is late?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "open NCRs?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "who owns the action on NCR-MNS-2026-001",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "kaunse action late hain?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "what caused the scratches complaint from Delta Motors",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "how do I write D4",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "difference between corrective and preventive action",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "what is OEE?",
+      "want": {
+        "question": "quality"
+      }
+    },
+    {
+      "plant": "demo_brk220",
+      "text": "which parts should my line sort today?",
+      "want": {
+        "question": "quality"
+      }
+    }
+  ],
+  "refuse": [
+    {
+      "plant": "demo_brk220",
+      "text": "Which inspector passed BRK220-L3-0047815?",
       "want": null
     },
     {
@@ -568,6 +647,113 @@
         "question": "tool_parts",
         "value": "T-42",
         "from": "2026-11-20",
+        "to": "",
+        "need": null
+      }
+    },
+    {
+      "last": {
+        "question": "failures",
+        "value": "CRK-01",
+        "from": "2026-12-18",
+        "to": "2026-12-18"
+      },
+      "plant": "demo_brk220",
+      "text": "scrap on 21 nov",
+      "want": {
+        "question": "failures",
+        "value": "",
+        "from": "2026-11-21",
+        "to": "2026-11-21",
+        "need": null
+      }
+    },
+    {
+      "last": {
+        "question": "history",
+        "value": "BRK220-L3-0047815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "which other parts used the same coil?",
+      "want": {
+        "question": "lot_used",
+        "value": "",
+        "from": "",
+        "to": "",
+        "need": "value"
+      }
+    },
+    {
+      "last": {
+        "question": "history",
+        "value": "BRK220-L3-0047815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "thanks",
+      "want": null
+    },
+    {
+      "last": {
+        "question": "lot_used",
+        "value": "ML-8815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "hi",
+      "want": null
+    },
+    {
+      "last": {
+        "question": "lot_used",
+        "value": "ML-8815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "when did we put T-42 in?",
+      "want": {
+        "question": "tool_changes",
+        "value": "ST20",
+        "from": "",
+        "to": "",
+        "need": null
+      }
+    },
+    {
+      "last": {
+        "question": "lot_used",
+        "value": "ML-8815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "what happened to part 0047815",
+      "want": {
+        "question": "history",
+        "value": "BRK220-L3-0047815",
+        "from": "",
+        "to": "",
+        "need": null
+      }
+    },
+    {
+      "last": {
+        "question": "history",
+        "value": "BRK220-L3-0047815",
+        "from": "",
+        "to": ""
+      },
+      "plant": "demo_brk220",
+      "text": "8815 kitne parts mein gaya",
+      "want": {
+        "question": "lot_used",
+        "value": "ML-8815",
+        "from": "",
         "to": "",
         "need": null
       }
