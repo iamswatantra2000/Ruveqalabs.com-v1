@@ -26,6 +26,7 @@ from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
 from app.core.storage import ObjectStore
 from app.modules.audit import service as audit
+from app.modules.drift import service as drift
 from app.modules.identity.service import Actor, context_of
 from app.modules.ingestion import layouts, repository
 from app.modules.ingestion.issues import Issue
@@ -510,6 +511,7 @@ async def load(
             data={"number": job.number, "rows": counts},
             ip=ip,
         )
+        await drift.ask(s, actor.tenant_id, job.plant_id)
         (plant,) = await tenancy.plants(s, [job.plant_id])
     return _info(job, {plant.id: plant})
 
@@ -540,6 +542,8 @@ async def rollback(
             data={"number": job.number, "rows_removed": removed},
             ip=ip,
         )
+        if removed:
+            await drift.ask(s, actor.tenant_id, job.plant_id)
         (plant,) = await tenancy.plants(s, [job.plant_id])
     return _info(job, {plant.id: plant})
 

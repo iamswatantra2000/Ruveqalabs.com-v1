@@ -144,3 +144,13 @@
 - **The job acts for one named workspace and finds its plants through their members.** *Why:* it needs no new way around the isolation between companies.
 - **Email is off until `SMTP_URL` is set, and no schedule is installed.** *Why:* sending needs an account and a sender address that only Swatantra can choose.
 - **Built without a design round.** *Why:* the same as step 6; it reuses existing parts, and he should look at it.
+
+## SPC drift warnings, backend (20 Dec)
+- **The check reads the whole plant again after every load and rollback.** *Why:* files arrive late and out of order. Reading everything gives one answer whatever the order, and takes about 1.4 seconds on the demo plant's 75,000 values.
+- **"Check needed" is saved in the same transaction as the load, and opening the drift page picks up a lost check.** *Why:* a restart between the two would otherwise lose a warning, and it needs no extra running program.
+- **Each part number at each machine has its own normal.** *Why:* two part types on one press have different forces, and mixed they look like jumps.
+- **A drift that a tool change doesn't stop stays one warning.** *Why:* the first version made three warnings of one worn punch. One problem must be one line on the screen.
+- **Marking a warning as checked makes the current values the new normal.** *Why:* otherwise the next file brings the same warning back, and people stop reading them.
+- **A drift that ended more than 14 days before the newest data isn't reported.** *Why:* the first load of an old file would bury the engineer in history.
+- **One email holds everything new for that plant, and a failed email is tried at the next check.** *Why:* one upload, one email. The row per person and warning is what stops a second one.
+- **The chart is saved with the warning.** *Why:* a checked warning must still show what the engineer saw, also after a rollback.

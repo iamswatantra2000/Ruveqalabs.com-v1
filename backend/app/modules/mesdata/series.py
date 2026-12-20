@@ -1,0 +1,143 @@
+"""SQL for measurements over time, for the drift check. Tenant-scoped, like trace.py.
+
+A series is one measurement of one part number at one station and machine. A value loaded twice
+counts once, from the newest load; values go by when they were measured, not when they were loaded.
+"""
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+SAME = """pp.plant_id = :plant AND pp.line = :line AND pp.station = :station
+    AND pp.parameter = :parameter AND pp.unit IS NOT DISTINCT FROM :unit
+    AND pp.equipment_id IS NOT DISTINCT FROM :equipment_id"""
+
+_VALUES = """
+    part AS (
+        SELECT serial_no, max(part_no) AS part_no FROM production_events
+        WHERE plant_id = :plant AND part_no IS NOT NULL GROUP BY 1
+    ),
+    v AS (
+        SELECT DISTINCT ON (pp.line, pp.station, pp.equipment_id, pp.parameter, pp.unit,
+                            pp.serial_no, pp.ts)
+               pp.line, pp.station, pp.equipment_id, pp.parameter, pp.unit, part.part_no,
+               pp.serial_no, pp.ts, pp.value
+        FROM process_parameters pp LEFT JOIN part USING (serial_no)
+        WHERE {where}
+        ORDER BY pp.line, pp.station, pp.equipment_id, pp.parameter, pp.unit, pp.serial_no, pp.ts,
+                 pp.id DESC
+    )
+"""
+
+
+async def averages(
+    session: AsyncSession, plant_id: uuid.UUID, size: int, cuts: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Averages of `size` values, oldest first in each series, starting afresh at every cut that
+    applies to it. A last group that isn't full is left out."""
+    cols = ("line", "station", "equipment_id", "parameter", "unit", "part_no", "whole", "at")
+    rows = await session.execute(
+        text(f"""
+            WITH {_VALUES.format(where="pp.plant_id = :plant")},
+            cut AS (
+                SELECT * FROM unnest(
+                    CAST(:line AS text[]), CAST(:station AS text[]), CAST(:equipment_id AS text[]),
+                    CAST(:parameter AS text[]), CAST(:unit AS text[]), CAST(:part_no AS text[]),
+                    CAST(:whole AS bool[]), CAST(:at AS timestamptz[])
+                ) AS c (line, station, equipment_id, parameter, unit, part_no, whole, at)
+            ),
+            s AS (
+                SELECT v.*, (
+                    SELECT count(*) FROM cut c
+                    WHERE c.line = v.line AND c.station = v.station AND c.at <= v.ts
+                      AND CASE WHEN c.whole  -- a tool change: every measurement at the station
+                          THEN c.equipment_id IS NULL OR v.equipment_id IS NULL
+                               OR c.equipment_id = v.equipment_id
+                          ELSE c.equipment_id IS NOT DISTINCT FROM v.equipment_id
+                               AND c.parameter = v.parameter
+                               AND c.unit IS NOT DISTINCT FROM v.unit
+                               AND c.part_no IS NOT DISTINCT FROM v.part_no END
+                ) AS segment FROM v
+            ),
+            n AS (
+                SELECT s.*, (row_number() OVER (
+                    PARTITION BY line, station, equipment_id, parameter, unit, part_no, segment
+                    ORDER BY ts, serial_no) - 1) / :size AS g
+                FROM s
+            )
+            SELECT line, station, equipment_id, parameter, unit, part_no, segment,
+                   min(ts) AS first_at, max(ts) AS last_at,
+                   avg(value) AS mean, stddev_samp(value) AS sd
+            FROM n GROUP BY 1, 2, 3, 4, 5, 6, 7, g HAVING count(*) = :size
+            ORDER BY 1, 2, 3, 4, 5, 6, 7, g
+        """),  # noqa: S608 - constant SQL, values bound
+        {"plant": plant_id, "size": size} | {c: [x[c] for x in cuts] for c in cols},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
+async def changes(session: AsyncSession, plant_id: uuid.UUID) -> list[dict[str, Any]]:
+    """Every tool change and recorded plant change, oldest first; one loaded twice counts once."""
+    rows = await session.execute(
+        text("""
+            SELECT DISTINCT line, station, equipment_id, 'tool' AS kind, tool_out AS before,
+                   tool_in AS after, coalesce(ts_end, ts_start) AS at
+            FROM equipment_events WHERE plant_id = :plant AND event_type = 'tool_change'
+            UNION
+            SELECT DISTINCT line, station, equipment_id, kind, before, after, started_at
+            FROM plant_changes WHERE plant_id = :plant AND withdrawn_at IS NULL
+            ORDER BY at
+        """),
+        {"plant": plant_id},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
+async def newest_value(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    rows = await session.execute(
+        text("SELECT max(ts) FROM process_parameters WHERE plant_id = :plant"), {"plant": plant_id}
+    )
+    at: datetime | None = rows.scalar_one()
+    return at
+
+
+async def parts(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    series: dict[str, Any],
+    start: datetime,
+    end: datetime,
+    low: float | None,
+    high: float | None,
+    *,
+    limit: int,
+    offset: int,
+) -> tuple[int, int, list[dict[str, Any]]]:
+    """(parts measured in [start, end], how many outside the limits, one page of them): those
+    outside first, then the order they were made."""
+    cte = _VALUES.format(where=f"{SAME} AND pp.ts BETWEEN :start AND :end")
+    out = "coalesce(value < CAST(:low AS float8) OR value > CAST(:high AS float8), false)"
+    bound = series | {"plant": plant_id, "start": start, "end": end, "low": low, "high": high}
+    of = "part_no IS NOT DISTINCT FROM :part_no"
+    total = await session.execute(
+        text(f"""
+            WITH {cte} SELECT count(DISTINCT serial_no),
+                count(DISTINCT serial_no) FILTER (WHERE {out}) FROM v WHERE {of}
+        """),  # noqa: S608 - constant SQL, values bound
+        bound,
+    )
+    n, outside = total.one()
+    rows = await session.execute(
+        text(f"""
+            WITH {cte}, one AS (
+                SELECT DISTINCT ON (serial_no) serial_no, ts, value, {out} AS outside
+                FROM v WHERE {of} ORDER BY serial_no, {out} DESC, ts DESC
+            )
+            SELECT * FROM one ORDER BY outside DESC, ts, serial_no LIMIT :limit OFFSET :offset
+        """),  # noqa: S608 - constant SQL, values bound
+        bound | {"limit": limit, "offset": offset},
+    )
+    return int(n), int(outside), [dict(r._mapping) for r in rows]

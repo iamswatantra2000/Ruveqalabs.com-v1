@@ -299,3 +299,19 @@ async def user_labels(session: AsyncSession, user_ids: list[uuid.UUID]) -> dict[
     """Short labels (employee ID, else display name) for people shown on records. Call inside
     the caller's tenant transaction."""
     return await repository.labels(session, list(set(user_ids))) if user_ids else {}
+
+
+@dataclass(frozen=True, slots=True)
+class Contact:
+    user_id: uuid.UUID
+    name: str
+    email: str
+
+
+async def contacts(session: AsyncSession, user_ids: list[uuid.UUID]) -> list[Contact]:
+    """Who can be emailed: people with an address whose access isn't paused or ended."""
+    return [
+        Contact(u.id, u.display_name, u.email)
+        for u in await repository.list_by_ids(session, user_ids)
+        if u.email and u.state == "active"
+    ]

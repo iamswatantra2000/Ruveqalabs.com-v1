@@ -100,7 +100,18 @@ class ProcessParameter(Base):
     """One measured value per part, station and parameter (long format), with its limits."""
 
     __tablename__ = "process_parameters"
-    __table_args__ = _fks("process_parameters")
+    __table_args__ = (
+        *_fks("process_parameters"),
+        Index(
+            "ix_process_parameters_series",
+            "tenant_id",
+            "plant_id",
+            "line",
+            "station",
+            "parameter",
+            "ts",
+        ),  # fmt: skip
+    )
 
     id: Mapped[int] = _id()
     tenant_id: Mapped[uuid.UUID] = tenant_id_col()

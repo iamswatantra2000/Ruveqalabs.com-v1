@@ -93,3 +93,9 @@
 - Asking for a due date on an approved 8D looked harmless in code and silly on screen. Walk each new control through every status.
 - Known gap: real delivery is not tested, only the conversation with the mail server. Send the first one to ourselves.
 - Known gap: if the database fails right after an email goes out, that one email can repeat.
+
+## SPC drift warnings, backend (20 Dec)
+- A fake plant with an answer key found what unit tests did not: loading the tool-change file split one creep into three warnings.
+- Known limit: a process that wanders a lot by itself still gives false warnings (38 of 60 quiet runs at a wander of 0.2 of the part spread, none at 0.1). Ingrid should judge this on real data before a pilot relies on it.
+- Known gap: drift emails are tested against a fake mail server only. The first real one goes to ourselves.
+- Known limit: parts without a machine in the file count as one machine per station.

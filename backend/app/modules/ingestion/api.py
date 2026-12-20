@@ -4,13 +4,14 @@ import uuid
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile, status
 
 from app.core.deps import ClientIpDep, SessionsDep, SettingsDep
 from app.core.errors import AppError
 from app.core.permissions import Access, Action
 from app.core.storage import StoreDep
-from app.modules.identity.service import Actor, require
+from app.modules.drift import service as drift
+from app.modules.identity.service import Actor, context_of, require
 from app.modules.ingestion import service
 from app.modules.ingestion.schemas import (
     ColumnsIn,
@@ -141,13 +142,29 @@ async def rename_layout(
 
 @router.post("/{import_id}/load")
 async def load(
-    import_id: uuid.UUID, actor: Importer, sessions: SessionsDep, store: StoreDep, ip: ClientIpDep
+    import_id: uuid.UUID,
+    actor: Importer,
+    sessions: SessionsDep,
+    store: StoreDep,
+    settings: SettingsDep,
+    tasks: BackgroundTasks,
+    ip: ClientIpDep,
 ) -> ImportOut:
-    return _out(await service.load(sessions, store, actor, import_id, ip=ip))
+    info = await service.load(sessions, store, actor, import_id, ip=ip)
+    drift.later(tasks, sessions, settings, context_of(actor.session), info.plant_id)
+    return _out(info)
 
 
 @router.post("/{import_id}/rollback")
 async def rollback(
-    import_id: uuid.UUID, actor: Importer, sessions: SessionsDep, ip: ClientIpDep
+    import_id: uuid.UUID,
+    actor: Importer,
+    sessions: SessionsDep,
+    settings: SettingsDep,
+    tasks: BackgroundTasks,
+    ip: ClientIpDep,
 ) -> ImportOut:
-    return _out(await service.rollback(sessions, actor, import_id, ip=ip))
+    info = await service.rollback(sessions, actor, import_id, ip=ip)
+    if info.status == "rolled_back":
+        drift.later(tasks, sessions, settings, context_of(actor.session), info.plant_id)
+    return _out(info)
