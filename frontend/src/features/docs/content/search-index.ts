@@ -40,6 +40,13 @@ function firstParagraphs(body: string): { depth: number; text: string; para: str
       out.push(current);
       continue;
     }
+    // Folded help in a short guide: its question is a heading (components/help.tsx gives it the id).
+    const help = /^<Help title="([^"]+)"/.exec(line);
+    if (help) {
+      current = { depth: 3, text: help[1]!, para: "" };
+      out.push(current);
+      continue;
+    }
     // Skip component blocks (<Quiz>…</Quiz>, <Diagram …>) and callouts; keep plain paragraphs.
     if (/^\s*<[A-Z]\w*[^/>]*>\s*$/.test(line) && !/<\/\w+>\s*$/.test(line)) inJsx++;
     if (/^\s*<\/[A-Z]\w*>\s*$/.test(line)) inJsx = Math.max(0, inJsx - 1);

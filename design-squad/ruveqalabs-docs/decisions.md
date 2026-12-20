@@ -111,3 +111,8 @@
 - [Naina] Decision: Block shows a part count only at the die change (1,246) and at 06:00 (422); other places say "some parts" | Options: estimate a count from the drawing | Why: the drawing is not to scale, and the docs must not invent numbers
 - [Naina] Decision: Steps 3 to 5 have no "Do this in Ruveqalabs" link yet | Options: link to the nearest page | Why: there is no product guide for finding the cause, fixing or reporting; a wrong link is worse than none
 - [Tara] Decision: All guides is live with today's page titles | Options: wait for the rewritten guides | Why: the case ends there and the home links to it; titles change when each guide is rewritten
+- [Tara] Decision: Raise an NCR is the first short guide (`layout: short` in its frontmatter); the other 19 move over one at a time | Options: change the layout of every guide now | Why: the short layout needs rewritten text, and one guide proves the pattern
+- [Tara] Decision: Two folded answers more than in Figma: parts the plant rejected, and who can raise an NCR | Options: keep the four designed | Why: the old guide's only warning was about rejected parts, and losing it could lead to a wrong suspect range
+- [Naina] Decision: The topic-only side menu is on for every guide now | Options: only on rewritten guides | Why: the menu would jump in size between one guide and the next
+- [Naina] Decision: The guide's picture is drawn in code from the same labels as the app; its five screenshots are deleted | Options: new screenshots | Why: it follows light and dark, and goes out of date more slowly
+- [Tara] Decision: "Was this page helpful?" stays under short guides, though Figma leaves it out | Options: remove it | Why: it is how readers tell us a guide is wrong

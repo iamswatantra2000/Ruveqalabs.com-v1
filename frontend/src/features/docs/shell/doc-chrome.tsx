@@ -9,6 +9,7 @@ export function HashWash() {
       const id = decodeURIComponent(window.location.hash.slice(1));
       const el = id ? document.getElementById(id) : null;
       if (!el) return;
+      if (el instanceof HTMLDetailsElement) el.open = true;
       el.setAttribute("data-docs-wash", "");
       setTimeout(() => el.removeAttribute("data-docs-wash"), 1200);
     };

@@ -6,6 +6,7 @@ import { getDoc, getDocMeta, listDocs } from "@/features/docs/content/loader";
 import { groupOf, sectionById } from "@/features/docs/content/sections";
 import type { DocMeta } from "@/features/docs/content/types";
 import { HashWash } from "@/features/docs/shell/doc-chrome";
+import { ShortGuide } from "@/features/docs/shell/short-guide";
 import { DocPageSkeleton } from "@/features/docs/shell/doc-skeleton";
 import { GLOSSARY_COMPONENTS } from "@/features/docs/shell/glossary-list";
 import { Breadcrumbs, Feedback, PageHeader, Pager, StatusPill, type Crumb, type PagerLink } from "@/features/docs/shell/parts";
@@ -68,6 +69,13 @@ export default async function DocPage({ params, searchParams }: Props) {
   ];
   const eyebrow = isGlossary ? `${listGlossary().length} terms` : groupOf(section, meta.group)?.label;
   const { prev, next } = pagerFor(meta);
+  if (meta.layout === "short") {
+    return (
+      <ShortGuide meta={meta} next={next} feedbackSent={state === "feedback-sent"}>
+        {content}
+      </ShortGuide>
+    );
+  }
   const showToc = !isGlossary && headings.length > 0;
   // Planned overviews show "Planned" instead of the type; their call to action is the feedback.
   const pill = isPlanned ? <StatusPill status="planned" /> : undefined;

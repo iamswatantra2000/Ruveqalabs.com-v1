@@ -23,5 +23,4 @@ Screenshots of the Ruveqalabs app in the demo plant ("Demo Brackets (fake)", syn
 | File | Used on |
 | --- | --- |
 | `public/docs-images/product/the-ncr-list-1.png` | product/the-ncr-list |
-| `public/docs-images/product/raise-an-ncr-1.png` to `-5.png` | product/raise-an-ncr |
 | `public/docs-images/product/find-the-suspect-range-1.png`, `-2.png` | product/find-the-suspect-range |

@@ -132,7 +132,10 @@ export function SearchOverlay({
         return;
       }
       close();
-      router.push(href);
+      const [path, hash] = href.split("#");
+      // Same page: a real hash change, so HashWash hears it and opens folded help.
+      if (hash && path === window.location.pathname) window.location.hash = hash;
+      else router.push(href);
     },
     [close, router],
   );
