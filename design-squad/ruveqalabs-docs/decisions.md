@@ -116,3 +116,6 @@
 - [Naina] Decision: The topic-only side menu is on for every guide now | Options: only on rewritten guides | Why: the menu would jump in size between one guide and the next
 - [Naina] Decision: The guide's picture is drawn in code from the same labels as the app; its five screenshots are deleted | Options: new screenshots | Why: it follows light and dark, and goes out of date more slowly
 - [Tara] Decision: "Was this page helpful?" stays under short guides, though Figma leaves it out | Options: remove it | Why: it is how readers tell us a guide is wrong
+- [Tara] Decision: Read an NCR teaches the page as it looks now: the large sentence, then the five steps; the status table is gone | Options: keep the table of statuses | Why: the app no longer shows words like "Investigating" or "Contained" to the reader
+- [Maya] Decision: Its picture shows the second step, Find cause | Options: the first step | Why: one picture then shows a finished, an open and a later step
+- [Tara] Decision: Lines that said stages are "being built" were corrected on three other pages at once | Options: wait for each rewrite | Why: they contradicted the new guide

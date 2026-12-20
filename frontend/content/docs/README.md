@@ -73,6 +73,7 @@ components remain; spec in `components.md`:
 | `<Figure …/>` | An image with its caption and credit line (see Images). |
 | `<Help title="…">` | Short guides: one folded answer under "If you get stuck". Add `open` to the first. The title is also found by search. |
 | `<RaiseNcrPicture />` | Drawn picture of the first Raise an NCR screen. |
+| `<NcrPicture />` | Drawn picture of the top of an NCR: the sentence, its button and the five steps. |
 | `<Feedback />` | "Was this page helpful?"; added to every page automatically. |
 
 ## Images

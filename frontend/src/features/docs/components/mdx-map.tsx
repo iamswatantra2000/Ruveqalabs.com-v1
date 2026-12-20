@@ -5,6 +5,7 @@ import { Callout } from "./callout";
 import { Diagram, Part } from "./diagram/diagram";
 import { Figure } from "./figure";
 import { Help } from "./help";
+import { NcrPicture } from "./ncr-picture";
 import { Entry } from "./placeholders";
 import { RaiseNcrPicture } from "./raise-ncr-picture";
 import { Term } from "./term";
@@ -23,5 +24,6 @@ export const docsMdxComponents = {
   Feedback,
   Entry,
   Help,
+  NcrPicture,
   RaiseNcrPicture,
 };

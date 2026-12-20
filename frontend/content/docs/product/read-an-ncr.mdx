@@ -1,57 +1,68 @@
 ---
 title: "Read an NCR"
-description: What the NCR header tells you, what each status means, and how the five stages of an NCR follow the 8D method.
-type: reference
+description: Read the large sentence at the top. It says where the NCR stands and what to do next.
+type: how-to
 audience: [quality-engineer, quality-head, supervisor]
 section: product
 group: ncrs
 order: 3
-time: 4 min
-updated: 2026-12-13
+layout: short
+case: complaint
+time: 2 min
+updated: 2026-12-20
 status: published
 ---
 
 # Read an NCR
 
-**Goal:** You'll be able to read an NCR's header, its status and its stage bar, and know which 8D step each stage covers.  ·  **Time:** 4 min
+<NcrPicture />
 
-## The header
+## The five steps
 
-The top of an NCR shows:
+A green tick means the step is done. Blue is the step you have open.
 
-- **The NCR number and status**, for example `NCR-MNS-2026-002` **Investigating**.
-- **The title and line**, for example **Cracked BRK-220 · L3**.
-- **The complaint line**: the customer complaint number, the customer, the number of affected parts and the defect. For example: *Customer complaint CC-2026-118 · OEM-A · 14 parts affected · CRK-01 Crack*.
+1. **Contain**
 
-**← All NCRs** takes you back to the list.
+   Block every part that could be bad, then sort them.
 
-## Statuses
+2. **Find cause**
 
-| Status | Meaning | Next move |
-| --- | --- | --- |
-| **Draft** | Saved without starting the investigation | Finish the draft: raise it again with every affected serial found in the plant's data |
-| **Investigating** | The investigation has started; the suspect parts aren't blocked yet | Confirm containment |
-| **Contained** | The suspect range is confirmed and the containment tasks are created | Finish the containment tasks, then find the cause |
-| **In review** | The 8D report is with the approver | Wait for the approver |
-| **Approved** | The approver accepted the 8D | Carry out the actions and close |
-| **Closed** | The work is finished | Nothing |
+   See how the bad parts differ from good ones, and confirm the causes.
 
-A draft can't move on by itself. To investigate it, raise a new NCR with the serials from the complaint once they're all in the plant's data.
+3. **Write 8D**
 
-## The five stages
+   Finish the eight sections of the report, then send it for approval.
 
-Under the header, a bar shows five stages. The current stage says **Now**, finished stages say **Done**, and the rest say **Later**.
+4. **Approve**
 
-| Stage | What you do | 8D step |
-| --- | --- | --- |
-| **1 Contain** | Confirm the suspect range, block the parts and sort them | D3 |
-| **2 Find cause** | Compare good and bad parts and find what changed | D4 |
-| **3 Write 8D** | Write the 8D report from the evidence | D2 to D8 |
-| **4 Approve** | The quality head reviews and accepts the 8D | Sign-off of the report |
-| **5 Act and close** | Carry out the corrective actions and check they work | D5 to D8 |
+   The quality head approves the report, or sends it back with a note.
 
-The team (D1) and the problem description (D2) come from the NCR itself: who works on it, and the complaint, part, defect and affected parts. To learn the method behind the stages, read [The 8D method, D0 to D8](/docs/quality/8d-method).
+5. **Act and close**
 
-> [!NOTE] Today you can work in stage 1, **Contain**. **Find cause**, **Write 8D**, **Approve** and **Act and close** are being built. Until then the NCR says what the next stage will do.
+   Finish every fix. Then the quality head closes the NCR.
 
-**Read next:** [Find the suspect range](/docs/product/find-the-suspect-range)
+## If you get stuck
+
+<Help title="It says the NCR is a draft" open>
+The investigation hasn't started. Select **Finish the draft** and fill in what is missing.
+</Help>
+
+<Help title="I want to see an earlier step">
+Select its icon in the row of steps. You can open any finished step, but not the ones still to come.
+</Help>
+
+<Help title="I can't see the button I need">
+It depends on your role. Quality engineers and quality heads block parts, find the cause and write the 8D. Plant heads can block parts too. Only the quality head approves and closes, and nobody can approve an 8D they sent themselves.
+</Help>
+
+<Help title="The 8D is late, or the date changed">
+The customer's date is under the large sentence, and it turns red when it has passed. Select **Change** to move it. You can't change it once the 8D is approved.
+</Help>
+
+<Help title="I can't close the NCR">
+At least one fix must be planned, and every fix must be done. Every containment task must be done too.
+</Help>
+
+<Help title="I want to know who did what">
+Open **History** at the bottom of the NCR. It lists every change, newest first.
+</Help>
