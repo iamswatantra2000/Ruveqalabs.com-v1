@@ -114,3 +114,10 @@
 **Later:** a "This is wrong" button before the first pilot; top defects and trend wait for the five quality engineer interviews.
 **Elena's conditions for the download:** only for people who can already see the parts, every download recorded, no operator names.
 **First if time is tight:** Elena's gate of 22 January.
+
+## D-012 SPC drift warnings is the next application, with email in the first version — 2026-12-20
+**Decision (by Swatantra):** build more applications before testing in a real factory, and alert quality engineers by email from the first version.
+**Next application:** SPC drift warnings. *Why:* the 6 Dec build plan already has it after Traceability, and the measurements are already loaded. This sets aside "second module by pilot pull" in the roadmap.
+**Email was planned as the second step; Swatantra moved it to the first.** *Why:* it is the easiest way to reach a quality engineer. It can go out right after an upload, so it needs no daily job.
+**Elena's conditions:** no part numbers, customers or operators in an email; her security check still comes before real plant data.
+**Plan:** `docs/plans/spc-drift.md`, waiting for approval.
