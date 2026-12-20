@@ -32,7 +32,7 @@ Tell the quality engineer that a measurement is going wrong **while the parts ar
 
 1. Someone loads a plant file, as today.
 2. After loading, **our code** checks each measurement at each station. No AI.
-3. It learns what is normal from that station's own steady running, and starts again after a tool change.
+3. It learns what is normal from that station's own steady running. After a tool change, the first parts are compared with the **old** normal, so a jump is still caught. Then it learns the new normal.
 4. If the values leave normal, it saves one warning. The same drift in the next file updates that warning; it doesn't make a new one.
 5. The app shows the warning, and the email goes out.
 6. The engineer marks it **Checked** with a short reason, or raises an NCR.
@@ -78,7 +78,80 @@ One task at a time. Each ends with passing tests.
 | 5 | **Act:** Checked with a reason, parts to check, start an NCR | Aman, Naina | An NCR opens with the parts filled in, for the engineer to confirm |
 | 6 | **Walkthrough** | Kavya, Ravi | Passes without help; Swatantra decides about going live |
 
-**Code:** a new module, `drift`, reads measurements through `mesdata`'s `service`, and emails go through `notifications`. The check runs in the background import job, so loading a file doesn't wait for it. New tables for warnings and emails have `tenant_id` and forced RLS. `process_parameters` needs an index by station and time. The method gets its own decision record (ADR-018).
+## Architecture
+
+```mermaid
+flowchart TD
+  F[Plant file] --> I[ingestion: check and load]
+  I --> M[(mesdata: values, limits, tool changes)]
+  I -- "check needed, saved with the load" --> D[drift: the check, NEW]
+  M --> D
+  D --> W[(drift: warnings, NEW)]
+  W --> S[Drift screens, NEW]
+  W --> N[notifications: drift email, NEW]
+  N --> S
+  S --> C[ncr: new NCR, filled in]
+```
+
+**Which part does what**
+
+| Part | Job | Today |
+|---|---|---|
+| `ingestion` | Loads the file. New: notes "this plant needs a check" in the same save, so a check can't be lost | Built, small change |
+| `mesdata` | Gives the measurements in time order, newest import per part, through its `service`. Also tool and plant changes | Built, one new read |
+| `drift` | Runs the two rules, saves the warnings, serves the screens | New |
+| `notifications` | Sends the email once and remembers it | Built for 8D actions, one new kind |
+| `ncr` | Opens the New NCR form with the parts filled in | Built, small change |
+
+**Running in the background.** There is no background worker today (`workers/imports.py` is an empty file), so this is new work. First version: the API answers the upload, then runs the check in the same program. If the program restarts in between, the saved "check needed" is picked up when the plant's next file loads or someone opens the drift page. A separate worker program waits until checks become slow. *Why:* one less program to run while the backend is on one computer.
+
+**New tables** (each with `tenant_id`, forced RLS and a policy)
+
+| Table | Holds |
+|---|---|
+| `drift_checks` | Plant, import, waiting / done / failed, how new the data was |
+| `drift_warnings` | Station, measurement, jump or creep, since when, normal, now, limit, what changed, open / checked, who and why |
+| `drift_emails` | Warning, person, sent or failed. One row per pair, which stops repeats |
+| `drift_email_off` | People who switched the email off |
+
+Plus one index on `process_parameters`: plant, line, station, measurement, time.
+
+**API**
+
+| Call | Does |
+|---|---|
+| `GET /drift` | Warnings in the person's plants, and how new the data is |
+| `GET /drift/{id}` | One warning with its chart points (averages, not every part) |
+| `GET /drift/{id}/parts` | The parts to check |
+| `POST /drift/{id}/checked` | Marks it checked, with a reason |
+| `PUT /drift/email` | Email on or off |
+
+**Who can do what.** The role map already has "act on SPC". Quality engineers, quality heads and process engineers can act; supervisors, plant heads and auditors can only look. Nothing to change there.
+
+**Cases the code must handle**
+
+| Case | What happens |
+|---|---|
+| The import is rolled back | The check runs again. Warnings that rested only on that data close as "data removed" |
+| An older file is loaded later | Values are ordered by when the part was measured, not by upload |
+| The same parts are loaded twice | Only the newest import counts |
+| Too few parts to know normal | It says "still learning" and gives no warning |
+| Missing limits | It still warns, without "how close to the limit" |
+| Limits changed between files | It uses the limits on the newest rows |
+
+## Build details
+
+| # | Where | Tests that must pass |
+|---|---|---|
+| 1 | `database/seeds/` for the fake weeks, `modules/drift/rules.py` (pure calculation, no database) | Planted creep, jump and quiet weeks; a die change; blank limits; too few parts |
+| 2 | `design-squad/spc-drift/`: warnings list, one warning, email, every state | Swatantra's approval |
+| 3a | Migration 0020, `modules/drift/` service and repository, the new `mesdata` read, the call after loading | RLS test, rollback, same file twice, older file later, restart in the middle |
+| 3b | `frontend/src/features/drift/`, the tile in `portal/catalog.ts`, the count on the Quality page | `make web-check`, then seen in the browser in light and dark |
+| 4 | `notifications` and the email text. `SMTP_URL=log` until the mail account exists | One email per upload, none when switched off, none for another plant, a failed one tried again at the next check |
+| 5 | Checked with a reason, parts to check, New NCR filled in (500 parts at most) | Audit entries, no right to act means no button and a refusal from the API |
+| 6 | Kavya's walkthrough, docs page `spc-drift-early-warning.mdx`, ADR-018 | "Done when" 1 to 7 |
+
+Task 3 is the biggest, so it is split in two.
 
 ## Not in this version
 
