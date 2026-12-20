@@ -118,6 +118,7 @@ def test_quiet_then_drifting_weeks_match_the_answer_key(
     # One email for both, with nothing in it that names a part.
     (mail,) = outbox.mails
     assert mail.to == line.email and "2 measurements" in mail.subject
+    assert "1 of 1,875 parts is outside the limits." in mail.text
     assert "PH-7" not in mail.text and "PH7-" not in mail.text
     for w in found.values():
         assert f"/quality/drift/{w['id']}" in mail.text

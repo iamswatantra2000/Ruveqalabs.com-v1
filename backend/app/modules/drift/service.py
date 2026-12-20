@@ -236,7 +236,8 @@ def write(
         state = ""
         if w.low is not None or w.high is not None:
             state = (
-                f" {w.outside} of {w.parts} parts are outside the limits."
+                f" {w.outside:,} of {w.parts:,} parts {'is' if w.outside == 1 else 'are'} outside"
+                " the limits."
                 if w.outside
                 else " All parts are still within the limits."
             )
