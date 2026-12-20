@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ruveqalabs rabbit"><defs><clipPath id="c"><rect x="0" y="-10" width="120" height="96"/></clipPath>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="-10" width="120" height="140"><rect y="-10" width="120" height="140" fill="#fff"/><g class="eye"><circle cx="43" cy="72" r="4.8"/><circle cx="67" cy="72" r="4.8"/></g></mask></defs>
+<g clip-path="url(#c)"><g class="up"><g mask="url(#m)" fill="#06184b">
+<path class="a" d="M36 58C24 40 24 14 34 6C46 12 51 34 50 54Z"/><path class="b" d="M60 54C59 34 64 12 76 6C86 14 86 40 74 58Z"/>
+<path d="M20 100V84C20 62 36 50 55 50C74 50 90 62 90 84V100Z"/></g></g></g>
+<path d="M6 92H100" stroke="#06184b" stroke-width="7" stroke-linecap="round"/><circle class="ball" cx="107" cy="92" r="8" fill="#3667da"/></svg>

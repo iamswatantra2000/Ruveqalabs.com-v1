@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ruveqalabs rabbit"><defs><radialGradient id="n" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#a7c4fe"/><stop offset=".45" stop-color="#3667da"/><stop offset="1" stop-color="#7a5af0"/></radialGradient><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b81fb"/><stop offset="1" stop-color="#2851b2"/></linearGradient></defs><g class="r"><rect width="120" height="120" rx="30" fill="url(#t)"/><g transform="translate(60 61) scale(.98) translate(-63 -57)"><g class="body">
+<g class="el"><path d="M41 60C33 44 30 24 37 14C41 8 48 9 51 16C55 27 56 42 56 58Z" fill="#fff"/><path d="M44 50C39 39 37 25 41 19C43 16 46 17 47 21C49 30 50 40 50 50Z" fill="#ccddff"/></g>
+<g class="er"><path d="M64 58C64 42 66 25 74 16C80 10 89 13 96 21C102 28 105 36 102 40C99 43 94 41 89 38C85 36 83 37 82 41C81 48 81 54 79 60Z" fill="#fff"/><path d="M70 50C70 40 72 31 76 26C79 29 79 34 77 39C76 43 75 47 75 50Z" fill="#ccddff"/></g>
+<path d="M60 49C80 49 93 60 93 77C93 94 79 104 60 104C41 104 27 94 27 77C27 60 41 49 60 49Z" fill="#fff"/>
+<ellipse cx="37.5" cy="85" rx="5.2" ry="3.4" fill="#ccddff"/><ellipse cx="82.5" cy="85" rx="5.2" ry="3.4" fill="#ccddff"/><g class="eyes"><ellipse cx="47" cy="74" rx="4.6" ry="5.8" fill="#06184b"/><ellipse cx="73" cy="74" rx="4.6" ry="5.8" fill="#06184b"/><circle cx="48.6" cy="71.6" r="1.7" fill="#fff"/><circle cx="74.6" cy="71.6" r="1.7" fill="#fff"/></g>
+<path d="M60 87V90M60 90Q57 94.5 53 92.5M60 90Q63 94.5 67 92.5" fill="none" stroke="#06184b" stroke-width="2.4" stroke-linecap="round"/>
+<circle class="nose" cx="60" cy="83" r="5" fill="url(#n)"/>
+</g></g></g></svg>

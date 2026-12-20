@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 -2 120 120" role="img" aria-label="Ruveqalabs rabbit"><style>
+.r *{transform-box:view-box}
+.body{animation:breathe 3.6s ease-in-out infinite;transform-origin:60px 102px}
+.el{animation:el 5.2s ease-in-out infinite;transform-origin:48px 56px}
+.er{animation:er 5.2s ease-in-out infinite;transform-origin:72px 56px}
+.eyes{animation:blink 5.2s linear infinite;transform-origin:60px 74px}
+.nose{animation:sniff 5.2s ease-in-out infinite;transform-origin:60px 83px}
+@keyframes breathe{50%{transform:scale(1.015,.975)}}
+@keyframes el{0%,52%,68%,100%{transform:rotate(0)}56%,64%{transform:rotate(-9deg)}60%{transform:rotate(3deg)}}
+@keyframes er{0%,22%,40%,100%{transform:rotate(0)}26%,34%{transform:rotate(8deg)}30%{transform:rotate(-3deg)}}
+@keyframes blink{0%,44%,48%,90%,94%,100%{transform:scaleY(1)}46%,92%{transform:scaleY(.08)}}
+@keyframes sniff{0%,70%,88%,100%{transform:translateY(0) scale(1)}73%,79%,85%{transform:translateY(-1.6px) scale(1.14)}76%,82%{transform:translateY(0) scale(1)}}
+
+@media (prefers-reduced-motion:reduce){.r *{animation:none!important}}
+</style><defs></defs><g class="r"><g class="body">
+<g class="el"><path d="M41 60C33 44 30 24 37 14C41 8 48 9 51 16C55 27 56 42 56 58Z" fill="#4b81fb"/><path d="M44 50C39 39 37 25 41 19C43 16 46 17 47 21C49 30 50 40 50 50Z" fill="#a7c4fe"/></g>
+<g class="er"><path d="M64 58C64 42 66 25 74 16C80 10 89 13 96 21C102 28 105 36 102 40C99 43 94 41 89 38C85 36 83 37 82 41C81 48 81 54 79 60Z" fill="#4b81fb"/><path d="M70 50C70 40 72 31 76 26C79 29 79 34 77 39C76 43 75 47 75 50Z" fill="#a7c4fe"/></g>
+<path d="M60 49C80 49 93 60 93 77C93 94 79 104 60 104C41 104 27 94 27 77C27 60 41 49 60 49Z" fill="#4b81fb"/>
+<ellipse cx="37.5" cy="85" rx="5.2" ry="3.4" fill="#79a4fe"/><ellipse cx="82.5" cy="85" rx="5.2" ry="3.4" fill="#79a4fe"/><g class="eyes"><ellipse cx="47" cy="74" rx="4.6" ry="5.8" fill="#06184b"/><ellipse cx="73" cy="74" rx="4.6" ry="5.8" fill="#06184b"/><circle cx="48.6" cy="71.6" r="1.7" fill="#fff"/><circle cx="74.6" cy="71.6" r="1.7" fill="#fff"/></g>
+<path d="M60 87V90M60 90Q57 94.5 53 92.5M60 90Q63 94.5 67 92.5" fill="none" stroke="#06184b" stroke-width="2.4" stroke-linecap="round"/>
+<circle class="nose" cx="60" cy="83" r="5" fill="#fff"/>
+</g></g></svg>
