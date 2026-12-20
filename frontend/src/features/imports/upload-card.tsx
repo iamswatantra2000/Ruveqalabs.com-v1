@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle, OctagonX, Upload } from "lucide-react";
+import { OctagonX, Upload } from "lucide-react";
+import { Loader } from "@/features/portal/loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
@@ -69,12 +70,20 @@ export function UploadCard({ plants, maxMb }: { plants: Plant[]; maxMb: number }
         aria-busy={sending ? true : undefined}
         className="flex flex-col items-center gap-3 rounded-card border border-dashed border-strong bg-surface px-6 py-12 text-center duration-fast data-over:border-accent-fg data-over:bg-accent-subtle"
       >
-        <span className="flex size-10 items-center justify-center rounded-button bg-sunken text-fg-secondary">
-          {sending ? <LoaderCircle aria-hidden size={20} strokeWidth={1.5} className="animate-spin" /> : <Upload aria-hidden size={20} strokeWidth={1.5} />}
-        </span>
-        <h2 id={`${id}-t`} className="type-title-3 text-fg-primary">
-          {sending ? `Checking ${sending}…` : "Drag the plant's file here"}
-        </h2>
+        {sending ? (
+          <div id={`${id}-t`}>
+            <Loader text={`Checking ${sending}`} />
+          </div>
+        ) : (
+          <>
+            <span className="flex size-10 items-center justify-center rounded-button bg-sunken text-fg-secondary">
+              <Upload aria-hidden size={20} strokeWidth={1.5} />
+            </span>
+            <h2 id={`${id}-t`} className="type-title-3 text-fg-primary">
+              Drag the plant&apos;s file here
+            </h2>
+          </>
+        )}
         <p className="max-w-md type-body-sm text-fg-secondary">
           {sending
             ? "Every row is checked. A week's export takes a few seconds."

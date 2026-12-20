@@ -1,7 +1,7 @@
 /** Shared parts of the 8D flow (Figma page "8D flow · all steps"), matching the Quality
  *  Intelligence screen: one sentence and the step's one primary action on the right, solid
  *  cards over the dotted stage. Works in server and client components. */
-import { Check, ChevronRight, CircleAlert, LoaderCircle, PenLine, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, PenLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode, Ref } from "react";
 
@@ -236,9 +236,7 @@ export function ByHand({ who }: { who?: string }) {
   );
 }
 
-export function Spin({ on = true }: { on?: boolean }) {
-  return on ? <LoaderCircle aria-hidden size={16} className="animate-spin" /> : null;
-}
+export { Spin } from "@/features/portal/loader";
 
 /** Calm full-width message: empty, nothing to do, cannot continue. */
 export function Calm({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {

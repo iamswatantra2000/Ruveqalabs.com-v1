@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleHelp, LoaderCircle, OctagonX } from "lucide-react";
+import { CircleHelp, OctagonX } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useId, useState } from "react";
 
 import { num } from "./format";
@@ -95,7 +96,7 @@ export function FormatQuestions({ job, onAnswered, onCancel }: { job: ImportDeta
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={btn.primarySm} disabled={!complete || busy} onClick={() => void save()}>
-          {busy && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
+          {busy && <Spin />}
           {busy ? "Checking…" : "Use this and check the file"}
         </button>
         {onCancel && (

@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, CircleCheck, Copy, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CircleCheck, Copy, OctagonX, TriangleAlert } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useEffect, useId, useRef, useState } from "react";
 
 const ROLES = [
@@ -87,7 +88,7 @@ export function AccessForm() {
               className="flex h-11 items-center justify-center gap-2 rounded-button border border-default bg-sunken px-3 type-body-sm font-medium whitespace-nowrap text-fg-primary duration-fast hover:border-accent-fg hover:bg-accent-subtle disabled:cursor-progress disabled:opacity-45 data-[on=true]:border-accent-fg data-[on=true]:bg-accent-subtle data-[on=true]:opacity-100"
               data-on={sending === r.value}
             >
-              {sending === r.value && <LoaderCircle aria-hidden size={14} strokeWidth={1.5} className="animate-spin" />}
+              {sending === r.value && <Spin />}
               {r.label}
             </button>
           ))}

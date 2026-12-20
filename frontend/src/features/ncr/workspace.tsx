@@ -411,7 +411,7 @@ function TaskRow({ task, tz, unit, canTick }: { task: ContainmentTask; tz: strin
         </Tag>
       ) : canTick ? (
         <button type="button" onClick={() => void tick()} disabled={busy} className={btn.ghostSm}>
-          {busy ? "Saving…" : "Mark done"}
+          <Spin on={busy} /> {busy ? "Saving…" : "Mark done"}
         </button>
       ) : (
         <Tag tone="warning">Open</Tag>

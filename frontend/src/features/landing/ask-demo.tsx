@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, LoaderCircle, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useEffect, useRef, useState } from "react";
 
 import { ASK_EXAMPLES, ASK_FALLBACK, type AskExample } from "./content";
@@ -111,7 +112,7 @@ export function AskDemo() {
       <div aria-live="polite" aria-busy={phase === "thinking" || (phase === "answer" && example !== null && words < example.answer.split(" ").length)}>
         {phase === "thinking" && (
           <p className="flex items-center gap-2 px-1 text-caption text-fg-muted">
-            <LoaderCircle aria-hidden size={14} className="animate-spin text-ai-solid" /> Reading MES records…
+            <span className="text-ai-solid"><Spin /></span> Reading MES records…
           </p>
         )}
         {phase === "answer" && example && (

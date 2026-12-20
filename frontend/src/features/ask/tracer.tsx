@@ -4,8 +4,9 @@ import { useEffect, useId, useRef } from "react";
 
 /** The assistant: a ball of dots (Figma "Chat/Tracer"). The large one turns once as it arrives;
  *  any of them turns while it looks something up, then slows to a stop. Never when reduced motion
- *  is on. `plain`: without the assistant's violet, for the loader. */
-export function Tracer({ size, px, busy = false, plain = false }: { size: "large" | "small"; px?: number; busy?: boolean; plain?: boolean }) {
+ *  is on. `plain`: without the assistant's violet, for the loader. `ink`: in the colour of the text
+ *  around it, for buttons. */
+export function Tracer({ size, px, busy = false, plain = false, ink = false }: { size: "large" | "small"; px?: number; busy?: boolean; plain?: boolean; ink?: boolean }) {
   const { dots, dot, px: usual } = BALLS[size];
   const side = px ?? usual;
   const id = useId();
@@ -36,7 +37,7 @@ export function Tracer({ size, px, busy = false, plain = false }: { size: "large
         <stop offset="0" stopColor="var(--accent-bg)" />
         <stop offset="1" stopColor={plain ? "var(--accent-bg)" : "var(--ai-solid)"} />
       </linearGradient>
-      <g ref={ball} fill={`url(#${id})`}>
+      <g ref={ball} fill={ink ? "currentColor" : `url(#${id})`}>
         {dots.map((d, i) => (
           <circle key={i} {...place(d, 0, dot)} />
         ))}

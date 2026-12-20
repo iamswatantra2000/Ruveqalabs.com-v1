@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, CircleCheck, Download, LoaderCircle, OctagonX, TriangleAlert, Undo2, Upload } from "lucide-react";
+import { ArrowRight, CircleCheck, Download, OctagonX, TriangleAlert, Undo2, Upload } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -319,7 +320,7 @@ function Validate({
             </Link>
           ) : null}
           <button type="button" onClick={onLoad} disabled={errors || Boolean(busy)} className={primary} title={errors ? "Fix the errors first" : undefined}>
-            {busy === "load" && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
+            {busy === "load" && <Spin />}
             {busy === "load" ? "Loading…" : `Load ${num(s.ready)} rows`}
           </button>
         </div>
@@ -396,7 +397,7 @@ function Done({ job, names, isAdmin, busy, canImport, onUndo }: { job: ImportDet
         {names && names.locations + names.defects > 0 && <NewNamesCard job={job} names={names} isAdmin={isAdmin} />}
         {canImport && (
           <button type="button" onClick={onUndo} disabled={Boolean(busy)} className={secondary + " self-start"}>
-            {busy === "rollback" ? <LoaderCircle aria-hidden size={16} className="animate-spin" /> : <Undo2 aria-hidden size={16} />}
+            {busy === "rollback" ? <Spin /> : <Undo2 aria-hidden size={16} />}
             Undo this import
           </button>
         )}

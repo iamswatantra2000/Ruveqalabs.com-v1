@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { dueDay } from "@/features/eightd/report-parts";
+import { Loader } from "@/features/portal/loader";
 import { ComplaintReader } from "./complaint-reader";
 import { DefectField } from "./defect-field";
 import { InlineImport } from "./inline-import";
@@ -67,7 +68,11 @@ type Props = { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number; ncr?:
 
 export function RaiseFlow(props: Props) {
   // The saved answers live in sessionStorage, so the flow renders after hydration only.
-  return useHydrated() ? <Flow {...props} /> : <div aria-busy className="qi-card h-[420px]" />;
+  return useHydrated() ? <Flow {...props} /> : (
+    <div className="qi-card grid min-h-[420px] place-items-center">
+      <Loader />
+    </div>
+  );
 }
 
 type Saved = { form: Form; step: StepIndex; reached: StepIndex };
@@ -305,7 +310,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
       >
         {!running && (
           <button type="button" className={btn.ghost} disabled={Boolean(sending)} onClick={() => void submit(false)}>
-            {sending === "draft" ? "Saving…" : existing ? "Save draft" : "Save as draft"}
+            <Spin on={sending === "draft"} /> {sending === "draft" ? "Saving…" : existing ? "Save draft" : "Save as draft"}
           </button>
         )}
         {step === 1 && fresh === "missing" ? null : step < 3 ? (
