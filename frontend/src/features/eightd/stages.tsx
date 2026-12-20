@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader } from "@/features/portal/loader";
 import { ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -400,8 +401,6 @@ export function Write8D({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
   );
 }
 
-const SKELETON = ["w-full", "w-11/12", "w-2/3", "w-full", "w-1/2"];
-
 function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: NcrDetail; section?: Section; live: boolean; onSaved: () => void }) {
   const { busy, problem, run } = useAct();
   const [editing, setEditing] = useState(false);
@@ -447,12 +446,9 @@ function SectionCard({ id, ncr, section, live, onSaved }: { id: string; ncr: Ncr
       </header>
 
       {drafting ? (
-        <div role="status" className="flex flex-col gap-3.5">
-          <span className="sr-only">Drafting. This can take a minute.</span>
-          {SKELETON.map((w, i) => (
-            <span key={i} className={`fl-skeleton h-3 ${w}`} />
-          ))}
-          <p className="pt-2 type-body-sm text-fg-muted">This can take a minute. It only uses the causes you confirmed and {ncr.by_hand ? "what you entered" : "your plant data"}.</p>
+        <div className="flex flex-col">
+          <Loader ai text="Drafting" />
+          <p className="text-center type-body-sm text-fg-muted">This can take a minute. It only uses the causes you confirmed and {ncr.by_hand ? "what you entered" : "your plant data"}.</p>
         </div>
       ) : showEditor ? (
         <div className="flex flex-col gap-3">

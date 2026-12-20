@@ -625,6 +625,11 @@ async def failure_records(
     return [FailedRow(**r) for r in rows]
 
 
+async def last_check(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    """When the newest inspection result is from. None: the plant has none."""
+    return await lookups.last_check(session, plant_id)
+
+
 async def any_checks(
     session: AsyncSession, plant_id: uuid.UUID, start: datetime | None, end: datetime | None
 ) -> bool:

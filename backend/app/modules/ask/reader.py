@@ -127,6 +127,7 @@ class Read:
     first: date | None = None
     last: date | None = None
     need: str | None = None  # "value" | "days"
+    latest: bool = False  # no days were typed: `first` and `last` are the latest with data
     talk: str | None = None  # small talk: which kind (smalltalk.KINDS), and what to say back
     say: list[str] = field(default_factory=list)
 

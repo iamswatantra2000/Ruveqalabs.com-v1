@@ -20,8 +20,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import Sessions, tenant_transaction
 from app.core.errors import AppError
 from app.modules.ai_gateway import service as ai
-from app.modules.ask import knowledge, reader, repository, smalltalk, words
+from app.modules.ask import knowledge, reader, repository, sheet, smalltalk, words
 from app.modules.ask.words import count, names
+from app.modules.audit import service as audit
 from app.modules.identity.service import Actor, context_of
 from app.modules.ingestion import service as ingestion
 from app.modules.masterdata import service as masterdata
@@ -44,6 +45,7 @@ class Ask:
     value: str
     first: date | None = None  # plant days, both included
     last: date | None = None
+    latest: bool = False  # no days were given, so these are the latest ones
 
     @classmethod
     def of(cls, question: str, value: str, first: date | None, last: date | None) -> "Ask":
@@ -121,6 +123,7 @@ class Table:
     columns: list[Column]
     rows: list[Row]
     total: int
+    file: bool = False  # the whole list can be downloaded
 
 
 @dataclass(frozen=True, slots=True)
@@ -257,6 +260,12 @@ async def read(
         within=READ_SECONDS,
     )
     found = reader.checked(mask.undo_all(said.data), text, last, book)
+    if found.need == "days":  # "which parts failed?" means lately: say which days, don't ask
+        async with tenant_transaction(sessions, ctx) as s:
+            until = await mesdata.last_check(s, plant_id)
+        day = until.astimezone(zone).date() if until else None
+        since = day - timedelta(days=LATEST_DAYS - 1) if day else None
+        return replace(found, first=since, last=day, need=None, latest=day is not None)
     if found.question in KINDS and found.value:
         async with tenant_transaction(sessions, ctx) as s:
             return await _by_number(s, plant_id, found, text, last)
@@ -500,6 +509,58 @@ async def records(
     return []
 
 
+async def download(
+    sessions: Sessions, actor: Actor, plant_id: uuid.UUID, ask: Ask, *, ip: str | None
+) -> sheet.File:
+    """The whole list of an answer as an Excel file. Who took it, and what for, is recorded."""
+    found = await answer(sessions, actor, plant_id, ask)
+    table = found.tables[0] if found.tables else None
+    if found.status != "answered" or table is None or not table.file:
+        raise AppError(404, "no_list", "There is no list to download for this question.")
+    ask = replace(ask, value=found.value)
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        p = Plant(s, plant_id, found.time_zone, None)
+        if ask.question == "failures":
+            book = await masterdata.defects(s, plant_id)
+            rows = await _failed_rows(p, await _failed_in(p, ask, book), book, sheet.MOST, 0)
+        else:
+            asked = _units_asked(p, ask)
+            rows = await _unit_rows(p, asked, None, sheet.MOST, 0, whole_place=True)
+        if len(rows) != table.total:  # a file was loaded in between: never send half a list
+            raise AppError(409, "data_changed", "New data came in. Try the download again.")
+        days = {"from": str(ask.first or ""), "to": str(ask.last or "")}
+        await audit.record(
+            s,
+            tenant_id=actor.session.tenant_uuid,
+            plant_id=plant_id,
+            actor_type="user",
+            actor_id=actor.user_id,
+            action="ask.list_downloaded",
+            entity_type="plant",
+            entity_id=plant_id,
+            data={"question": ask.question, "value": ask.value, **days, "rows": len(rows)},
+            ip=ip,
+        )
+    columns = list(table.columns)
+    if ask.question == "tool_parts" and any(r.cells["note"] for r in rows):
+        columns.insert(-1, Column("note", "Dispatch note", "code"))
+    taken = datetime.now(UTC).astimezone(ZoneInfo(found.time_zone))
+    data = await asyncio.to_thread(
+        sheet.build,
+        " ".join(x for x in (found.lead, found.rest) if x),
+        [
+            f"{found.plant_name}. Taken on {taken:%d %B %Y, %H:%M}. "
+            f"Times are the plant's ({found.time_zone}).",
+            found.note or "",
+        ],
+        sheet.kinds(columns),
+        [r.cells for r in rows],
+        found.time_zone,
+    )
+    until = days["to"] if days["to"] != days["from"] else ""
+    return sheet.File(sheet.name(ask.value, table.title, days["from"], until), data)
+
+
 async def _has_records(p: Plant, question: str) -> bool:
     x = await mesdata.examples(p.s, p.id)
     return {
@@ -570,6 +631,7 @@ async def _units(p: Plant, ask: Ask) -> Said:
                 _unit_columns(asked.kind, found),
                 first,
                 found.units,
+                file=found.units <= sheet.MOST,
             )
         ],
         next=await _next_units(p, asked, name, first, found.has_lots),
@@ -615,6 +677,8 @@ async def _unit_rows(
     limit: int,
     offset: int,
     place: str | None = None,
+    *,
+    whole_place: bool = False,
 ) -> list[Row]:
     found = await mesdata.unit_records(p.s, p.id, asked, limit=limit, offset=offset, place=place)
     if meaning is None:
@@ -639,7 +703,7 @@ async def _unit_rows(
             "station": first.stations,
             "at": _iso(first.ts if finished else first.used_at),
             "pieces": f"{sum(r.pieces for r in rows):,}",
-            "where": _where(rows, meaning),
+            "where": _where(rows, meaning, whole_place),
             "note": ", ".join(sorted({r.note for r in rows if r.note})) or None,
             "source": source,
         }
@@ -876,6 +940,10 @@ async def _failed_in(p: Plant, ask: Ask, book: masterdata.Defects) -> mesdata.Fa
     return mesdata.FailedIn(*ask.between(p.time_zone), defect, codes)
 
 
+LATEST_DAYS = 7
+LATEST = f"No days were given, so these are the last {LATEST_DAYS} days of data."
+
+
 async def _failures(p: Plant, ask: Ask) -> Said:
     book = await masterdata.defects(p.s, p.id)
     asked = await _failed_in(p, ask, book)
@@ -895,8 +963,15 @@ async def _failures(p: Plant, ask: Ask) -> Said:
         return Said(value, f"No checks are recorded{when}.", covers)
     found = await mesdata.failures(p.s, p.id, asked)
     name = words.defect(asked.defect, book.name(asked.defect)) if asked.defect else None
+    latest = LATEST if ask.latest else None
     if not found.checks:
-        return Said(value, f"Nothing failed{when}.", f"{name}." if name else None)
+        return Said(
+            value,
+            f"Nothing failed{when}.",
+            f"{name}." if name else None,
+            note=latest,
+            next=[Next("What failed on all days?", "failures", value)] if latest else [],
+        )
     unit = "piece" if found.has_lots else "part"
     lead = f"{count(found.pieces, unit)} failed{when}."
     note = None
@@ -927,14 +1002,17 @@ async def _failures(p: Plant, ask: Ask) -> Said:
         lead,
         f"{name}." if name else None,
         pieces=found.pieces,
-        note=note,
+        note=" ".join(x for x in (latest, note) if x) or None,
         group=None if asked.defect else Group("By defect", by),
-        tables=[Table("Failed checks", columns, rows, found.checks)],
+        tables=[
+            Table("Failed checks", columns, rows, found.checks, file=found.checks <= sheet.MOST)
+        ],
         next=[
             Next(f"Show {'lot' if lots else 'part'} {n}", "history", n)
             for r in rows[:1]
             if (n := r.cells["number"])
-        ],
+        ]
+        + ([Next("What failed on all days?", "failures", value)] if ask.latest else []),
     )
 
 
@@ -1091,12 +1169,17 @@ def _day_of(at: datetime, p: Plant) -> str:
     return at.astimezone(ZoneInfo(p.time_zone)).date().isoformat()
 
 
-def _where(rows: list[mesdata.MadeRow], meaning: Meaning) -> str:
+def _where(rows: list[mesdata.MadeRow], meaning: Meaning, whole: bool = False) -> str:
+    """`whole`: say which customer too, by the plant's own name for it."""
+
     def name(location: str | None) -> str:
         m = meaning.get(location or "")
         if location is None:
             return "Not recorded"
-        return "Customer" if m == "customer" else "Scrapped" if m == "scrapped" else location
+        if m in ("customer", "scrapped"):
+            said = "Customer" if m == "customer" else "Scrapped"
+            return f"{said} ({location})" if whole else said
+        return location
 
     if len(rows) == 1:
         return name(rows[0].location)

@@ -315,9 +315,9 @@
       "want": {
         "question": "failures",
         "value": "",
-        "from": "",
-        "to": "",
-        "need": "days"
+        "from": "2026-11-15",
+        "to": "2026-11-21",
+        "need": null
       }
     },
     {

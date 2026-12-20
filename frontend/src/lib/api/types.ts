@@ -136,7 +136,7 @@ export type AskStart = AskPlant & {
   typing: boolean;
 };
 /** How a typed question was read. `question` null: it can't be answered. `need`: ask back first. */
-export type AskRead = { question: AskQuestion | "quality" | null; value: string; from: string | null; to: string | null; need: "value" | "days" | null; next: AskNext[]; talk?: AskTalk | null; say?: string[] };
+export type AskRead = { question: AskQuestion | "quality" | null; value: string; from: string | null; to: string | null; need: "value" | "days" | null; /** No days were typed, so these are the latest with data. */ latest?: boolean; next: AskNext[]; talk?: AskTalk | null; say?: string[] };
 /** Small talk the agent answers: a greeting, thanks, a complaint about an answer. */
 export type AskTalk = "hello" | "how" | "thanks" | "bye" | "ok" | "about" | "sorry";
 /** A question that works, ready to look up without AI. */
@@ -167,6 +167,8 @@ export type AskTable = {
   columns: { key: string; label: string; kind: "text" | "code" | "time" }[];
   rows: AskRow[];
   total: number;
+  /** The whole list can be downloaded. */
+  file?: boolean;
 };
 export type AskAnswer = AskPlant & {
   status: "answered" | "not_found" | "no_records";

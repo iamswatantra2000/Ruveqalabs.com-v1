@@ -24,6 +24,12 @@ The set grew, and one expected answer was corrected, during the session.
 | Kavya | A chat that began with "hi" was called "hi" in Past chats | Named after the first real question |
 | Kavya | The same guide showed as two buttons | One button per guide |
 
+## Done after the quality engineers' five suggestions (20 December)
+| What | Done when |
+|---|---|
+| **Download list (Excel)** on every answer with a list | ML-8815 gives all 4,874 parts with the part, where it is now and its dispatch note; the total matches the screen |
+| **"Which parts failed?" without days** takes the last 7 days of data | The answer says so, and "all days" is one click away in the agent |
+
 ## To improve next, in this order
 | # | Improvement | Why | Owner | Size |
 |---|---|---|---|---|
@@ -34,7 +40,7 @@ The set grew, and one expected answer was corrected, during the session.
 | 5 | **Decide how long chats are kept**, and whether an admin may ever see them | They can hold names and opinions about people | Elena | S |
 | 6 | **Show the AI allowance, and warn before it runs out** | About 270 NCR questions a month per company. Then typing stops for everyone | Nikhil, Yash | S |
 | 7 | **Full Hindi and Hinglish** | It understands the questions, but answers in English | Nikhil, Tara | M |
-| 8 | **Scrap and failure questions without days** use the latest day in the data | "Which parts failed?" still asks for days | Priya, Ingrid | S |
+| 8 | **Raise an NCR from an answer.** Failed parts: filled in for the engineer to check. A lot: only the lot number | Saves typing, but traced parts are *suspect*, not *bad* | Kiran, Naina | M |
 | 9 | Say who can explain a new place name such as "WH-2" | It tells Kavya there is a gap, but not what to do | Maya, Naina | S |
 
 **Not planned:** jokes, weather, general chat, and changing records from the chat. *Why:* it is a work tool, and it only reads.
@@ -48,6 +54,12 @@ The set grew, and one expected answer was corrected, during the session.
 - **A greeting never loses the thread.** "Thanks" in between, and "who owns the actions?" still means the same NCR. *Why:* people are polite in the middle of work.
 - **If the first sentence of an answer fails the check, the AI is asked once more.** *Why:* the rest rarely makes sense alone.
 
+- **A list is never cut short.** Over 50,000 rows there is no download, and if new data arrives in between, the person is asked to try again. *Why:* a warehouse that blocks half the parts thinks it is safe.
+- **Each download is recorded** (who, which question, how many rows), and the file holds no operators. *Why:* Elena's conditions: a file leaves our access control.
+- **Seven days, counted back from the newest data,** not from today. *Why:* exports arrive late; "today" is often empty.
+
 ## Learnings
+- The reading score sits on its limit for follow-ups: 16, 17 and 16 of 18 in three runs on 20 December, needed 17, with an unchanged prompt. "8815 kitne parts mein gaya" comes and goes. When it misses, the agent asks back; it doesn't answer wrongly. Score more than once before trusting a pass.
+- On the screen "Customer" is enough. In a file someone acts on, it must say which one.
 - Test a complaint, not only a question. "That is wrong" was the worst reply, and no test had tried it.
 - A safety check can throw away good answers without anyone seeing. Look at what it removes, not only at what it lets through.

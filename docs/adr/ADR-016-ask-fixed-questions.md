@@ -39,3 +39,6 @@ the box can at worst pick the wrong question, which the screen shows and the use
 - A new question needs code, a test and an answer key.
 - The read-only views, the SQL parser and "SQL for experts" on the old screen design are not built.
 - Look at option 1 again if refused questions stay common after the list has grown.
+
+**Added 2026-12-20:** an answer's whole list can be downloaded as an Excel file, built by code from the same search. The
+download is recorded in the audit log. A failure question without days takes the last 7 days of data, and the answer says so.

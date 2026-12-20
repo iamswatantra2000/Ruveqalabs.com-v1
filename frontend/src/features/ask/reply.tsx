@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, CornerDownRight, Pencil } from "lucide-react
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { LookUp } from "./look-up";
+import { ListLink } from "./list-link";
 import { wayOf } from "./picture";
 import { Proof } from "./proof";
 import { type Asked, daysOf, QUESTIONS, say } from "./questions";
@@ -11,6 +12,7 @@ import { offers, type Talking, type Turn } from "./talk";
 import { Told } from "./told";
 import { count } from "./ui";
 import { btn } from "@/features/ncr/flow-ui";
+import { Loader } from "@/features/portal/loader";
 import type { AskAnswer, AskNext, AskQuestion, AskStart } from "@/lib/api/types";
 import { dayMonth } from "@/lib/plant-time";
 
@@ -39,10 +41,8 @@ export function Reply({ turn, latest, plant, start, talk }: Props) {
         <Says turn={turn} />
       </p>
       {busy && (
-        <div aria-hidden className="agent-card flex flex-col gap-4 p-5">
-          {["w-2/5", "w-4/5", "w-3/5"].map((w) => (
-            <span key={w} className={`fl-skeleton h-3 ${w}`} />
-          ))}
+        <div className="agent-card">
+          <Loader ai text={state.is === "reading" ? "Reading your question" : "Searching your records"} />
         </div>
       )}
       {state.is === "done" && asked && <Answered answer={state.answer} turn={turn} asked={asked} plant={plant} start={start} talk={talk} />}
@@ -223,6 +223,7 @@ function Answered({ answer, turn, asked, plant, start, talk }: { answer: AskAnsw
         )}
       </div>
       {answer.note && <p className="type-caption text-fg-secondary">{answer.note}</p>}
+      {table?.file && <ListLink plant={plant} asked={asked} />}
     </>
   );
 }

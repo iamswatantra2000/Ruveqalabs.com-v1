@@ -28,7 +28,7 @@ export function Heading({ eyebrow, lead, rest, children }: { eyebrow: string; le
     <header className="pt-rise flex items-end justify-between gap-8">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="pt-eyebrow text-fg-muted">{eyebrow}</p>
-        <h1 className="fl-h1 break-words text-fg-primary">
+        <h1 className="ask-title break-words text-fg-primary">
           {lead} {rest && <span className="text-fg-muted">{rest}</span>}
         </h1>
       </div>

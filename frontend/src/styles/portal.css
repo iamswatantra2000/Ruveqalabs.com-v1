@@ -5,6 +5,10 @@
    Not Signal: Signal stays untouched (CLAUDE.md). */
 
 @layer components {
+  /* Light pages and cards are pure white (asked by Swatantra, 20 Dec 2026). Signal has only
+     warm whites, so its tokens get a new value here, once; everything else keeps using them. */
+  [data-theme="light"] body:has(.pt) { --bg-canvas: white; --bg-surface: white; --bg-raised: white; }
+
   .pt {
     --pt-ease: cubic-bezier(0.2, 0, 0, 1);
     position: relative;
@@ -341,8 +345,6 @@
   .pt-field:disabled { opacity: 0.6; }
   .pt-field[aria-invalid="true"] { border-color: var(--danger-solid); }
   .pt-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
-  .fl-skeleton { display: block; border-radius: 9999px; background: var(--border-default); animation: fl-pulse 1600ms ease-in-out infinite alternate; }
-  @keyframes fl-pulse { from { opacity: 1; } to { opacity: 0.5; } }
   .qi-row.fl-row { grid-template-columns: 4px minmax(0, 1fr) 150px 20px; }
   .qi-row[data-selected] { background: var(--accent-subtle); }
   @media (max-width: 1023.98px) {
@@ -351,7 +353,22 @@
     .qi-kpis-5 .qi-kpi:nth-child(3) { border-left: 1px solid var(--border-subtle); }
   }
 }
-@media (prefers-reduced-motion: reduce) { .fl-skeleton { animation: none; } .fl-isle, .fl-isle-ring, .fl-isle-part, .fl-isle-more, .fl-isle-tip { transition: none; } }
+/* ── The loader (features/portal/loader.tsx): a ball of dots, with rings spreading from it. ── */
+@layer components {
+  .ld { --ld: var(--accent-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px 24px; animation: ld-in 320ms var(--pt-ease) 160ms both; }
+  .ld[data-ai] { --ld: var(--ai-solid); }
+  .ld[data-size="page"] { min-height: min(560px, 60dvh); gap: 44px; }
+  .ld-ball { position: relative; display: grid; place-items: center; }
+  .ld-ball i { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid var(--ld); opacity: 0; animation: ld-ring 2400ms cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+  .ld-ball i + i { animation-delay: 1200ms; }
+  .ld-text { font-size: 15px; line-height: 22px; font-weight: 500; text-align: center; color: transparent; background: linear-gradient(100deg, var(--fg-secondary) 40%, var(--ld) 50%, var(--fg-secondary) 60%) 100% 0 / 300% 100%; background-clip: text; animation: ld-shine 2400ms linear infinite; }
+  @keyframes ld-in { from { opacity: 0; transform: scale(0.94); } }
+  @keyframes ld-ring { from { opacity: 0.5; transform: scale(0.9); } to { opacity: 0; transform: scale(1.65); } }
+  @keyframes ld-shine { to { background-position: 0 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .ld, .ld-ball i, .ld-text { animation: none; } .ld-text { color: var(--fg-secondary); background: none; } }
+@media (forced-colors: active) { .ld-text { color: CanvasText; background: none; } }
+@media (prefers-reduced-motion: reduce) { .fl-isle, .fl-isle-ring, .fl-isle-part, .fl-isle-more, .fl-isle-tip { transition: none; } }
 @media print { .pt-stage, .pt-bar { display: none; } .qi-card { border: 0; overflow: visible; } }
 
 /* ── Traceability Q&A (Figma "Traceability Q&A"): the question box and the records table. ── */
@@ -360,7 +377,7 @@
   .ask-box:hover { border-color: var(--border-strong); }
   .ask-box[data-strong], .ask-box:has(.ask-input:focus) { border-color: var(--accent-fg); }
   .ask-box:has(.ask-input:focus) { box-shadow: var(--shadow-focus); }
-  .ask-input { flex: 1; min-width: 0; height: 62px; background: transparent; color: var(--fg-primary); font-size: 17px; line-height: 26px; outline: none; }
+  .ask-input { flex: 1; min-width: 0; height: 62px; background: transparent; color: var(--fg-primary); font-size: 15px; line-height: 24px; outline: none; }
   .pt .ask-input:focus-visible { box-shadow: none; }
   .ask-input::placeholder { color: var(--fg-muted); }
   .ask-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; text-align: left; color: var(--fg-secondary); }
@@ -381,7 +398,7 @@
   .chat-box { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 8px 0 28px; border: 1.5px solid transparent; border-radius: 32px; background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box, linear-gradient(90deg, var(--accent-bg), var(--ai-solid)) border-box; box-shadow: 0 12px 40px -8px color-mix(in oklab, var(--ai-solid) 18%, transparent); transition: box-shadow 160ms var(--pt-ease); }
   .chat-box:has(.chat-input:focus) { box-shadow: 0 12px 44px -6px color-mix(in oklab, var(--ai-solid) 34%, transparent), 0 0 0 3px color-mix(in oklab, var(--ai-solid) 22%, transparent); }
   .chat-box-tall { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 12px 12px 28px; border-radius: 28px; }
-  .chat-input { flex: 1; min-width: 0; min-height: 48px; background: transparent; color: var(--fg-primary); font-size: 17px; line-height: 26px; outline: none; }
+  .chat-input { flex: 1; min-width: 0; min-height: 48px; background: transparent; color: var(--fg-primary); font-size: 15px; line-height: 24px; outline: none; }
   .pt .chat-input:focus-visible { box-shadow: none; }
   .chat-input::placeholder { color: var(--fg-muted); opacity: 1; }
   .chat-send { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 9999px; background: var(--fg-primary); color: var(--bg-canvas); transition: transform 160ms var(--pt-ease), opacity 160ms var(--pt-ease); }
@@ -398,10 +415,12 @@
   .chat-pick:hover { border-color: var(--accent-fg); transform: translateY(-1px); }
   .chat-turn { display: flex; flex-direction: column; gap: 28px; scroll-margin-top: 88px; }
   .chat-mine { align-self: flex-end; max-width: 80%; padding: 12px 20px; border-radius: 22px 22px 6px 22px; background: var(--fg-primary); color: var(--bg-canvas); font-size: 15px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
-  .chat-says { min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 25px; line-height: 32px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  /* Chat text is plain sans at reading size; Funnel Display is for headings only (Swatantra, 20 Dec 2026). */
+  .chat-says { min-width: 0; padding-top: 3px; font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 26px; overflow-wrap: anywhere; }
   .chat-card { border-radius: 24px; border: 1px solid var(--border-default); background: var(--bg-surface); }
-  .chat-num { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 26px; letter-spacing: -0.01em; }
-  .chat-big { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; }
+  .ask-title { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 31px; letter-spacing: -0.02em; }
+  .chat-num { font-family: var(--font-sans); font-weight: 600; font-size: 15px; line-height: 22px; }
+  .chat-big { font-family: var(--font-sans); font-weight: 600; font-size: 18px; line-height: 26px; }
   /* The question lifts out of the box, the answer is written left to right, then its picture. */
   .chat-mine { animation: chat-sent 420ms var(--pt-ease) both; transform-origin: bottom right; }
   .chat-answer { animation: pt-rise 360ms var(--pt-ease) 120ms both; }
@@ -458,10 +477,10 @@
   .agent-talk { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 23px 24px; scrollbar-width: thin; }
   .agent-turn { display: flex; flex-direction: column; gap: 14px; }
   .agent-mine { align-self: flex-end; max-width: 88%; margin-bottom: 8px; padding: 10px 16px; border-radius: 22px 22px 6px 22px; background: var(--accent-subtle); color: var(--fg-primary); font-size: 15px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
-  .agent-says { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 27px; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-  .agent-ask { font-family: var(--font-display); font-weight: 600; font-size: 27px; line-height: 34px; letter-spacing: -0.02em; }
-  .agent-num { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 22px; letter-spacing: -0.01em; }
-  .agent-big { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+  .agent-says { font-family: var(--font-sans); font-weight: 500; font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }
+  .agent-ask { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 28px; letter-spacing: -0.015em; }
+  .agent-num { font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 22px; }
+  .agent-big { font-family: var(--font-sans); font-weight: 600; font-size: 16px; line-height: 22px; }
   .agent-card { overflow: clip; border-radius: 22px; border: 1px solid var(--border-default); background: var(--bg-surface); }
   .agent-card:has(.agent-pop) { overflow: visible; }
   .agent-start { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 70px; padding: 12px 20px; border-radius: 22px; border: 1px solid var(--border-default); background: var(--bg-surface); text-align: left; transition: border-color 160ms var(--pt-ease); }
@@ -493,7 +512,7 @@
   .agent-dock { position: relative; flex-shrink: 0; padding: 8px 15px 15px; }
   .agent-box { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 5px 0 22px; border-radius: 30px; border: 1.5px solid var(--border-default); background: var(--bg-surface); transition: border-color 160ms var(--pt-ease); }
   .agent-box:focus-within { border-color: var(--ai-solid); }
-  .agent-box .chat-input { font-size: 16px; }
+  .agent-box .chat-input { font-size: 15px; }
   .agent-box .chat-send:disabled { background: var(--bg-sunken); color: var(--fg-muted); opacity: 1; }
   .agent-offer { position: absolute; right: 15px; bottom: 83px; left: 15px; z-index: 3; padding: 7px; border-radius: 22px; border: 1px solid var(--border-default); background: var(--bg-raised); box-shadow: var(--shadow-overlay); }
   .agent-offer li { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 16px; border-radius: 15px; color: var(--fg-secondary); cursor: pointer; }
