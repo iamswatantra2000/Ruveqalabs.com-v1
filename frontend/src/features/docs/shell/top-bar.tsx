@@ -10,6 +10,7 @@ import logoLight from "../../../../../design-system/signal/assets/Logos/ruveqala
 
 import { NavDrawer } from "./nav-drawer";
 import type { NavModel } from "./nav-model";
+import { GuidesOnly, UnlessBigSearch } from "./story";
 
 /** Docs/Top bar (Figma 67:1803), 72 px; 76 in floor density (roomier than the 56 px frame, by request) (D13: menu + logo, search field,
  *  no app actions). Visitor: Ask the docs · Open app · Sign in. Signed in (rq_session cookie):
@@ -60,16 +61,20 @@ export function DocsTopBar({
         <span className="type-docs-h4 text-fg-primary">Docs</span>
       </div>
 
-      <SearchTrigger />
+      <UnlessBigSearch>
+        <SearchTrigger />
+      </UnlessBigSearch>
 
       <div className="flex w-[440px] items-center justify-end gap-4 [[data-density=floor]_&]:hidden">
-        <Link
-          href="/docs/ask"
-          className="flex h-control-lg items-center gap-2 rounded-button border border-ai-border px-4 type-docs-button text-ai-fg transition-colors duration-fast hover:bg-ai-bg"
-        >
-          <Sparkles aria-hidden size={16} strokeWidth={1.5} />
-          Ask the docs
-        </Link>
+        <GuidesOnly>
+          <Link
+            href="/docs/ask"
+            className="flex h-control-lg items-center gap-2 rounded-button border border-ai-border px-4 type-docs-button text-ai-fg transition-colors duration-fast hover:bg-ai-bg"
+          >
+            <Sparkles aria-hidden size={16} strokeWidth={1.5} />
+            Ask the docs
+          </Link>
+        </GuidesOnly>
         {SITE_ONLY ? null : (
           <>
             <Link

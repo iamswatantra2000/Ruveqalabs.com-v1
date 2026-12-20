@@ -7,3 +7,8 @@
 - Layer opacity to dim diagram parts fails contrast for IDs; use fg/muted instead.
 - Instances can't resize inner fixed children (table columns, link heights). Build components with FILL children from the start.
 - Usage limits stopped agents twice; SendMessage resume continued their work without loss.
+
+## Story redesign (2026-12-20)
+- The Raise an NCR guide fell behind in a week (step 4 is now "Check"; there are new fields and a by-hand path). One drawn picture ages better than five screenshots.
+- Building the case (2026-12-20): automated checks (overflow, axe) passed while two labels ran into each other on an upright tablet; only the screenshot showed it. Look at every size, don't only measure it.
+- A new /docs route must also be added to DOCS_ROUTES in frontend/src/proxy.ts, or it answers 404.
