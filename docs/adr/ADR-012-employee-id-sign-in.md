@@ -1,6 +1,6 @@
 # ADR-012: Sign-in by a Ruveqalabs-issued Employee ID, no registration
 
-- Status: Proposed (Architects: Vikram, Kiran, Elena; waits on Swatantra)
+- Status: Accepted (approved by Swatantra on 18 Dec 2026)
 - Date: 13 Dec 2026
 - Replaces the password part of ADR-008 for the web app. PIN on floor tablets and SSO stay as
   ADR-008 plans them.
@@ -47,5 +47,5 @@ unguessable, so each audit row and 8D signature still means one person.
 - The ID is a bearer secret: losing the slip means asking the admin for a new one. Shared
   plant desktops never autofill it (`autocomplete=off`).
 - `users.password_hash` and the lockout columns stay but are unused by sign-in.
-- Admin screen to issue and replace IDs (S-admin users) is the next slice.
+- Admins issue and replace IDs on the People screen (built 13 Dec 2026).
 - Production still runs site-only (the app is closed) until the pilot opens it.

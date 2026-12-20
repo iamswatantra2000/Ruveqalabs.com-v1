@@ -71,7 +71,7 @@ Branch `feat/any-plant`. No new screens; one question is added to the import rep
 
 ## Before any real client data (Elena's gate)
 
-Hosting in the client's region · daily backups with a tested restore · error alerts · password reset and MFA · filled-in runbooks · the AI test set passing. This can run alongside steps 5 to 8, but no real file is uploaded before it is finished.
+Hosting in the client's region · daily backups with a tested restore · error alerts · an admin can replace a lost Employee ID on screen · office roles need a second check at sign-in (MFA) · filled-in runbooks · the AI test set passing. This can run alongside steps 5 to 8, but no real file is uploaded before it is finished.
 
 ## Risks
 

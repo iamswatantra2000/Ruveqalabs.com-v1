@@ -1,6 +1,6 @@
 # ADR-013: Raise an NCR as a guided flow, with the MES import inside it
 
-- Status: Proposed (Architects: Vikram, Kiran, Elena; waits on Swatantra)
+- Status: Accepted (approved by Swatantra on 18 Dec 2026)
 - Date: 13 Dec 2026
 
 ## Context
