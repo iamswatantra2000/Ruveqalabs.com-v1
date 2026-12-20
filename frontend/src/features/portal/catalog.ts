@@ -34,12 +34,18 @@ export const QUALITY: Section = {
   tools: [
     {
       id: "ncr-8d",
-      title: "NCRs and 8D reports",
-      body: "Raise an NCR, contain the suspect parts, find the cause and sign the 8D.",
+      title: "NCRs and 8D",
+      body: "Raise a complaint, find the cause and sign the 8D.",
       href: "/home",
       needs: ["raise_ncr", "investigate_8d"],
     },
-    { id: "trace-qa", title: "Traceability Q&A", body: "Ask the MES in plain words. Every answer shows its record." },
+    {
+      id: "trace-qa",
+      title: "Traceability Q&A",
+      body: "Ask where a lot, part or tool went, in plain words.",
+      href: "/ask",
+      needs: ["ask_mes"],
+    },
     { id: "spc-drift", title: "SPC drift warnings", body: "A trend on any characteristic, flagged before it crosses a limit." },
     { id: "supplier", title: "Supplier quality", body: "PPM, NCRs and 8D response time for every supplier." },
     { id: "pfmea", title: "PFMEA gap finder", body: "Checks your PFMEA against real failures." },

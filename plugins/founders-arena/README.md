@@ -1,6 +1,6 @@
 # founders-arena
 
-Founder's Arena: the roster of all 10 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions.
+Founder's Arena: the roster of all 11 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions.
 
 Part of Founder's Arena. Skill: `founders-arena`. Say the team's name to use it.
 

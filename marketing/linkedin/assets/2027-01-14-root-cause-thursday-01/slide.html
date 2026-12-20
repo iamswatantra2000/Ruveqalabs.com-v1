@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Root Cause Thursday #1</title>
+<link rel="stylesheet" href="../../../../design-system/signal/tokens.css">
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../../../design-system/signal/fonts/FunnelDisplay-Variable.woff2") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Inter"; src: url("../../../../design-system/signal/fonts/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../../../../design-system/signal/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; }
+body { background: var(--bg-canvas); color: var(--fg-primary); font-family: var(--font-sans); position: relative; overflow: hidden; }
+.wash { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in oklab, var(--accent-fg) 60%, transparent) 2px, transparent 2.6px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 45% at 100% 0%, black 0%, transparent 70%); mask-image: radial-gradient(ellipse 70% 45% at 100% 0%, black 0%, transparent 70%); opacity: .5; }
+.glow { position: absolute; width: 700px; height: 700px; right: -220px; top: -260px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--brand-from) 35%, transparent), transparent 65%); }
+.page { position: relative; padding: 68px 76px 60px; height: 100%; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 16px; }
+.label { font: 600 22px/26px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-secondary); }
+.chip { font: 600 17px/20px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warning-fg); background: var(--warning-bg); border: 2px solid var(--warning-border); border-radius: 999px; padding: 6px 14px; }
+.hero { margin-top: 36px; display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 12px; }
+h1 { font: 650 62px/68px var(--font-display); letter-spacing: -.025em; }
+h1 .accent { display: block; background: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.part { width: 360px; height: 254px; }
+.card { margin-top: 40px; background: color-mix(in oklab, var(--bg-surface) 88%, transparent); border: 2px solid var(--border-subtle); border-radius: 28px; padding: 30px 36px 28px; }
+.cap { display: flex; justify-content: space-between; font: 600 20px/24px var(--font-sans); color: var(--fg-muted); letter-spacing: .1em; text-transform: uppercase; }
+.cap i { font-style: normal; display: inline-flex; align-items: center; gap: 10px; letter-spacing: .04em; text-transform: none; font-weight: 500; }
+.cap i::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--danger-solid); }
+.cols { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.col { padding: 0 18px; border-left: 2px dashed var(--border-default); }
+.col:first-child { border-left-color: transparent; padding-left: 0; }
+.shift { font: 600 24px/28px var(--font-sans); }
+.num { font: 650 76px/80px var(--font-display); color: var(--danger-fg); margin-top: 6px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.num.low { color: var(--fg-primary); }
+.dots { margin-top: 14px; display: grid; grid-template-columns: repeat(10, 20px); gap: 6px; height: 212px; align-content: start; }
+.dots b { width: 20px; height: 20px; border-radius: 50%; background: var(--danger-solid); }
+.axis { position: relative; margin-top: 18px; height: 118px; }
+.line { position: absolute; left: 0; right: 0; top: 64px; height: 3px; background: var(--border-strong); border-radius: 2px; }
+.tick { position: absolute; top: 76px; font: 500 19px/22px var(--font-mono); color: var(--fg-muted); transform: translateX(-50%); }
+.tick:first-of-type { transform: none; }
+.tick.end { transform: translateX(-100%); }
+.pin { position: absolute; top: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.pin .t { font: 600 21px/24px var(--font-sans); color: var(--accent-fg); white-space: nowrap; }
+.pin .s { font: 500 19px/22px var(--font-sans); color: var(--fg-secondary); white-space: nowrap; }
+.pin::after { content: ""; position: absolute; left: -2px; top: 56px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-bg); box-shadow: 0 0 0 7px color-mix(in oklab, var(--accent-bg) 28%, transparent); transform: translateX(-6px); }
+.q { margin-top: 44px; display: flex; align-items: baseline; justify-content: space-between; }
+.q h2 { font: 650 42px/48px var(--font-display); }
+.q span { font: 500 21px/26px var(--font-sans); color: var(--fg-muted); }
+.opts { margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.opt { display: flex; align-items: center; gap: 12px; background: var(--bg-raised); border: 2px solid var(--border-default); border-radius: 16px; padding: 14px 14px; font: 600 22px/26px var(--font-sans); }
+.opt span { font: 600 22px/22px var(--font-mono); color: var(--accent-fg); width: 38px; height: 38px; border-radius: 10px; background: var(--accent-subtle); display: grid; place-items: center; flex: none; }
+.foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font: 500 20px/26px var(--font-sans); color: var(--fg-muted); }
+.foot img { height: 34px; }
+/* bracket illustration */
+.part .edge { fill: none; stroke: var(--fg-secondary); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.part .face { fill: var(--bg-raised); stroke: var(--fg-secondary); stroke-width: 3; stroke-linejoin: round; }
+.part .inner { fill: var(--bg-surface); stroke: var(--fg-muted); stroke-width: 2; }
+.part .end, .part .front { fill: var(--border-strong); }
+.part .hole { fill: var(--bg-canvas); stroke: var(--fg-secondary); stroke-width: 3; }
+.part .crack { fill: none; stroke: var(--danger-solid); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.part .halo { fill: color-mix(in oklab, var(--danger-solid) 22%, transparent); }
+.part .callout { stroke: var(--danger-solid); stroke-width: 2; stroke-dasharray: 4 6; }
+.part text { font: 600 24px var(--font-sans); fill: var(--danger-fg); }
+.chip.accent { color: var(--accent-fg); background: var(--accent-subtle); border-color: var(--accent-subtle); }
+</style>
+</head>
+<body>
+<div class="glow"></div><div class="wash"></div>
+<main class="page">
+  <div class="top"><div class="label">Root Cause Thursday · #1</div><div class="chip accent">Pick A–D</div></div>
+
+  <div class="hero">
+    <h1>Cracks at the bend.<span class="accent">Which shift<br>is to blame?</span></h1>
+    <svg class="part" viewBox="40 0 340 240" aria-label="Steel bracket with a crack on the outside of the bend">
+      <path class="inner" d="M72 230 L72 90 L182 62 L182 202 Z"/>
+      <path class="face" d="M60 90 C60 68 78 50 100 50 L250 50 L360 22 L210 22 C188 22 170 40 170 62 Z"/>
+      <path class="face end" d="M250 50 L360 22 L360 34 L250 62 Z"/>
+      <path class="face front" d="M60 230 L60 90 C60 68 78 50 100 50 L250 50 L250 62 L100 62 C84 62 72 74 72 90 L72 230 Z"/>
+      <ellipse class="hole" cx="262" cy="36" rx="26" ry="7"/>
+      <ellipse class="halo" cx="141" cy="41" rx="78" ry="26"/>
+      <path class="crack" d="M86.0 55.0 L98.2 57.1 L106.8 44.5 L120.2 51.5 L128.8 38.9 L142.2 45.9 L150.8 33.4 L164.2 40.3 L172.8 27.7 L186.2 34.6 L196.0 27.0"/>
+      <line class="callout" x1="150" y1="48" x2="206" y2="130"/>
+      <text x="214" y="150">the crack</text><text x="214" y="178">is here</text>
+    </svg>
+  </div>
+
+  <section class="card">
+    <div class="cap"><span>Broken parts found, by shift</span><i>= 1 broken part</i></div>
+    <div class="cols">
+      <div class="col"><div class="shift">Night</div><div class="num low">9</div><div class="dots" data-n="9"></div></div>
+      <div class="col"><div class="shift">Morning</div><div class="num">79</div><div class="dots" data-n="79"></div></div>
+      <div class="col"><div class="shift">Afternoon</div><div class="num">73</div><div class="dots" data-n="73"></div></div>
+    </div>
+    <div class="axis">
+      <div class="line"></div>
+      <div class="pin" style="left:0%"><span class="t">21:55</span><span class="s">Machine tool changed</span></div>
+      <div class="pin" style="left:calc(33.333% + 48% * 33.333% / 100%)"><span class="t">09:50</span><span class="s">New steel tried. Cracks go on</span></div>
+      <span class="tick" style="left:0">22:00</span>
+      <span class="tick" style="left:33.333%">06:00</span>
+      <span class="tick" style="left:66.666%">14:00</span>
+      <span class="tick end" style="left:100%">22:00</span>
+    </div>
+  </section>
+
+  <div class="q"><h2>What's the real cause?</h2><span>Comment A, B, C or D</span></div>
+  <div class="opts">
+    <div class="opt"><span>A</span>The steel</div>
+    <div class="opt"><span>B</span>Night worker</div>
+    <div class="opt"><span>C</span>Tool change</div>
+    <div class="opt"><span>D</span>Other</div>
+  </div>
+
+  <div class="foot"><span>Made-up factory · Answer on Friday</span><img src="../../../../design-system/signal/assets/Logos/ruveqalabs-horizontal-white.svg" alt="Ruveqalabs"></div>
+</main>
+<script>
+document.querySelectorAll('.dots').forEach(d => { d.innerHTML = '<b></b>'.repeat(+d.dataset.n); });
+</script>
+</body>
+</html>

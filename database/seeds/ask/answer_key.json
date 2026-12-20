@@ -1,0 +1,383 @@
+{
+  "note": "All data is fake. Times are plant time. answer null: the app must say it can't answer, and why.",
+  "demo_brk220": {
+    "load": [
+      "line3_mes_week47_fixed.xlsx"
+    ],
+    "questions": [
+      {
+        "question": "lot_used",
+        "ask": "Where did ML-8815 go?",
+        "values": {
+          "lot": "ML-8815"
+        },
+        "answer": {
+          "material": "COIL",
+          "pieces": 4874,
+          "first": "BRK220-L3-0043542",
+          "last": "BRK220-L3-0048415",
+          "from": "2026-11-18T06:09:50",
+          "to": "2026-11-21T09:33:35",
+          "locations": {
+            "CUST": 4778,
+            "SCRAP": 57,
+            "WH-2": 39
+          },
+          "customer_dispatch_notes": [
+            "DSP-8842",
+            "DSP-8843",
+            "DSP-8844",
+            "DSP-8845",
+            "DSP-8846",
+            "DSP-8847",
+            "DSP-8848",
+            "DSP-8849",
+            "DSP-8850",
+            "DSP-8851",
+            "DSP-8852",
+            "DSP-8853",
+            "DSP-8854"
+          ]
+        }
+      },
+      {
+        "question": "lot_used",
+        "ask": "Where did ML-8815 go?",
+        "values": {
+          "lot": "ML-8815"
+        },
+        "given": "a newer export says the WH-2 parts are now at CUST; the older one stays loaded",
+        "answer": {
+          "pieces": 4874,
+          "locations": {
+            "CUST": 4817,
+            "SCRAP": 57
+          }
+        }
+      },
+      {
+        "question": "history",
+        "ask": "Show me part BRK220-L3-0047815",
+        "values": {
+          "number": "BRK220-L3-0047815"
+        },
+        "answer": {
+          "part_no": "BRK-220",
+          "made_from": "2026-11-20T21:57:35",
+          "made_to": "2026-11-20T22:01:35",
+          "location": "CUST",
+          "dispatch_note": "DSP-8852",
+          "materials": {
+            "COIL": "ML-8815",
+            "NUT": "CL-3109"
+          },
+          "stations": [
+            {
+              "station": "ST10",
+              "tool": "B-08",
+              "force": 309,
+              "at": "2026-11-20T21:57:35"
+            },
+            {
+              "station": "ST20",
+              "tool": "T-42",
+              "force": 195.4,
+              "at": "2026-11-20T21:58:15"
+            },
+            {
+              "station": "ST30",
+              "tool": "P-3",
+              "force": 50.7,
+              "at": "2026-11-20T22:00:45"
+            },
+            {
+              "station": "ST40",
+              "tool": "M-1",
+              "force": 1.19,
+              "at": "2026-11-20T22:01:35"
+            }
+          ],
+          "checks": [
+            {
+              "station": "ST30",
+              "passed": true,
+              "at": "2026-11-20T21:58:45"
+            }
+          ]
+        }
+      },
+      {
+        "question": "tool_parts",
+        "ask": "Which parts ran on T-42 since 20 November?",
+        "values": {
+          "tool": "T-42",
+          "from": "2026-11-20"
+        },
+        "answer": {
+          "pieces": 1246,
+          "first": "BRK220-L3-0047812",
+          "last": "BRK220-L3-0049057",
+          "stations": [
+            "ST20"
+          ],
+          "from": "2026-11-20T21:55:07",
+          "to": "2026-11-21T21:55:30"
+        }
+      },
+      {
+        "question": "tool_changes",
+        "ask": "When was the die changed at ST20?",
+        "values": {
+          "station": "ST20"
+        },
+        "answer": {
+          "changes": [
+            {
+              "out": "T-41",
+              "in": "T-42",
+              "from": "2026-11-20T21:40:00",
+              "to": "2026-11-20T21:55:00"
+            }
+          ]
+        }
+      },
+      {
+        "question": "failures",
+        "ask": "How many cracked parts on 21 November?",
+        "values": {
+          "defect": "CRK-01",
+          "from": "2026-11-21",
+          "to": "2026-11-21"
+        },
+        "answer": {
+          "pieces": 159
+        }
+      },
+      {
+        "question": "failures",
+        "ask": "Which parts failed on 17 November?",
+        "values": {
+          "from": "2026-11-17",
+          "to": "2026-11-17"
+        },
+        "answer": {
+          "pieces": 10,
+          "by_defect": {
+            "SCR-02": 9,
+            "DIM-03": 1
+          }
+        }
+      },
+      {
+        "question": "dispatch",
+        "ask": "What was on DSP-8844?",
+        "values": {
+          "note": "DSP-8844"
+        },
+        "answer": {
+          "pieces": 515,
+          "first": "BRK220-L3-0044201",
+          "last": "BRK220-L3-0044719",
+          "part_nos": [
+            "BRK-220"
+          ],
+          "locations": {
+            "CUST": 515
+          },
+          "date": [
+            "2026-11-19"
+          ]
+        }
+      },
+      {
+        "question": "lot_used",
+        "ask": "Where did ML-8851 go?",
+        "values": {
+          "lot": "ML-8851"
+        },
+        "answer": null,
+        "why": "not_found"
+      }
+    ]
+  },
+  "demo_hsg40": {
+    "load": [
+      "lots.csv",
+      "mould_changes.csv"
+    ],
+    "questions": [
+      {
+        "question": "lot_used",
+        "ask": "Where did PP-5524 go?",
+        "values": {
+          "lot": "PP-5524"
+        },
+        "answer": {
+          "lots": [
+            "M-191",
+            "M-192",
+            "M-193",
+            "M-194",
+            "M-195",
+            "M-196",
+            "M-197",
+            "M-198",
+            "M-199",
+            "M-200",
+            "M-201",
+            "M-202",
+            "M-203",
+            "M-204",
+            "M-205",
+            "M-206",
+            "M-207",
+            "M-208",
+            "M-209",
+            "M-210",
+            "M-211",
+            "M-212",
+            "M-213",
+            "M-214",
+            "M-215",
+            "M-216",
+            "M-217",
+            "M-218",
+            "M-219",
+            "M-220",
+            "M-221",
+            "M-222",
+            "M-223",
+            "M-224",
+            "M-225",
+            "M-226"
+          ],
+          "pieces": 180000,
+          "locations": {
+            "WH-A": 162000,
+            "CUST": 18000
+          }
+        }
+      },
+      {
+        "question": "lot_used",
+        "ask": "Where did PP-5524 go?",
+        "values": {
+          "lot": "PP-5524"
+        },
+        "given": "a newer export says all of lot M-191 is now at CUST; the older one stays loaded",
+        "answer": {
+          "pieces": 180000,
+          "locations": {
+            "WH-A": 160000,
+            "CUST": 20000
+          }
+        }
+      },
+      {
+        "question": "history",
+        "ask": "Show me lot M-193",
+        "values": {
+          "number": "M-193"
+        },
+        "answer": {
+          "part_no": "HSG-40",
+          "pieces": 5000,
+          "made_from": "2026-11-19T14:00:00",
+          "made_to": "2026-11-19T22:00:00",
+          "locations": {
+            "CUST": 3000,
+            "WH-A": 2000
+          },
+          "machine": "IM-1",
+          "tool": "M-14",
+          "material": "PP-5524",
+          "checked": 200,
+          "rejected": 21,
+          "defect": "SN-03"
+        }
+      },
+      {
+        "question": "tool_parts",
+        "ask": "Which lots ran on mould M-14?",
+        "values": {
+          "tool": "M-14"
+        },
+        "answer": {
+          "lots": [
+            "M-191",
+            "M-193",
+            "M-195",
+            "M-197",
+            "M-199",
+            "M-201",
+            "M-203",
+            "M-205",
+            "M-207",
+            "M-209",
+            "M-211",
+            "M-213",
+            "M-215",
+            "M-217",
+            "M-219",
+            "M-221",
+            "M-223",
+            "M-225"
+          ],
+          "pieces": 90000,
+          "locations": {
+            "WH-A": 81000,
+            "CUST": 9000
+          },
+          "part_of_lot": [
+            "M-191"
+          ]
+        }
+      },
+      {
+        "question": "tool_changes",
+        "ask": "When was the mould changed on IM-1?",
+        "values": {
+          "station": "IM-1"
+        },
+        "answer": {
+          "changes": [
+            {
+              "out": "M-11",
+              "in": "M-12",
+              "from": "2026-11-01T14:00:00"
+            },
+            {
+              "out": "M-12",
+              "in": "M-14",
+              "from": "2026-11-19T09:30:00"
+            }
+          ]
+        }
+      },
+      {
+        "question": "failures",
+        "ask": "What failed on 20 November?",
+        "values": {
+          "from": "2026-11-20",
+          "to": "2026-11-20"
+        },
+        "answer": {
+          "pieces": 56,
+          "by_defect": {
+            "SN-03": 53,
+            "FL-01": 3
+          }
+        }
+      },
+      {
+        "question": "dispatch",
+        "ask": "What was on DSP-8844?",
+        "values": {
+          "note": "DSP-8844"
+        },
+        "answer": null,
+        "why": "no_dispatch_data"
+      }
+    ]
+  }
+}

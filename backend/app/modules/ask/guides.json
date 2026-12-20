@@ -1,0 +1,1080 @@
+[
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Two words, one idea",
+  "anchor": "two-words-one-idea",
+  "text": "Traceability means you can answer two questions about any part: where did it come from, and where did it go? You need it most on the worst day: when a customer finds a defect and wants to know how many parts are affected. Genealogy is a part's family tree. It records which components and material lots went into the part, and which stations, machines and people worked on it. The MES builds this tree as parts move down the line."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Backward: from a part to its history",
+  "anchor": "two-directions",
+  "text": "Start with one part and look back: which stations it passed, when, who worked on it, which settings were used, which material lots went into it, and what inspection found. Question: \"Show the full history of serial BR8001 .\" Use it when: a customer sends back a bad part, and you need to know how it was made."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Forward: from a cause to every part it touched",
+  "anchor": "two-directions",
+  "text": "Start with something suspect, such as a material lot, a machine, a tool or a time window, and look forward: every part it touched, and where those parts are now. Question: \"Which serials used material lot ML-8815 , and which customers received them?\" Use it when: you've found something suspect and need to know how far the problem spread."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Two directions",
+  "anchor": "two-directions",
+  "text": "You can follow the family tree in two directions. Select each one in the diagram to see an example. In a real complaint you use both, in that order. Trace backward from the bad parts to find what they have in common. Then trace forward from that common factor to find every other part at risk. In the bracket case, backward tracing from the cracked parts shows they were all pressed on ST20 after the die change. Forward tracing from \"ST20, after the die change\" finds every bracket at risk, cracked or not yet."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Start and stop points",
+  "anchor": "start-and-stop-points",
+  "text": "For containment you need a suspect range : the first part that might be bad, and the last. These are the start point and the stop point . - Start point: the first part made after the problem began. In the bracket case, the first part pressed on ST20 after the die change. - Stop point: the last part made before the problem was fixed or the line was stopped. Every part between the two is suspect and must be found, wherever it is: in the plant, in the warehouse or at the customer. Parts outside the range are safe to ship. Good traceability makes the range tight. If you can only say \"sometime last week\", you must block and sort a week of production. If you can say \"from serial X to serial Y\", you sort only those. The automotive quality standard IATF 16949 asks for traceability by manufactured lot as a minimum. It says the purpose is to identify clear start and stop points for suspect product at the customer or in the field. Plants must also be able to find and separate suspect product quickly enough to meet customer response times."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Serial numbers and lots",
+  "anchor": "serial-numbers-and-lots",
+  "text": "How tight your range can be depends on how parts are identified: - Serialised parts each have their own number, so the range can be exact, part by part. - Lot-based parts are identified by batch. The range can only be as tight as the lot, so a whole lot is suspect even if only part of it is bad. Adding the time each part was made narrows it down. A page on serialised and lot-based production is coming next in MES intelligence."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "When you raise an NCR with the affected serials or lots, Ruveqalabs runs the genealogy trace for you: - The Affected range panel shows the genealogy tree and the suspect serial range, with where those parts are now: plant, warehouse or customer. - In the containment step you check the suggested range, change it if you know better, and select Block . Ruveqalabs creates the sorting tasks. - Records are joined by serial number. Where parts aren't serialised, Ruveqalabs uses lot number plus time. See the affected range in the demo plant Confirm: the Affected range panel and containment step against screens S10 and the containment page once built; and whether the demo data includes serial BR8001 and lot ML-8815 (both come from the spec's example questions). The planned Ask the MES sub-application will let anyone ask trace questions like the two examples above in plain words."
+ },
+ {
+  "page": "mes/genealogy-and-traceability",
+  "title": "Genealogy and traceability",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- Traceability answers where a part came from and where it went; genealogy is the part's family tree. - Trace backward from bad parts to find what they share, then forward from that to find every part at risk. - Clear start and stop points keep the suspect range, and the containment work, small."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "What an MES does",
+  "anchor": "what-an-mes-does",
+  "text": "An MES (manufacturing execution system) is the software that follows production as it happens. It records how raw material becomes a finished part: which part was made, at which station, when, by whom, from which material, with which machine settings, and what the inspection found. Put together, that record is the part's life story, sometimes called the as-built record . When a customer complaint arrives, this is the record a quality engineer needs. A typical MES also: - sends production orders to the line and tracks them, - collects production data from machines, - traces parts and lots through the process, - measures performance, such as output and OEE."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Level 4 · Business (ERP)",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "Runs the business side of manufacturing: customer orders, planning, purchasing, stock and shipping. The usual system is an ERP (enterprise resource planning). On Line 3: the customer's order for bracket BRK-220 , the purchase of steel, and the shipment to the customer."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Level 3 · Manufacturing operations (MES)",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "Runs the workflow that turns orders into finished parts, and records what happened. This is where the MES sits. On Line 3: a record for each bracket at each station: serial number, time, operator, steel lot, press force and the result of the crack check."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Level 2 · Monitoring and control",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "Watches and controls the process. Typical systems are PLCs (programmable logic controllers), process control systems, and the supervisory screens operators watch. On Line 3: the PLC that runs the press on ST20 and raises an alarm when something goes wrong."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Level 1 · Sensing and manipulating",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "Measures and acts on the process: sensors, actuators and other devices on the machine. On Line 3: the force sensor on the ST20 press."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Level 0 · The physical process",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "The real production process itself. On Line 3: steel being pressed into a bracket."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Where it sits: the ISA-95 levels",
+  "anchor": "where-it-sits-the-isa-95-levels",
+  "text": "Plant systems are usually described in five levels, from the physical process at the bottom to the business at the top. The levels come from ISA-95, an international standard for connecting plant systems with business systems. Select each level to see what it does on Line 3. Confirm: the Line 3 examples at each level match how the demo plant is described (a force sensor and PLC on ST20). What moves between the levels Data flows both ways: - Down from ERP to the MES: what to make and when: production plans and orders. - Up from the MES to ERP: what was made: production results, and the material used and produced. - Up from machines to the MES: what happened on the line: counts, measured values such as press force, and alarms."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Not every plant has an MES",
+  "anchor": "not-every-plant-has-an-mes",
+  "text": "Many plants, especially smaller suppliers, have no full MES. They track production in spreadsheets, logbooks and the machines' own data. That's fine for learning and for Ruveqalabs: what matters is the data, not the brand of system it lives in."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Ruveqalabs is not an MES, and it doesn't replace one. It sits beside your systems and reads level 3 data, the as-built record, to investigate defects. It never writes to your MES, PLCs or machines. You give Ruveqalabs the data as Excel or CSV exports. It organises them into seven kinds of record: Record One row is Where it usually comes from --- --- --- Production events One part at one station MES Material consumption One material lot used in one part MES Process parameters One measured value, such as press force, with its limits MES or the machines Quality results One inspection result MES or inspection records Equipment events One machine event: alarm, downtime, tool change MES or the machines Change log One change to process, tool, software or staff Often a spreadsheet or logbook Operator certification One operator qualified for one station Often a training spreadsheet The records are joined by the part's serial number. Where parts aren't serialised, they're joined by lot number and time instead. Ruveqalabs needs good parts in the data too, not only bad ones. The investigation compares the two, so an export of defects alone isn't enough. Confirm: \"where it usually comes from\" against real customer data during the pilot. The record names and keys come from the spec's common data model."
+ },
+ {
+  "page": "mes/what-is-an-mes",
+  "title": "What an MES is, and where it sits",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- An MES records the as-built history of every part: what, where, when, who, which material, which settings, which result. - ISA-95 places systems on five levels: the process (0), sensors (1), PLCs and control (2), MES (3), ERP (4). - Ruveqalabs reads level 3 data, as exports, in seven kinds of record, and never writes back. Read next: Genealogy and traceability"
+ },
+ {
+  "page": "product/block-suspect-parts",
+  "title": "Block suspect parts",
+  "heading": "Before you start",
+  "anchor": "before-you-start",
+  "text": "- Check the suspect range first: Find the suspect range. - Only a quality engineer, quality head or plant head can confirm containment. Other roles see the range but not the button."
+ },
+ {
+  "page": "product/block-suspect-parts",
+  "title": "Block suspect parts",
+  "heading": "Confirm the range",
+  "anchor": "confirm-the-range",
+  "text": "1. On the NCR, in stage 1, Contain , select Confirm range and block 1,246 parts (the number is your range's size). 2. Ruveqalabs asks you to check: Block 1,246 parts (Tool T-42 at ST20) and create 3 containment tasks? The range is frozen on the NCR. 3. Select Block 1,246 parts , or Cancel to go back. The NCR moves to Contained . The range is frozen: it won't change if you import more data later. The NCR records who confirmed it and when, and the audit trail records it too."
+ },
+ {
+  "page": "product/block-suspect-parts",
+  "title": "Block suspect parts",
+  "heading": "The containment tasks",
+  "anchor": "the-containment-tasks",
+  "text": "Ruveqalabs creates one task for each place that holds suspect parts: Where the parts are Task (demo example) Who ticks it --- --- --- Each stock location Sort BRK-220 in WH-2 (448 parts), Sort BRK-220 in FG-07 (112 parts) The sorter, on the floor tablet No recorded location Find BRK-220 with no recorded location The sorter, on the floor tablet At the customer Ask OEM-A to hold the suspect BRK-220 (525 parts) A quality engineer, quality head, plant head or production supervisor, on the NCR ( Mark done ) Parts already scrapped need no task. If every suspect part is scrapped, the NCR says Nothing to sort: every suspect part is already scrapped. The Containment tasks card on the NCR shows how many are done, for example 1 of 3 done . The list updates every few seconds, so you can watch the floor's progress without refreshing. Call or email the customer before you tick their task. \"Ask OEM-A to hold\" means they have agreed to hold or sort the parts, not only that you've sent a message."
+ },
+ {
+  "page": "product/block-suspect-parts",
+  "title": "Block suspect parts",
+  "heading": "What's next",
+  "anchor": "whats-next",
+  "text": "With the parts contained, the next stage is Find cause : compare good and bad parts to find what changed. That stage is being built. Containment is not a fix. The problem can still happen until the root cause is found and corrected. Keep the block until the corrective action is proved to work. Read next: The 8D method, D0 to D8"
+ },
+ {
+  "page": "product/find-the-suspect-range",
+  "title": "Find the suspect range",
+  "heading": "What the suspect range is",
+  "anchor": "what-the-suspect-range-is",
+  "text": "The returned parts are almost never all the bad parts. Other parts were made the same way and may be in your warehouse, in transit or at the customer. The suspect range is the first to the last part that could have the same problem. Ruveqalabs looks for runs in your MES data: an unbroken stretch of parts made with one tool at one station, or with one material lot. A run is a candidate only if it holds every affected part on the NCR. It suggests the shortest of these runs."
+ },
+ {
+  "page": "product/find-the-suspect-range",
+  "title": "Find the suspect range",
+  "heading": "Read the suggestion",
+  "anchor": "read-the-suggestion",
+  "text": "Open the NCR. In stage 1, Contain , the card Block only the parts that could be affected shows the suggested range. From the top: 1. Four numbers: the suspect parts ( 1,246 ), the parts outside a process limit ( 529 above 195 kN press force at ST20, in red), the affected parts on this NCR ( 14 ) and when the range starts ( 20 Nov, 21:55 ). 2. Why the range starts and ends where it does , in one sentence. In the demo: it starts at the first part on ST20 after the tool change T-41 → T-42 and ends at the last part loaded. Everything outside the range stays free to ship. 3. The first and last serial: BRK220-L3-0047812 → BRK220-L3-0049057 . 4. Evidence chips: where each fact comes from. trace · genealogy for the part history, change · T-41 → T-42 at ST20, ToolChanges row 7 for the tool change and the row in your export, results · press force at ST20 for the process values and inspections · 161 caught in-house for your own rejects. 5. Where they are now: how many suspect parts are at each place. In the demo, 525 are at the customer ( CUST ), 448 in WH-2 , 112 in FG-07 and 161 already scrapped ( SCRAP ). Check the sentence and the chips against what you know. A range that starts at a tool change, with process values out of limit from that moment, is strong evidence."
+ },
+ {
+  "page": "product/find-the-suspect-range",
+  "title": "Find the suspect range",
+  "heading": "Choose a different range",
+  "anchor": "choose-a-different-range",
+  "text": "Select Adjust range to see every run that holds all the affected parts, shortest first. In the demo, the other choices are longer: nut lot CL-3109 (1,371 parts), punch P-3 at ST30 (2,045 parts), and two more tools. Choose one if you have a reason to think that run is the real cause, for example if a material lot is suspect. A longer range blocks more parts, so it's safer but costs more to sort. Select Hide other ranges to close the list. The suggestion is calculated from your MES records, not guessed: each chip points to the data it comes from. You decide which range to block."
+ },
+ {
+  "page": "product/find-the-suspect-range",
+  "title": "Find the suspect range",
+  "heading": "If there's no suggestion",
+  "anchor": "if-theres-no-suggestion",
+  "text": "Message Cause What to do --- --- --- 14 affected serials aren't in this plant's data The parts were made after your last export Import the period they were made in No run of one tool or one material lot holds every affected part The affected parts don't share one run. Often a part that doesn't belong to the problem is on the NCR, such as a background defect from days earlier Check the serials on the NCR. If one doesn't belong, raise the NCR again without it"
+ },
+ {
+  "page": "product/find-the-suspect-range",
+  "title": "Find the suspect range",
+  "heading": "Next",
+  "anchor": "next",
+  "text": "When the range is right, block the parts: Block suspect parts. Read next: Block suspect parts"
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "5-Why",
+  "anchor": "5-why",
+  "text": "A way to find a root cause by asking \"why?\" about a problem, then about each answer, until you reach a cause in the process you can fix. Five is a guide, not a rule. Used in D4 of an 8D."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "5W2H",
+  "anchor": "5w2h",
+  "text": "A checklist for describing a problem with facts: who, what, where, when, why, how and how many. Used in D2 of an 8D."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "8D (Eight Disciplines)",
+  "anchor": "8d",
+  "text": "A team method for solving a problem so it doesn't come back. It runs in steps D1 to D8, often with a planning step D0. The team describes and contains the problem, then finds the root cause. It chooses, verifies and puts in place a fix, prevents the problem coming back, and ends by recognising the team. Widely used in the automotive industry. See The 8D method, D0 to D8."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "CAPA (corrective and preventive action)",
+  "anchor": "capa",
+  "text": "The actions that fix a problem's root cause (corrective) and stop it happening elsewhere or again (preventive). In Ruveqalabs, CAPA actions from D5 and D6 of an 8D become tasks with an owner and a due date."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Citation",
+  "anchor": "citation",
+  "text": "In Ruveqalabs, the chip next to an AI-written sentence. Select it to see the record, chart or document the sentence is based on. Every AI sentence has one."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Containment",
+  "anchor": "containment",
+  "text": "Quick action that protects the customer while the root cause is still unknown, such as blocking and sorting suspect parts. It is D3 in an 8D. Containment is not a fix: the problem can still happen."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "COPQ (cost of poor quality)",
+  "anchor": "copq",
+  "text": "Everything a plant pays because parts are not made right the first time: scrap, rework, sorting, returns, warranty and lost business. Most of it is hidden. See Cost of poor quality."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Common cause (confounding)",
+  "anchor": "confounding",
+  "text": "A third factor that drives two things at once, so they look linked even though neither causes the other. Hot weather drives both ice cream and sunscreen sales."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Correlation (linked)",
+  "anchor": "correlation",
+  "text": "Two things that move together: when one changes, the other tends to change too. A correlation is a lead to check, not proof that one causes the other."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Disposition",
+  "anchor": "disposition",
+  "text": "The decision on what happens to a nonconforming part: scrap, rework, repair, use as is, or return to the supplier. Repair and use as is usually need the customer's written agreement. See Nonconformance and the NCR."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "ERP (enterprise resource planning)",
+  "anchor": "erp",
+  "text": "The business system that handles orders, planning, purchasing, stock and shipping. Level 4 in ISA-95, above the MES."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Escape point",
+  "anchor": "escape-point",
+  "text": "The first check after the root cause that should have caught the problem but didn't. Finding it explains why a defect reached the customer, and is part of D4 in an 8D."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Fishbone diagram (Ishikawa, cause-and-effect)",
+  "anchor": "fishbone",
+  "text": "A diagram that lists the possible causes of a problem, grouped into categories such as people, machine, material, method, measurement and environment (the 6M). The problem is the head; the causes are the bones."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Genealogy",
+  "anchor": "genealogy",
+  "text": "A part's family tree: which components and material lots went into it, and which stations, machines and people worked on it. The MES builds it as parts move down the line."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "IATF 16949",
+  "anchor": "iatf-16949",
+  "text": "The quality management standard for the automotive industry, used together with ISO 9001. Many automotive customers require their suppliers to meet it. It sets rules for problem solving, traceability and FMEA, among others."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Is / is not",
+  "anchor": "is-is-not",
+  "text": "A table that compares where, when and on what a problem appears with where, when and on what it could appear but doesn't. The differences point towards the cause. Used in D2 of an 8D."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "ISA-95",
+  "anchor": "isa-95",
+  "text": "An international standard (also IEC 62264) for connecting plant systems with business systems. It describes the plant in five levels: the physical process (0), sensing (1), monitoring and control (2), manufacturing operations such as the MES (3), and business systems such as ERP (4)."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "MES (manufacturing execution system)",
+  "anchor": "mes",
+  "text": "The software that records what happens on the production line: which part was made at which station, by whom, with which material and settings, and what the inspection found. Ruveqalabs reads data exported from it."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "NCR (nonconformance report)",
+  "anchor": "ncr",
+  "text": "The record of a part or process that didn't meet its requirement, such as a defect found in the plant or a customer complaint. In Ruveqalabs, every investigation and 8D starts from an NCR."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Nonconformance",
+  "anchor": "nonconformance",
+  "text": "Any case where a product, process or record does not meet its requirement, such as a crack on a part that must have none. Each one is recorded in an NCR. See Nonconformance and the NCR."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Root cause",
+  "anchor": "root-cause",
+  "text": "The cause in the process that, once fixed, stops the problem from happening again. An 8D looks for two: the occurrence cause (why the defect was made) and the escape cause (why it wasn't caught). A person's mistake is never a root cause on its own."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "OEE (overall equipment effectiveness)",
+  "anchor": "oee",
+  "text": "A measure of how well a line uses its time: availability × performance × quality. 100% means making only good parts, as fast as possible, with no stops."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "PLC (programmable logic controller)",
+  "anchor": "plc",
+  "text": "A small industrial computer that controls a machine, such as a press, and reports its signals and alarms. Level 2 in ISA-95."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Suspect range (start and stop points)",
+  "anchor": "suspect-range",
+  "text": "Every part made between the start point (the first part after the problem began) and the stop point (the last part before it was fixed or stopped). All parts in the range are blocked and sorted during containment."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Tolerance",
+  "anchor": "tolerance",
+  "text": "How far a value may move from its target and still be accepted. It is the room between the lower specification limit (LSL) and the upper specification limit (USL). See Specifications and tolerances."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "Traceability",
+  "anchor": "traceability",
+  "text": "Being able to say, for any part, where it came from and where it went. Backward tracing goes from a part to its history; forward tracing goes from a suspect cause, such as a material lot, to every part it touched."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
+  "heading": "PFMEA (process failure mode and effects analysis)",
+  "anchor": "pfmea",
+  "text": "A document that lists, for each process step, what can go wrong, how bad it would be, how often it may happen, and how it would be detected. It is the plant's plan for preventing defects before they happen."
+ },
+ {
+  "page": "product/quick-start",
+  "title": "Quick start: from complaint to contained parts",
+  "heading": "The complaint",
+  "anchor": "the-complaint",
+  "text": "On 2 December, the customer OEM-A sent complaint CC-2026-118 : 14 brackets, part BRK-220 , came back with cracks at the bend. The serials are: BRK220-L3-0047815, BRK220-L3-0047833, BRK220-L3-0047851, BRK220-L3-0047878, BRK220-L3-0047902, BRK220-L3-0047940, BRK220-L3-0047966, BRK220-L3-0048011, BRK220-L3-0048047, BRK220-L3-0048085, BRK220-L3-0048120, BRK220-L3-0048173, BRK220-L3-0048297, BRK220-L3-0048341 1. Sign in Go to the sign-in page and enter your Employee ID. In the top bar, check that Plant 1 · Line 3 is selected. 2. Raise the NCR 1. In the left rail, select NCRs , then New NCR . 2. Complaint: enter Customer OEM-A , Complaint reference CC-2026-118 and Defect Crack (CRK-01) . Select Continue . 3. Plant data: the card shows the plant's MES data. Select Continue . 4. Affected parts: Ruveqalabs offers the 164 parts the plant itself rejected for cracks. Select Not these, I'll type the serials . Paste the 14 serials, wait for All 14 found , and select Continue . 5. Review: check the NCR and select Create and investigate . Why not use the plant's 164 rejects? Some of them are normal background cracks from days before this problem. An NCR should hold only the parts that belong to this complaint, or the suspect range can't be found. More detail: Raise an NCR. 3. Read the suspect range The NCR opens at stage 1, Contain . Ruveqalabs has traced the 14 parts through the plant's data and suggests a range: - 1,246 suspect parts , from BRK220-L3-0047812 to BRK220-L3-0049057 . - 529 of them were pressed above the 195 kN limit at ST20. - The range starts at the die change T-41 → T-42 on ST20, at 21:55 on 20 November. - 525 parts are at the customer, 448 in WH-2 , 112 in FG-07 , and 161 were already scrapped in-house."
+ },
+ {
+  "page": "product/quick-start",
+  "title": "Quick start: from complaint to contained parts",
+  "heading": "What you did",
+  "anchor": "what-you-did",
+  "text": "- You described the problem with facts: customer, complaint, part, defect and the exact serials (D2). - You let the data find the suspect range, and checked the evidence behind it: the die change and the press force. - You contained 1,246 parts in minutes, without blocking a whole week of production (D3)."
+ },
+ {
+  "page": "product/quick-start",
+  "title": "Quick start: from complaint to contained parts",
+  "heading": "What comes next",
+  "anchor": "what-comes-next",
+  "text": "The next stages, Find cause (D4) and Write 8D , are being built. In the demo case, the data already points to two causes to prove: the reground die T-42 for why the cracks happened, and the crack check for why they got past. To learn how to prove them, read 5-Why and the fishbone diagram and The 8D method, D0 to D8. Read next: The 8D method, D0 to D8"
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "Before you start",
+  "anchor": "before-you-start",
+  "text": "- Every role except auditor can raise an NCR. - Have the complaint at hand: the customer, their complaint number and the serial numbers of the bad parts. - To add MES data during the flow, you need the quality engineer or admin role. If you don't have it, ask a quality engineer to add the data, or save a draft. The flow has four steps: Complaint , Plant data , Affected parts and Review . Your answers are kept if you refresh the page. You can select a finished step in the tracker to go back to it."
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "1. Complaint",
+  "anchor": "1-complaint",
+  "text": "Select New NCR on the NCR list. The first step asks What did the customer report? 1. Enter the Customer , for example OEM-A . 2. Enter the Complaint reference : the customer's own number for the complaint, for example CC-2026-118 . 3. Choose the Defect from the plant's defect codes, for example Crack (CRK-01) . 4. If you work at more than one plant, choose the Plant . 5. Optional: describe What did the customer see? Write what was seen, not what you think caused it. 6. Select Continue ."
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "2. Plant data",
+  "anchor": "2-plant-data",
+  "text": "The second step asks Is the plant's MES data up to date? Ruveqalabs traces parts through the plant's MES data, so that data must cover the days the bad parts were made. The card shows the dates and the number of parts the data covers, with one of three labels: Label Meaning What to do --- --- --- Up to date The newest data is less than 2 days old Select Continue Older than 2 days The data may not include the newest parts If the bad parts were made recently, select Add a newer export Missing The plant has no MES data yet Add the plant's export; you can't continue without it To add data, select Add a newer export and choose the export file from your MES (the largest file allowed is 50 MB). The import runs inside this step, so you don't lose your answers."
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "3. Affected parts",
+  "anchor": "3-affected-parts",
+  "text": "The third step asks Which parts are affected? If the plant's own inspection rejected parts for the same defect, Ruveqalabs offers them first. All of them are ticked. Untick any rejects that don't belong to this complaint. The plant's rejects can include normal background defects from before the problem started. In the demo plant, the 164 crack rejects include a few cracks from 16 to 19 November, days before the die change. With those parts included, no single tool or material run holds every affected part, so Ruveqalabs can't suggest a suspect range. Then: 1. Select Use these parts to add the ticked rejects, or Not these, I'll type the serials . 2. Paste or type the serials from the complaint in Affected serials : one per line, or separated by commas. 3. Wait for the check under the box. Each serial is looked up in the plant's data. What the check says What to do --- --- All 14 found · L3 · BRK-220 · made 20–21 Nov Select Continue 2 of 14 aren't in Plant 1's data yet Correct typing mistakes. If the parts were made after the last export, select Add MES data and add a newer export These serials come from lines L2, L3. Raise one NCR per line. Split the serials and raise one NCR for each line You can't continue until every serial is found and all of them come from one line."
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "4. Review",
+  "anchor": "4-review",
+  "text": "The last step, Check and create , shows what the NCR will say: the title (for example Cracked BRK-220 ), plant, customer, complaint, defect and affected parts. Select Create and investigate . Ruveqalabs creates the NCR with the next number for the plant, such as NCR-MNS-2026-002 , and opens it at the first stage, Contain . Save as draft is on every step. A draft keeps your answers but doesn't start the investigation. Use it when the serials or the MES data aren't ready yet."
+ },
+ {
+  "page": "product/raise-an-ncr",
+  "title": "Raise an NCR",
+  "heading": "What happens next",
+  "anchor": "what-happens-next",
+  "text": "Ruveqalabs traces the affected parts through the plant's data and suggests the suspect range. See Find the suspect range. Read next: Read an NCR"
+ },
+ {
+  "page": "product/read-an-ncr",
+  "title": "Read an NCR",
+  "heading": "The header",
+  "anchor": "the-header",
+  "text": "The top of an NCR shows: - The NCR number and status , for example NCR-MNS-2026-002 Investigating . - The title and line , for example Cracked BRK-220 · L3 . - The complaint line : the customer complaint number, the customer, the number of affected parts and the defect. For example: Customer complaint CC-2026-118 · OEM-A · 14 parts affected · CRK-01 Crack . ← All NCRs takes you back to the list."
+ },
+ {
+  "page": "product/read-an-ncr",
+  "title": "Read an NCR",
+  "heading": "Statuses",
+  "anchor": "statuses",
+  "text": "Status Meaning Next move --- --- --- Draft Saved without starting the investigation Finish the draft: raise it again with every affected serial found in the plant's data Investigating The investigation has started; the suspect parts aren't blocked yet Confirm containment Contained The suspect range is confirmed and the containment tasks are created Finish the containment tasks, then find the cause In review The 8D report is with the approver Wait for the approver Approved The approver accepted the 8D Carry out the actions and close Closed The work is finished Nothing A draft can't move on by itself. To investigate it, raise a new NCR with the serials from the complaint once they're all in the plant's data."
+ },
+ {
+  "page": "product/read-an-ncr",
+  "title": "Read an NCR",
+  "heading": "The five stages",
+  "anchor": "the-five-stages",
+  "text": "Under the header, a bar shows five stages. The current stage says Now , finished stages say Done , and the rest say Later . Stage What you do 8D step --- --- --- 1 Contain Confirm the suspect range, block the parts and sort them D3 2 Find cause Compare good and bad parts and find what changed D4 3 Write 8D Write the 8D report from the evidence D2 to D8 4 Approve The quality head reviews and accepts the 8D Sign-off of the report 5 Act and close Carry out the corrective actions and check they work D5 to D8 The team (D1) and the problem description (D2) come from the NCR itself: who works on it, and the complaint, part, defect and affected parts. To learn the method behind the stages, read The 8D method, D0 to D8. Today you can work in stage 1, Contain . Find cause , Write 8D , Approve and Act and close are being built. Until then the NCR says what the next stage will do. Read next: Find the suspect range"
+ },
+ {
+  "page": "product/spc-drift-early-warning",
+  "title": "SPC Drift Early Warning",
+  "heading": "What it is for",
+  "anchor": "what-it-is-for",
+  "text": "A process can drift slowly: a press force creeps up over a shift, or a dimension moves towards its limit. Every part is still in spec, so nobody notices, until the first part isn't. SPC Drift Early Warning is planned to watch your process data and warn before a process goes out of spec, while there is still time to adjust it. It will use the same data as the rest of Ruveqalabs, so a warning can lead straight into an investigation if a problem does appear. Confirm: what the warning looks like, which control-chart rules it uses, and who receives it, once the module is specified."
+ },
+ {
+  "page": "product/spc-drift-early-warning",
+  "title": "SPC Drift Early Warning",
+  "heading": "What you can use today",
+  "anchor": "what-you-can-use-today",
+  "text": "- The 8D / CAPA Copilot. When a drift does cause a defect, raise an NCR and Ruveqalabs investigates it with your MES data. Start with the quick start. - Quality and MES intelligence. The pages on describing a problem and genealogy show how drift and its suspect parts are found after the fact. Read next: What is Ruveqalabs"
+ },
+ {
+  "page": "product/the-ncr-list",
+  "title": "The NCR list",
+  "heading": "Read a row",
+  "anchor": "read-a-row",
+  "text": "Each row tells you three things: - NCR: the title, then the NCR number, complaint reference, customer, part, line and defect. For example: NCR-MNS-2026-002 · CC-2026-118 · OEM-A · BRK-220 · L3 · Crack . - Stage: five short bars, one for each stage of the work (Contain, Find cause, Write 8D, Approve, Act and close). Done stages are green and the current stage is blue. The text under the bars is the next action, such as Contain · confirm containment . - Raised: how long ago the NCR was created. A red mark on the left edge means the NCR is being investigated but its suspect parts are not blocked yet. Those parts may still be moving, so these NCRs come first. An amber mark means a draft."
+ },
+ {
+  "page": "product/the-ncr-list",
+  "title": "The NCR list",
+  "heading": "The tabs",
+  "anchor": "the-tabs",
+  "text": "Tab Shows --- --- Needs me NCRs where the next move is yours: drafts, NCRs to contain, contained NCRs and approved NCRs to close Open Every NCR that isn't closed Waiting on others NCRs in review, waiting for the approver Closed Closed NCRs All Everything Inside a tab, the most urgent NCRs come first. First come NCRs still being contained, then drafts, then contained NCRs. NCRs at the same level are listed newest first."
+ },
+ {
+  "page": "product/the-ncr-list",
+  "title": "The NCR list",
+  "heading": "Find and open an NCR",
+  "anchor": "find-and-open-an-ncr",
+  "text": "1. Type in Filter by NCR, part, customer to narrow the list. You can type an NCR number, a title, a customer, a complaint reference, a part number, a line or a defect code. 2. Select a row to open the NCR. You can also use the keyboard: the arrow keys move between rows, Space opens a quick peek of the NCR, and Enter opens it. The peek shows the stages, the number of affected parts, the line and the defect. Use it to check an NCR without leaving the list."
+ },
+ {
+  "page": "product/the-ncr-list",
+  "title": "The NCR list",
+  "heading": "Start a new NCR",
+  "anchor": "start-a-new-ncr",
+  "text": "Select New NCR to raise one. See Raise an NCR. Read next: Raise an NCR"
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "The short version",
+  "anchor": "the-short-version",
+  "text": "- One place for quality work. Defects, investigations, 8D reports and corrective actions live together, linked to the production data behind them. - AI does the digging. It traces affected parts, compares good parts with bad ones, and drafts your 8D with a source for every sentence. - People decide. The AI never closes an 8D, blocks stock or changes a process. A person approves each of those."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "The problem it solves",
+  "anchor": "the-problem-it-solves",
+  "text": "When a customer complains about a defect, a quality engineer usually spends days hunting for data. They pull exports from the MES, search spreadsheets and email, and ask around the shop floor. The root cause is often guessed (\"operator mistake\") because there was no time to prove it. Ruveqalabs cuts that hunt down to minutes. It already has your production data, so it can answer the questions an engineer would ask: - Which parts are affected, and where are they now? - What was different about the bad parts? - What changed shortly before the problem started? - Have we seen this before, and what fixed it?"
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Draft",
+  "anchor": "how-it-works",
+  "text": "Someone raises an NCR with the defect, the part and the affected serials or lots."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Investigating",
+  "anchor": "how-it-works",
+  "text": "Ruveqalabs traces the affected parts, compares good and bad ones, and lists what changed."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Contained",
+  "anchor": "how-it-works",
+  "text": "The quality engineer confirms the suspect range and blocks the stock."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "8D in review",
+  "anchor": "how-it-works",
+  "text": "The 8D is drafted and checked, then the quality head reviews it. A weak 8D goes back to investigation."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Actions open",
+  "anchor": "how-it-works",
+  "text": "Corrective actions are tracked as tasks with owners and due dates."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Verifying",
+  "anchor": "how-it-works",
+  "text": "Data shows whether the actions worked. If they didn't, the 8D goes back to Actions open."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Closed",
+  "anchor": "how-it-works",
+  "text": "The quality head closes the 8D and it becomes a past case Ruveqalabs can learn from."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "How it works",
+  "anchor": "how-it-works",
+  "text": "Ruveqalabs works in three layers. 1. Your data comes in once. You upload exports from your MES (manufacturing execution system, the software that records what happens on the line) as Excel or CSV files. Ruveqalabs checks them and maps your column names to its own model. 2. Numbers come from analytics, words come from AI. Statistics, traceability and comparisons are calculated by tested code, not by the AI. The AI writes the explanation and the draft, and links each sentence to the records it used. 3. You work in one app. Each job, such as investigating a defect, has its own screens. They all share the same data, sign-in and roles. Every defect moves through the same statuses. Select one to see what happens there. An example A customer finds cracked brackets from Line 3. The quality engineer raises an NCR (nonconformance report) with the affected serial numbers. Within minutes Ruveqalabs shows: - the range of suspect parts and where they are now, - that the cracked parts were pressed with higher force, - that a die change happened shortly before the cracks started, - and the past 8Ds most like this one, with what fixed them. The engineer checks each finding, blocks the suspect stock, and asks Ruveqalabs to draft the 8D. The quality head reviews the evidence and approves it. See this investigation in the demo plant The AI suggests and drafts. Every AI sentence shows an AI draft badge and a citation you can open. Nothing the AI writes counts until a person accepts or edits it, and the audit trail records who changed what."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "What you can use today",
+  "anchor": "what-you-can-use-today",
+  "text": "The first part of Ruveqalabs is the 8D / CAPA Copilot : raise an NCR, investigate it, contain it, draft the 8D, approve it and track the corrective actions (CAPA). Six more parts are planned and share the same data: Part What it does Status --- --- --- 8D / CAPA Copilot Investigates a defect and drafts the 8D Available first Ask the MES Answers questions like \"where did this lot go?\" Planned SPC Drift Early Warning Warns before a process goes out of spec Planned PFMEA Gap Finder Keeps the PFMEA in step with real defects Planned Supplier Quality Scorecard Links defects to supplier lots Planned Downtime and OEE Analyzer Explains where line time was lost Planned AI Shift Handover Drafts the end-of-shift note Planned Confirm: which parts are live at the first pilot, and whether Ask the MES ships with the 8D Copilot."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "Is my data safe?",
+  "anchor": "is-my-data-safe",
+  "text": "- Each company's data is kept apart from every other company's at the database level. - Ruveqalabs only reads your MES data. It never writes to your MES, PLCs or machines. - Your data is not used to train shared AI models. Confirm: these three promises match the customer contract wording before publishing."
+ },
+ {
+  "page": "product/what-is-ruveqalabs",
+  "title": "What is Ruveqalabs",
+  "heading": "What it means for you",
+  "anchor": "what-it-means-for-you",
+  "text": "- Quality engineer: You spend your time checking evidence instead of collecting it. Start with the quick start. - Quality head: You approve 8Ds with the evidence one click away, and every approval is signed and recorded. - Admin: You set up plants and users once, then upload data without help from IT. - Evaluator: You can try the whole flow on fake data in the demo plant before talking to us. Read next: Quick start: your first 8D with the demo plant New to 8D or MES? Start with The 8D method, D0 to D8."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Two tools, two directions",
+  "anchor": "two-tools-two-directions",
+  "text": "Finding a root cause is D4 of an 8D. Two tools do most of the work, and they work in different directions: - The fishbone diagram goes wide. It helps the team list every possible cause, sorted into categories, so nothing obvious is missed. - 5-Why goes deep. It takes one cause and keeps asking \"why?\" until you reach something in the process you can fix. Use them in that order. Start wide with the fishbone, cross out what the facts rule out, then dig deep with 5-Why on what's left."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Head · The problem",
+  "anchor": "the-fishbone-diagram",
+  "text": "Cracks on bracket BRK-220 from press station ST20, Line 3, since the die change at 21:55. Use your D2 problem description here, word for word."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "People (Manpower)",
+  "anchor": "the-fishbone-diagram",
+  "text": "The skills, training and certification of the people in the process. Possible causes: the inspector on the crack check isn't certified for that station; the press operator is new to ST20."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Machine (Machinery)",
+  "anchor": "the-fishbone-diagram",
+  "text": "Machines, tools and their maintenance. Possible causes: the new die was set up differently; press force rose after the die change."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Material",
+  "anchor": "the-fishbone-diagram",
+  "text": "Raw materials and components. Possible causes: a different steel lot, such as ML-8815 , is harder or thinner than usual."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Method",
+  "anchor": "the-fishbone-diagram",
+  "text": "The process steps and work instructions. Possible causes: there's no first-off check after a tool change; the die setup instruction is unclear."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Measurement",
+  "anchor": "the-fishbone-diagram",
+  "text": "Inspection, gauges and data. Possible causes: a visual check misses fine cracks; the press force limits are too wide to flag a rise."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Environment (Mother Nature)",
+  "anchor": "the-fishbone-diagram",
+  "text": "Conditions around the process. Possible causes: the press area is colder during the night shift."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "The fishbone diagram",
+  "anchor": "the-fishbone-diagram",
+  "text": "The fishbone diagram was made popular by Kaoru Ishikawa, a Japanese quality pioneer, in the 1960s. That's why it's also called an Ishikawa diagram, or a cause-and-effect diagram. The problem sits at the head of the fish. The possible causes hang off the bones, grouped into categories. In manufacturing, the usual categories are the six Ms, or 6M. Many teams use plainer names, shown first here. Select each bone to see possible causes for the cracked brackets. At this stage, every idea is only possible . Now use what you already know to cross ideas out. Your is / is not table from D2 is the fastest filter. If steel lot ML-8815 was also used before the die change, when no parts cracked, material is unlikely to be the cause. If the night shift has run in the cold for months without cracks, environment is unlikely too. A fishbone is a list of ideas, not a list of causes. Never copy a bone straight into the 8D as \"the root cause\". 8D asks you to prove each cause with data or a test."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "5-Why",
+  "anchor": "5-why",
+  "text": "5-Why comes from Toyota, and Taiichi Ohno made it widely known as part of the Toyota Production System. You state the problem, ask why it happened, then ask why about the answer, and so on. Five is a guide, not a rule. Stop when you reach a cause in the process that you can fix and that, once fixed, would stop the problem. Every 8D needs two chains. One explains why the defect was made (the occurrence). The other explains why it wasn't caught (the escape, at the escape point). Why did the brackets crack? (occurrence) 1. Why did the brackets crack? The bend was formed too tight, with press force over the 195 kN limit. 2. Why was the force too high? Die T-42 went into ST20 at 21:55 on 20 November, and the force was over the limit from the first part (196.4 kN). 3. Why did T-42 push harder? It came back from a regrind with its bend radius at 1.6 mm. The drawing asks for 2.0 ± 0.2 mm. 4. Why wasn't the wrong radius caught before production? The first-off approval after the regrind checked sizes only, not the radius. 5. Why only sizes? The first-off checklist for a reground die doesn't list the bend radius. Root cause (occurrence): the first-off approval after a regrind doesn't check the bend radius, so a die outside its drawing reached production. Why did cracked brackets reach the customer? (escape) 1. Why did cracked parts pass inspection? The visual crack check missed them on the night shift. That shift caught only 9 cracks; the next two shifts caught 79 and 73. 12 of the 14 returned parts were checked on the night shift. 2. Why did the check miss them on that shift? One operator ran the press at ST20 and the crack check at ST30, and their crack-inspection certificate had expired on 31 October. 3."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Where 5-Why goes wrong",
+  "anchor": "where-5-why-goes-wrong",
+  "text": "5-Why is simple, which is both its strength and its risk. Common problems are: - Teams stop at a symptom because it feels like an answer. - A team can only find causes it already knows about. - Two teams can ask the same questions and reach different causes. - It tends to point at one cause when there are several. That's why 8D pairs it with a fishbone diagram, an is / is not table and data. The fishbone widens the search, and the data proves which chain is real."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "When you select Draft 8D , Ruveqalabs proposes both root causes for D4, occurrence and escape, written as a 5-Why chain and a fishbone. Each step in the chain has a citation chip linking to the records it's based on: the What changed timeline, the Good vs bad comparison, and Similar past cases . The AI proposes causes from the data; it can't see what happened on the line. You check every step, add what only people know, and decide which causes are verified. Confirm: how the 8D editor (S11) shows the fishbone and the 5-Why chain in D4."
+ },
+ {
+  "page": "quality/5-why-and-fishbone",
+  "title": "5-Why and the fishbone diagram",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- Go wide with a fishbone (six categories), cross out what the facts rule out, then go deep with 5-Why. - Stop a 5-Why chain at a cause in the process you can fix, never at a person. - Build two chains, occurrence and escape, and back every step with a fact. Read next: Linked to is not caused by"
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "What 8D is",
+  "anchor": "what-8d-is",
+  "text": "8D is a way for a team to solve a problem so it stays solved. Instead of fixing the defect you can see and moving on, the team works through eight steps, or disciplines . They describe the problem, protect the customer, prove the root cause, fix it, and change the system so it can't happen again. 8D started at Ford, where the first manual, Team Oriented Problem Solving, was published in 1987. It is common in the automotive industry, and is also used in healthcare, retail, finance and government. The steps are named D1 to D8. Many companies add a planning step, D0, at the start. Different companies word the steps a little differently. This page uses the names from ASQ (the American Society for Quality). Your customer may have their own 8D template, but the ideas are the same."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "The running example",
+  "anchor": "the-running-example",
+  "text": "On 2 December, the customer OEM-A returns 14 cracked brackets (part BRK-220 ) made on Line 3, with complaint CC-2026-118 . We'll follow this one complaint through every step. The numbers come from the demo plant, so you can check them in Ruveqalabs. Select each step in the diagram to read about it."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D0 · Plan",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Decide whether this problem needs a full 8D, and get ready. Write down the symptoms, and any emergency action already taken. Done when: You know the problem is serious enough for an 8D, and you have what you need to start: data, people and time. In the example: A customer complaint about cracked parts always gets a full 8D. The complaint and the affected serial numbers are logged as an NCR."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D1 · Establish a team",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Pick a small team with real knowledge of the product and the process. Name a leader. Done when: Every area that could hold the cause, or the fix, has someone on the team. In the example: The quality engineer leads, with the Line 3 supervisor, a process engineer for the press, and the person who runs final inspection."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D2 · Define and describe the problem",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Describe the problem in facts and numbers, not opinions. A common checklist is 5W2H: who, what, where, when, why, how and how many. An is / is not table helps too: where does the problem appear, and where could it appear but doesn't? Done when: Someone who wasn't there could read the description and know exactly which parts are bad. In the example: Cracks at the bend of bracket BRK-220 , found by OEM-A on 14 parts. Made on Line 3; the bend is formed at press station ST20. Every cracked part was pressed after the die change at 21:55 on 20 November."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D3 · Develop and execute an interim containment plan",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Protect the customer now, before you know the cause. Find every suspect part, wherever it is, and stop it moving: in the plant, in the warehouse, and at the customer. Done when: No more bad parts can reach the customer, and you can show it. In the example: The suspect range is every part pressed with the new die: 1,246 parts. 525 are at the customer, 448 in warehouse WH-2 and 112 in finished goods; 161 were already scrapped. All of them are blocked and sorted. This is containment, not a fix: the press can still make cracked parts."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D4 · Determine, identify and verify root causes",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Find why the problem happened, and also why it wasn't caught. Use tools like the 5-Why and the fishbone diagram to list every possible cause, then prove which ones are real with data or a test. Guessing is not enough. A good test either makes the defect happen again on purpose, or removes the cause and shows the defect goes away. Done when: You have two verified root causes. The occurrence cause explains why the defect was made. The escape cause explains why it got past your checks. The step where it should have been caught is called the escape point. In the example: Occurrence: die T-42 came back from a regrind with its bend radius at 1.6 mm, but the drawing asks for 2.0 ± 0.2 mm. The first-off check measured sizes only, not the radius. The tighter bend raised the press force over its 195 kN limit and cracked the brackets. Escape: on the night shift, one operator ran the press and the crack check, and their crack-inspection certificate had expired on 31 October. That shift caught only 9 cracks; the next two caught 79 and 73. False leads ruled out: the steel coil (cracks went on at the same rate after a coil change) and an alarm on another station days earlier."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D5 · Choose and verify permanent corrections",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Choose a fix for each root cause, the occurrence and the escape. Prove it works before you roll it out, for example with a trial run. Done when: You have evidence, ideally numbers, that each fix removes its root cause. In the example: For occurrence: regrind the die to the 2.0 mm radius, and confirm on a trial run that press force is back near 181 kN with no cracks. For escape: only certified inspectors work the crack check, and nobody does it alongside running the press."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D6 · Implement and validate corrective actions",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Put the fixes in place in normal production. Then check over time that they really work, and remove the containment once they do. Two checks are needed: that each action was done (implemented), and that it worked (effective). Measure \"worked\" with the same numbers that showed the problem, and agree in advance how long you'll watch them. Done when: Production data shows the problem is gone for the agreed period, and containment has ended. In the example: For 4 weeks, press force on ST20 stays inside 160 to 195 kN on every shift, and no cracks are found at the plant or at OEM-A. Then the sorting stops."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D7 · Take preventive measures",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Change the system, not only this line, so this problem and similar ones can't happen again. Update procedures, the PFMEA, the control plan and training. Done when: The lesson is built into how the plant works, and other lines and similar parts are covered too. In the example: The first-off check after every regrind now includes the bend radius. The PFMEA gets a row for \"bend radius wrong after regrind\", and the control plan adds it. Certificates are checked before anyone is put on an inspection station, and the same checks are added on the plant's other press lines."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "D8 · Congratulate your team",
+  "anchor": "the-eight-disciplines",
+  "text": "What you do: Formally thank the team, and close the 8D. Done when: The team's work is recognised, and the 8D is closed and filed where future teams can find it. In the example: The quality head closes the 8D and thanks the team. The report goes into the history of past cases, ready for the next similar problem."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "Two mistakes 8D is built to stop",
+  "anchor": "two-mistakes-8d-is-built-to-stop",
+  "text": "- Stopping at containment. Sorting parts feels like progress, but the problem is still being made. D4 to D6 are where it actually gets solved. - Finding only one root cause. If you fix why the defect happened but not why it escaped, the next different defect will escape the same way. That's why D4 asks for both."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "How fast customers expect it",
+  "anchor": "how-fast-customers-expect-it",
+  "text": "Automotive customers usually set deadlines for each 8D. These are common ones, but your customer's supplier quality manual decides: By Customer expects 8D steps --- --- --- 24 hours Containment in place and reported D0 to D3 About 5 working days Root causes and planned corrective actions D4 to D5 About 10 working days The full report D0 to D7 Weeks later Proof the actions worked D6 That's why containment comes before the root cause, and why the data for D2 and D3 needs to be ready fast. In the example, OEM-A asked for the full 8D by 10 December, 8 days after the complaint. To see what reviewers look for before they accept a report, read Write an 8D report your customer accepts."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Ruveqalabs follows the same steps, and helps most with the data-heavy ones. An NCR in Ruveqalabs moves through five stages (Contain, Find cause, Write 8D, Approve, Act and close) that cover D0 to D8. Step In Ruveqalabs Today --- --- --- D0, D2 You raise an NCR with the complaint and the affected serials, each one checked against the plant's MES data. Live D3 Ruveqalabs suggests the suspect range and where the parts are now. You confirm it and block the parts; sorting tasks go to the floor tablet. Live D4 Find cause compares good and bad parts and lists what changed. You verify the causes. Being built D1, D2, D4 to D7 Write 8D drafts the report from the evidence, every line cited. Being built D5, D6 Corrective actions become tracked tasks with owners and due dates, with the data that proves they worked. Being built D8 The quality head approves, and the 8D becomes a searchable past case. Being built When Write 8D arrives, the AI will draft and cite a source for every sentence. It never verifies a root cause, approves a fix or closes an 8D. Those decisions are yours."
+ },
+ {
+  "page": "quality/8d-method",
+  "title": "The 8D method, D0 to D8",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- 8D moves a team from describing a problem to containing it, proving its causes, fixing them and preventing them elsewhere. - Containment (D3) protects the customer but doesn't solve anything; the solving happens in D4 to D6. - Every 8D needs two verified root causes: why it happened, and why it escaped. Read next: Describing a problem with 5W2H and is / is not"
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "What it is",
+  "anchor": "what-it-is",
+  "text": "The cost of poor quality (COPQ) is the money a plant loses because parts are not made right the first time. If every part were perfect, this money would not be spent. Scrap is the cost everyone sees. Most of the cost is harder to see: sorting, overtime, extra freight, engineering hours, and a customer who trusts you less."
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "The four kinds of quality cost",
+  "anchor": "the-four-kinds-of-quality-cost",
+  "text": "Quality costs are usually split into four groups. The first two are what you spend to get quality right. The last two are what you pay when it goes wrong. COPQ is mostly the last two. Group Meaning Examples --- --- --- Prevention Stopping defects before they happen FMEA, training, poka-yoke, planned die maintenance Appraisal Checking parts and processes Inspection, gauges, lab tests, audits Internal failure Defects found before the part leaves the plant Scrap, rework, sorting, re-inspection, lost machine time External failure Defects found by the customer Returns, complaints, sorting at the customer, extra freight, warranty, lost business"
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "The rule of ten",
+  "anchor": "the-rule-of-ten",
+  "text": "A common rule of thumb: a defect costs about ten times more at each step further from where it was made. Caught at the station, it costs one part. Caught in the warehouse, it costs a sort. Caught by the customer, it costs a sort at their site, a complaint, an 8D, and maybe their line stopping. The numbers are a guide, not a law. The direction is always true: the earlier you find a problem, the cheaper it is."
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "The BRK-220 case in costs",
+  "anchor": "the-brk-220-case-in-costs",
+  "text": "Here is what the cracked brackets cost the demo plant. The groups come from the table above. - Internal failure: 161 cracked parts caught and rejected at the ST30 crack check. Four sort stops on 21 November. Sorting 448 parts in warehouse WH-2 and 112 in finished goods. - External failure: 14 cracked parts returned by the customer. 525 suspect parts sorted at the customer's site. A formal complaint and an 8D report to write and send. - Hidden costs: engineering and management hours, overtime for the sort, and the risk that the customer moves the part to another supplier. The press force at ST20 went above its limit from the first part after the die change. Had someone acted on that signal at once, most of these costs would not exist. These costs are an example for teaching. The demo data doesn't include money amounts, and real costs depend on the plant and the customer agreement."
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Ruveqalabs cuts the cost of poor quality in two ways. It shortens the investigation, because the data for the suspect range and the root cause is in one place. And it makes containment precise: you sort the parts made in the suspect range, not every part from the week. Ruveqalabs finds the first and last suspect parts from the process data and shows where they are now. A person checks the range and decides what to block."
+ },
+ {
+  "page": "quality/cost-of-poor-quality",
+  "title": "Cost of poor quality",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- COPQ is what you lose because parts are not made right the first time. - Four groups: prevention, appraisal, internal failure, external failure. - Most of the cost is hidden, and it grows the later a defect is found. Read next: The 8D method, D0 to D8"
+ },
+ {
+  "page": "quality/describe-a-problem",
+  "title": "Describing a problem with 5W2H and is / is not",
+  "heading": "Why the description matters",
+  "anchor": "why-the-description-matters",
+  "text": "Most complaints arrive vague: \"brackets are cracking\", \"quality is down\". You can't solve a vague problem, because you can't tell when it's fixed. D2 of an 8D turns the complaint into facts and numbers that everyone on the team agrees on. A good description does two jobs. It tells you exactly which parts are bad, so containment catches all of them. And it narrows down where to look for the cause, so the root-cause work in D4 starts in the right place. Describe the problem, don't explain it. If your description already names a cause (\"operator error\") or a fix (\"retrain the inspector\"), take it out. Causes are proved in D4, not assumed in D2."
+ },
+ {
+  "page": "quality/describe-a-problem",
+  "title": "Describing a problem with 5W2H and is / is not",
+  "heading": "Tool 1: 5W2H",
+  "anchor": "tool-1-5w2h",
+  "text": "5W2H is a checklist of seven questions. Answer each one with facts, and with a number wherever you can. Here it is for the running example: cracked brackets from Line 3. Question Asks Bracket example --- --- --- What What is wrong, on which part? Cracks (defect code CRK-01 ) at the bend of bracket BRK-220 Where Where was it found, and where was it made? Found by the customer OEM-A and at the ST30 crack check; made on Line 3, bend formed at press station ST20 When When did it start, and at what point in the process? Parts pressed from the die change at 21:55 on 20 November until the line stopped on 21 November Who Who found it, and who is affected? The customer OEM-A, complaint CC-2026-118 on 2 December; OEM-A is affected Why Why is it a problem? (the impact, not the cause) A cracked bracket can break in use, so every suspect part must be found How How does it show up? A visible crack at the bend; the returned parts had passed the plant's visual crack check How many How many parts, and is it growing? 14 returned by the customer and 161 rejected in-house, out of 1,246 parts pressed after the die change Some templates write the last question as How much (cost, or size of the problem). Use whichever your customer's 8D template asks for, or answer both. Put it together Join the answers into one or two sentences that anyone could check: Since the die change at 21:55 on 20 November, bracket BRK-220 from Line 3 has cracked at the bend formed on press station ST20. Of the 1,246 parts pressed with the new die, 161 were rejected at the crack check and 14 were returned by the customer OEM-A. Before the change, cracks were rare: about 300 per million parts."
+ },
+ {
+  "page": "quality/describe-a-problem",
+  "title": "Describing a problem with 5W2H and is / is not",
+  "heading": "Tool 2: is / is not",
+  "anchor": "tool-2-is--is-not",
+  "text": "5W2H says what the problem is . An is / is not table adds what the problem is not , even though it could be. The differences between the two columns are clues: something special about the \"is\" side is often close to the cause. Fill it in for four dimensions: what, where, when and extent (how big). Dimension Is Is not, but could be What's different about the \"is\"? --- --- --- --- What Cracks at the bend of BRK-220 Scratches or wrong dimensions on the same part that week Only cracking, only at the bend Where The bend formed on ST20 The edges cut on ST10; the holes punched on ST30 Only the shape ST20 makes When From the die change at 21:55 on 20 November Before the die change, when the same press ran the old die Starts at the die change Extent 175 cracked parts known (161 in-house, 14 returned) out of 1,246, on all three shifts and on both steel coils used Every part pressed since; only one shift; only one coil Some parts, but not tied to a shift or a coil The last column points straight at the die change on ST20. It also clears two easy suspects: the shift and the steel coil. That isn't proof yet. In D4, you test it: does every \"is\" and \"is not\" fit if the die change is the cause? Four mistakes to avoid - A thin \"is not\" column. If you only fill in \"is\", there's nothing to compare, and no clues appear. Spend as long on \"is not\" as on \"is\". - \"Is not\" as the opposite of \"is\". \"Not cracked\" tells you nothing. Write what could reasonably have happened but didn't: the other part numbers, the other stations, the other shifts. - \"When\" as only a date. Also ask when in the process or life of the part it happens: during pressing, after a tool change, before inspection. - Vague differences. \"It's different\" is not a clue."
+ },
+ {
+  "page": "quality/describe-a-problem",
+  "title": "Describing a problem with 5W2H and is / is not",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "- Quality engineer: The genealogy trace answers Where , When and How many from your MES data: which serials are affected, where they were made, and where they are now. The 8D draft writes D2 as 5W2H, with a citation chip on each answer. You check each one and add what the data can't know, such as how the customer found the defect. - Evaluator: The Good vs bad panel does the job of an is / is not table with data. It compares affected parts with good parts on process settings, material lots, tool, operator and shift, and ranks the differences. The AI drafts D2 and the comparison from records, with a source for every line. It describes; it doesn't decide the cause. You confirm the description before the 8D moves on."
+ },
+ {
+  "page": "quality/describe-a-problem",
+  "title": "Describing a problem with 5W2H and is / is not",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- D2 turns a vague complaint into facts and numbers: describe the problem, don't explain it. - 5W2H makes sure you've covered what, where, when, who, why, how and how many. - An is / is not table compares where the problem is with where it could be but isn't; the differences are clues to test in D4. Read next: 5-Why and the fishbone diagram"
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "Two different claims",
+  "anchor": "two-different-claims",
+  "text": "When two things go up and down together, they are linked . Statisticians call this a correlation. When one thing makes the other happen, it is a cause . The difference matters. Sunscreen sales and ice cream sales rise together every summer, but buying sunscreen doesn't make anyone buy ice cream. Hot weather drives both. In a plant, data shows links all the time: cracked parts were pressed with higher force, or came from one shift, or used one steel lot. Each link is a useful lead. None of them is a root cause until you've proved it. Writing a linked factor into D4 as \"the root cause\" is one of the most common 8D mistakes. If you're wrong, the fix won't work and the defect comes back."
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "Three ways a link can mislead you",
+  "anchor": "three-ways-a-link-can-mislead-you",
+  "text": "1. Something else causes both A third factor drives the defect and the factor you're looking at. This is called a common cause (or confounding). In the plant: imagine a version of the bracket case where the die change on ST20 and a new steel lot arrived in the same shift. Cracked parts would be linked to the new die and to the new lot, because both changed at the same time. Only one of them may be the cause, and the data alone can't tell you which. 2. It's a coincidence With small numbers, patterns appear by chance. If only 4 parts have cracked and 3 came from the same operator, that may mean nothing at all. In the plant: be most careful when the defect count is small, or when you've looked at many factors. Check more factors and the more likely it is that one looks guilty by chance. 3. The arrow points the other way Sometimes the defect causes the factor, not the other way round. In the plant: parts that were inspected twice show more cracks than parts inspected once. Extra inspection doesn't crack parts. Suspect parts get sent for a second inspection, so the defect causes the extra inspection."
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "From linked to caused",
+  "anchor": "from-linked-to-caused",
+  "text": "To call something a cause, check four things. The more of them you can show, the stronger your case. Check Ask Bracket example --- --- --- Timing Did the factor change before the defect started? Press force rose after the die change; cracks started after it too Mechanism Is there a physical reason it would cause this defect? Too much force can overstress the bracket and crack it Other causes ruled out Have you checked the other factors that changed at the same time? The steel lot was also used before the die change, without cracks Test Does the defect come and go when you change only this factor? A trial run with corrected force produces no cracks The last check, the test, is the strongest. If you can switch the defect on and off by changing one factor, and nothing else, you've found a cause. A planned trial that changes one or more factors on purpose and measures the result is called a designed experiment. Confirm: the bracket examples in this table (steel lot used before the die change; trial run with corrected force) against the demo data. They are teaching examples until the demo data exists."
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "Choose your words",
+  "anchor": "choose-your-words",
+  "text": "The words you write in an 8D tell the reader how sure you are. Use the weaker words until a cause is proved. Before it's proved After it's proved --- --- \"Cracked parts are linked to higher press force.\" \"Higher press force caused the cracks.\" \"Cracks appeared after the die change.\" \"The die setup caused the force rise.\" \"Most cracked parts came from shift B.\" (Only if a test shows the shift matters.)"
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "The Good vs bad panel ranks the factors that separate bad parts from good ones: process settings, material lots, tool, operator and shift. The ranking is calculated by tested analytics code. A factor near the top is a strong lead, not a proven cause. The What changed timeline helps with the timing and \"other causes\" checks. It shows every change, tool change and alarm around the start of the defect, so you can see what else changed at the same time. Ruveqalabs words its findings as links (\"linked to\", \"differs from good parts\") and proposes D4 causes for you to verify. Only a person can mark a cause as verified. Confirm: the wording the investigation panels and the 8D draft actually use for findings, and whether the 8D editor has a \"verified\" mark for each cause."
+ },
+ {
+  "page": "quality/linked-is-not-caused",
+  "title": "Linked to is not caused by",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- Linked means two things move together; caused means one makes the other happen. - A link can mislead three ways: something else causes both, it's a coincidence, or the arrow points the other way. - Prove a cause with timing, a mechanism, other causes ruled out and, best of all, a test. Until then, write \"linked to\". Read next: What an MES is, and where it sits"
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "What a nonconformance is",
+  "anchor": "what-a-nonconformance-is",
+  "text": "A nonconformance is any case where a product, a process or a record does not meet its requirement. Some examples: - A bracket has a crack, but the specification says \"no visible cracks\". - The ST20 press force is 197 kN, but the upper limit is 195 kN. - A batch was shipped without its inspection record. A defect is one way something fails a requirement, such as a crack or a scratch. A defective part is a part with at least one defect. Plants give each kind of defect a code, so they can count them. The demo plant uses CRK-01 for cracks, SCR-02 for scratches and DIM-03 for wrong dimensions."
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "The NCR",
+  "anchor": "the-ncr",
+  "text": "An NCR (nonconformance report) is the record of one nonconformance. It is opened when the problem is found, inside the plant or at the customer, and it stays open until the problem is dealt with. A good NCR answers these questions with facts: Field What it says BRK-220 example --- --- --- Number A unique ID, so everyone talks about the same case NCR-MNS-2026-014 Title The problem in a few words Cracked brackets from Line 3 Part and line What part, made where BRK-220 , Line 3 Defect code What kind of defect CRK-01 crack Customer and reference Who found it, and their complaint number Returned by the customer Affected parts The serial or lot numbers known to be bad 14 serial numbers returned Description What was seen, written as facts Visible cracks near the bend Write the description as facts, not as a cause. \"Cracks near the bend on 14 returned parts\" is a fact. \"Operator missed the cracks\" is a guess about the cause, and it doesn't belong in the NCR."
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "What happens after the NCR",
+  "anchor": "what-happens-after-the-ncr",
+  "text": "An NCR starts a chain of work: 1. Contain. Stop more bad parts reaching the customer. Find every suspect part, at the customer, in the warehouse and on the line, and block or sort them. This is containment. 2. Decide what to do with the parts. This decision is called the disposition (see the next section). 3. Investigate. For a serious or repeated problem, the team runs an 8D to find the root cause and fix it. 4. Close. The NCR is closed when the parts are dealt with and the fix is proved. The 14 returned brackets were only the start. Using the process data, the team found 1,246 suspect parts made after the die change. 161 had already been rejected at the crack check. Of the rest, 525 were at the customer, 448 in warehouse WH-2 and 112 in the finished goods area."
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "Disposition: what happens to the bad parts",
+  "anchor": "disposition-what-happens-to-the-bad-parts",
+  "text": "Every nonconforming part needs a decision. These are the usual choices: Disposition Meaning Who usually decides --- --- --- Scrap The part can't be used or fixed. It is destroyed, and the scrap is recorded Quality, or the supervisor for small amounts Rework The part is brought back fully into its specification, for example by re-machining Quality, with an approved rework instruction Repair The part is made usable but stays outside its specification Engineering and quality; usually needs the customer's written agreement Use as is The part is used without changes, although it doesn't meet the requirement Engineering and quality, with the customer's written agreement (a concession or deviation) Return to supplier The defect came from a bought-in part or material Quality, together with a complaint to the supplier In many plants a material review board (MRB) makes the harder decisions: a small team from quality, engineering and production. For safety parts, or anything the customer has asked to approve, the customer decides too. In the BRK-220 case, a cracked bracket can break in use, so every cracked part is scrapped. The suspect parts are sorted first: parts with no crack are released, and parts with a crack are scrapped. The parts a customer returns are almost never all the bad parts. Always ask \"which other parts were made the same way?\" before you close containment."
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "In Ruveqalabs, every investigation starts from an NCR. It holds the fields in the first table and the serial numbers of the affected parts, each one checked against the plant's MES data. See Raise an NCR. The NCR then moves through statuses: Draft , Investigating when the investigation starts, then Contained when someone confirms the suspect range. Confirming the range blocks the suspect parts and creates a containment task for each place that holds them. After that come In review , Approved and Closed , as the 8D is written, approved and acted on. See Read an NCR."
+ },
+ {
+  "page": "quality/nonconformance-and-the-ncr",
+  "title": "Nonconformance and the NCR",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- A nonconformance is anything that doesn't meet its requirement. - An NCR records one nonconformance with facts: part, defect, where, how many. - After the NCR: contain, decide on the parts, investigate, then close. Read next: Cost of poor quality"
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "The specification",
+  "anchor": "the-specification",
+  "text": "A specification is the list of requirements a part or a process must meet. It comes from the drawing, the customer's requirements and the plant's own process documents. It covers things like: - Sizes: lengths, hole diameters, thickness. - Material: steel grade, hardness, coating. - Appearance: no cracks, no scratches, no burrs. - Process settings: press force, temperature, torque. Each requirement has a target (the ideal value) and limits on either side."
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "Limits and tolerance",
+  "anchor": "limits-and-tolerance",
+  "text": "A tolerance is how far a value may move from its target and still be accepted. It is set by two limits: - LSL , the lower specification limit: the smallest value allowed. - USL , the upper specification limit: the largest value allowed. The tolerance is the width between them: USL minus LSL. Parameter (BRK-220, Line 3) Unit LSL USL Tolerance --- --- --- --- --- ST10 blanking press force kN 280 340 60 ST20 forming press force kN 160 195 35 ST30 piercing press force kN 40 58 18 ST40 marking force kN 0.8 1.6 0.8 Some requirements have only one limit. \"No visible cracks\" is a pass or fail check with no number. A coating thickness might have only a minimum. Specification limits come from the customer and the design. Control limits on an SPC chart are different: they come from how the process actually behaves. A process can be inside its specification limits and still out of control."
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "Checking against the limits",
+  "anchor": "checking-against-the-limits",
+  "text": "Plants check limits in two ways: - Measure the value with a caliper, a gauge, a sensor or a lab test, then compare the number with LSL and USL. Machines often do this on every stroke, as the ST20 press does with its force. - Use a go / no-go gauge , like the one above. It gives a quick pass or fail with no number. It's fast, but you lose the information about where in the tolerance the part was."
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "Inside the limits is not the same as fine",
+  "anchor": "inside-the-limits-is-not-the-same-as-fine",
+  "text": "Picture the ST20 press. Its force must stay between 160 and 195 kN. Before the die change on 20 November, it ran at about 181 kN, close to the middle. After the change, the first part was pressed at 196.4 kN, just over the limit, and the force kept creeping up. In the next day, 529 of the 1,246 parts made were above 195 kN. Two lessons come from this: 1. A drift starts inside the limits. Long before parts go over the USL, the values move toward it. A value near the limit is a warning, even when the part passes. 2. Over the limit doesn't always mean a visible defect. Not every part pressed above 195 kN cracked, and the crack check couldn't see every crack. The process data is often the earliest and most complete signal. When you look at process data, don't only ask \"how many parts failed?\". Ask \"where in the tolerance did the parts sit, and did that change?\"."
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "When you import MES data, Ruveqalabs reads each process value together with its LSL and USL. In an investigation it shows where the values sat against those limits, and when they started to move. This helps you find the first suspect part, not only the parts a check rejected. Confirm: which screen shows process values against LSL and USL today (investigation or import preview), and its exact name."
+ },
+ {
+  "page": "quality/specifications-and-tolerances",
+  "title": "Specifications and tolerances",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- A specification lists what a part or process must meet, with a target and limits. - The tolerance is the room between LSL and USL. - Values drifting toward a limit are an early warning, even while parts still pass. Read next: Nonconformance and the NCR"
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "One plain definition",
+  "anchor": "one-plain-definition",
+  "text": "In everyday speech, \"quality\" means \"good\" or \"expensive\". On a production line it means something narrower and easier to measure: A part has good quality when it meets its specification , every time, for every customer. The specification is the agreed list of what the part must be: its sizes, its material, how it looks and how it performs. A part that meets it is conforming . A part that doesn't is nonconforming , and it needs an NCR. So quality is not a feeling. You can check it, and you can count it."
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "Two sides: the part and the process",
+  "anchor": "two-sides-the-part-and-the-process",
+  "text": "Plants protect quality in two ways. Checking the part Controlling the process --- --- --- Question Is this part good? Will the next part be good? When After the part is made While the part is being made Examples Visual crack check, gauge check, lab test Press force limits, machine settings, tool life, SPC charts Weakness Some bad parts get past the check Needs good data and fast reaction Checking parts is called quality control in many plants. It finds bad parts, but it can't make good ones. No check catches every defect, so some bad parts always reach the customer. Controlling the process stops bad parts being made at all. This is why modern quality work looks at process data, not only at inspection results."
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "The running example: bracket BRK-220",
+  "anchor": "the-running-example-bracket-brk-220",
+  "text": "These docs use one made-up case. The plant MNS makes a steel bracket, part BRK-220 , on Line 3. Four stations make it: 1. ST10 Blanking: a press cuts the flat shape from steel coil. 2. ST20 Forming: a press bends the blank into the bracket shape. 3. ST30 Piercing and crack check: holes are punched, and an operator checks each part for cracks. 4. ST40 Marking and pack: each part gets a serial number and is packed. The press at ST20 must push with a force between 160 and 195 kN. After a die change on 20 November, the force crept above 195 kN, and brackets started to crack. Some cracked brackets passed the check at ST30 and reached the customer. This one story shows both sides of quality. The crack check (checking the part) missed some cracks. The press force data (the process) showed the problem hours earlier."
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "Who owns quality",
+  "anchor": "who-owns-quality",
+  "text": "Everyone on the line makes quality, but a few roles own it: - Operators run the process within its limits and do the checks at their station. - Quality engineers investigate problems, find root causes and update the checks. - Supervisors and quality managers decide on containment, customer contact and priorities. - The customer sets many of the requirements, and is the final judge."
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Ruveqalabs works on the process side. It reads the data your MES already records: process values, tool changes, inspection results and serial numbers. When a defect is reported, it helps you find which parts are affected and what changed in the process. Ruveqalabs drafts findings from your data, and every sentence links to the record it comes from. You decide what is true and what to do."
+ },
+ {
+  "page": "quality/what-quality-means",
+  "title": "What quality means on a production line",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- On a line, quality means every part meets its specification. - Checking parts finds bad parts; controlling the process stops them being made. - No inspection catches everything, so process data matters. Read next: Specifications and tolerances"
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "Who reads your 8D",
+  "anchor": "who-reads-your-8d",
+  "text": "When you send an 8D to a customer, a supplier quality engineer at the customer reads it. They have one question: will this problem come back? They don't judge the report by its length. They judge it by whether each step is backed by evidence they can check. If they aren't convinced, they send it back, and the clock keeps running. Many customers also score suppliers on 8D quality and speed, so a returned 8D costs more than time."
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "Six reasons 8Ds get sent back",
+  "anchor": "six-reasons-8ds-get-sent-back",
+  "text": "1. \"Operator error\" as the root cause This is the most common reason. \"Operator error\" and \"retrain the operator\" tell the reader that the team stopped asking why. People make mistakes; the question is why the process let the mistake happen and why nothing caught it. Instead: keep asking why until you reach something in the process you can change. In the BRK-220 case, the crack check missed parts on the night shift. The root cause isn't \"the inspector missed them\". It's that one person ran the press and the crack check, with an expired certificate, and nothing checked it. 2. A why-chain that doesn't hold when read backwards Read your 5-Why chain from the bottom up, putting \"therefore\" between the steps. If a step doesn't lead to the next, there's a gap. The first-off checklist doesn't list the bend radius, therefore a die with a 1.6 mm radius was approved, therefore the press pushed over 195 kN, therefore the brackets cracked. Each \"therefore\" holds, and each step points to a record: the checklist, the die measurement, the press log, the returned parts. See 5-Why and the fishbone diagram. 3. Only one root cause The report explains why the defect was made but not why it reached the customer. Every 8D needs both: - Occurrence: why the defect was made. - Escape: why your checks didn't catch it. Name the escape point: the step where it should have been caught. A useful question is: where in the control plan should this have been caught, and why wasn't it? If the defect isn't in the control plan at all, that's the finding. 4. A cause that wasn't proved \"Linked to\" is not \"caused by\". A reviewer wants to see proof, not just a chart where two lines move together. The strongest proof is a test: turn the cause on and the defect appears, turn it off and it goes away."
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "Containment: the numbers reviewers check",
+  "anchor": "containment-the-numbers-reviewers-check",
+  "text": "D3 is checked first, often within 24 hours of the complaint. A reviewer wants every suspect part accounted for: Where Parts Action --- --- --- At the customer 525 Customer asked to hold; sorted at their site Warehouse WH-2 448 Sorted Finished goods FG-07 112 Sorted Already scrapped 161 None needed Total suspect range 1,246 First BRK220-L3-0047812 , last BRK220-L3-0049057 Give the first and last suspect part, and explain why the range starts and ends where it does. \"Everything made in week 47\" is not a range: it tells the reviewer you don't know."
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "Before you submit",
+  "anchor": "before-you-submit",
+  "text": "- D2 describes the problem with facts and numbers, and names no cause. - D3 accounts for every suspect part, with the first and last serial and the reason for the range. - D4 has an occurrence cause and an escape cause, each a process cause, not a person. - Each cause is proved by a test or strong evidence, and each why-chain holds when read backwards. - D5 shows each fix removes its cause, tested before roll-out. - D6 has both checks: implemented and effective, with the metric and the period. - D7 names the updated PFMEA, control plan and work instructions, and the other lines checked. - Every claim points to a record: a log, a measurement, a photo or a signed document. - The report uses your customer's 8D template and meets their deadlines."
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Ruveqalabs works on the parts reviewers check hardest: the evidence. Today, the suspect range gives D3 its first and last serial, the reason for the range, and where every part is. Each fact links to its record in your MES data. When Write 8D is built, every sentence of the draft will cite its record, so a reviewer can check it. The AI won't mark a cause as proved or an action as effective. You decide, with the evidence."
+ },
+ {
+  "page": "quality/write-an-8d-report",
+  "title": "Write an 8D report your customer accepts",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- Reviewers ask one question: will this problem come back? - The six reasons for rejection: operator error, a broken why-chain, no escape cause, an unproved cause, no proof of effectiveness, and a lesson kept to one line. - Back every claim with a record, and go through the list in \"Before you submit\". Read next: The NCR list"
+ }
+]

@@ -122,6 +122,67 @@ export type Pulse = {
   escaped_items_30d: number;
 };
 
+// ---- Traceability Q&A (backend/app/modules/ask/schemas.py, ADR-016) ---------------------------
+
+export type AskQuestion = "lot_used" | "history" | "tool_parts" | "tool_changes" | "failures" | "dispatch";
+type AskPlant = { plant_name: string; time_zone: string; data_from: string | null; data_to: string | null };
+export type AskDefect = { code: string; name: string | null };
+export type AskStart = AskPlant & {
+  /** One per question the plant has records for, with a value from its own data. For failures the
+   *  value is a day, "2026-11-21", or empty when nothing has failed. */
+  examples: { question: AskQuestion; label: string; value: string }[];
+  defects: AskDefect[];
+  /** False: AI is off, so only the six questions can be picked. */
+  typing: boolean;
+};
+/** How a typed question was read. `question` null: it can't be answered. `need`: ask back first. */
+export type AskRead = { question: AskQuestion | "quality" | null; value: string; from: string | null; to: string | null; need: "value" | "days" | null; next: AskNext[]; talk?: AskTalk | null; say?: string[] };
+/** Small talk the agent answers: a greeting, thanks, a complaint about an answer. */
+export type AskTalk = "hello" | "how" | "thanks" | "bye" | "ok" | "about" | "sorry";
+/** A question that works, ready to look up without AI. */
+export type AskNext = { text: string; question: AskQuestion | "quality"; value: string; from: string | null; to: string | null };
+export type AskSuggestion = { label: string; value: string };
+export type AskChat = { id: string; title: string; updated_at: string };
+export type AskTurn = { n: number; text: string; outcome: "done" | "need" | "cant"; read: AskRead | null; answer: AskAnswer | AskTold | null; asked_at: string };
+/** An answer about quality: sentences written by AI, each resting on sources our code checked. */
+export type AskTold = {
+  status: "answered" | "nothing";
+  about: string;
+  lines: { text: string; cites: string[] }[];
+  sources: AskSource[];
+  /** Sentences dropped because their source didn't hold them up. */
+  left_out: number;
+  next: AskNext[];
+};
+/** `ref`: the NCR's id, the guide's address, or for "trace" which question shows the records. */
+export type AskSource = { id: string; kind: "ncr" | "list" | "late" | "guide" | "trace" | "general"; label: string; ref: string };
+export type AskRow = {
+  cells: Record<string, string | null>;
+  /** The cell that shows something wrong: outside the plant's limits, or a failed check. */
+  alert: string | null;
+};
+export type AskTable = {
+  title: string;
+  /** A "time" is an ISO time, or just a date ("2026-11-23") when only the day is known. */
+  columns: { key: string; label: string; kind: "text" | "code" | "time" }[];
+  rows: AskRow[];
+  total: number;
+};
+export type AskAnswer = AskPlant & {
+  status: "answered" | "not_found" | "no_records";
+  question: AskQuestion;
+  /** The number as the plant writes it. */
+  value: string;
+  /** The answer in words, written by the backend. */
+  lead: string;
+  rest: string | null;
+  pieces: number;
+  note: string | null;
+  group: { title: string; rows: { label: string; pieces: number; detail: string; meaning: "customer" | "scrapped" | "stock" | null; /** The plant's own name: a place or a defect. */ value: string | null }[] } | null;
+  tables: AskTable[];
+  next: AskNext[];
+};
+
 /** The backend's error body (backend/app/core/errors.py). */
 export type ApiErrorBody = { error?: { code?: string; message?: string; request_id?: string; [extra: string]: unknown } };
 

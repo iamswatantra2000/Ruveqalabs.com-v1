@@ -44,7 +44,7 @@ export default async function Page() {
         </h2>
         <ul className="grid gap-6 lg:grid-cols-2">
           {SECTIONS.map((s) => {
-            const ready = openTools(s, me).length;
+            const ready = openTools(s, me);
             return (
               <li key={s.id}>
                 <Link href={s.href} transitionTypes={["nav-forward"]} className="pt-glass pt-tile group min-h-[248px] gap-8 p-8">
@@ -59,7 +59,7 @@ export default async function Page() {
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-4">
                     <span className="type-body-sm text-fg-muted">
-                      {ready} tool{ready === 1 ? "" : "s"} ready · {s.tools.length - ready} coming
+                      {ready.map((t) => t.title).join(" · ") || "No access · ask your admin"}
                     </span>
                     <span className="pt-btn pt-btn-primary">
                       Open <ArrowRight aria-hidden size={16} strokeWidth={2} className="pt-arrow" />

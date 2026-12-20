@@ -1,0 +1,13 @@
+{
+  "name": "scrum-master",
+  "version": "1.3.0",
+  "description": "Tina, Scrum Master: leads the daily work, runs the 09:00 IST meeting with all 11 teams, and keeps the board of what is done, in progress, left and blocked.",
+  "author": {
+    "name": "Ruveqalabs"
+  },
+  "keywords": [
+    "ruveqalabs",
+    "founders-arena",
+    "scrum-master"
+  ]
+}

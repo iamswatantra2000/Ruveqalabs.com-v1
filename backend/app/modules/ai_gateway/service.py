@@ -65,8 +65,10 @@ async def structured(
     fast: bool = False,
     fake: Callable[[], dict[str, Any]] | None = None,
     max_tokens: int = 16000,
+    within: int | None = None,
 ) -> Answer:
-    """One structured-output call; returns the parsed JSON as `data`."""
+    """One structured-output call; returns the parsed JSON as `data`. `within`: seconds in all,
+    with no retry, for a call someone is watching."""
     s = get_settings()
     if not available():
         raise AI_OFF
@@ -98,7 +100,9 @@ async def structured(
             data, model = fake(), "fake"
         else:
             client = anthropic.AsyncAnthropic(
-                api_key=s.llm_api_key, timeout=float(s.llm_timeout_seconds), max_retries=2
+                api_key=s.llm_api_key,
+                timeout=float(within or s.llm_timeout_seconds),
+                max_retries=0 if within else 2,
             )
             resp = await client.beta.messages.create(**body)
             model = resp.model

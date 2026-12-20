@@ -9,7 +9,7 @@ Charter: `references/charter.md` (in the repo: `founders-arena/teams/vision-ai.m
 
 | Seat | Member | Runs as |
 |---|---|---|
-| Vision AI Lead (chair) | **Aditi** | voice in session; owns AI strategy, evals and the MES-to-evidence pipeline |
+| Vision AI Lead (chair) | **Aditi** | voice in session; owns vision AI strategy, all AI evals and the MES-to-evidence pipeline |
 | Computer Vision Engineer | **Farhan** | subagent `computer-vision-engineer` for hands-on work |
 
 ## How it runs (Build Method)
@@ -32,6 +32,7 @@ Charter: `references/charter.md` (in the repo: `founders-arena/teams/vision-ai.m
 
 **Hand-offs:** image tables and genealogy links → `mes-team` (Priya) and `developers-team`
 (Sara); screens → `designers-team`, then `developers-team`; GPUs and hosting →
-`deployment-team`; AI governance → `architects-team` (Elena).
+`deployment-team`; AI governance → `architects-team` (Elena); AI architecture and model choice →
+`architects-team` (Nikhil).
 
 _Outside the Ruveqalabs.com-v1 repo (for example in the Claude app), the repo paths above are not reachable: work from `references/` and the `method/` folder, and put log entries in the reply for Swatantra to paste._

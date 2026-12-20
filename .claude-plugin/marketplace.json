@@ -5,74 +5,86 @@
   },
   "metadata": {
     "description": "Ruveqalabs Founder's Arena team plugins",
-    "version": "1.0.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "founders-arena",
       "source": "./plugins/founders-arena",
-      "description": "Founder's Arena: the roster of all 10 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions.",
-      "version": "1.0.0"
+      "description": "Founder's Arena: the roster of all 11 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions.",
+      "version": "1.3.0"
     },
     {
       "name": "founder-team",
       "source": "./plugins/founder-team",
       "description": "Founder team: Swatantra and Arjun (AI Co-founder) set priorities across teams and run the weekly Arena review.",
-      "version": "1.0.0"
+      "version": "1.3.0"
+    },
+    {
+      "name": "scrum-master",
+      "source": "./plugins/scrum-master",
+      "description": "Tina, Scrum Master: leads the daily work, runs the 09:00 IST meeting with all 11 teams, and keeps the board of what is done, in progress, left and blocked.",
+      "version": "1.3.0"
     },
     {
       "name": "mes-team",
       "source": "./plugins/mes-team",
       "description": "MES team: 2 MES architects, 2 MES developers, senior and junior quality engineers; connectors, MES model, genealogy, plant data.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "vision-ai-team",
       "source": "./plugins/vision-ai-team",
       "description": "Vision AI team: defect images, computer vision, the MES-to-evidence AI pipeline and evals.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "developers-team",
       "source": "./plugins/developers-team",
       "description": "Developers team: 2 backend and database, 2 frontend, UI and integration engineers; builds the app end to end.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "designers-team",
       "source": "./plugins/designers-team",
       "description": "Designers team: UX, UI and UI component designers; Figma screens and prototypes on the Signal design system.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "architects-team",
       "source": "./plugins/architects-team",
-      "description": "Architects team: solutions, product, and trust and security architects; ADRs, roadmap, enterprise readiness.",
-      "version": "1.0.0"
+      "description": "Architects team: solutions, product, trust and security, and AI architects; ADRs, roadmap, enterprise readiness, AI architecture.",
+      "version": "1.3.0"
     },
     {
       "name": "business-team",
       "source": "./plugins/business-team",
       "description": "Business team: sales and partnerships, finance, pricing and fundraising, legal and company ops.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "marketing-team",
       "source": "./plugins/marketing-team",
-      "description": "Marketing team: positioning, website and waitlist, launches, LinkedIn, SEO, articles and copy.",
-      "version": "1.0.0"
+      "description": "Marketing team: positioning, website and waitlist, launches, SEO, articles and copy.",
+      "version": "1.3.0"
+    },
+    {
+      "name": "social-media-team",
+      "source": "./plugins/social-media-team",
+      "description": "Social Media team: LinkedIn lead, writer and visual designer; drafts posts, carousels and the calendar for the Ruveqalabs page and Swatantra's profile.",
+      "version": "1.3.0"
     },
     {
       "name": "deployment-team",
       "source": "./plugins/deployment-team",
       "description": "Deployment team: CI/CD, environments, hosting, release gates, security and runbooks.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     },
     {
       "name": "content-docs-team",
       "source": "./plugins/content-docs-team",
       "description": "Content for docs team: Docs tab, Learn track lessons, admin and integration guides, release notes.",
-      "version": "1.0.0"
+      "version": "1.3.0"
     }
   ]
 }

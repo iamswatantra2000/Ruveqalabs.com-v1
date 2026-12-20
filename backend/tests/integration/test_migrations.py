@@ -16,6 +16,8 @@ CORE_TABLES = {
     "users",
     "memberships",
     "ncrs",
+    "ask_chats",
+    "ask_turns",
     "ncr_items",
     "ncr_photos",
     "reminders",

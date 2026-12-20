@@ -73,6 +73,15 @@ async def places(session: AsyncSession, plant_id: uuid.UUID, names: list[str]) -
     return {n: m for n, m in found.items() if m != "stock"}
 
 
+async def meanings(
+    session: AsyncSession, plant_id: uuid.UUID, names: list[str]
+) -> dict[str, str | None]:
+    """What each name means: "stock", "customer", "scrapped", or None when nobody has explained it.
+    Unlike `places`, for screens that must not claim more than the plant said."""
+    known = {_key(x.name): x.meaning for x in await repository.locations(session, plant_id)}
+    return {n: known.get(_key(n)) for n in names}
+
+
 async def limits(session: AsyncSession, plant_id: uuid.UUID) -> list[mes.LimitFor]:
     return [
         mes.LimitFor(x.part_no, x.station, x.parameter, x.unit, x.low, x.high)

@@ -128,8 +128,8 @@ LIMITED = f"""
         ORDER BY serial_no, (event_type = 'completed') DESC, ts DESC
     ),
     measured AS MATERIALIZED (
-        SELECT pp.serial_no, pp.station, pp.parameter, pp.value, pp.unit, pp.ts, pp.source_row,
-               pp.import_job_id, lim.low AS lsl, lim.high AS usl
+        SELECT pp.id, pp.serial_no, pp.station, pp.equipment_id, pp.parameter, pp.value, pp.unit,
+               pp.ts, pp.source_row, pp.import_job_id, lim.low AS lsl, lim.high AS usl
         FROM process_parameters pp
         JOIN serials USING (serial_no)
         LEFT JOIN part USING (serial_no)

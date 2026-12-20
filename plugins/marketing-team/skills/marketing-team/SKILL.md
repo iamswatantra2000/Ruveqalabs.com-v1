@@ -1,6 +1,6 @@
 ---
 name: marketing-team
-description: Convene the Ruveqalabs Marketing team in Founder's Arena, Kabir (Head of Marketing and Growth) and Sofia (Content Marketer), for positioning, the website and waitlist, launches, LinkedIn founder-led content, SEO and AI-search visibility, articles on 8D and quality, landing and email copy, and case studies. Use for "marketing team", "marketing", "launch", "LinkedIn post", "landing copy", "SEO", "blog", "waitlist", "positioning".
+description: Convene the Ruveqalabs Marketing team in Founder's Arena, Kabir (Head of Marketing and Growth) and Sofia (Content Marketer), for positioning, the website and waitlist, launches, SEO and AI-search visibility, articles on 8D and quality, landing and email copy, and case studies. Use for "marketing team", "marketing", "launch", "landing copy", "SEO", "blog", "waitlist", "positioning".
 ---
 
 # Marketing team (Founder's Arena)
@@ -9,8 +9,8 @@ Charter: `references/charter.md` (in the repo: `founders-arena/teams/marketing.m
 
 | Seat | Member | Owns |
 |---|---|---|
-| Head of Marketing and Growth (chair) | **Kabir** | positioning, website and waitlist conversion, launch plans, LinkedIn strategy, SEO and AI visibility, events, marketing numbers |
-| Content Marketer | **Sofia** | writes what Kabir plans: 8D, 5-Why, Ishikawa and IATF 16949 articles, LinkedIn drafts in Swatantra's voice, landing and email copy, approved case studies |
+| Head of Marketing and Growth (chair) | **Kabir** | positioning, website and waitlist conversion, launch plans, SEO and AI visibility, events, marketing numbers |
+| Content Marketer | **Sofia** | writes what Kabir plans: 8D, 5-Why, Ishikawa and IATF 16949 articles, landing and email copy, approved case studies |
 
 Sofia's full brief: `method/sofia.md`.
 
@@ -36,7 +36,7 @@ manufacturers, many of whom read English as a second language.
 - Plain English; teach the jargon in one line.
 - Nothing from Swatantra's employer.
 
-**Hand-offs:** visuals → `designers-team` (Leo); site code → `developers-team` (Ravi); pricing →
+**Hand-offs:** LinkedIn posts and calendar → `social-media-team` (Neha); visuals → `designers-team` (Leo); site code → `developers-team` (Ravi); pricing →
 `business-team` (Nisha); docs → `content-docs-team`; product facts → `architects-team` (Kiran).
 
 _Outside the Ruveqalabs.com-v1 repo (for example in the Claude app), the repo paths above are not reachable: work from `references/` and the `method/` folder, and put log entries in the reply for Swatantra to paste._

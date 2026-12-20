@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -119,7 +120,8 @@ def seed_tenant(
     return Seeded(tid, slug, plants, user_id, email, ncrs)
 
 
-TEST_REDIS = "redis://localhost:6379/15"
+# Parts of the suite can run side by side when each has its own database and Redis number.
+TEST_REDIS = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/15")
 
 
 def api_settings(**overrides: object) -> Settings:

@@ -1,0 +1,56 @@
+/* Ruveqalabs LinkedIn visuals: shared base (Ishaan). Signal semantic tokens only; never hard-code a colour.
+   Load after design-system/signal/tokens.css. Every visual is 1080 x 1350 (portrait), dark theme. */
+@font-face { font-family: "Funnel Display"; src: url("../../../design-system/signal/fonts/FunnelDisplay-Variable.woff2") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Inter"; src: url("../../../design-system/signal/fonts/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../../../design-system/signal/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: 1080px 1350px; margin: 0; }
+html, body { width: 1080px; background: var(--bg-canvas); }
+body { color: var(--fg-primary); font-family: var(--font-sans); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* One slide = one 1080 x 1350 frame. Carousels stack several; they print one per PDF page. */
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; break-after: page; background: var(--bg-canvas); }
+.slide:last-child { break-after: auto; }
+.page { position: relative; height: 100%; padding: 68px 76px 60px; display: flex; flex-direction: column; }
+
+/* The one decorative wash per visual: cobalt glow + dotted field from one corner. */
+.glow { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--brand-from) 35%, transparent), transparent 65%); }
+.wash { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(color-mix(in oklab, var(--accent-fg) 60%, transparent) 2px, transparent 2.6px); background-size: 22px 22px; }
+.tr .glow { right: -220px; top: -260px; } .tr .wash { -webkit-mask-image: radial-gradient(ellipse 70% 45% at 100% 0%, #000, transparent 70%); mask-image: radial-gradient(ellipse 70% 45% at 100% 0%, #000, transparent 70%); }
+.bl .glow { left: -240px; bottom: -280px; } .bl .wash { -webkit-mask-image: radial-gradient(ellipse 70% 45% at 0% 100%, #000, transparent 70%); mask-image: radial-gradient(ellipse 70% 45% at 0% 100%, #000, transparent 70%); }
+
+/* Series bar: label + chip, always top-left. */
+.top { display: flex; align-items: center; gap: 16px; }
+.label { font: 600 22px/26px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-secondary); }
+.chip { font: 600 17px/20px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 6px 14px; border: 2px solid var(--border-default); color: var(--fg-secondary); }
+.chip.warn { color: var(--warning-fg); background: var(--warning-bg); border-color: var(--warning-border); }
+.chip.accent { color: var(--accent-fg); background: var(--accent-subtle); border-color: var(--accent-subtle); }
+
+/* Type scale for phone reading (min 20 px anywhere). */
+.h-xl { font: 650 96px/100px var(--font-display); letter-spacing: -.03em; }
+.h-l  { font: 650 68px/74px var(--font-display); letter-spacing: -.025em; }
+.h-m  { font: 650 46px/54px var(--font-display); letter-spacing: -.015em; }
+.h-s  { font: 600 32px/40px var(--font-display); }
+.accent { background: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.body-l { font: 500 32px/44px var(--font-sans); color: var(--fg-secondary); }
+.body-m { font: 500 26px/36px var(--font-sans); color: var(--fg-secondary); }
+.cap { font: 600 20px/24px var(--font-sans); color: var(--fg-muted); letter-spacing: .1em; text-transform: uppercase; }
+.mono { font-family: var(--font-mono); }
+strong, b { color: var(--fg-primary); font-weight: 600; }
+
+/* Surfaces */
+.card { background: color-mix(in oklab, var(--bg-surface) 88%, transparent); border: 2px solid var(--border-subtle); border-radius: 28px; padding: 32px 36px; }
+.tile { background: var(--bg-raised); border: 2px solid var(--border-default); border-radius: 18px; padding: 18px 20px; }
+.key { font: 600 22px/22px var(--font-mono); color: var(--accent-fg); min-width: 40px; height: 40px; padding: 0 8px; border-radius: 10px; background: var(--accent-subtle); display: inline-grid; place-items: center; flex: none; }
+
+/* Footer: note left, logo right. Carousels show "n / N" in the note. */
+.foot { margin-top: auto; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font: 500 20px/26px var(--font-sans); color: var(--fg-muted); }
+.foot { flex: none; }
+.foot img { height: 34px; width: auto; display: block; flex: none; }
+
+/* AI in the Factory: where we are on the 0-8 roadmap. */
+.stepwrap { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; font: 500 26px/32px var(--font-sans); color: var(--fg-secondary); }
+.stepbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
+.stepbar i { font: 600 22px/40px var(--font-mono); text-align: center; border-radius: 10px; color: var(--fg-muted); background: var(--bg-surface); border: 2px solid var(--border-default); }
+.stepbar i.on { color: var(--fg-on-accent); background: var(--accent-bg); border-color: var(--accent-bg); }

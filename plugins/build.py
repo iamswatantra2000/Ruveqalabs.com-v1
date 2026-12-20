@@ -23,20 +23,22 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGINS = ROOT / "plugins"
 ARENA = ROOT / "founders-arena"
 AGENTS = ROOT / ".claude" / "agents"
-VERSION = "1.0.0"
+VERSION = "1.3.0"
 AUTHOR = {"name": "Ruveqalabs"}
 
 # plugin -> (charter file or None, agent briefs, one-line description)
 TEAMS = {
-    "founders-arena": (None, [], "Founder's Arena: the roster of all 10 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions."),
+    "founders-arena": (None, [], "Founder's Arena: the roster of all 11 Ruveqalabs teams; routes any ask to the team that owns it and runs cross-team sessions."),
     "founder-team": ("founder", [], "Founder team: Swatantra and Arjun (AI Co-founder) set priorities across teams and run the weekly Arena review."),
+    "scrum-master": ("scrum-master", [], "Tina, Scrum Master: leads the daily work, runs the 09:00 IST meeting with all 11 teams, and keeps the board of what is done, in progress, left and blocked."),
     "mes-team": ("mes", ["mes-data-engineer", "junior-quality-engineer"], "MES team: 2 MES architects, 2 MES developers, senior and junior quality engineers; connectors, MES model, genealogy, plant data."),
     "vision-ai-team": ("vision-ai", ["computer-vision-engineer"], "Vision AI team: defect images, computer vision, the MES-to-evidence AI pipeline and evals."),
     "developers-team": ("developers", ["backend-engineer", "database-engineer"], "Developers team: 2 backend and database, 2 frontend, UI and integration engineers; builds the app end to end."),
     "designers-team": ("designers", [], "Designers team: UX, UI and UI component designers; Figma screens and prototypes on the Signal design system."),
-    "architects-team": ("architects", [], "Architects team: solutions, product, and trust and security architects; ADRs, roadmap, enterprise readiness."),
+    "architects-team": ("architects", ["ai-architect"], "Architects team: solutions, product, trust and security, and AI architects; ADRs, roadmap, enterprise readiness, AI architecture."),
     "business-team": ("business", [], "Business team: sales and partnerships, finance, pricing and fundraising, legal and company ops."),
-    "marketing-team": ("marketing", [], "Marketing team: positioning, website and waitlist, launches, LinkedIn, SEO, articles and copy."),
+    "marketing-team": ("marketing", [], "Marketing team: positioning, website and waitlist, launches, SEO, articles and copy."),
+    "social-media-team": ("social-media", [], "Social Media team: LinkedIn lead, writer and visual designer; drafts posts, carousels and the calendar for the Ruveqalabs page and Swatantra's profile."),
     "deployment-team": ("deployment", ["devops-engineer"], "Deployment team: CI/CD, environments, hosting, release gates, security and runbooks."),
     "content-docs-team": ("content-docs", [], "Content for docs team: Docs tab, Learn track lessons, admin and integration guides, release notes."),
 }

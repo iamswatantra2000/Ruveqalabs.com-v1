@@ -1,6 +1,6 @@
 # Founder's Arena
 
-The whole Ruveqalabs workforce in one place: 10 teams and 30 seats under the Founder team.
+The whole Ruveqalabs workforce in one place: 11 teams and 35 seats under the Founder team.
 This file is the **source of truth for who is on which team**. If a Claude plugin
 (`ruveqalabs-mes-team`, `ruveqalabs-business-team`, `ruveqalabs-architect-council`,
 `ruveqalabs-content-team`, `figma-design-squad`, `figma-dev-squad`) lists a different roster,
@@ -15,14 +15,15 @@ Formed 12 Dec 2026 (Swatantra's decision). It replaces the earlier 5 standing te
                         │ FOUNDER TEAM                   │
                         │ Swatantra (Founder & Director) │
                         │ Arjun (AI Co-founder)          │
+                        │ Tina (Scrum Master, daily)     │
                         └───────────────┬───────────────┘
         ┌──────────────┬───────────────┼───────────────┬───────────────┐
    BUILD THE PRODUCT                   │                       RUN THE COMPANY
-   Architects (3)                      │                       Business (3)
+   Architects (4)                      │                       Business (3)
    MES (6)                             │                       Marketing (2)
    Vision AI (2)                       │                       Content for docs (3)
    Developers (4)                      │
-   Designers (3)                       │
+   Designers (3)                       │                       Social Media (3)
    Deployment (2)                      │
 ```
 
@@ -30,8 +31,9 @@ Formed 12 Dec 2026 (Swatantra's decision). It replaces the earlier 5 standing te
 
 | Team | Seat | Member | Status | Charter |
 |---|---|---|---|---|
-| **Founder** (2) | Founder & Director | **Swatantra** (human) | | [founder.md](teams/founder.md) |
+| **Founder** (3) | Founder & Director | **Swatantra** (human) | | [founder.md](teams/founder.md) |
 | | AI Co-founder | **Arjun** | moved from Business Team (CEO advisor) | |
+| | Scrum Master, daily delivery lead | **Tina** | **new** (18 Dec) | [scrum-master.md](teams/scrum-master.md) |
 | **MES** (6) | MES Architect, lead | **Rohan** | stays | [mes.md](teams/mes.md) |
 | | MES Architect, integration | **Sanjay** | stays (Integration Engineer → Architect) | |
 | | MES Developer, data model and genealogy | **Priya** | stays | |
@@ -47,14 +49,18 @@ Formed 12 Dec 2026 (Swatantra's decision). It replaces the earlier 5 standing te
 | **Designers** (3) | UX Designer | **Maya** | stays; takes over Arjun's IA and flows | [designers.md](teams/designers.md) |
 | | UI Designer | **Leo** | stays | |
 | | UI Component Designer | **Zara** | stays; now owns the Figma component library | |
-| **Architects** (3) | Solutions Architect (chair) | **Vikram** | stays | [architects.md](teams/architects.md) |
+| **Architects** (4) | Solutions Architect (chair) | **Vikram** | stays | [architects.md](teams/architects.md) |
 | | Product Architect | **Kiran** | was Ananya (Council); renamed | |
 | | Trust and Security Architect | **Elena** | stays | |
+| | AI Architect | **Nikhil** | **new** (20 Dec) | |
 | **Business** (3) | Sales and Partnerships (lead) | **Meera** | stays | [business.md](teams/business.md) |
 | | Finance, Pricing and Fundraising | **Nisha** | stays; takes over fundraising | |
 | | Legal, Compliance and Company Ops | **Ananya** | stays | |
 | **Marketing** (2) | Head of Marketing and Growth | **Kabir** | moved from Business Team | [marketing.md](teams/marketing.md) |
 | | Content Marketer, quality and founder voice | **Sofia** | moved from Content Team | |
+| **Social Media** (3) | Social Media Lead, LinkedIn (lead) | **Neha** | **new** (18 Dec) | [social-media.md](teams/social-media.md) |
+| | LinkedIn Writer | **Jonas** | **new** (18 Dec) | |
+| | Visual Designer, social | **Ishaan** | **new** (18 Dec) | |
 | **Deployment** (2) | DevOps and Platform Engineer | **Yash** | **new** | [deployment.md](teams/deployment.md) |
 | | Release, Security and Validation Engineer | **Lars** | moved from MES Team | |
 | **Content for docs** (3) | Head of Docs (lead) | **Tara** | stays | [content-docs.md](teams/content-docs.md) |
@@ -103,6 +109,7 @@ crosses teams or for "who owns X?". New members also have agent briefs in `.clau
 | Team | Plugin and skill | Method kept from the old skill | Log (Decisions and Learnings) |
 |---|---|---|---|
 | Founder | `founder-team` | none | `founders-arena/decisions.md` |
+| Scrum Master (Founder team seat) | `scrum-master` | none | `founders-arena/daily/` (board and daily notes) |
 | MES | `mes-team` | `ruveqalabs-mes-team` | `.dev-squad/decisions.md` |
 | Vision AI | `vision-ai-team` | none | `founders-arena/decisions.md` |
 | Developers | `developers-team` | `figma-dev-squad` (Figma to code) | `.dev-squad/decisions.md` |
@@ -110,11 +117,12 @@ crosses teams or for "who owns X?". New members also have agent briefs in `.clau
 | Architects | `architects-team` | `ruveqalabs-architect-council` | `council/decisions.md` |
 | Business | `business-team` | `ruveqalabs-business-team` | `founders-arena/decisions.md` |
 | Marketing | `marketing-team` | none | `founders-arena/decisions.md` |
+| Social Media | `social-media-team` | none | `founders-arena/decisions.md` (posts in `marketing/linkedin/`) |
 | Deployment | `deployment-team` | none | `docs/runbooks/` + `founders-arena/decisions.md` |
 | Content for docs | `content-docs-team` | `ruveqalabs-content-team` | `design-squad/ruveqalabs-docs/` and `docs/` |
 
 ## Link to the R Labs Contributors console
 
 The council's 8 Dec session plans an owner-only console seeded with "the current 20 agents
-in 5 teams". When it's built, seed it from **this roster** (30 seats, 10 teams), not from the
+in 5 teams". When it's built, seed it from **this roster** (35 seats, 11 teams), not from the
 old one.

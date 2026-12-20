@@ -54,6 +54,11 @@ async def get(session: AsyncSession, job_id: uuid.UUID, *, lock: bool = False) -
     return result.scalar_one_or_none()
 
 
+async def by_ids(session: AsyncSession, job_ids: list[uuid.UUID]) -> list[ImportJob]:
+    result = await session.execute(select(ImportJob).where(ImportJob.id.in_(job_ids)))
+    return list(result.scalars())
+
+
 async def newest(session: AsyncSession, plant_ids: list[uuid.UUID], limit: int) -> list[ImportJob]:
     result = await session.execute(
         select(ImportJob)

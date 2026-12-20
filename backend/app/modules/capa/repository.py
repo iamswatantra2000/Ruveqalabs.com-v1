@@ -16,6 +16,22 @@ async def for_ncr(session: AsyncSession, ncr_id: uuid.UUID) -> list[CapaAction]:
     return list(rows.scalars())
 
 
+async def for_ncrs(session: AsyncSession, ncr_ids: list[uuid.UUID]) -> list[CapaAction]:
+    rows = await session.execute(
+        select(CapaAction)
+        .where(CapaAction.ncr_id.in_(ncr_ids))
+        .order_by(CapaAction.ncr_id, CapaAction.position)
+    )
+    return list(rows.scalars())
+
+
+async def owners(session: AsyncSession, plant_id: uuid.UUID) -> set[str]:
+    rows = await session.execute(
+        select(CapaAction.owner).where(CapaAction.plant_id == plant_id).distinct()
+    )
+    return set(rows.scalars())
+
+
 async def late(session: AsyncSession, plant_id: uuid.UUID, today: date) -> list[CapaAction]:
     rows = await session.execute(
         select(CapaAction).where(

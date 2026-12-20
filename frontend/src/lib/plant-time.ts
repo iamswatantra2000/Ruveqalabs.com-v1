@@ -22,6 +22,9 @@ export const time = (iso: string | Date, tz: string) => text(format(iso, tz, CLO
 export const dayTime = (iso: string | Date, tz: string) => text(format(iso, tz, { ...DAY, ...CLOCK }));
 export const dateTime = (iso: string | Date, tz: string) => text(format(iso, tz, { ...DAY, year: "numeric", ...CLOCK }));
 
+/** A calendar day with no time, "2026-11-21", as "21 November". It is the same day in every zone. */
+export const dayMonth = (iso: string) => text(format(iso, "UTC", { day: "numeric", month: "long" }));
+
 /** "20–21 Nov" or "20 Nov". */
 export function dayRange(from: string, to: string, tz: string): string {
   const a = day(from, tz);

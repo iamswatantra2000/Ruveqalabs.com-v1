@@ -55,6 +55,14 @@ async def for_ncr(s: AsyncSession, ncr_id: uuid.UUID) -> list[ActionInfo]:
     return [_info(a) for a in await repository.for_ncr(s, ncr_id)]
 
 
+async def for_ncrs(s: AsyncSession, ncr_ids: list[uuid.UUID]) -> list[ActionInfo]:
+    return [_info(a) for a in await repository.for_ncrs(s, ncr_ids)]
+
+
+async def owners(s: AsyncSession, plant_id: uuid.UUID) -> set[str]:
+    return await repository.owners(s, plant_id)
+
+
 async def late(s: AsyncSession, plant_id: uuid.UUID, today: date) -> list[ActionInfo]:
     """Open actions due before `today`, the plant's own date."""
     return [_info(a) for a in await repository.late(s, plant_id, today)]
