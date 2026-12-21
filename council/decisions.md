@@ -143,3 +143,10 @@
 **Decision (Architects team):** no hosting move or spending now. The item stays on Elena's gate and must be settled by Swatantra before the first real client file is uploaded, not before a fixed date.
 *Why:* Swatantra keeps the backend on his Mac with nothing paid, and under D-012 there is no real-factory test until more applications exist; real client data is what makes this item binding. Choosing hosting means spending money, which is his decision.
 *Disagreement left visible:* Vikram wanted the choice made this week so the 22 Jan date stays real; Elena and Kiran held that 22 Jan only matters once a client file is coming.
+
+## D-016 No new application now: ship, then pass Elena's gate — 2026-12-21
+**Decision (by Swatantra, on the Architects team's review):** no fifth application yet. Finish the open tasks first.
+*Why:* four applications are built and none has been used outside; 5 of 7 gate items are open with 32 days to 22 Jan; 42 commits are not on `main`; discovery calls are at 0 of 15.
+**Order:** merge `feat/any-plant` into `main` (the publish hold in `frontend/vercel.json` stays; going live is done together with Swatantra) → nightly backup and a tested restore → error alerts → fill in the 7 runbooks → AI test set from 1 case to 30 → MFA last (D-013).
+**Next application:** chosen after the gate passes and the first quality engineer interviews are in.
+*Disagreement left visible:* Vikram would allow a small fifth application alongside the gate work; Kiran, Elena and Nikhil said no.
