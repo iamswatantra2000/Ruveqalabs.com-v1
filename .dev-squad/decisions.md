@@ -162,3 +162,7 @@
 - **The answers in Raise an NCR are kept per warning.** *Why:* they must not mix with an NCR someone left half done.
 - **The list sends only a thinned chart (60 points); one warning sends the whole one (240).** *Why:* the small picture needs only its shape.
 - **When the part records name no tool, a tool run takes its tool from the tool-change file.** *Why:* the trace page crashed on such plants (found while walking the drift screens); test `test_an_ncr_raised_from_a_warning_can_be_traced`.
+
+## SPC drift warnings, Kavya's walkthrough (21 Dec)
+- Walkthrough passed on a test copy with fake data; the report is `docs/plans/spc-drift-walkthrough.md`. Why: done-when 7 of the plan.
+- The press-force NCR range issue is logged, not fixed here. Why: what range an NCR from a drift should take is a quality-method call for Ingrid, not a screen fix.

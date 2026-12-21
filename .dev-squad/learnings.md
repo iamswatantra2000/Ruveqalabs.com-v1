@@ -104,3 +104,7 @@
 - Walking the whole path in a browser (warning → NCR → trace) found a crash in an older module that no test covered: the trace's tool runs assumed every part names its tool.
 - A copy of the web app for testing needs a real copy of `design-system`, not a link (Turbopack refuses files outside its root), and an empty `.next`.
 - The demo plant's serial example (BRK220-…) refuses the drift plant's PH7- serials; a test copy has to clear it.
+
+## SPC drift warnings, Kavya's walkthrough (21 Dec)
+- An NCR raised from a drift warning gets its range from the trace, which looks for the nearest tool change on the machine. For a measurement the tool doesn't touch (press force vs. a screw bit) that is the wrong anchor; the drift's own start is the better one.
+- A test API needs `SMTP_URL=log` to show the emails it would send; with it empty, nothing is sent or logged.
