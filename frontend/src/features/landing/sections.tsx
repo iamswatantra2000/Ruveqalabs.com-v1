@@ -198,7 +198,7 @@ export function StorySection() {
 
           <ol className="relative flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:gap-0">
             {STORY.map((s) => (
-              <li key={s.tag} data-lp="rise" className="relative flex gap-4 pl-0 lg:flex-col lg:items-center lg:gap-0">
+              <li key={s.tag} data-lp="rise" data-lp-step className="relative flex gap-4 pl-0 lg:flex-col lg:items-center lg:gap-0">
                 <span className={`hidden font-signal text-[36px] leading-10 lg:block ${s.state === "next" ? "text-fg-muted" : "text-fg-primary"}`}>{s.time}</span>
                 <span aria-hidden className="relative z-10 grid w-4 shrink-0 place-items-start pt-6 lg:mt-[18px] lg:h-[22px] lg:w-auto lg:place-items-center lg:pt-0">
                   <span className={`lp-node-${s.state} block rounded-full ${s.state === "active" ? "size-[22px] -ml-[3px] lg:ml-0" : "size-4"}`} />

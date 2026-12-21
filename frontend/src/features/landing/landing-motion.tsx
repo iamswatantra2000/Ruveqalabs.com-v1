@@ -28,7 +28,7 @@ export function scrollToTarget(target: string | Element, smooth = true) {
  *    floats fade up 12 px, 60 ms apart; the evidence line draws once (1.2 s, ease-out) from the
  *    defect to the genealogy, the AI root cause and down into the product section;
  *  - after that only the camera's scan line moves (slow, with a long pause);
- *  - the story rail fills with scroll; the Tracer turns once as it enters (agent.tsx);
+ *  - the story rail plays once: each step rises as the lit line reaches it; the Tracer turns once as it enters (agent.tsx);
  *  - sections rise once as they enter; the footer wordmark rises from a mask;
  *  - magnetic primary buttons and a cursor spotlight on cards (fine pointers only);
  *  - smooth scrolling: GSAP ScrollSmoother (#smooth-wrapper / #smooth-content) on fine pointers.
@@ -119,15 +119,31 @@ export function LandingMotion() {
       } else heroTl.play();
 
       // Sections rise once as they enter.
+      // On desktop the story steps play with their rail (below), not on their own.
+      const railOn = window.matchMedia("(min-width: 1024px)").matches && q("[data-lp-rail]").length > 0;
       q("[data-lp=rise], [data-lp=float]")
-        .filter((el) => !el.closest("#top"))
+        .filter((el) => !el.closest("#top") && !(railOn && el.hasAttribute("data-lp-step")))
         .forEach((el) => {
           gsap.fromTo(el, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: signal, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
         });
 
-      // Story rail: the lit part fills as the steps scroll through.
+      // Story rail (desktop): plays once. Each step rises as the lit line reaches its node
+      // (node centres sit at 12.5 / 37.5 / 62.5 % of the row; the lit part is 62 % wide).
       const rail = q("[data-lp-rail]")[0];
-      if (rail) gsap.fromTo(rail, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: rail, start: "top 85%", end: "top 35%", scrub: 0.4 } });
+      if (rail && railOn) {
+        const steps = q("[data-lp-step]");
+        const beat = 0.5;
+        const railTl = gsap.timeline({ paused: true, defaults: { ease: signal } });
+        gsap.set(rail, { scaleX: 0 });
+        steps.forEach((step, i) => {
+          railTl.fromTo(step, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, i * beat);
+        });
+        railTl
+          .to(rail, { scaleX: 0.2, duration: 0.3, ease: "power2.out" }, 0.05)
+          .to(rail, { scaleX: 0.6, duration: beat, ease: "power1.inOut" }, beat - 0.2)
+          .to(rail, { scaleX: 1, duration: beat, ease: "power1.inOut" }, 2 * beat - 0.2);
+        ScrollTrigger.create({ trigger: rail, start: "top 80%", once: true, onEnter: () => railTl.play() });
+      }
 
       const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
       // Magnetic primary buttons: they lean toward the pointer, then spring back.
