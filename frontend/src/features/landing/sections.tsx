@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { DemoForm } from "./access-form";
 import { ProductConsole } from "./console";
-import { BY_HAND, COMING_NEXT, CTA_NEXT, D_STACK, FAQ, FOOTER_COLUMNS, PILLARS, PRODUCTS, SOURCES, STORY, WITH_US } from "./content";
+import { BY_HAND, CTA_NEXT, D_STACK, FAQ, FOOTER_COLUMNS, PILLARS, PRODUCTS, SOURCES, STORY, WITH_US } from "./content";
 import { AiChip, Citation, Glyph, Go, Logo, SectionTag, SuiteChip } from "./parts";
 
 /* Landing v3 sections, 02 → 09 (Figma 128:416 desktop, 136:521 mobile; handoff-v3.md).
@@ -47,6 +47,7 @@ export function SuiteSection() {
     return found;
   };
   const [ncr, ask, spc] = [pick("ncr-8d"), pick("trace-qa"), pick("spc-drift")];
+  const upcoming = PRODUCTS.filter((p) => p.status === "Roadmap");
   return (
     <section id="suite" aria-labelledby="suite-title" className="py-14 lg:py-[120px]">
       <div className="lp-container flex flex-col gap-10 lg:gap-14">
@@ -152,15 +153,27 @@ export function SuiteSection() {
           </div>
         </div>
 
-        <div data-lp="rise" className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-[11px] tracking-[0.08em] text-fg-muted uppercase">Coming next</span>
-          <span aria-hidden className="h-px w-10 bg-strong" />
-          {COMING_NEXT.map((c) => (
-            <span key={c} className="lp-glass inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] text-fg-secondary">
-              <span aria-hidden className="size-1.5 rounded-full bg-fg-muted" />
-              {c}
-            </span>
-          ))}
+        {/* Upcoming apps: on the roadmap, not built yet. No dates, no claims. */}
+        <div className="flex flex-col gap-5">
+          <div data-lp="rise" className="flex items-center gap-3">
+            <span className="font-mono text-[11px] tracking-[0.08em] text-fg-muted uppercase">Coming next</span>
+            <span aria-hidden className="h-px flex-1 bg-strong" />
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {upcoming.map((p) => (
+              <li key={p.id} data-lp="rise" className="lp-suite-card lp-spot flex flex-col gap-3.5 rounded-[20px] p-5 lg:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <Glyph icon={p.Icon} tone={p.tone === "ai" ? "ai" : "accent"} size="sm" />
+                  <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full border border-default pr-2.5 pl-2 font-mono text-[11px] text-fg-muted uppercase">
+                    <span aria-hidden className="size-1.5 rounded-full bg-fg-muted" />
+                    Coming next
+                  </span>
+                </div>
+                <h3 className="font-display text-[18px] leading-[24px] font-semibold tracking-[-0.2px] text-fg-primary">{p.title}</h3>
+                <p className="text-[14px] leading-[21px] text-fg-secondary">{p.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

@@ -150,7 +150,6 @@ export const D_STACK = [
   { label: "D5 Corrective action", state: "next" },
 ] as const;
 
-export const COMING_NEXT = ["Downtime and OEE analyzer", "Supplier quality scoreboard", "PFMEA gap finder", "AI shift handover"];
 
 // ---- 03b Quality agent promo -----------------------------------------------------------------
 /** "Watch the agent" stays hidden until `video.src` is set (the film isn't made yet). */

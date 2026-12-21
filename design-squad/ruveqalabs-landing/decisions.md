@@ -143,3 +143,4 @@ Frame: "Landing v3 — Proposals · 21 Dec 2026" on the "🖥 Landing v2 — Des
 - `zoom` on the stage is simpler than rescaling every float, and it keeps the hit areas right.
 - The preview can't emulate `prefers-reduced-motion`. Check the reduced-motion path in code: the CSS override plus the `gsap.matchMedia` branches.
 - Port 3000 is often taken by another session. A local-only launch entry on another port (not committed) keeps the preview working.
+- **Upcoming apps shown as cards** (21 Dec, Swatantra: "add all upcoming applications too"). The 4 roadmap apps (Downtime and OEE analyzer, Supplier quality scoreboard, PFMEA gap finder, AI shift handover) are now cards with an icon, a one-line description and a "Coming next" tag, replacing the small chips. They have no dates and make no claims. Why: he wants visitors to see the whole suite, and the cards stay honest about status.
