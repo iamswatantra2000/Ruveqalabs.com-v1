@@ -529,7 +529,7 @@ export function Footer({ base = "" }: { base?: "" | "/" }) {
           <p className="text-[12px] text-fg-muted">© 2026 Ruveqalabs. Made in India for plants everywhere.</p>
           <p className="text-[12px] text-fg-secondary">IATF 16949 ready · Read-only by design</p>
         </div>
-        <p aria-hidden data-lp="wordmark" className="lp-wordmark -mb-[0.12em] text-center text-[19vw] lg:text-[232px]">
+        <p aria-hidden data-lp="wordmark" className="lp-wordmark -mb-[0.12em] text-center text-[length:min(calc((100vw-48px)/5.35),232px)]">
           Ruveqalabs
         </p>
       </div>

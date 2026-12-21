@@ -109,11 +109,11 @@ export function DemoForm() {
           id={`${id}-role`}
           value={role}
           onChange={(e) => setRole(e.target.value)}
-          className="lp-input h-[52px] w-full appearance-none rounded-[12px] pr-10 pl-4 text-[15px] text-fg-primary outline-none"
+          className="lp-input h-[52px] w-full appearance-none rounded-[12px] pr-10 pl-4 text-[14px] text-fg-primary outline-none sm:text-[15px]"
         >
           {ROLES.map((r) => (
             <option key={r.value} value={r.value}>
-              Your role · {r.label}
+              Role · {r.label}
             </option>
           ))}
         </select>

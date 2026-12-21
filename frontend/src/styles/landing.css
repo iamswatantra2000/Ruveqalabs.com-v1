@@ -113,6 +113,9 @@ html.lp-smooth:has(.lp) { scroll-behavior: auto; }
 
 /* Tabs. */
 .lp-tabbar { scrollbar-width: none; scroll-snap-type: x mandatory; }
+/* Phones: the bar bleeds to the screen edge; keep the first tab clear of it when snapping. */
+.lp-tabbar-edge { scroll-padding-inline: 24px; }
+@media (min-width: 640px) { .lp-tabbar-edge { scroll-padding-inline: 0; } }
 .lp-tabbar::-webkit-scrollbar { display: none; }
 .lp-tab-pill {
   position: absolute; top: 6px; bottom: 6px; border-radius: 9999px; pointer-events: none;
