@@ -126,13 +126,24 @@ export function Glyph({
 }: {
   icon: import("@phosphor-icons/react").Icon;
   tone?: "accent" | "ai";
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "ml" | "lg";
 }) {
-  const box = { sm: "size-9 rounded-[11px]", md: "size-11 rounded-[13px]", lg: "size-14 rounded-[16px]" }[size];
-  const px = { sm: 19, md: 23, lg: 28 }[size];
+  const box = { xs: "size-8 rounded-[10px]", sm: "size-9 rounded-[11px]", md: "size-11 rounded-[13px]", ml: "size-12 rounded-[14px]", lg: "size-14 rounded-[17px]" }[size];
+  const px = { xs: 16, sm: 19, md: 22, ml: 24, lg: 28 }[size];
   return (
     <span data-tone={tone} className={`lp-glyph grid shrink-0 place-items-center ${box}`}>
       <Icon aria-hidden size={px} weight="duotone" className="lp-glyph-icon" />
+    </span>
+  );
+}
+
+/** Status chip on the v3 suite cards (Figma "Chip · ok" / "Chip · info"): dot + mono word. */
+export function SuiteChip({ status }: { status: "Pilot" | "Preview" }) {
+  const tone = status === "Pilot" ? "border-success-fg bg-success-bg text-success-fg [--dot:var(--success-solid)]" : "border-accent-bg bg-accent-subtle text-accent-fg [--dot:var(--accent-fg)]";
+  return (
+    <span className={`inline-flex h-[26px] w-fit shrink-0 items-center gap-1.5 rounded-full border pr-2.5 pl-2 font-mono text-[11.5px] uppercase ${tone}`}>
+      <span aria-hidden className="size-1.5 rounded-full bg-(--dot)" />
+      {status}
     </span>
   );
 }
