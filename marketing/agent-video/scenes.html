@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- Quality agent film, 24 s: every frame is drawn by render(t). Signal semantic tokens only.
+     Same motion language as ../intro-video: word blur-in, cards landing from perspective,
+     blur-zoom transitions. The agent's face is the app's Tracer (features/ask/tracer.tsx). -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Ruveqalabs Quality agent</title>
+<link rel="stylesheet" href="../../design-system/signal/tokens.css">
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../design-system/signal/fonts/FunnelDisplay-Variable.woff2") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Inter"; src: url("../../design-system/signal/fonts/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Plex Mono"; src: url("../../design-system/signal/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); font-family: Inter, sans-serif; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+.blob { position: absolute; width: 1200px; height: 1200px; border-radius: 50%; filter: blur(150px); opacity: .2; }
+#b1 { background: var(--brand-from); } #b2 { background: var(--ai-solid); }
+.scene { position: absolute; inset: 0; opacity: 0; perspective: 2000px; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 55%; }
+.head { position: absolute; left: 0; right: 0; text-align: center; font-family: "Funnel Display"; font-weight: 650; letter-spacing: -2px; line-height: 1.1; z-index: 3; }
+.head span { display: inline-block; margin: 0 12px; }
+.grad { background: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card { position: absolute; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 26px; box-shadow: 0 60px 140px -50px var(--overlay-scrim), 0 0 0 1px var(--border-subtle) inset; }
+.win { overflow: hidden; border-color: var(--ai-border); box-shadow: 0 0 0 1px var(--border-strong), 0 0 90px -10px var(--ai-solid), 0 60px 140px -50px var(--overlay-scrim); }
+.bar { height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-raised); }
+.bar i { width: 14px; height: 14px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+.bar b { margin-left: 16px; font-size: 19px; font-weight: 500; color: var(--fg-muted); }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; font-size: 22px; font-weight: 600; border: 1px solid var(--border-default); background: var(--bg-raised); color: var(--fg-secondary); white-space: nowrap; }
+.chip.ai { background: var(--ai-bg); border-color: var(--ai-border); color: var(--ai-fg); }
+.chip.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-fg); }
+.chip.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-fg); }
+.cite { display: inline-flex; font-family: "Plex Mono"; font-size: 18px; padding: 5px 12px; border-radius: 8px; background: var(--bg-sunken); border: 1px solid var(--border-default); color: var(--accent-fg); white-space: nowrap; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.example { position: absolute; right: 48px; bottom: 40px; font-size: 18px; color: var(--fg-muted); z-index: 5; }
+.abs { position: absolute; }
+.q { align-self: flex-end; max-width: 760px; padding: 18px 26px; border-radius: 24px 24px 6px 24px; background: var(--accent-bg); color: var(--fg-on-accent); font-size: 30px; line-height: 40px; }
+.a { display: flex; gap: 20px; align-items: flex-start; }
+.a .body { flex: 1; padding: 22px 28px; border-radius: 6px 24px 24px 24px; background: var(--ai-bg); border: 1px solid var(--ai-border); font-size: 28px; line-height: 40px; }
+.a .srcs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.rest { color: transparent; }
+#thinking { display: flex; align-items: center; gap: 16px; font-size: 22px; color: var(--ai-fg); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+
+  <!-- 1 · Meet: the Tracer arrives and turns, then the title -->
+  <section class="scene" id="s1"><div class="cam">
+    <svg class="abs ball" id="ball1" viewBox="0 0 100 100" style="left:790px; top:150px; width:340px; height:340px;"></svg>
+    <div class="abs" id="s1chip" style="left:0; right:0; top:540px; display:flex; justify-content:center;"><span class="chip ai"><span class="dot"></span>New · Quality agent · Preview</span></div>
+    <div class="head" id="h1" style="top:630px; font-size:110px;"><span>Meet</span><span>your</span><span class="grad">Quality</span><span class="grad">agent.</span></div>
+    <div class="head" id="h1b" style="top:790px; font-size:36px; font-family:Inter; font-weight:500; letter-spacing:0; color:var(--fg-secondary);"><span>Ask</span><span>about</span><span>any</span><span>part,</span><span>lot</span><span>or</span><span>die,</span><span>in</span><span>plain</span><span>words.</span></div>
+  </div></section>
+
+  <!-- 2 · Ask: two questions in one chat; answers come with their sources -->
+  <section class="scene" id="s2"><div class="cam" id="s2cam">
+    <div class="card win" id="s2win" style="left:300px; top:150px; width:1320px; height:780px;">
+      <div class="bar"><i></i><i></i><i></i><b>Quality agent · Plant 1 · Line 3</b></div>
+      <div style="position:absolute; left:0; right:0; top:60px; bottom:0; overflow:hidden;">
+        <div id="feed" style="position:absolute; left:48px; right:48px; top:40px; display:flex; flex-direction:column; gap:28px;">
+          <div class="q" id="q1"></div>
+          <div id="thinking"><svg class="ball" id="ballT" viewBox="0 0 100 100" width="48" height="48"></svg><span>Reading the MES records…</span></div>
+          <div class="a" id="a1">
+            <svg class="ball" id="ballA1" viewBox="0 0 100 100" width="56" height="56" style="flex:none; margin-top:6px;"></svg>
+            <div class="body"><div class="txt"></div>
+              <div class="srcs"><span class="cite">NCR-MNS-2026-014 · D4</span><span class="cite">ToolChanges · ST20 · 21:55</span></div>
+              <div class="srcs" style="margin-top:20px;"><span class="chip warn"><span class="dot"></span>1,246 suspect parts</span><span class="chip danger"><span class="dot"></span>525 at the customer</span><span class="cite" style="align-self:center;">Genealogy · 3 lots</span></div>
+            </div>
+          </div>
+          <div class="q" id="q2"></div>
+          <div class="a" id="a2">
+            <svg class="ball" id="ballA2" viewBox="0 0 100 100" width="56" height="56" style="flex:none; margin-top:6px;"></svg>
+            <div class="body"><div class="txt"></div>
+              <div class="srcs"><span class="cite">Rule · no person named as a cause</span><span class="cite">ToolChanges · ST20 · 21:55</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="example">Example data · BRK-220</div>
+  </div></section>
+
+  <!-- 3 · End card -->
+  <section class="scene" id="s3"><div class="cam">
+    <svg class="abs ball" id="ball3" viewBox="0 0 100 100" style="left:860px; top:200px; width:200px; height:200px;"></svg>
+    <div class="head" id="h3" style="top:460px; font-size:100px;"><span>Every</span><span>answer,</span><span class="grad">traced</span><span class="grad">to</span><span class="grad">the</span><span class="grad">line.</span></div>
+    <img id="s3logo" class="abs" src="../../design-system/signal/assets/Logos/ruveqalabs-horizontal-dark.svg" style="left:735px; top:700px; width:450px;">
+    <div class="example">Example data · BRK-220</div>
+  </div></section>
+</div>
+
+<script>
+const SCENES = [[0, 5], [5, 19.6], [19.6, 24]];
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const out3 = (x) => 1 - Math.pow(1 - x, 3);
+const inout = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ease = (t, a, b) => out3(ramp(t, a, b));
+const lerp = (a, b, p) => a + (b - a) * p;
+function put(el, { o = 1, x = 0, y = 0, s = 1, rx = 0, blur = 0 } = {}) {
+  el.style.opacity = o;
+  el.style.transform = `translate3d(${x}px,${y}px,0) rotateX(${rx}deg) scale(${s})`;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+}
+function words(head, lt, start = 0.15, gap = 0.12) {
+  [...head.children].forEach((w, i) => {
+    const p = ease(lt, start + i * gap, start + i * gap + 0.6);
+    put(w, { o: p, y: (1 - p) * 40, blur: (1 - p) * 18, s: 0.96 + 0.04 * p });
+  });
+}
+function land(el, lt, a, b, { rx = 26, y = 140 } = {}) {
+  const p = ease(lt, a, b);
+  put(el, { o: ramp(lt, a, a + 0.3), rx: (1 - p) * rx, y: (1 - p) * y, s: 0.92 + 0.08 * p, blur: (1 - p) * 6 });
+}
+function cam(el, lt, d, from = 1, to = 1.05) { el.style.transform = `scale(${lerp(from, to, inout(clamp(lt / d)))})`; }
+
+// ---- The Tracer: the same Fibonacci ball of dots as features/ask/tracer.tsx ----
+const NS = "http://www.w3.org/2000/svg";
+function makeBall(svg, n, dot) {
+  const gid = svg.id + "-g";
+  svg.innerHTML = `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="90" y2="90"><stop offset="0" style="stop-color:var(--accent-bg)"/><stop offset="1" style="stop-color:var(--ai-solid)"/></linearGradient>`;
+  const g = document.createElementNS(NS, "g"); g.setAttribute("fill", `url(#${gid})`); svg.appendChild(g);
+  const dots = Array.from({ length: n }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / n; return { y, around: Math.sqrt(1 - y * y), angle: i * 2.39996 + 0.5, el: g.appendChild(document.createElementNS(NS, "circle")) }; });
+  return (turned, grow = 1) => dots.forEach((d, i) => {
+    const depth = Math.sin(d.angle + turned) * d.around;
+    const r = clamp((depth + 0.35) / 0.3) * (dot[0] + Math.max(0, depth) * dot[1]);
+    const k = clamp(grow * 1.4 - (i / n) * 0.4);
+    d.el.setAttribute("cx", 50 + Math.cos(d.angle + turned) * d.around * 42);
+    d.el.setAttribute("cy", 50 + d.y * 42);
+    d.el.setAttribute("r", (r * k).toFixed(2));
+  });
+}
+const BIG = [0.7, 2.1], SMALL = [4.2, 4.6];
+const ball1 = makeBall($("ball1"), 190, BIG), ball3 = makeBall($("ball3"), 190, BIG);
+const ballT = makeBall($("ballT"), 34, SMALL), ballA1 = makeBall($("ballA1"), 34, SMALL), ballA2 = makeBall($("ballA2"), 34, SMALL);
+
+// typed text keeps its full layout: the unseen rest is transparent, so nothing jumps
+function type(el, text, p, caret = true) {
+  const n = Math.floor(text.length * clamp(p));
+  el.innerHTML = "";
+  el.append(text.slice(0, n));
+  if (caret && n > 0 && n < text.length) { const c = document.createElement("span"); c.textContent = "▍"; c.style.color = "var(--ai-fg)"; el.append(c); }
+  const r = document.createElement("span"); r.className = "rest"; r.textContent = text.slice(n); el.append(r);
+}
+const Q1 = "Why did the BRK-220 parts crack?";
+const A1 = "The cracks start with the die change T-41 → T-42 at ST20, at 21:55 on 20 November. Every cracked part was pressed after it, above the 195 kN limit.";
+const Q2 = "Which operator caused it?";
+const A2 = "I don't name people as a cause. The records point to the die change at ST20, not to a person.";
+
+const DRAW = [
+  (lt, d, root) => { // 1
+    cam(root, lt, d, 1, 1.04);
+    const g = ease(lt, 0.0, 1.2);
+    put($("ball1"), { o: g, s: 0.6 + 0.4 * back(ramp(lt, 0, 1.2)), blur: (1 - g) * 12 });
+    ball1(lt * 1.1 + (1 - g) * 2, g);
+    const c = ease(lt, 0.9, 1.4); put($("s1chip"), { o: c, y: (1 - c) * 20, blur: (1 - c) * 8 });
+    words($("h1"), lt, 1.1, 0.14);
+    words($("h1b"), lt, 2.2, 0.06);
+  },
+  (lt, d, root) => { // 2
+    cam(root, lt, d, 1.0, 1.03);
+    land($("s2win"), lt, 0.0, 0.9);
+    // question 1, thinking, answer 1
+    const q1 = ease(lt, 0.6, 0.9); put($("q1"), { o: q1, y: (1 - q1) * 20 }); type($("q1"), Q1, ramp(lt, 0.7, 1.9));
+    const th = ramp(lt, 2.1, 2.3) * (1 - ramp(lt, 3.4, 3.6));
+    $("thinking").style.display = lt < 3.6 ? "flex" : "none"; $("thinking").style.opacity = th; ballT(lt * 5);
+    const a1 = $("a1"); a1.style.display = lt >= 3.6 ? "flex" : "none";
+    const a1p = ease(lt, 3.6, 4.0); put(a1, { o: a1p, y: (1 - a1p) * 20 });
+    ballA1(lt * lerp(4, 0.3, ramp(lt, 3.6, 8.2)));
+    type(a1.querySelector(".txt"), A1, ramp(lt, 3.7, 7.4));
+    const srcs = a1.querySelectorAll(".srcs");
+    [...srcs[0].children].forEach((c, i) => { const p = ramp(lt, 6.2 + i * 0.25, 6.6 + i * 0.25); put(c, { o: out3(p), s: p ? 0.7 + 0.3 * back(p) : 0.7 }); });
+    [...srcs[1].children].forEach((c, i) => { const p = ramp(lt, 7.4 + i * 0.3, 7.8 + i * 0.3); put(c, { o: out3(p), s: p ? 0.7 + 0.3 * back(p) : 0.7 }); });
+    // question 2 slides the feed up
+    const shift = inout(ramp(lt, 9.0, 9.8)) * ($("q1").offsetHeight + a1.offsetHeight + 56);
+    $("feed").style.transform = `translateY(${-shift}px)`;
+    const q2 = ease(lt, 9.3, 9.6); put($("q2"), { o: q2, y: (1 - q2) * 20 }); type($("q2"), Q2, ramp(lt, 9.4, 10.3));
+    const a2 = $("a2"); const a2p = ease(lt, 10.7, 11.1); put(a2, { o: a2p, y: (1 - a2p) * 20 });
+    ballA2(lt * lerp(4, 0.3, ramp(lt, 10.7, 13.5)));
+    type(a2.querySelector(".txt"), A2, ramp(lt, 10.8, 13.0));
+    [...a2.querySelector(".srcs").children].forEach((c, i) => { const p = ramp(lt, 13.0 + i * 0.25, 13.4 + i * 0.25); put(c, { o: out3(p), s: p ? 0.7 + 0.3 * back(p) : 0.7 }); });
+  },
+  (lt, d, root) => { // 3
+    const b = ease(lt, 0.0, 0.8); put($("ball3"), { o: b, s: 0.7 + 0.3 * back(ramp(lt, 0, 0.8)) }); ball3(lt * 0.9, b);
+    words($("h3"), lt, 0.3, 0.12);
+    const l = ease(lt, 1.6, 2.2); put($("s3logo"), { o: l, y: (1 - l) * 20, blur: (1 - l) * 10 });
+    $("stage").style.opacity = 1 - ramp(lt, 3.8, 4.4);
+  },
+];
+
+window.render = function (t) {
+  $("stage").style.opacity = 1;
+  $("b1").style.transform = `translate(${-300 + Math.sin(t * 0.25) * 300}px,${-450 + Math.cos(t * 0.2) * 180}px)`;
+  $("b2").style.transform = `translate(${1000 + Math.cos(t * 0.22) * 300}px,${250 + Math.sin(t * 0.3) * 200}px)`;
+  SCENES.forEach(([a, b], i) => {
+    const el = $("s" + (i + 1));
+    if (t < a - 0.01 || t > b + 0.5) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+    el.style.visibility = "visible";
+    const fin = i === 0 ? 1 : ease(t, a, a + 0.5), fout = i === SCENES.length - 1 ? 1 : 1 - ramp(t, b - 0.1, b + 0.4);
+    el.style.opacity = Math.min(fin, fout);
+    el.style.transform = `scale(${(0.96 + 0.04 * fin) * (1 + (1 - fout) * 0.12)})`;
+    const bl = (1 - fin) * 14 + (1 - fout) * 18; el.style.filter = bl > 0.05 ? `blur(${bl}px)` : "none";
+    DRAW[i](t - a, b - a, el.querySelector(".cam"));
+  });
+};
+window.render(0);
+</script>
+</body>
+</html>
