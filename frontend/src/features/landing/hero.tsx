@@ -163,7 +163,7 @@ function EvidenceLine() {
       </defs>
       <path data-lp-evidence d="M496 314C616 354 740 330 860 340" stroke="url(#lp-ev-a)" />
       <path data-lp-evidence d="M496 314C416 334 400 300 282 350" stroke="url(#lp-ev-b)" />
-      <path data-lp-evidence d="M496 314C496 478 600 458 600 760" stroke="url(#lp-ev-c)" />
+      <path data-lp-evidence d="M496 314C496 440 600 420 600 540L600 760" stroke="url(#lp-ev-c)" />
     </svg>
   );
 }
