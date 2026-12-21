@@ -7,11 +7,11 @@ import introDark from "../../../public/brand/logo-intro-dark.svg";
 import introLight from "../../../public/brand/logo-intro-light.svg";
 
 const PLAY_MS = 3300; // the 3 s intro plus a short hold on the finished logo
-const FADE_MS = 600;
+const FADE_MS = 300;
 const MAX_WAIT_MS = 6000; // never hold the page longer than this, even on a slow connection
 
 /** Signal's one logo motion: the mark stretches into the full logo and the name is revealed.
- *  Shown on every page load (html[data-intro="play"], set before paint); click, Esc or Skip cuts it. */
+ *  Shown once per tab session (html[data-intro="play"], set before paint); click, Esc or Skip cuts it. */
 export function LogoIntro() {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
