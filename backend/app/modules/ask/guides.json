@@ -137,7 +137,7 @@
   "title": "Block suspect parts",
   "heading": "Confirm the range",
   "anchor": "confirm-the-range",
-  "text": "1. On the NCR, in stage 1, Contain , select Confirm range and block 1,246 parts (the number is your range's size). 2. Ruveqalabs asks you to check: Block 1,246 parts (Tool T-42 at ST20) and create 3 containment tasks? The range is frozen on the NCR. 3. Select Block 1,246 parts , or Cancel to go back. The NCR moves to Contained . The range is frozen: it won't change if you import more data later. The NCR records who confirmed it and when, and the audit trail records it too."
+  "text": "1. On the NCR, in stage 1, Contain , select Confirm range and block 1,246 parts (the number is your range's size). 2. Ruveqalabs asks you to check: Block 1,246 parts (Tool T-42 at ST20) and create 3 containment tasks? The range is frozen on the NCR. 3. Select Block 1,246 parts , or Cancel to go back. The NCR moves to the next step, Find cause . The range is frozen: it won't change if you import more data later. The NCR records who confirmed it and when, and the audit trail records it too."
  },
  {
   "page": "product/block-suspect-parts",
@@ -151,7 +151,7 @@
   "title": "Block suspect parts",
   "heading": "What's next",
   "anchor": "whats-next",
-  "text": "With the parts contained, the next stage is Find cause : compare good and bad parts to find what changed. That stage is being built. Containment is not a fix. The problem can still happen until the root cause is found and corrected. Keep the block until the corrective action is proved to work. Read next: The 8D method, D0 to D8"
+  "text": "With the parts contained, the next stage is Find cause : compare good and bad parts to find what changed. See Read an NCR for all five steps. Containment is not a fix. The problem can still happen until the root cause is found and corrected. Keep the block until the corrective action is proved to work. Read next: The 8D method, D0 to D8"
  },
  {
   "page": "product/find-the-suspect-range",
@@ -382,7 +382,7 @@
   "title": "Quick start: from complaint to contained parts",
   "heading": "The complaint",
   "anchor": "the-complaint",
-  "text": "On 2 December, the customer OEM-A sent complaint CC-2026-118 : 14 brackets, part BRK-220 , came back with cracks at the bend. The serials are: BRK220-L3-0047815, BRK220-L3-0047833, BRK220-L3-0047851, BRK220-L3-0047878, BRK220-L3-0047902, BRK220-L3-0047940, BRK220-L3-0047966, BRK220-L3-0048011, BRK220-L3-0048047, BRK220-L3-0048085, BRK220-L3-0048120, BRK220-L3-0048173, BRK220-L3-0048297, BRK220-L3-0048341 1. Sign in Go to the sign-in page and enter your Employee ID. In the top bar, check that Plant 1 · Line 3 is selected. 2. Raise the NCR 1. In the left rail, select NCRs , then New NCR . 2. Complaint: enter Customer OEM-A , Complaint reference CC-2026-118 and Defect Crack (CRK-01) . Select Continue . 3. Plant data: the card shows the plant's MES data. Select Continue . 4. Affected parts: Ruveqalabs offers the 164 parts the plant itself rejected for cracks. Select Not these, I'll type the serials . Paste the 14 serials, wait for All 14 found , and select Continue . 5. Review: check the NCR and select Create and investigate . Why not use the plant's 164 rejects? Some of them are normal background cracks from days before this problem. An NCR should hold only the parts that belong to this complaint, or the suspect range can't be found. More detail: Raise an NCR. 3. Read the suspect range The NCR opens at stage 1, Contain . Ruveqalabs has traced the 14 parts through the plant's data and suggests a range: - 1,246 suspect parts , from BRK220-L3-0047812 to BRK220-L3-0049057 . - 529 of them were pressed above the 195 kN limit at ST20. - The range starts at the die change T-41 → T-42 on ST20, at 21:55 on 20 November. - 525 parts are at the customer, 448 in WH-2 , 112 in FG-07 , and 161 were already scrapped in-house."
+  "text": "On 2 December, the customer OEM-A sent complaint CC-2026-118 : 14 brackets, part BRK-220 , came back with cracks at the bend. The serials are: BRK220-L3-0047815, BRK220-L3-0047833, BRK220-L3-0047851, BRK220-L3-0047878, BRK220-L3-0047902, BRK220-L3-0047940, BRK220-L3-0047966, BRK220-L3-0048011, BRK220-L3-0048047, BRK220-L3-0048085, BRK220-L3-0048120, BRK220-L3-0048173, BRK220-L3-0048297, BRK220-L3-0048341 1. Sign in Go to the sign-in page and enter your Employee ID. In the top bar, check that Plant 1 · Line 3 is selected. 2. Raise the NCR 1. In the left rail, select NCRs , then Raise an NCR . 2. Complaint: enter Customer OEM-A , Complaint reference CC-2026-118 and Defect Crack (CRK-01) . Select Continue . 3. Plant data: the card shows the plant's MES data. Select Continue . 4. Affected parts: paste the 14 serials and wait for 14 serials found . Ruveqalabs also offers the 164 parts the plant itself rejected for cracks. Leave them out, and select Continue . 5. Check: read the NCR once and select Create and investigate . Why not use the plant's 164 rejects? Some of them are normal background cracks from days before this problem. An NCR should hold only the parts that belong to this complaint, or the suspect range can't be found. More detail: Raise an NCR. 3. Read the suspect range The NCR opens at stage 1, Contain . Ruveqalabs has traced the 14 parts through the plant's data and suggests a range: - 1,246 suspect parts , from BRK220-L3-0047812 to BRK220-L3-0049057 . - 529 of them were pressed above the 195 kN limit at ST20. - The range starts at the die change T-41 → T-42 on ST20, at 21:55 on 20 November. - 525 parts are at the customer, 448 in WH-2 , 112 in FG-07 , and 161 were already scrapped in-house. Select Adjust range to see the other runs that hold all 14 parts."
  },
  {
   "page": "product/quick-start",
@@ -396,70 +396,28 @@
   "title": "Quick start: from complaint to contained parts",
   "heading": "What comes next",
   "anchor": "what-comes-next",
-  "text": "The next stages, Find cause (D4) and Write 8D , are being built. In the demo case, the data already points to two causes to prove: the reground die T-42 for why the cracks happened, and the crack check for why they got past. To learn how to prove them, read 5-Why and the fishbone diagram and The 8D method, D0 to D8. Read next: The 8D method, D0 to D8"
+  "text": "Next is Find cause (D4), then Write 8D . See Read an NCR for all five steps. In the demo case, the data already points to two causes to prove: the reground die T-42 for why the cracks happened, and the crack check for why they got past. To learn how to prove them, read 5-Why and the fishbone diagram and The 8D method, D0 to D8. Read next: The 8D method, D0 to D8"
  },
  {
   "page": "product/raise-an-ncr",
   "title": "Raise an NCR",
-  "heading": "Before you start",
-  "anchor": "before-you-start",
-  "text": "- Every role except auditor can raise an NCR. - Have the complaint at hand: the customer, their complaint number and the serial numbers of the bad parts. - To add MES data during the flow, you need the quality engineer or admin role. If you don't have it, ask a quality engineer to add the data, or save a draft. The flow has four steps: Complaint , Plant data , Affected parts and Review . Your answers are kept if you refresh the page. You can select a finished step in the tracker to go back to it."
- },
- {
-  "page": "product/raise-an-ncr",
-  "title": "Raise an NCR",
-  "heading": "1. Complaint",
-  "anchor": "1-complaint",
-  "text": "Select New NCR on the NCR list. The first step asks What did the customer report? 1. Enter the Customer , for example OEM-A . 2. Enter the Complaint reference : the customer's own number for the complaint, for example CC-2026-118 . 3. Choose the Defect from the plant's defect codes, for example Crack (CRK-01) . 4. If you work at more than one plant, choose the Plant . 5. Optional: describe What did the customer see? Write what was seen, not what you think caused it. 6. Select Continue ."
- },
- {
-  "page": "product/raise-an-ncr",
-  "title": "Raise an NCR",
-  "heading": "2. Plant data",
-  "anchor": "2-plant-data",
-  "text": "The second step asks Is the plant's MES data up to date? Ruveqalabs traces parts through the plant's MES data, so that data must cover the days the bad parts were made. The card shows the dates and the number of parts the data covers, with one of three labels: Label Meaning What to do --- --- --- Up to date The newest data is less than 2 days old Select Continue Older than 2 days The data may not include the newest parts If the bad parts were made recently, select Add a newer export Missing The plant has no MES data yet Add the plant's export; you can't continue without it To add data, select Add a newer export and choose the export file from your MES (the largest file allowed is 50 MB). The import runs inside this step, so you don't lose your answers."
- },
- {
-  "page": "product/raise-an-ncr",
-  "title": "Raise an NCR",
-  "heading": "3. Affected parts",
-  "anchor": "3-affected-parts",
-  "text": "The third step asks Which parts are affected? If the plant's own inspection rejected parts for the same defect, Ruveqalabs offers them first. All of them are ticked. Untick any rejects that don't belong to this complaint. The plant's rejects can include normal background defects from before the problem started. In the demo plant, the 164 crack rejects include a few cracks from 16 to 19 November, days before the die change. With those parts included, no single tool or material run holds every affected part, so Ruveqalabs can't suggest a suspect range. Then: 1. Select Use these parts to add the ticked rejects, or Not these, I'll type the serials . 2. Paste or type the serials from the complaint in Affected serials : one per line, or separated by commas. 3. Wait for the check under the box. Each serial is looked up in the plant's data. What the check says What to do --- --- All 14 found · L3 · BRK-220 · made 20–21 Nov Select Continue 2 of 14 aren't in Plant 1's data yet Correct typing mistakes. If the parts were made after the last export, select Add MES data and add a newer export These serials come from lines L2, L3. Raise one NCR per line. Split the serials and raise one NCR for each line You can't continue until every serial is found and all of them come from one line."
- },
- {
-  "page": "product/raise-an-ncr",
-  "title": "Raise an NCR",
-  "heading": "4. Review",
-  "anchor": "4-review",
-  "text": "The last step, Check and create , shows what the NCR will say: the title (for example Cracked BRK-220 ), plant, customer, complaint, defect and affected parts. Select Create and investigate . Ruveqalabs creates the NCR with the next number for the plant, such as NCR-MNS-2026-002 , and opens it at the first stage, Contain . Save as draft is on every step. A draft keeps your answers but doesn't start the investigation. Use it when the serials or the MES data aren't ready yet."
- },
- {
-  "page": "product/raise-an-ncr",
-  "title": "Raise an NCR",
-  "heading": "What happens next",
-  "anchor": "what-happens-next",
-  "text": "Ruveqalabs traces the affected parts through the plant's data and suggests the suspect range. See Find the suspect range. Read next: Read an NCR"
+  "heading": "If you get stuck",
+  "anchor": "if-you-get-stuck",
+  "text": "Check for a typing mistake. If the parts were made after the last export, add a newer one. On the Plant data screen, select Carry on without data . Then type the lot or serial numbers from the label. Raise one NCR for each line. Put only that line's numbers in each one. These are parts your plant rejected for the same defect. Add only the ones that belong to this complaint. Older, unrelated ones can stop Ruveqalabs from finding which parts are at risk. Select Save as draft . Your answers are kept. Later, open the draft and select Finish the draft . Every role except auditor can raise an NCR. Adding an export needs the quality engineer or admin role. Ask your admin if you need access."
  },
  {
   "page": "product/read-an-ncr",
   "title": "Read an NCR",
-  "heading": "The header",
-  "anchor": "the-header",
-  "text": "The top of an NCR shows: - The NCR number and status , for example NCR-MNS-2026-002 Investigating . - The title and line , for example Cracked BRK-220 · L3 . - The complaint line : the customer complaint number, the customer, the number of affected parts and the defect. For example: Customer complaint CC-2026-118 · OEM-A · 14 parts affected · CRK-01 Crack . ← All NCRs takes you back to the list."
+  "heading": "The five steps",
+  "anchor": "the-five-steps",
+  "text": "A green tick means the step is done. Blue is the step you have open. 1. Contain Block every part that could be bad, then sort them. 2. Find cause See how the bad parts differ from good ones, and confirm the causes. 3. Write 8D Finish the eight sections of the report, then send it for approval. 4. Approve The quality head approves the report, or sends it back with a note. 5. Act and close Finish every fix. Then the quality head closes the NCR."
  },
  {
   "page": "product/read-an-ncr",
   "title": "Read an NCR",
-  "heading": "Statuses",
-  "anchor": "statuses",
-  "text": "Status Meaning Next move --- --- --- Draft Saved without starting the investigation Finish the draft: raise it again with every affected serial found in the plant's data Investigating The investigation has started; the suspect parts aren't blocked yet Confirm containment Contained The suspect range is confirmed and the containment tasks are created Finish the containment tasks, then find the cause In review The 8D report is with the approver Wait for the approver Approved The approver accepted the 8D Carry out the actions and close Closed The work is finished Nothing A draft can't move on by itself. To investigate it, raise a new NCR with the serials from the complaint once they're all in the plant's data."
- },
- {
-  "page": "product/read-an-ncr",
-  "title": "Read an NCR",
-  "heading": "The five stages",
-  "anchor": "the-five-stages",
-  "text": "Under the header, a bar shows five stages. The current stage says Now , finished stages say Done , and the rest say Later . Stage What you do 8D step --- --- --- 1 Contain Confirm the suspect range, block the parts and sort them D3 2 Find cause Compare good and bad parts and find what changed D4 3 Write 8D Write the 8D report from the evidence D2 to D8 4 Approve The quality head reviews and accepts the 8D Sign-off of the report 5 Act and close Carry out the corrective actions and check they work D5 to D8 The team (D1) and the problem description (D2) come from the NCR itself: who works on it, and the complaint, part, defect and affected parts. To learn the method behind the stages, read The 8D method, D0 to D8. Today you can work in stage 1, Contain . Find cause , Write 8D , Approve and Act and close are being built. Until then the NCR says what the next stage will do. Read next: Find the suspect range"
+  "heading": "If you get stuck",
+  "anchor": "if-you-get-stuck",
+  "text": "The investigation hasn't started. Select Finish the draft and fill in what is missing. Select its icon in the row of steps. You can open any finished step, but not the ones still to come. It depends on your role. Quality engineers and quality heads block parts, find the cause and write the 8D. Plant heads can block parts too. Only the quality head approves and closes, and nobody can approve an 8D they sent themselves. The customer's date is under the large sentence, and it turns red when it has passed. Select Change to move it. You can't change it once the 8D is approved. At least one fix must be planned, and every fix must be done. Every containment task must be done too. Open History at the bottom of the NCR. It lists every change, newest first."
  },
  {
   "page": "product/spc-drift-early-warning",
@@ -501,7 +459,7 @@
   "title": "The NCR list",
   "heading": "Start a new NCR",
   "anchor": "start-a-new-ncr",
-  "text": "Select New NCR to raise one. See Raise an NCR. Read next: Raise an NCR"
+  "text": "Select Raise an NCR to start one. See Raise an NCR. Read next: Raise an NCR"
  },
  {
   "page": "product/what-is-ruveqalabs",
@@ -781,7 +739,7 @@
   "title": "The 8D method, D0 to D8",
   "heading": "How Ruveqalabs uses this",
   "anchor": "how-ruveqalabs-uses-this",
-  "text": "Ruveqalabs follows the same steps, and helps most with the data-heavy ones. An NCR in Ruveqalabs moves through five stages (Contain, Find cause, Write 8D, Approve, Act and close) that cover D0 to D8. Step In Ruveqalabs Today --- --- --- D0, D2 You raise an NCR with the complaint and the affected serials, each one checked against the plant's MES data. Live D3 Ruveqalabs suggests the suspect range and where the parts are now. You confirm it and block the parts; sorting tasks go to the floor tablet. Live D4 Find cause compares good and bad parts and lists what changed. You verify the causes. Being built D1, D2, D4 to D7 Write 8D drafts the report from the evidence, every line cited. Being built D5, D6 Corrective actions become tracked tasks with owners and due dates, with the data that proves they worked. Being built D8 The quality head approves, and the 8D becomes a searchable past case. Being built When Write 8D arrives, the AI will draft and cite a source for every sentence. It never verifies a root cause, approves a fix or closes an 8D. Those decisions are yours."
+  "text": "Ruveqalabs follows the same steps, and helps most with the data-heavy ones. An NCR in Ruveqalabs moves through five stages (Contain, Find cause, Write 8D, Approve, Act and close) that cover D0 to D8. Step In Ruveqalabs --- --- D0, D2 You raise an NCR with the complaint and the affected serials, each one checked against the plant's MES data. D3 Ruveqalabs suggests the suspect range and where the parts are now. You confirm it and block the parts; sorting tasks go to the floor tablet. D4 Find cause compares good and bad parts and ranks what sets them apart. You confirm or dismiss each cause. D1 to D8 Write 8D brings the eight sections together. You check and accept each one, then send the report for approval. D5, D6 Each fix has an owner and a due date. Someone records the result of its check before it counts as done. D8 The quality head approves the 8D, then closes the NCR once every fix and containment task is done. In Write 8D , the AI can draft D2 and D4 and shows its sources. It never confirms a root cause, approves a fix or closes an 8D. Those decisions are yours."
  },
  {
   "page": "quality/8d-method",
@@ -942,7 +900,7 @@
   "title": "Nonconformance and the NCR",
   "heading": "How Ruveqalabs uses this",
   "anchor": "how-ruveqalabs-uses-this",
-  "text": "In Ruveqalabs, every investigation starts from an NCR. It holds the fields in the first table and the serial numbers of the affected parts, each one checked against the plant's MES data. See Raise an NCR. The NCR then moves through statuses: Draft , Investigating when the investigation starts, then Contained when someone confirms the suspect range. Confirming the range blocks the suspect parts and creates a containment task for each place that holds them. After that come In review , Approved and Closed , as the 8D is written, approved and acted on. See Read an NCR."
+  "text": "In Ruveqalabs, every investigation starts from an NCR. It holds the fields in the first table and the serial numbers of the affected parts, each one checked against the plant's MES data. See Raise an NCR. The NCR then moves through five steps: Contain , Find cause , Write 8D , Approve , and Act and close . In Contain , confirming the range blocks the suspect parts and creates a containment task for each place that holds them. See Read an NCR."
  },
  {
   "page": "quality/nonconformance-and-the-ncr",
