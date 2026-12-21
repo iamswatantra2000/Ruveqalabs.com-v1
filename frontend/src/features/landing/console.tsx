@@ -319,7 +319,7 @@ export function ProductConsole() {
 
   return (
     <div className="flex w-full min-w-0 flex-col items-center gap-10 lg:gap-12">
-      <div data-lp="rise" className="lp-tabbar -mx-6 w-[calc(100%+48px)] overflow-x-auto px-6 sm:mx-0 sm:w-auto sm:px-0">
+      <div data-lp="rise" className="lp-tabbar lp-tabbar-edge -mx-6 w-[calc(100%+48px)] overflow-x-auto px-6 sm:mx-0 sm:w-auto sm:px-0">
         <div role="tablist" aria-label="Products" onKeyDown={onKey} className="lp-glass relative inline-flex gap-1 rounded-full p-[5px]">
           <span aria-hidden className="lp-tab-pill" style={{ translate: `${pill.x - 5}px 0`, width: pill.w, left: 5 }} />
           {CONSOLE_TABS.map((t, i) => (

@@ -120,6 +120,11 @@ export function LandingMotion() {
         });
         handOver.observe(root, { attributes: true, attributeFilter: ["data-intro"] });
       } else heroTl.play();
+      // Safety net: if the animation clock is paused (tab opened in the background, a busy
+      // phone), show the hero anyway. Timers still run when frames do not.
+      const heroSafety = window.setTimeout(() => {
+        if (heroTl.progress() < 1) heroTl.progress(1);
+      }, root.dataset.intro === "play" ? 7000 : 2500);
 
       // Sections rise once as they enter.
       // On desktop the story steps play with their rail (below), not on their own.
@@ -185,6 +190,7 @@ export function LandingMotion() {
       gsap.fromTo(q("[data-lp=wordmark]"), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: signal, scrollTrigger: { trigger: "[data-lp=wordmark]", start: "top 98%", once: true } });
 
       return () => {
+        window.clearTimeout(heroSafety);
         handOver?.disconnect();
         split?.revert();
         idle.kill();
