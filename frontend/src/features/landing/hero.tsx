@@ -15,7 +15,7 @@ function KpiFloat({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`lp-float flex flex-col rounded-[18px] ${compact ? "gap-1 px-[15px] py-[13px]" : "gap-1.5 px-5 py-[18px]"}`}>
       <div className="flex items-center gap-2.5">
-        <span aria-hidden className="lp-dot-glow size-2.5 rounded-full bg-danger-solid" />
+        <span aria-hidden className="size-2.5 rounded-full bg-danger-solid" />
         <span className={`font-signal text-fg-primary ${compact ? "text-[24px] leading-7" : "text-[36px] leading-10"}`}>529</span>
       </div>
       {compact ? (
@@ -111,7 +111,7 @@ function VisionWindow({ compact = false }: { compact?: boolean }) {
         </span>
         <span className="flex-1" />
         <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] leading-4 text-fg-secondary">
-          <span aria-hidden className="lp-dot-glow size-[7px] rounded-full bg-danger-solid" />
+          <span aria-hidden className="size-[7px] rounded-full bg-danger-solid" />
           LIVE
         </span>
       </div>

@@ -380,7 +380,7 @@ export function ProductConsole() {
         <ul className="mt-5 grid gap-3 sm:grid-cols-3 xl:mt-0 xl:block">
           {CALLOUTS.map((c, i) => (
             <li key={c.title} data-lp="float" className={`lp-callout flex items-start gap-3 rounded-[16px] px-4 py-3 xl:absolute xl:whitespace-nowrap xl:rounded-full xl:py-2.5 xl:pr-5 xl:pl-4 ${["xl:top-[542px] xl:-left-4 min-[1400px]:-left-20", "xl:top-[513px] xl:left-[905px]", "xl:top-[645px] xl:-right-4 min-[1400px]:-right-10"][i]}`}>
-              <span aria-hidden className="lp-dot-glow mt-1.5 size-2 shrink-0 rounded-full bg-accent-fg" />
+              <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-accent-fg" />
               <span className="flex flex-col">
                 <span className="text-[14px] leading-5 font-semibold text-fg-primary">{c.title}</span>
                 <span className="text-[12.5px] leading-[18px] text-fg-secondary">

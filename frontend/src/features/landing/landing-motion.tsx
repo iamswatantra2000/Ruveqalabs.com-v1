@@ -23,13 +23,16 @@ export function scrollToTarget(target: string | Element, smooth = true) {
   else el.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
 }
 
-/** All motion on the landing page (Landing v3, handoff-v3.md "Motion"), Signal easing:
- *  - hero: the photo develops, the headline words blur in and the underline draws; the stage
- *    floats fade up 12 px, 60 ms apart; the evidence line draws once (1.2 s, ease-out) from the
+/** All motion on the landing page (Landing v3, calm pass 21 Dec 2026), Signal easing.
+ *  Short and quiet: the whole hero settles in about 1 s, and every section is ready the moment
+ *  it scrolls in (0.45 s fade-up, 12 px, triggered just before it enters the viewport). No blur.
+ *  - hero: the photo fades in, the headline words rise and the underline draws; the stage
+ *    floats fade up 8 px, 40 ms apart; the evidence line draws once (0.6 s) from the
  *    defect to the genealogy, the AI root cause and down into the product section;
  *  - after that only the camera's scan line moves (slow, with a long pause);
  *  - the story rail plays once: each step rises as the lit line reaches it; the Tracer turns once as it enters (agent.tsx);
- *  - sections rise once as they enter; the footer wordmark rises from a mask;
+ *  - sections rise once as they enter (batched, so cards that enter together move together);
+ *    the footer wordmark rises from a mask;
  *  - magnetic primary buttons and a cursor spotlight on cards (fine pointers only);
  *  - smooth scrolling: GSAP ScrollSmoother (#smooth-wrapper / #smooth-content) on fine pointers.
  *  No other loops. The hero waits for the logo intro (html[data-intro] "play" -> "done").
@@ -46,7 +49,7 @@ export function LandingMotion() {
 
     // Smooth scrolling. Created before any ScrollTrigger so they all follow it.
     mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
-      const smoother = ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", smooth: 1.1, effects: true, smoothTouch: false });
+      const smoother = ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", smooth: 0.8, effects: true, smoothTouch: false });
       root.classList.add("lp-smooth");
       // Arriving with a hash (e.g. /#faq): jump there once layout settles.
       if (window.location.hash.length > 1) {
@@ -91,15 +94,15 @@ export function LandingMotion() {
       gsap.set(evidence, { drawSVG: "0%" });
 
       const heroTl = gsap
-        .timeline({ paused: true, defaults: { ease: signal, duration: 0.5 } })
-        .fromTo(q("#top [data-lp=art]"), { clipPath: "inset(0 100% 0 0)", scale: 1.06 }, { clipPath: "inset(0 0% 0 0)", scale: 1, duration: 1.4, ease: "power3.inOut" }, 0)
-        .fromTo(split?.words ?? [], { y: 10, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", stagger: 0.04 }, 0.1)
-        .fromTo(q("#top [data-lp-line]"), { y: 10, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, 0.22)
-        .to(q("[data-lp-underline]"), { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" }, 0.55)
-        .fromTo(heroRise, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.6 }, 0.35)
-        .fromTo(floats, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.6 }, 0.7)
-        .to(evidence, { drawSVG: "100%", duration: 1.2, ease: "power2.out" }, 1.1)
-        .call(() => idle.play(), [], 2.4);
+        .timeline({ paused: true, defaults: { ease: signal, duration: 0.4 } })
+        .fromTo(q("#top [data-lp=art]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power1.out" }, 0)
+        .fromTo(split?.words ?? [], { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.03 }, 0)
+        .fromTo(q("#top [data-lp-line]"), { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0.08)
+        .to(q("[data-lp-underline]"), { drawSVG: "100%", duration: 0.5, ease: "power2.out" }, 0.3)
+        .fromTo(heroRise, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.05 }, 0.12)
+        .fromTo(floats, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04 }, 0.3)
+        .to(evidence, { drawSVG: "100%", duration: 0.6, ease: "power2.out" }, 0.5)
+        .call(() => idle.play(), [], 1.4);
 
       // The one thing that keeps moving: the scan line sweeps the camera, then rests.
       const idle = gsap
@@ -121,11 +124,15 @@ export function LandingMotion() {
       // Sections rise once as they enter.
       // On desktop the story steps play with their rail (below), not on their own.
       const railOn = window.matchMedia("(min-width: 1024px)").matches && q("[data-lp-rail]").length > 0;
-      q("[data-lp=rise], [data-lp=float]")
-        .filter((el) => !el.closest("#top") && !(railOn && el.hasAttribute("data-lp-step")))
-        .forEach((el) => {
-          gsap.fromTo(el, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: signal, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-        });
+      // Batched: everything that enters on the same frame rises together, 40 ms apart, and it
+      // starts just below the fold so content is already settling as it comes into view.
+      const risers = q("[data-lp=rise], [data-lp=float]").filter((el) => !el.closest("#top") && !(railOn && el.hasAttribute("data-lp-step")));
+      gsap.set(risers, { y: 12, autoAlpha: 0 });
+      ScrollTrigger.batch(risers, {
+        start: "top 95%",
+        once: true,
+        onEnter: (batch) => gsap.to(batch, { y: 0, autoAlpha: 1, duration: 0.45, ease: signal, stagger: 0.04, overwrite: true }),
+      });
 
       // Story rail (desktop): follows the scroll. Each step rises as the lit line reaches its dot;
       // the line stops at step 3 (the active draft), then step 4 rises unlit.
@@ -133,9 +140,9 @@ export function LandingMotion() {
       if (rail && railOn) {
         const steps = q("[data-lp-step]");
         const rise = (i: number, at: number) =>
-          steps[i] && railTl.fromTo(steps[i], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out" }, at);
+          steps[i] && railTl.fromTo(steps[i], { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out" }, at);
         const railTl = gsap.timeline({
-          scrollTrigger: { trigger: rail.parentElement, start: "top 85%", end: "top 35%", scrub: 0.6 },
+          scrollTrigger: { trigger: rail.parentElement, start: "top 92%", end: "top 55%", scrub: 0.2 },
         });
         railTl.fromTo(rail, { scaleX: 0 }, { scaleX: 0.5, duration: 0.7, ease: "none" }, 0.3);
         railTl.to(rail, { scaleX: 1, duration: 0.7, ease: "none" }, 1.1);
@@ -175,7 +182,7 @@ export function LandingMotion() {
       }
 
       // Footer wordmark rises from its mask.
-      gsap.fromTo(q("[data-lp=wordmark]"), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, ease: signal, scrollTrigger: { trigger: "[data-lp=wordmark]", start: "top 98%", once: true } });
+      gsap.fromTo(q("[data-lp=wordmark]"), { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: signal, scrollTrigger: { trigger: "[data-lp=wordmark]", start: "top 98%", once: true } });
 
       return () => {
         handOver?.disconnect();
