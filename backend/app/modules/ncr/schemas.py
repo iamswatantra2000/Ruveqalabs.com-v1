@@ -130,6 +130,9 @@ class NcrOut(BaseModel):
     submitted_by: uuid.UUID | None = None
     due_on: date | None = None
     late: bool = Field(False, description="The due date has passed and the 8D isn't approved.")
+    supplier_code: str | None = Field(
+        None, description="The supplier a person marked as the cause; never set by the app."
+    )
 
 
 class PulseOut(BaseModel):
@@ -307,6 +310,20 @@ class EmailIn(BaseModel):
 
 class DueIn(BaseModel):
     due_on: date | None
+
+
+class SupplierIn(BaseModel):
+    supplier_code: str | None = Field(None, description="Empty or null clears it.")
+
+
+class SupplierHintOut(BaseModel):
+    supplier: str
+    lots: list[str]
+    parts: int = Field(description="How many of the NCR's serials or lots hold its material.")
+
+
+class SupplierHintList(BaseModel):
+    items: list[SupplierHintOut]
 
 
 class LateOut(BaseModel):

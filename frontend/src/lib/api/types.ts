@@ -88,6 +88,8 @@ export type Ncr = {
   due_on: string | null;
   /** The due date has passed and the 8D isn't approved. */
   late: boolean;
+  /** The supplier a person marked as the cause; never set by the app. */
+  supplier_code?: string | null;
 };
 
 /** GET /ncrs/late, most days late first. `action_id` is null when the 8D itself is late. */
@@ -599,3 +601,37 @@ export type DriftPlant = { plant_id: string; name: string; time_zone: string; ch
 export type DriftList = { plants: DriftPlant[]; open: DriftWarning[]; checked: DriftWarning[]; emails_on: boolean };
 export type DriftPart = { serial_no: string; ts: string; value: number; outside: boolean };
 export type DriftParts = { parts: number; outside: number; rows: DriftPart[] };
+
+// ---- Supplier quality (backend/app/modules/supplier_quality/schemas.py) --------------------
+
+export type SupplierRow = {
+  supplier: string;
+  lots: number;
+  /** Pieces built with its lots, each part once. 0: none in the period. */
+  parts_built: number;
+  ncrs_open: number;
+  ncrs_closed: number;
+  /** Pieces reported on NCRs a person marked as this supplier's. */
+  parts_reported: number;
+  /** null when nothing was built with its material. */
+  ppm: number | null;
+  median_days_to_close: number | null;
+};
+
+export type SupplierList = { days: number | null; since: string | null; suppliers: SupplierRow[] };
+
+export type SupplierNcr = {
+  id: string;
+  number: string;
+  title: string;
+  status: NcrStatus;
+  plant_code: string;
+  created_at: string;
+  closed_at: string | null;
+  parts_reported: number;
+};
+
+export type SupplierDetail = { days: number | null; row: SupplierRow; ncrs: SupplierNcr[] };
+
+/** GET /ncrs/{id}/suppliers: a suggestion for the person who decides, never a cause. */
+export type SupplierHint = { supplier: string; lots: string[]; parts: number };

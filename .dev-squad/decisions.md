@@ -168,3 +168,12 @@
 - The press-force NCR range issue is logged, not fixed here. Why: what range an NCR from a drift should take is a quality-method call for Ingrid, not a screen fix.
 - Fixed: an NCR raised from a drift warning suggests the range "every part since the drift began" first; the tool runs stay as other choices. Why: Kavya's walkthrough; a tool near the drift may not touch the measurement that drifted, and the drift's start is the evidence the engineer acted on.
 - The NCR module looks the warning up through `drift.service.raised_as`, imported inside the function. Why: drift already imports the NCR service, so a top-level import would loop; this keeps "only another module's service".
+
+## 21 Dec 2026 · Supplier quality, backend (D-014)
+- Drift closed out: ADR-018 written, `docs/plans/spc-drift.md` marked built. Why: Architects' order, paperwork before the next app.
+- PPM counts the pieces **reported** on supplier-cause NCRs (6 for CC-2026-135), not the suspect range (2,981). Why: a suspect part isn't a bad part; PPM against a supplier must be parts that failed.
+- Parts built = distinct serials in `material_consumption` per trimmed supplier code; a lot unit counts its pieces from the newest export. Why: the 19 Dec double-load learning; the files carry "SUP-N02 " with a trailing space on purpose.
+- Marking a supplier needs `INVESTIGATE_8D` or `SUPPLIER_COMPLAINTS` (do), not `RAISE_NCR`. Options: anyone who can raise an NCR (the plan's first wording). Why: every role but auditor can raise an NCR, so a supervisor could blame a supplier; blame belongs with the 8D investigator.
+- `supplier_code` is a column on `ncrs` (migration 0021), no new table. Why: one supplier per NCR covers every planted case; a table waits for a real NCR with two.
+- Module `supplier_quality` has no tables; it reads `mesdata.service` and `ncr.service` only.
+- Screens not built. Why: Swatantra's rule, every screen is designed in Figma and approved before it is built.

@@ -306,6 +306,39 @@ async def lot_pieces(session: AsyncSession, plant_id: uuid.UUID, lots: list[str]
     return await trace.lot_pieces(session, plant_id, lots)
 
 
+# ---- Supplier quality (docs/plans/supplier-quality.md) ----------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierHint:
+    """A supplier whose lots are in an NCR's parts: a suggestion, never the cause."""
+
+    supplier: str
+    lots: list[str]
+    parts: int  # how many of the NCR's serials or lots hold its material
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierUse:
+    supplier: str
+    lots: int
+    parts_built: int  # pieces built with its lots, each part once
+
+
+async def suppliers_in(
+    session: AsyncSession, plant_id: uuid.UUID, serials: list[str]
+) -> list[SupplierHint]:
+    if not serials:
+        return []
+    return [SupplierHint(*r) for r in await trace.suppliers_in(session, plant_id, serials)]
+
+
+async def supplier_use(
+    session: AsyncSession, plant_id: uuid.UUID, since: datetime | None
+) -> list[SupplierUse]:
+    return [SupplierUse(*r) for r in await trace.supplier_use(session, plant_id, since)]
+
+
 # ---- Traceability Q&A (ADR-016) -------------------------------------------------------------
 
 

@@ -53,7 +53,13 @@ export const QUALITY: Section = {
       href: "/quality/drift",
       needs: ["act_on_spc"],
     },
-    { id: "supplier", title: "Supplier quality", body: "PPM, NCRs and 8D response time for every supplier." },
+    {
+      id: "supplier",
+      title: "Supplier quality",
+      body: "PPM and NCRs for every supplier, counted from your parts.",
+      href: "/quality/suppliers",
+      needs: ["supplier_complaints"],
+    },
     { id: "pfmea", title: "PFMEA gap finder", body: "Checks your PFMEA against real failures." },
   ],
 };

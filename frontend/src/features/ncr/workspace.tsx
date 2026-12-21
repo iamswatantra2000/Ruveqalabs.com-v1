@@ -27,17 +27,19 @@ type Props = {
   canTick: boolean;
   canInvestigate: boolean;
   canApprove: boolean;
+  /** 8D investigators and supplier quality engineers may mark the supplier that caused it. */
+  canMarkSupplier?: boolean;
   meId: string;
   view: number | null;
 };
 
 /** NCR workspace (Figma 07–11): one step on screen at a time. `?step=` looks back at a
  *  finished step. */
-export function Workspace({ ncr, trace, canRaise, canBlock, canTick, canInvestigate, canApprove, meId, view }: Props) {
+export function Workspace({ ncr, trace, canRaise, canBlock, canTick, canInvestigate, canApprove, canMarkSupplier = false, meId, view }: Props) {
   const current = Math.min(currentStep(ncr), 4);
   const shown = view !== null && view <= current ? view : current;
   if (shown === 1 && ncr.containment?.by_hand) return <FindCauseByHand ncr={ncr} canAct={canInvestigate} />;
-  if (shown === 1) return <FindCause ncr={ncr} canAct={canInvestigate} />;
+  if (shown === 1) return <FindCause ncr={ncr} canAct={canInvestigate} canMarkSupplier={canMarkSupplier} />;
   if (shown === 2) return <Write8D ncr={ncr} canAct={canInvestigate} />;
   if (shown === 3) return <Approve ncr={ncr} canApprove={canApprove} meId={meId} />;
   if (shown === 4) return <ActClose ncr={ncr} canAct={canInvestigate || canApprove} canApprove={canApprove} />;

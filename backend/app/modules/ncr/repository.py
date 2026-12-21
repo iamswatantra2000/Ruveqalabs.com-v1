@@ -257,3 +257,13 @@ async def pulse_rows(session: AsyncSession, plant_ids: list[uuid.UUID], now: dat
         to_sort=[(n, int(p)) for n, p in to_sort],
         escaped_items_30d=int(escaped),
     )
+
+
+async def with_supplier(
+    session: AsyncSession, plant_ids: list[uuid.UUID], since: datetime | None
+) -> list[Ncr]:
+    """NCRs with a supplier marked as the cause, newest first."""
+    q = select(Ncr).where(Ncr.plant_id.in_(plant_ids), Ncr.supplier_code.is_not(None))
+    if since is not None:
+        q = q.where(Ncr.created_at >= since)
+    return list((await session.execute(q.order_by(Ncr.created_at.desc()))).scalars())
