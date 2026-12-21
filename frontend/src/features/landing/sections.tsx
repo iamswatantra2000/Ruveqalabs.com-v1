@@ -14,7 +14,7 @@ function Header({ tag, id, title, lead, size = "l", center = false }: { tag: str
     <div data-lp="rise" className={`flex flex-col gap-5 ${center ? "max-w-[1000px] items-center text-center" : "max-w-[720px]"}`}>
       <SectionTag>{tag}</SectionTag>
       <h2 id={id} className={`text-fg-primary ${size === "l" ? "lp-d-l" : "lp-d-m"}`}>{title}</h2>
-      {lead ? <p className={`lp-lead text-fg-secondary ${center ? "max-w-[620px]" : ""}`}>{lead}</p> : null}
+      {lead ? <p className={`lp-lead text-pretty text-fg-secondary ${center ? "max-w-[620px]" : ""}`}>{lead}</p> : null}
     </div>
   );
 }
@@ -188,10 +188,11 @@ export function StorySection() {
         <Header center tag="How it works · Example NCR" id="how-title" title="One NCR, start to finish." lead="BRK-220, minute by minute. Math by code, words by AI, decisions by people." />
 
         <div className="relative w-full">
-          {/* The rail (desktop): 62 % lit, filled by scroll in landing-motion.tsx. */}
-          <div aria-hidden className="absolute inset-x-0 top-[66px] hidden h-0.5 lg:block">
+          {/* The rail (desktop): runs dot 1 → dot 4; the lit part runs dot 1 → dot 3 (the active
+              step), filled by scroll in landing-motion.tsx. Dots sit at 12.5 / 37.5 / 62.5 / 87.5 %. */}
+          <div aria-hidden className="absolute inset-x-[12.5%] top-[66px] hidden h-0.5 lg:block">
             <span className="lp-rail-track absolute inset-0" />
-            <span data-lp-rail className="lp-rail-fill absolute inset-y-0 left-0 w-[62%] origin-left" />
+            <span data-lp-rail className="lp-rail-fill absolute inset-y-0 left-0 w-2/3 origin-left" />
           </div>
           {/* The rail (phones and tablets): down the left. */}
           <span aria-hidden className="lp-rail-v absolute top-2 bottom-8 left-[7px] w-0.5 lg:hidden" />
@@ -203,8 +204,8 @@ export function StorySection() {
                 <span aria-hidden className="relative z-10 grid w-4 shrink-0 place-items-start pt-6 lg:mt-[18px] lg:h-[22px] lg:w-auto lg:place-items-center lg:pt-0">
                   <span className={`lp-node-${s.state} block rounded-full ${s.state === "active" ? "size-[22px] -ml-[3px] lg:ml-0" : "size-4"}`} />
                 </span>
-                <div className={`lp-story-card flex min-w-0 flex-1 flex-col gap-2.5 rounded-[18px] p-5 lg:mx-4 lg:mt-7 lg:self-stretch ${s.state === "active" ? "border-ai-border" : ""}`}>
-                  <div className="flex items-center justify-between gap-2">
+                <div className={`lp-story-card flex min-w-0 flex-1 flex-col gap-2.5 rounded-[18px] p-5 lg:mx-4 lg:mt-7 lg:items-center lg:self-stretch lg:text-center ${s.state === "active" ? "border-ai-border" : ""}`}>
+                  <div className="flex items-center justify-between gap-2 lg:justify-center">
                     <span className="font-mono text-[11.5px] leading-4 text-fg-muted">{s.tag}</span>
                     <span className={`font-signal text-[20px] leading-6 lg:hidden ${s.state === "next" ? "text-fg-muted" : "text-fg-primary"}`}>{s.time}</span>
                   </div>
