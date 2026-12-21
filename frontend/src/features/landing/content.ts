@@ -158,7 +158,7 @@ export const AGENT = {
   title: "Meet your Quality agent.",
   body: "A dedicated AI agent for your plant. Ask about any lot, part, tool or dispatch in plain words, from any screen, and get an answer with its MES record attached.",
   cta: "Watch the agent",
-  video: { src: "/landing/agent.mp4", poster: "/landing/agent-poster.jpg", label: "The Quality agent answering questions about BRK-220, with the MES record attached (example data, 24 seconds)" },
+  video: { src: "/landing/agent.mp4", poster: "/landing/agent-poster.jpg", label: "The Quality agent answering questions about BRK-220, with the MES record attached (example data, 30 seconds)" },
 };
 
 // ---- 04 One NCR, start to finish (the BRK-220 example) ---------------------------------------

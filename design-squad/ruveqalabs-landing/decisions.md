@@ -146,3 +146,14 @@ Frame: "Landing v3 — Proposals · 21 Dec 2026" on the "🖥 Landing v2 — Des
 - **Upcoming apps shown as cards** (21 Dec, Swatantra: "add all upcoming applications too"). The 4 roadmap apps (Downtime and OEE analyzer, Supplier quality scoreboard, PFMEA gap finder, AI shift handover) are now cards with an icon, a one-line description and a "Coming next" tag, replacing the small chips. They have no dates and make no claims. Why: he wants visitors to see the whole suite, and the cards stay honest about status.
 - **Centred headers are centred on the page** (21 Dec): `Header center` now has `mx-auto w-full`, because it sat left of centre inside a column that isn't `items-center`, such as the story section. Why: Swatantra spotted it, and every centred heading now measures 0 px off the page centre.
 - **The Quality agent film is generated, not screen-recorded** (21 Dec, Swatantra): `marketing/agent-video` (scenes.html with `render(t)`, render.mjs, build.sh with the Kokoro af_heart voice), 24 s at 1920 × 1080, Signal tokens only, labelled "Example data · BRK-220". It shows two questions: why the brackets cracked (die change T-41 → T-42 at ST20, 21:55; 1,246 suspect parts, 525 at the customer, with every sentence cited), and which operator caused it ("I don't name people as a cause", the ADR-017 rule). It ends on "Every answer, traced to the line." `AGENT.video.src` is set, so "Watch the agent" now shows. Why: the agent lives behind sign-in, and a generated film stays on the example data and in the brand.
+- **Agent film v2: energetic, not rushed** (21 Dec, Swatantra: "make it energetic", then "don't make it too fast, improve the voiceover, emotion, music, animations and transitions"). It is now 30 s on a 120 bpm grid and follows an emotional arc:
+  - tension: "14 cracked brackets, a customer waiting", over a heartbeat and a ticking clock;
+  - the Tracer's dots fly in and form the ball;
+  - the title slams in on the drop;
+  - a full-screen question, then a whip-pan into the cited answer;
+  - the numbers hit (1,246 and 525);
+  - "operator" is struck through;
+  - a C major lift into "No blame. Just evidence.";
+  - the end card on three hits.
+
+  The voice is af_heart at 0.92 speed, with pauses and a warm EQ. The score and effects are original (audio.py). Cuts are soft crossfades with a punch-in, and the shake and flash are gentle. Why: energy comes from rhythm and contrast, not speed, and each line has room to land.
