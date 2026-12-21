@@ -11,7 +11,7 @@ import { AiChip, Citation, Glyph, Go, Logo, SectionTag, SuiteChip } from "./part
 
 function Header({ tag, id, title, lead, size = "l", center = false }: { tag: string; id: string; title: React.ReactNode; lead?: string; size?: "l" | "m"; center?: boolean }) {
   return (
-    <div data-lp="rise" className={`flex flex-col gap-5 ${center ? "max-w-[1000px] items-center text-center" : "max-w-[720px]"}`}>
+    <div data-lp="rise" className={`flex flex-col gap-5 ${center ? "mx-auto w-full max-w-[1000px] items-center text-center" : "max-w-[720px]"}`}>
       <SectionTag>{tag}</SectionTag>
       <h2 id={id} className={`text-fg-primary ${size === "l" ? "lp-d-l" : "lp-d-m"}`}>{title}</h2>
       {lead ? <p className={`lp-lead text-pretty text-fg-secondary ${center ? "max-w-[620px]" : ""}`}>{lead}</p> : null}

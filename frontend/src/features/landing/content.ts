@@ -152,13 +152,13 @@ export const D_STACK = [
 
 
 // ---- 03b Quality agent promo -----------------------------------------------------------------
-/** "Watch the agent" stays hidden until `video.src` is set (the film isn't made yet). */
+/** "Watch the agent" opens the generated film (marketing/agent-video); it hides again if `video.src` is emptied. */
 export const AGENT = {
   chip: "New · Quality agent · Preview",
   title: "Meet your Quality agent.",
   body: "A dedicated AI agent for your plant. Ask about any lot, part, tool or dispatch in plain words, from any screen, and get an answer with its MES record attached.",
   cta: "Watch the agent",
-  video: { src: "", poster: "", label: "The Quality agent answering questions about a lot, with the MES record attached" },
+  video: { src: "/landing/agent.mp4", poster: "/landing/agent-poster.jpg", label: "The Quality agent answering questions about BRK-220, with the MES record attached (example data, 24 seconds)" },
 };
 
 // ---- 04 One NCR, start to finish (the BRK-220 example) ---------------------------------------
