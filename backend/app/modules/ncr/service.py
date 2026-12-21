@@ -882,8 +882,22 @@ async def trace(
         ncr = await load_ncr(s, actor, ncr_id)
         serials = await repository.items(s, ncr.id)
         return await investigation.trace(
-            s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+            s,
+            ncr.plant_id,
+            serials,
+            ncr.defect_code,
+            await _zone(s, ncr),
+            pick,
+            await _drift_start(s, ncr.id),
         )
+
+
+async def _drift_start(s: AsyncSession, ncr_id: uuid.UUID) -> tuple[datetime, str] | None:
+    """When the drift warning this NCR was raised from began. Imported here, not at the top:
+    the drift module already imports this one."""
+    from app.modules.drift import service as drift  # noqa: PLC0415
+
+    return await drift.raised_as(s, ncr_id)
 
 
 def _plan_tasks(
@@ -954,7 +968,13 @@ async def confirm_containment(
             )
         else:
             tr = await investigation.trace(
-                s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+                s,
+                ncr.plant_id,
+                serials,
+                ncr.defect_code,
+                await _zone(s, ncr),
+                pick,
+                await _drift_start(s, ncr.id),
             )
             rng = tr.suggested
             if rng is None or (pick and rng.candidate.id != pick):

@@ -166,3 +166,5 @@
 ## SPC drift warnings, Kavya's walkthrough (21 Dec)
 - Walkthrough passed on a test copy with fake data; the report is `docs/plans/spc-drift-walkthrough.md`. Why: done-when 7 of the plan.
 - The press-force NCR range issue is logged, not fixed here. Why: what range an NCR from a drift should take is a quality-method call for Ingrid, not a screen fix.
+- Fixed: an NCR raised from a drift warning suggests the range "every part since the drift began" first; the tool runs stay as other choices. Why: Kavya's walkthrough; a tool near the drift may not touch the measurement that drifted, and the drift's start is the evidence the engineer acted on.
+- The NCR module looks the warning up through `drift.service.raised_as`, imported inside the function. Why: drift already imports the NCR service, so a top-level import would loop; this keeps "only another module's service".

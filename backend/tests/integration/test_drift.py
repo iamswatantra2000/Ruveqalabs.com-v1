@@ -254,3 +254,13 @@ def test_an_ncr_raised_from_a_warning_can_be_traced(
 
     r = client.post(f"/drift/{force['id']}/checked", json={"reason": "Raised it", "ncr_id": ncr})
     assert r.status_code == 200 and r.json()["ncr_id"] == ncr
+
+    # Once the warning names the NCR, the suggestion starts when the press began to creep, not
+    # at the screw bit change; the bit's run is still there to pick.
+    after = client.get(f"/ncrs/{ncr}/trace").json()
+    first = after["candidates"][0]
+    assert first["id"] == "drift" and first["from_ts"] <= force["started_at"]
+    assert first["label"] == "Press force at OP30 is creeping up" and not first["missing"]
+    assert after["suggested"]["candidate"]["id"] == "drift"
+    assert first["from_ts"] < after["candidates"][1]["from_ts"]
+    assert after["suggested"]["parts"] > trace.json()["suggested"]["parts"]

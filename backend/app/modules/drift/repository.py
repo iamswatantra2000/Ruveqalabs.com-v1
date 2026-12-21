@@ -78,3 +78,14 @@ async def warning(
     )
     rows = await session.execute(q.with_for_update() if lock else q)
     return rows.scalar_one_or_none()
+
+
+async def raised_as(session: AsyncSession, ncr_id: uuid.UUID) -> DriftWarning | None:
+    """The warning that was checked off by raising this NCR (newest, if several)."""
+    q = (
+        select(DriftWarning)
+        .where(DriftWarning.ncr_id == ncr_id)
+        .order_by(DriftWarning.started_at.desc())
+        .limit(1)
+    )
+    return (await session.execute(q)).scalar_one_or_none()

@@ -11,7 +11,7 @@ rule for mixed returns).
 import uuid
 from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -295,6 +295,7 @@ async def trace(
     defect_code: str | None,
     time_zone: str,
     pick: str | None = None,
+    since: tuple[datetime, str] | None = None,
 ) -> Trace:
     """Check the serials, list every run that holds all the known ones, and profile the
     suggested run (or `pick`, a candidate id). A run that misses a part is never suggested, only
@@ -312,6 +313,9 @@ async def trace(
         )
         for r in runs
     ]
+    if since:  # an NCR raised from a drift warning: the drift's start comes first
+        drift = await _from_drift(session, plant_id, line, check.found, since, time_zone)
+        candidates = ([drift] if drift else []) + candidates
     whole = [c for c in candidates if not c.missing]
     chosen = next((c for c in candidates if c.id == pick), whole[0] if whole else None)
     suggested = (
@@ -322,6 +326,44 @@ async def trace(
         else None
     )
     return Trace(check=check, line=line, candidates=candidates, suggested=suggested)
+
+
+async def _from_drift(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    line: str,
+    found: list[str],
+    since: tuple[datetime, str],
+    time_zone: str,
+) -> Candidate | None:
+    """Every part finished since the drift began. A tool run near it may have nothing to do with
+    the measurement that drifted (a screw bit and a press force), so the drift's own start is the
+    suggestion, and the runs stay as other choices."""
+    at, says = since
+    run = await mes.completed_run(session, plant_id, line, at, datetime.now(UTC))
+    if run is None:
+        return None
+    parts = {f.serial_no: f for f in await mes.find_serials(session, plant_id, found)}
+    missing = sorted(s for s, f in parts.items() if f.completed_at < at)
+    return Candidate(
+        id="drift",
+        kind=run.kind,
+        key=run.key,
+        value=run.value,
+        label=says,
+        reason=(
+            f"Starts when the drift began ({plant_time(at, time_zone)}) and ends at the last part "
+            "loaded."
+        ),
+        parts=run.parts,
+        from_ts=run.from_ts,
+        to_ts=run.to_ts,
+        first_serial=run.first_serial,
+        last_serial=run.last_serial,
+        started_by=None,
+        open_end=True,
+        missing=missing,
+    )
 
 
 @dataclass(frozen=True, slots=True)

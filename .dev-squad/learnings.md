@@ -108,3 +108,4 @@
 ## SPC drift warnings, Kavya's walkthrough (21 Dec)
 - An NCR raised from a drift warning gets its range from the trace, which looks for the nearest tool change on the machine. For a measurement the tool doesn't touch (press force vs. a screw bit) that is the wrong anchor; the drift's own start is the better one.
 - A test API needs `SMTP_URL=log` to show the emails it would send; with it empty, nothing is sent or logged.
+- The NCR is linked to its warning only after it is created (the raise flow marks the warning checked, then opens the NCR), so the trace must look the warning up each time, not at creation.

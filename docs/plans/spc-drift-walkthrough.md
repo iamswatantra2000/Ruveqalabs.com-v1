@@ -8,7 +8,7 @@ known beforehand, so it shows that the steps work, not that a newcomer would fin
 ## In five lines
 1. Tested: from the dashboard to a warning, the parts list, Raise an NCR, Mark as checked, the email, and who sees what.
 2. Passed: all eight scenarios below. Both planted drifts were found, and nothing on the quiet days.
-3. Biggest problem: an NCR raised from the **press force** warning takes its suspect range from the screwdriver bit change (6 Dec), not from when the press started creeping (4 Dec).
+3. Biggest problem (now fixed): an NCR raised from the **press force** warning takes its suspect range from the screwdriver bit change (6 Dec), not from when the press started creeping (4 Dec).
 4. Next: the list of parts to check can't be copied or downloaded for the line. Then: a settled warning's chart stops two days before the newest data, with no word why.
 5. Who fixes them: Priya with Ingrid (1), Naina and Maya (2 and 3).
 
@@ -41,7 +41,7 @@ known beforehand, so it shows that the steps work, not that a newcomer would fin
 ## Confusion log
 | What | How bad | Who |
 |---|---|---|
-| NCR from the press force warning: "Tool BIT-5 at CNC-2" and a range from 6 Dec. The bit is for the screws, not the press, and the creep began 4 Dec. All 14 bad parts happen to be inside it | Slows me (I'd trust the wrong cause) | Priya, Ingrid |
+| NCR from the press force warning: "Tool BIT-5 at CNC-2" and a range from 6 Dec. The bit is for the screws, not the press, and the creep began 4 Dec. All 14 bad parts happen to be inside it | Slows me (I'd trust the wrong cause). **Fixed 21 Dec:** the suggested range now starts when the drift began; the bit's run is still there to pick | Priya, Ingrid |
 | The parts list can't be copied or downloaded for the line to sort | Slows me | Naina, Maya |
 | Torque warning after it settled: the chart ends 8 Dec while data runs to 10 Dec, no word why | Annoys me | Maya |
 | The jump's start moved from 08:15 to 07:51 once the tool file came | Fine: closer to the truth. Worth one line in the docs | Tara's team |

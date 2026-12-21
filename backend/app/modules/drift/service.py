@@ -212,6 +212,12 @@ def _chart(averages: list[mesdata.Average], d: analytics.Drift) -> list[list[Any
     return out
 
 
+async def raised_as(s: AsyncSession, ncr_id: uuid.UUID) -> tuple[datetime, str] | None:
+    """When the drift behind this NCR began, and what it says, for the NCR's suspect range."""
+    w = await repository.raised_as(s, ncr_id)
+    return (w.started_at, says(w)) if w else None
+
+
 # ---- The email --------------------------------------------------------------------------------
 
 
