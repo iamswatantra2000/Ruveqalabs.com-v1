@@ -5,16 +5,16 @@ import { LandingMotion } from "@/features/landing/landing-motion";
 import { LogoIntro } from "@/features/landing/logo-intro";
 import { SITE_ONLY } from "@/lib/site-mode";
 import { Nav } from "@/features/landing/nav";
+import { AgentSection } from "@/features/landing/agent";
 import {
+  BeforeWithSection,
   CtaSection,
-  DocsSection,
+  DataSection,
   FaqSection,
   Footer,
-  HowSection,
   ProductSection,
-  SolutionsSection,
-  SourcesSection,
-  WhySection,
+  StorySection,
+  SuiteSection,
 } from "@/features/landing/sections";
 
 export const metadata: Metadata = {
@@ -23,9 +23,10 @@ export const metadata: Metadata = {
     "Root cause from your MES data, with the evidence attached. Ruveqalabs traces suspect parts and drafts the 8D; your quality engineer decides.",
 };
 
-/** ruveqalabs.com, the main page. Dark theme (light version later).
- *  Order: hero → products → how it works → solutions → why and security → your data → docs
- *  → FAQ → book a demo. */
+/** ruveqalabs.com, the main page: Landing v3, "the evidence line" (approved 21 Dec 2026;
+ *  design-squad/ruveqalabs-landing/dev/handoff-v3.md). Dark only for now.
+ *  Order: hero → product console → Quality suite → Quality agent → one NCR story → before/with
+ *  → your data and security → FAQ → book a demo. */
 export default function LandingPage() {
   return (
     <div data-theme="dark" className="lp min-h-dvh bg-canvas text-fg-primary">
@@ -38,11 +39,11 @@ export default function LandingPage() {
           <main id="main">
             <Hero />
             <ProductSection />
-            <HowSection />
-            <SolutionsSection />
-            <WhySection />
-            <SourcesSection />
-            <DocsSection />
+            <SuiteSection />
+            <AgentSection />
+            <StorySection />
+            <BeforeWithSection />
+            <DataSection />
             <FaqSection />
             <CtaSection />
           </main>

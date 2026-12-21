@@ -76,3 +76,84 @@
 ### Learnings
 - CSS escapes a leading digit (`2xl:` → `\32 xl\:`); decode it before auditing class names.
 - With ScrollSmoother, anything relying on `position: sticky` or native `scrollIntoView` needs a GSAP equivalent.
+
+## 2026-12-21 · Landing v3 proposals designed in Figma (waiting for review)
+
+Frame: "Landing v3 — Proposals · 21 Dec 2026" on the "🖥 Landing v2 — Desktop" page (https://www.figma.com/design/XTW1yitlTpAoDUQXqKsReg?node-id=120-416). New components sit next to it in "Landing v3 / Components". Only the changed sections are drawn; unchanged ones are dashed bars in page order. Review notes: `review-2026-12-21.md`.
+
+- **#1 Quality suite shows only what exists**: a hero card for NCRs and 8D reports (Pilot), plus Traceability Q&A and SPC drift (Preview). The 4 roadmap items become quiet "Coming next" chips. Why: 5 of 7 tiles said Roadmap; the portal rule says roadmap is grouped quietly, and one hero card keeps one focus (Von Restorff).
+- **#2 SPC drift is drawn as Preview**. It goes live only when `feat/any-plant` merges. Why: honest status.
+- **#3 "One NCR, start to finish"** replaces the 4 static step cards: a pinned rail (Done / Active / Next) with a stage that swaps to each step's artefact. The frame shows step 3, the D4 draft with sources. Times are the BRK-220 example and are labelled as an example. Why: it proves speed instead of repeating the hero rail.
+- **#4 "The same 8D. A different week."** puts by hand and with Ruveqalabs side by side. It uses words ("Days" and "Minutes"), not invented numbers, and "Minutes" is labelled as a pilot target. Why: the page had no proof of results, and we only claim what is true.
+- **#5 Solutions is a 3 × 2 band of one-line items**, not 6 cards. Why: card fatigue, and Solutions repeated Products (Hick's law).
+- **#6 Docs is hidden while `DOCS_LIVE` is off**, and comes back at launch. Why: 5 "Soon" cards with no links.
+- **#7 Trust strip** sits right under the hero. Why: it answers "is this safe?" before the scroll.
+- **#8 "What happens next"** note in the demo form: "We reply within 1 working day…". The reply time is a placeholder until Swatantra confirms it.
+
+### Learnings
+- `figma.createAutoLayout()` frames come with a white fill; clear `fills` on every inner frame you make.
+- `resize()` on an auto-layout child fixes its height; set `layoutSizingVertical='HUG'` after, or the content clips.
+- To keep timeline text clear of a rail line, put the marker in an absolute slot in a left gutter (paddingLeft 40), not in the flow.
+- An instance cannot swap a raw SVG child, so give a card an INSTANCE_SWAP icon slot from the start.
+
+## 2026-12-21 · v3 proposals rolled back; Landing v3 hi-fi designed instead (waiting for review)
+
+- **Rolled back** the "Landing v3 — Proposals" frame and its "Landing v3 / Components" (deleted from Figma). Why: Swatantra didn't like it: it was a flat, wireframe-like diff with dashed bars, and he asked for a next-level hi-fi design.
+- **New frame:** "Landing v3 — Hi-fi · 21 Dec 2026" on the "🖥 Landing v2 — Desktop" page (https://www.figma.com/design/XTW1yitlTpAoDUQXqKsReg?node-id=128-416). 1440 × 8927, dark. The site's real photos were uploaded (Asset/Photo/*).
+- **Direction: "The evidence line".** One glowing cobalt line starts at the defect in the hero camera, branches to genealogy and the AI root cause, and runs down into the product section. Why: it pushes the brand idea (traced to the line) much harder than the live page does.
+- **Sections:** 01 a centered cinematic hero (112 px headline, a tinted factory photo, an evidence stage of camera, 529-above-USL KPI with sparkline, genealogy tree, AI D4 card and approval toast, then the trust strip) · 02 a full annotated product console (sidebar, 8D ladder, SPC chart with USL and the die-change marker, suspect range, cited D4 draft, 3 callouts) · 03 the suite bento with mini-UIs inside the cards (the D1–D5 stack, a Q&A chat, a drift chart) and roadmap as quiet "Coming next" chips · 04 the one-NCR story on a clock-time rail · 05 by hand vs with Ruveqalabs (spreadsheet chaos vs a signed 8D) · 06 the data-sources orbit around the orb, plus 3 security pillars · 07 FAQ · 08 a CTA on the floor photo with a glass form and "what happens next" · 09 the footer with a giant wordmark.
+- **Removed from the page:** the Solutions card grid (kept in nav and footer) and the "Soon" docs section.
+- **Honesty:** BRK-220 is labelled as an example everywhere. "Minutes" is a pilot target, not a claim. "36 minutes" is the example timeline only. SPC drift shows as Preview, which is true only once `feat/any-plant` merges. "1 working day" reply is a placeholder.
+
+### Learnings
+- Paint opacity on a variable-bound paint is dropped. For glass, use an unbound SOLID with `opacity` (as already noted on 5 Dec, and it bit again).
+- `resize(w, 10)` on an auto-layout frame fixes its height. Use a `fixW()` helper that fixes only the counter axis.
+- Uploading the site's own JPGs with `upload_assets` onto placeholder rectangles gives reusable image hashes for the whole page.
+
+## 2026-12-21 · Landing v3 approved; mobile designed; Quality agent promo added
+
+- **Approved** by Swatantra: desktop hi-fi (node 128-416).
+- **Mobile 390** frame "Landing v3 — Mobile 390 · 21 Dec 2026" (node 136-521): same order and copy as desktop, stacked. Hero keeps the evidence stage (camera, 529 KPI, AI D4 card, approved toast) with the evidence line. Trust is a 2×2 grid, tabs swipe, console is a phone card, and the story is a vertical rail. Why: one page and one story at every width, with no desktop-only content.
+- **Quality agent promo** after the suite (desktop "03b Quality agent · promo", mobile "03"). It's one card: the Tracer mark, "Meet your Quality agent.", one line of description and a "Meet the agent" button, labelled Preview. Why: Swatantra asked to promote it as a dedicated agent with a small description, not to design the agent itself. The first version (chat panel, live trace, filmstrip) was pulled for that reason.
+- **The mark is the app's own Tracer**, a dotted ball drawn from the same formula as `features/ask/tracer.tsx` (190 dots, accent to ai-solid gradient). Why: the landing should use the same face people see in the app.
+- **Parked:** 4 agent prototype frames ("Parked · Quality agent / …", y=2400) with a Smart Animate loop. They're kept in case the agent gets its own page later.
+
+### Learnings
+- A wish to "promote" a feature means a small card, not a product demo. Ask how big the feature should be on the page before building motion for it.
+- **Promo button → short video** (21 Dec, Swatantra): "Watch the agent" with a play icon, on desktop and mobile. It opens a short video in a lightbox. Why: the agent lives inside the app, so a video shows it without a sign-in. The video doesn't exist yet, so the button shows no running time.
+
+## 2026-12-21 · Landing v3 built (Developers team: Naina and Ravi), branch `claude/landing-v3-f9b45f`
+
+- **Built from the approved frames** 128:416 (desktop) and 136:521 (mobile). The page order is hero, product console, suite, Quality agent, one-NCR story, by hand vs with us, data and security, FAQ, CTA and footer. Dark only. Why: it is the approved v3, and the light version stays deferred.
+- **Section order follows desktop at every width.** The mobile frame puts the agent promo before the suite. Why: one story at every width (the 21 Dec rule). The desktop order is the approved one.
+- **Desktop copy wins where mobile copy differs.** This covers the SPC body, the suite lead, and the chips "Deviations and CAPA" and "Supplier quality scorecard". Why: one source of copy in `content.ts`. Designers can bring the mobile frame in line.
+- **Footer Products column follows the handoff spec** ("Quality agent"), not the Figma's "Coming next". Why: the spec is binding where it and the frame disagree.
+- **Figma SVG art is redrawn inline with token colours**, keeping the exact geometry: the evidence line, the force chart (48 points from the frame), the orbit and the underline. Why: the Figma assets carry hex colours, and `make web-check` rejects raw colours.
+- **The agent mark reuses `features/ask/tracer.tsx`.** It turns once when the section comes into view, by re-mounting on first sight. Why: the landing should show the same face as the app, with no second copy of the dot formula.
+- **"Watch the agent" is hidden while `AGENT.video.src` is empty** (`AgentVideoButton` returns null). Why: there is no video yet, and a dead button breaks trust. The hero's "See it work" button keeps its existing video.
+- **The demo form is one step:** email plus role, then "Book my demo". It replaces the two-step AccessForm on the landing page. Why: the v3 frame shows one step, and fewer fields means more demos.
+- **Product console is an ARIA tablist** with roving tabindex, arrow, Home and End keys, and `#hash` deep links. The callouts sit on the frame at xl and become a list below that. Why: the frame's callout positions only fit at 1280 px and wider.
+- **The hero stage keeps its 1200 × 520 composition** and is zoomed to 0.8 between 1024 and 1279. A stacked stage is used below 1024. Why: the floats are positioned against the camera, so scaling keeps the composition intact where reflowing would break it.
+- **Motion:** the hero timeline (photo wipe, words, underline, floats, evidence line drawn over 1.2 s, then an idle scan) and a scrubbed story rail. Pointer depth and stage parallax were dropped. Why: they fought the evidence line for attention. Reduced motion turns everything off: the CSS shows all `data-lp` elements, the GSAP block is skipped, the evidence lines are drawn statically, and the Tracer stays still.
+- **Placeholders still to confirm with Swatantra:** the "1 working day" reply time and the agent video.
+
+### Learnings
+- Product ids in `content.ts` are `ncr-8d`, `trace-qa` and `spc-drift`. Look products up with a `pick()` helper that throws, not with a silent `find()`, so a wrong id fails loudly.
+- Absolute "on-frame" callouts from a 1440 frame need their own breakpoint (xl). At lg they overlap the console.
+- `zoom` on the stage is simpler than rescaling every float, and it keeps the hit areas right.
+- The preview can't emulate `prefers-reduced-motion`. Check the reduced-motion path in code: the CSS override plus the `gsap.matchMedia` branches.
+- Port 3000 is often taken by another session. A local-only launch entry on another port (not committed) keeps the preview working.
+- **Upcoming apps shown as cards** (21 Dec, Swatantra: "add all upcoming applications too"). The 4 roadmap apps (Downtime and OEE analyzer, Supplier quality scoreboard, PFMEA gap finder, AI shift handover) are now cards with an icon, a one-line description and a "Coming next" tag, replacing the small chips. They have no dates and make no claims. Why: he wants visitors to see the whole suite, and the cards stay honest about status.
+- **Centred headers are centred on the page** (21 Dec): `Header center` now has `mx-auto w-full`, because it sat left of centre inside a column that isn't `items-center`, such as the story section. Why: Swatantra spotted it, and every centred heading now measures 0 px off the page centre.
+- **The Quality agent film is generated, not screen-recorded** (21 Dec, Swatantra): `marketing/agent-video` (scenes.html with `render(t)`, render.mjs, build.sh with the Kokoro af_heart voice), 24 s at 1920 × 1080, Signal tokens only, labelled "Example data · BRK-220". It shows two questions: why the brackets cracked (die change T-41 → T-42 at ST20, 21:55; 1,246 suspect parts, 525 at the customer, with every sentence cited), and which operator caused it ("I don't name people as a cause", the ADR-017 rule). It ends on "Every answer, traced to the line." `AGENT.video.src` is set, so "Watch the agent" now shows. Why: the agent lives behind sign-in, and a generated film stays on the example data and in the brand.
+- **Agent film v2: energetic, not rushed** (21 Dec, Swatantra: "make it energetic", then "don't make it too fast, improve the voiceover, emotion, music, animations and transitions"). It is now 30 s on a 120 bpm grid and follows an emotional arc:
+  - tension: "14 cracked brackets, a customer waiting", over a heartbeat and a ticking clock;
+  - the Tracer's dots fly in and form the ball;
+  - the title slams in on the drop;
+  - a full-screen question, then a whip-pan into the cited answer;
+  - the numbers hit (1,246 and 525);
+  - "operator" is struck through;
+  - a C major lift into "No blame. Just evidence.";
+  - the end card on three hits.
+
+  The voice is af_heart at 0.92 speed, with pauses and a warm EQ. The score and effects are original (audio.py). Cuts are soft crossfades with a punch-in, and the shake and flash are gentle. Why: energy comes from rhythm and contrast, not speed, and each line has room to land.

@@ -21,14 +21,18 @@ import {
   Factory,
   FileXls,
   Files,
+  FileText,
   FlowArrow,
   Gauge,
+  Globe,
   Lifebuoy,
+  LockKey,
   ListMagnifyingGlass,
   Package,
   Pulse,
   Robot,
   Scan,
+  SealCheck,
   ShieldCheck,
   TreeStructure,
   Truck,
@@ -54,7 +58,7 @@ export type MenuItem = {
 // ---- Products (the Quality suite) ------------------------------------------------------------
 export const PRODUCTS: MenuItem[] = [
   { id: "ncr-8d", title: "NCRs and 8D reports", body: "Raise an NCR, trace the suspect range, get a cited 8D draft to sign.", Icon: ClipboardText, href: "#products", status: "Pilot" },
-  { id: "spc-drift", title: "SPC drift warnings", body: "Flags a trend on any characteristic before it crosses a limit.", Icon: ChartLineUp, href: "#products", status: "Roadmap" },
+  { id: "spc-drift", title: "SPC drift warnings", body: "Flags a creeping or jumping measurement after every load, before it crosses a limit.", Icon: ChartLineUp, href: "#products", status: "Preview" },
   { id: "trace-qa", title: "Traceability Q&A", body: "Ask the MES in plain words. Every answer shows its record.", Icon: ChatCircleText, href: "#products", status: "Preview", tone: "ai" },
   { id: "oee", title: "Downtime and OEE analyzer", body: "Finds the stops that cost the most OEE, by line, shift and cause.", Icon: Gauge, href: "#products", status: "Roadmap" },
   { id: "supplier", title: "Supplier quality scoreboard", body: "PPM, NCRs and 8D response time for every supplier, on one board.", Icon: Truck, href: "#products", status: "Roadmap" },
@@ -64,12 +68,12 @@ export const PRODUCTS: MenuItem[] = [
 
 // ---- Solutions -------------------------------------------------------------------------------
 export const SOLUTIONS: MenuItem[] = [
-  { id: "quality", title: "Quality Intelligence", body: "Root cause, 8D and CAPA from MES evidence, so each defect is solved once.", Icon: ShieldCheck, href: "#solutions" },
-  { id: "manufacturing", title: "Manufacturing Intelligence", body: "Process, genealogy and changes across lines and plants, in one view.", Icon: Factory, href: "#solutions" },
-  { id: "production", title: "Production Intelligence", body: "Downtime, OEE and throughput explained, not just charted.", Icon: ChartBar, href: "#solutions" },
-  { id: "agentic", title: "Agentic AI workflows", body: "Agents that trace, draft and chase follow-ups, and stop for a human at every decision.", Icon: FlowArrow, href: "#solutions", tone: "ai" },
-  { id: "vision", title: "Vision AI", body: "Defect images from line cameras, classified and attached to the 8D as evidence.", Icon: Scan, href: "#solutions", tone: "ai" },
-  { id: "rlabs", title: "RLabs AI", body: "Our manufacturing-tuned AI layer: math by code, words by AI, a source on every claim.", Icon: Brain, href: "#solutions", tone: "ai" },
+  { id: "quality", title: "Quality Intelligence", body: "Root cause, 8D and CAPA from MES evidence, so each defect is solved once.", Icon: ShieldCheck, href: "#products" },
+  { id: "manufacturing", title: "Manufacturing Intelligence", body: "Process, genealogy and changes across lines and plants, in one view.", Icon: Factory, href: "#products" },
+  { id: "production", title: "Production Intelligence", body: "Downtime, OEE and throughput explained, not just charted.", Icon: ChartBar, href: "#products" },
+  { id: "agentic", title: "Agentic AI workflows", body: "Agents that trace, draft and chase follow-ups, and stop for a human at every decision.", Icon: FlowArrow, href: "#products", tone: "ai" },
+  { id: "vision", title: "Vision AI", body: "Defect images from line cameras, classified and attached to the 8D as evidence.", Icon: Scan, href: "#products", tone: "ai" },
+  { id: "rlabs", title: "RLabs AI", body: "Our manufacturing-tuned AI layer: math by code, words by AI, a source on every claim.", Icon: Brain, href: "#products", tone: "ai" },
 ];
 
 // ---- Docs (real routes only; the rest are marked "Soon" and not linked) ---------------------
@@ -100,89 +104,97 @@ export const NAV_GROUPS = [
 ] as const;
 export type NavGroupId = (typeof NAV_GROUPS)[number]["id"];
 
-export const TRUST = ["IATF 16949 ready", "Read-only to your MES", "India region or on-prem", "Starts with your Excel"];
+// ---- Landing v3 (Figma 128:416 desktop, 136:521 mobile; approved 21 Dec 2026) ---------------
+// Copy is taken from Figma word for word. BRK-220 / NCR-MNS-2026-014 is the canonical example
+// and is labelled as one wherever it appears. Short labels are the mobile frame's wording.
+
+export const ANNOUNCEMENT = { long: "NCRs and 8D reports are open for pilot plants", short: "8D reports open for pilot plants" };
+
+export const TRUST: { label: string; short: string; Icon: GlyphIcon }[] = [
+  { label: "IATF 16949 ready", short: "IATF 16949 ready", Icon: SealCheck },
+  { label: "Read-only to your MES", short: "Read-only to MES", Icon: LockKey },
+  { label: "India region or on-prem", short: "India or on-prem", Icon: Globe },
+  { label: "Starts with your Excel", short: "Starts with Excel", Icon: FileText },
+];
 
 export type Tone = "warning" | "success" | "info" | "danger";
 
-// ---- Product showcase tabs (interactive screens) --------------------------------------------
-export type Tab = {
-  id: string;
-  label: string;
-  eyebrow: string;
-  title: string;
-  body: string;
-  points: string[];
-  link: string;
-};
+// ---- 02 Product console ----------------------------------------------------------------------
+export const CONSOLE_TABS = [
+  { id: "8d-copilot", label: "NCRs and 8Ds" },
+  { id: "spc-drift", label: "SPC drift" },
+  { id: "ask-the-mes", label: "Traceability Q&A" },
+  { id: "shift-handover", label: "Shift handover" },
+] as const;
 
-export const TABS: Tab[] = [
-  {
-    id: "8d-copilot",
-    label: "NCRs and 8Ds",
-    eyebrow: "React",
-    title: "Root cause and 8D, with the evidence attached.",
-    body: "Traces every suspect part, compares good and bad, scans for changes and drafts the 8D. Your engineer approves.",
-    points: ["Genealogy from MES in seconds", "A source on every sentence", "Engineer signs, always"],
-    link: "Ask for an 8D demo",
-  },
-  {
-    id: "spc-drift",
-    label: "SPC Drift",
-    eyebrow: "Prevent",
-    title: "See the drift before it's a defect.",
-    body: "Watches every characteristic on the line and flags a trend before it crosses a limit.",
-    points: ["Every characteristic, every shift", "Trends flagged before the limit", "Linked to the change that caused it"],
-    link: "Join the SPC pilot",
-  },
-  {
-    id: "ask-the-mes",
-    label: "Traceability Q&A",
-    eyebrow: "React",
-    title: "Ask the MES. Get the record.",
-    body: "Plain-language questions, answered from your MES with the row behind every number.",
-    points: ["No SQL, no report requests", "The source row behind every number", "Read-only, row-level security"],
-    link: "Try it on your data",
-  },
-  {
-    id: "shift-handover",
-    label: "Shift Handover",
-    eyebrow: "Learn",
-    title: "Every shift starts where the last one stopped.",
-    body: "A handover drafted from the shift's records, signed by the engineer.",
-    points: ["Drafted from the shift's records", "Open NCRs and holds on top", "Signed before it is sent"],
-    link: "Join the handover pilot",
-  },
+export const CALLOUTS = [
+  { title: "Genealogy in seconds", body: "every suspect part, lot and die" },
+  { title: "A source on every sentence", body: "click it to open the MES record", touch: "tap it to open the MES record" },
+  { title: "Your engineer signs, always", body: "nothing leaves without a person" },
 ];
 
-export type AskExample = { question: string; answer: string; sources: string[] };
+export const LADDER = ["D1 Team", "D2 Problem", "D3 Contain", "D4 Root cause", "D5 Fix", "D6 Verify", "D7 Prevent", "D8 Close"];
 
-export const ASK_EXAMPLES: AskExample[] = [
-  {
-    question: "Who ran ST20 last night?",
-    answer:
-      "ST20 on Line 3 ran the night shift with die T-42. Inspector OP29 logged the first defect at 21:55 on 20 Nov.",
-    sources: ["MES · ST20 shift log", "QC · OP29 · 21:55"],
-  },
-  {
-    question: "Lots used on BRK-220",
-    answer:
-      "BRK-220 on Line 3 used die T-42 from 20 Nov 21:55. 1,246 parts are suspect, 529 are above the 195 kN USL and 14 have been returned.",
-    sources: ["MES · genealogy", "NCR-MNS-2026-014"],
-  },
-  {
-    question: "Top stops this week",
-    answer: "ST20 press on Line 3 tops the list: the hold after 20 Nov 21:55 for NCR-MNS-2026-014.",
-    sources: ["MES · downtime", "NCR-MNS-2026-014"],
-  },
+export const D4_DRAFT = [
+  { text: "Press force on ST20 rose above the 195 kN USL from 20 Nov 21:55.", source: "MES · ST20 force · 21:55" },
+  { text: "The rise starts with the die T-42 change on Line 3, night shift.", short: "The rise starts with the die T-42 change.", source: "Change log · die T-42" },
+  { text: "529 of 1,246 parts in the range are above the limit; 14 have been returned.", source: "Genealogy · 3 lots", wideOnly: true },
 ];
 
-export const ASK_FALLBACK: AskExample = {
-  question: "",
-  answer: "On this page I answer the three examples. Ask for a demo to question your own MES.",
-  sources: ["Example"],
+// ---- 03 Quality suite ------------------------------------------------------------------------
+export const D_STACK = [
+  { label: "D1 Team", state: "signed" },
+  { label: "D2 Problem", state: "signed" },
+  { label: "D3 Containment", state: "signed" },
+  { label: "D4 Root cause", state: "ai" },
+  { label: "D5 Corrective action", state: "next" },
+] as const;
+
+
+// ---- 03b Quality agent promo -----------------------------------------------------------------
+/** "Watch the agent" opens the generated film (marketing/agent-video); it hides again if `video.src` is emptied. */
+export const AGENT = {
+  chip: "New · Quality agent · Preview",
+  title: "Meet your Quality agent.",
+  body: "A dedicated AI agent for your plant. Ask about any lot, part, tool or dispatch in plain words, from any screen, and get an answer with its MES record attached.",
+  cta: "Watch the agent",
+  video: { src: "/landing/agent.mp4", poster: "/landing/agent-poster.jpg", label: "The Quality agent answering questions about BRK-220, with the MES record attached (example data, 30 seconds)" },
 };
 
-// ---- How it works ----------------------------------------------------------------------------
+// ---- 04 One NCR, start to finish (the BRK-220 example) ---------------------------------------
+export type StoryStep = { time: string; tag: string; title: string; body: string; mobileBody: string; state: "done" | "active" | "next" };
+export const STORY: StoryStep[] = [
+  { time: "21:55", tag: "01 · NCR", title: "Defect logged", body: "OP29 flags an edge defect on part 0417 at ST20.", mobileBody: "Operator flags an edge defect on part 0417 at ST20.", state: "done" },
+  { time: "21:58", tag: "02 · TRACE", title: "1,246 parts traced", body: "Genealogy finds every suspect part, lot and die.", mobileBody: "Genealogy finds every suspect part and lot.", state: "done" },
+  { time: "22:06", tag: "03 · DRAFT", title: "D4 drafted, with sources", body: "AI finds the die T-42 change and cites it.", mobileBody: "AI links the die T-42 change and the force rise.", state: "active" },
+  { time: "22:31", tag: "04 · DECIDE", title: "Engineer signs", body: "Edits, accepts, signs. Only then is it sent.", mobileBody: "Edits, accepts, signs. Only then it is sent.", state: "next" },
+];
+
+// ---- 05 Before / with ------------------------------------------------------------------------
+export const BY_HAND = ["Ask IT for MES reports, then wait", "Copy lot data into spreadsheets", "Guess which change mattered", "Write the 8D from memory"];
+export const WITH_US = ["Genealogy traced straight from the MES", "Good and bad parts compared by code", "Every change in the range scanned", "8D drafted, a source on every line"];
+
+// ---- 06 Works with your data (orbit) + security ----------------------------------------------
+/** x/y: the pill's top-left inside the 760 × 760 orbit (Figma 133:691); end: where its spoke meets it. */
+export const SOURCES: { label: string; short?: string; Icon: GlyphIcon; tone?: GlyphTone; x: number; y: number; end: [number, number] }[] = [
+  { label: "MES exports, Excel and CSV", Icon: FileXls, x: 252.5, y: 97, end: [380, 120] },
+  { label: "Any MES, read-only", Icon: Database, x: 543, y: 135.4, end: [663.7, 158.4] },
+  { label: "Genealogy and lot trace", Icon: TreeStructure, x: 515, y: 402.1, end: [636.1, 425.1] },
+  { label: "SPC, CMM and test rigs", Icon: Pulse, x: 179.1, y: 601.3, end: [291.1, 624.3] },
+  { label: "ERP and supplier data", Icon: Package, x: 481, y: 651.9, end: [586.5, 674.9] },
+  { label: "Past 8Ds, PFMEA, control plans", short: "Past 8Ds, PFMEA", Icon: Files, x: 7.4, y: 247.1, end: [144.4, 270.1] },
+  { label: "Line cameras · Vision AI", Icon: Camera, tone: "ai", x: -69.8, y: 480.1, end: [41.7, 503.1] },
+];
+
+export const PILLARS: { title: string; body: string; Icon: GlyphIcon }[] = [
+  { title: "Read-only to your MES", body: "We read it, we never write to it. Row-level security for every plant.", Icon: LockKey },
+  { title: "Runs where you need it", body: "India region, a private cloud, or your own servers.", Icon: Globe },
+  { title: "Audit-ready by design", body: "Every draft, edit and signature is logged. No training on your data.", Icon: ShieldCheck },
+];
+
+export const ROLES = ["Quality engineers", "Quality heads", "Plant heads", "Process engineers", "Supplier quality"];
+
+// ---- How it works (the /about page still uses these four steps) -------------------------------
 export const STEPS = [
   { n: "01", title: "Connect", body: "Upload MES exports and past 8Ds, or connect read-only. No IT project on day one." },
   { n: "02", title: "Trace", body: "Genealogy finds every suspect part, lot, machine and operator in the range." },
@@ -190,38 +202,11 @@ export const STEPS = [
   { n: "04", title: "Decide", body: "Your engineer edits, accepts and signs. Nothing leaves without a person." },
 ];
 
-// ---- Works with your data --------------------------------------------------------------------
-export const SOURCES: { label: string; Icon: GlyphIcon; tone?: GlyphTone }[] = [
-  { label: "MES exports, Excel and CSV", Icon: FileXls },
-  { label: "Any MES, read-only", Icon: Database },
-  { label: "Genealogy and lot trace", Icon: TreeStructure },
-  { label: "ERP and supplier data", Icon: Package },
-  { label: "SPC, CMM and test rigs", Icon: Pulse },
-  { label: "Line cameras (Vision AI)", Icon: Camera, tone: "ai" },
-  { label: "Past 8Ds, PFMEA, control plans", Icon: Files },
-];
-
-export const ROLES = ["Quality engineers", "Quality heads", "Plant heads", "Process engineers", "Supplier quality"];
-
-export const FEATURES = [
-  { icon: "lock", title: "Read-only to your MES", body: "We read it, we never write to it. Row-level security for every plant." },
-  { icon: "building", title: "Runs where you need it", body: "India region, a private cloud, or your own servers. No training on your data." },
-  { icon: "upload", title: "Starts with your Excel", body: "Upload MES exports and past 8Ds on day one. Connectors come when you are ready." },
-] as const;
-
-// ---- FAQ -------------------------------------------------------------------------------------
+// ---- 07 FAQ (Figma: six questions, the first open) ------------------------------------------
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "What is Ruveqalabs?",
-    a: "An AI quality analyst for automotive and engineering suppliers. It reads your MES data and past 8Ds, traces suspect parts, finds what changed and drafts the 8D with a source on every sentence. Your quality engineer reviews and signs.",
-  },
-  {
     q: "Do we have to replace our MES?",
-    a: "No. Ruveqalabs sits beside your MES and only reads from it. You can start with Excel or CSV exports and connect directly later.",
-  },
-  {
-    q: "Which MES and data sources do you work with?",
-    a: "Any MES that can export to Excel or CSV works on day one. We add direct, read-only connectors for the systems our pilot plants use, plus ERP, SPC and CMM data and your past 8Ds and PFMEAs.",
+    a: "No. Ruveqalabs sits beside your MES and only reads from it. Start with Excel or CSV exports and connect directly later.",
   },
   {
     q: "Does the AI make the decisions?",
@@ -237,7 +222,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Which products can we use today?",
-    a: "NCRs and 8D reports are open to pilot plants, and Traceability Q&A is in preview. SPC drift, OEE, the supplier scoreboard, the PFMEA gap finder and shift handover are on the roadmap, shaped with our pilot plants.",
+    a: "NCRs and 8D reports are open to pilot plants. Traceability Q&A, SPC drift warnings and the Quality agent are in preview. OEE, the supplier scoreboard, the PFMEA gap finder and shift handover come next, shaped with our pilot plants.",
   },
   {
     q: "How does a pilot start, and what does it cost?",
@@ -245,10 +230,22 @@ export const FAQ: { q: string; a: string }[] = [
   },
 ];
 
-// ---- Footer ----------------------------------------------------------------------------------
-export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
-  { title: "Products", links: PRODUCTS.map((p) => ({ label: p.title, href: "#products" })) },
-  { title: "Solutions", links: SOLUTIONS.map((s) => ({ label: s.title, href: "#solutions" })) },
-  ...(DOCS_LIVE ? [{ title: "Docs", links: [...DOCS.filter((d) => d.href).map((d) => ({ label: d.title, href: d.href! })), { label: "All docs", href: "/docs" }] }] : []),
+// ---- 08 CTA ----------------------------------------------------------------------------------
+/** The reply time is a placeholder until Swatantra confirms it (handoff-v3.md, "Open"). */
+export const CTA_NEXT = "We reply within 1 working day with a time for your call.";
+
+// ---- 09 Footer -------------------------------------------------------------------------------
+export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[]; wideOnly?: boolean }[] = [
+  {
+    title: "Products",
+    links: [
+      { label: "NCRs and 8D reports", href: "#products" },
+      { label: "Traceability Q&A", href: "#products" },
+      { label: "SPC drift warnings", href: "#products" },
+      { label: "Quality agent", href: "#agent" },
+    ],
+  },
+  { title: "Solutions", wideOnly: true, links: SOLUTIONS.filter((s) => ["quality", "manufacturing", "production", "vision"].includes(s.id)).map((s) => ({ label: s.title, href: "#products" })) },
+  ...(DOCS_LIVE ? [{ title: "Docs", wideOnly: true, links: [...DOCS.filter((d) => d.href).map((d) => ({ label: d.title, href: d.href! })), { label: "All docs", href: "/docs" }] }] : []),
   { title: "Company", links: [{ label: "About", href: "/about" }, { label: "FAQs", href: "#faq" }, { label: "Security and data", href: "#security" }, { label: "Talk to us", href: "#book" }] },
 ];

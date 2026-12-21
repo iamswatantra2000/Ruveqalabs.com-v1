@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!-- Quality agent film, 30 s, cut to a 120 bpm track (1 beat = 0.5 s, 1 bar = 2 s). The timeline below is
+     written on a 0.4 s beat and played 1.25x slower (TS), so every time × 1.25 = seconds in the film.
+     Every frame is drawn by render(t). Signal semantic tokens only. Energetic language: words slam in
+     on the beat, screen shake and a flash on every hit, a whip-pan into the chat, full-screen numbers,
+     speed lines. The agent's face is the app's Tracer (features/ask/tracer.tsx). Keep HITS, FLASH and
+     SCENES in step with compose_music.py and sfx.py. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Ruveqalabs Quality agent</title>
+<link rel="stylesheet" href="../../design-system/signal/tokens.css">
+<style>
+@font-face { font-family: "Funnel Display"; src: url("../../design-system/signal/fonts/FunnelDisplay-Variable.woff2") format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Inter"; src: url("../../design-system/signal/fonts/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Plex Mono"; src: url("../../design-system/signal/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); font-family: Inter, sans-serif; }
+#stage { position: absolute; inset: -40px; overflow: hidden; }
+#inner { position: absolute; left: 40px; top: 40px; width: 1920px; height: 1080px; }
+.blob { position: absolute; width: 1300px; height: 1300px; border-radius: 50%; filter: blur(160px); }
+#b1 { background: var(--brand-from); } #b2 { background: var(--ai-solid); }
+#grid { position: absolute; inset: 0; background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px); background-size: 80px 80px; opacity: .35; }
+#flash { position: absolute; inset: 0; background: var(--accent-fg); opacity: 0; z-index: 40; mix-blend-mode: screen; }
+#lines { position: absolute; inset: 0; z-index: 2; opacity: 0; }
+#lines i { position: absolute; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent-fg)); }
+.scene { position: absolute; inset: 0; visibility: hidden; perspective: 1800px; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.kin { position: absolute; left: 0; right: 0; text-align: center; font-family: "Funnel Display"; font-weight: 750; letter-spacing: -4px; line-height: 1; }
+.kin span { display: inline-block; margin: 0 16px; }
+.grad { background: linear-gradient(90deg, var(--brand-text-from), var(--brand-text-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card { position: absolute; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 28px; box-shadow: 0 60px 140px -50px var(--overlay-scrim); }
+.win { overflow: hidden; border-color: var(--ai-border); box-shadow: 0 0 0 1px var(--border-strong), 0 0 120px -10px var(--ai-solid), 0 60px 140px -50px var(--overlay-scrim); }
+.bar { height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-raised); }
+.bar i { width: 14px; height: 14px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+.bar b { margin-left: 16px; font-size: 19px; font-weight: 500; color: var(--fg-muted); }
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; border-radius: 999px; font-size: 26px; font-weight: 650; border: 1px solid var(--border-default); background: var(--bg-raised); color: var(--fg-secondary); white-space: nowrap; }
+.chip.ai { background: var(--ai-bg); border-color: var(--ai-border); color: var(--ai-fg); }
+.chip.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-fg); }
+.chip.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-fg); }
+.chip.ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success-fg); }
+.cite { display: inline-flex; font-family: "Plex Mono"; font-size: 20px; padding: 6px 14px; border-radius: 8px; background: var(--bg-sunken); border: 1px solid var(--border-default); color: var(--accent-fg); white-space: nowrap; }
+.dot { width: 13px; height: 13px; border-radius: 50%; background: currentColor; }
+.example { position: absolute; right: 48px; bottom: 40px; font-size: 20px; color: var(--fg-muted); z-index: 30; opacity: 0; }
+.abs { position: absolute; }
+.q { align-self: flex-end; padding: 20px 30px; border-radius: 26px 26px 6px 26px; background: var(--accent-bg); color: var(--fg-on-accent); font-size: 34px; font-weight: 550; }
+.a { display: flex; gap: 22px; align-items: flex-start; }
+.a .body { flex: 1; padding: 26px 32px; border-radius: 6px 26px 26px 26px; background: var(--ai-bg); border: 1px solid var(--ai-border); font-size: 32px; line-height: 46px; font-weight: 500; }
+.srcs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.rest { color: transparent; }
+.num { font-family: "Funnel Display"; font-weight: 750; font-size: 300px; letter-spacing: -10px; line-height: 1; }
+.lab { font-size: 40px; font-weight: 600; color: var(--fg-secondary); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="inner">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+  <div id="grid"></div>
+  <div id="lines"></div>
+
+  <!-- 1 · Dots fly in and snap into the Tracer; on the drop the title slams in -->
+  <section class="scene" id="s1"><div class="cam">
+    <svg class="abs" id="swarm" viewBox="0 0 1920 1080" width="1920" height="1080" style="left:0; top:0;"></svg>
+    <div class="abs" id="h0" style="left:0; right:0; top:820px; text-align:center; font-size:40px; font-weight:600; color:var(--danger-fg);"><span class="dot" style="display:inline-block; margin-right:16px; vertical-align:middle;"></span>14 cracked brackets. A customer waiting.</div>
+    <div class="kin" id="h1" style="top:600px; font-size:150px;"><span>Meet</span><span>your</span><span class="grad">Quality</span><span class="grad">agent.</span></div>
+    <div class="abs" id="s1chip" style="left:0; right:0; top:800px; display:flex; justify-content:center;"><span class="chip ai"><span class="dot"></span>New · Quality agent · Preview</span></div>
+  </div></section>
+
+  <!-- 2 · The question, full screen -->
+  <section class="scene" id="s2"><div class="cam">
+    <div class="kin" id="h2a" style="top:250px; font-size:170px;"><span>Why</span><span>did</span><span>the</span></div>
+    <div class="kin" id="h2b" style="top:440px; font-size:170px;"><span class="grad">BRK-220</span><span>parts</span></div>
+    <div class="kin" id="h2c" style="top:630px; font-size:210px; color:var(--danger-fg);"><span>crack?</span></div>
+  </div></section>
+
+  <!-- 3 · Whip into the chat: the cited answer -->
+  <section class="scene" id="s3"><div class="cam" id="s3cam">
+    <div class="card win" id="s3win" style="left:260px; top:150px; width:1400px; height:780px;">
+      <div class="bar"><i></i><i></i><i></i><b>Quality agent · Plant 1 · Line 3</b></div>
+      <div style="position:absolute; left:52px; right:52px; top:104px; display:flex; flex-direction:column; gap:30px;">
+        <div class="q" id="q1">Why did the BRK-220 parts crack?</div>
+        <div class="a" id="a1">
+          <svg id="ballA" viewBox="0 0 100 100" width="64" height="64" style="flex:none; margin-top:6px;"></svg>
+          <div class="body"><div class="txt"></div>
+            <div class="srcs" id="a1s"><span class="cite">NCR-MNS-2026-014 · D4</span><span class="cite">ToolChanges · ST20 · 21:55</span><span class="cite">Genealogy · 3 lots</span></div>
+            <div class="srcs" id="a1c" style="margin-top:22px;"><span class="chip warn"><span class="dot"></span>1,246 suspect parts</span><span class="chip danger"><span class="dot"></span>525 at the customer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 4 · The numbers hit -->
+  <section class="scene" id="s4"><div class="cam">
+    <div class="abs" id="n1" style="left:160px; top:300px; width:820px; text-align:center;"><div class="num grad" id="n1v">0</div><div class="lab">suspect parts, traced</div></div>
+    <div class="abs" id="n2" style="left:980px; top:300px; width:780px; text-align:center;"><div class="num" id="n2v" style="color:var(--danger-fg);">0</div><div class="lab">already at the customer</div></div>
+  </div></section>
+
+  <!-- 5 · The trap question; "operator" gets struck through -->
+  <section class="scene" id="s5"><div class="cam">
+    <div class="kin" id="h5a" style="top:330px; font-size:170px;"><span>Which</span><span id="op" style="position:relative;">operator<i id="strike" style="position:absolute; left:-10px; right:-10px; top:52%; height:16px; border-radius:8px; background:var(--ai-solid); transform-origin:0 50%;"></i></span></div>
+    <div class="kin" id="h5b" style="top:530px; font-size:170px;"><span>caused</span><span>it?</span></div>
+  </div></section>
+
+  <!-- 6 · The answer: no blame, just evidence -->
+  <section class="scene" id="s6"><div class="cam" id="s6cam">
+    <div class="card win" id="s6card" style="left:260px; top:230px; width:1400px; padding:56px 64px;">
+      <div style="display:flex; gap:28px; align-items:flex-start;">
+        <svg id="ballB" viewBox="0 0 100 100" width="84" height="84" style="flex:none;"></svg>
+        <div style="flex:1;">
+          <div id="a2a" style="font-family:'Funnel Display'; font-size:64px; font-weight:700; letter-spacing:-1.5px; line-height:1.1;"></div>
+          <div id="a2b" style="font-size:36px; color:var(--fg-secondary); margin-top:20px; line-height:1.35;"></div>
+          <div class="srcs" id="a2s" style="margin-top:28px;"><span class="cite">Rule · no person named as a cause</span><span class="cite">ToolChanges · ST20 · 21:55</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="abs" id="stamp" style="left:1180px; top:690px;"><span class="chip ok" style="font-size:36px; padding:16px 30px;"><span class="dot"></span>No blame. Just evidence.</span></div>
+  </div></section>
+
+  <!-- 7 · End card on three hits -->
+  <section class="scene" id="s7"><div class="cam" id="s7cam">
+    <svg class="abs" id="ball7" viewBox="0 0 100 100" style="left:830px; top:120px; width:260px; height:260px;"></svg>
+    <div class="kin" id="h7" style="top:450px; font-size:108px;"><span>Every</span><span>answer,</span><span class="grad">traced</span><span class="grad">to</span><span class="grad">the</span><span class="grad">line.</span></div>
+    <img id="s7logo" class="abs" src="../../design-system/signal/assets/Logos/ruveqalabs-horizontal-dark.svg" style="left:710px; top:700px; width:500px;">
+  </div></section>
+
+  <div class="example" id="example">Example data · BRK-220</div>
+  <div id="flash"></div>
+</div></div>
+
+<script>
+const BEAT = 0.4, DROP = 3.2;
+const SCENES = [[0, 6.4], [6.4, 8.0], [8.0, 13.6], [13.6, 15.2], [15.2, 16.8], [16.8, 20.0], [20.0, 24.0]];
+const HITS = [3.2, 4.0, 6.4, 6.8, 7.2, 8.0, 13.6, 14.4, 15.2, 16.2, 16.8, 19.2, 20.0, 20.6, 21.2];
+const FLASH = [3.2, 6.4, 8.0, 13.6, 15.2, 16.8, 20.0];
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const out3 = (x) => 1 - Math.pow(1 - x, 3);
+const out5 = (x) => 1 - Math.pow(1 - x, 5);
+const inout = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const ease3 = (t, a, b) => out3(ramp(t, a, b));
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function put(el, { o = 1, x = 0, y = 0, s = 1, r = 0, rx = 0, blur = 0 } = {}) {
+  el.style.opacity = o;
+  el.style.transform = `translate3d(${x}px,${y}px,0) rotateX(${rx}deg) rotate(${r}deg) scale(${s})`;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+}
+// a word or block slams in: big and blurred, then snaps to size with a little overshoot
+function slam(el, t, at, { from = 1.7, dur = 0.32 } = {}) {
+  if (t < at) { put(el, { o: 0 }); return 0; }
+  const p = ramp(t, at, at + dur);
+  put(el, { o: ramp(t, at, at + 0.05), s: lerp(from, 1, out5(p)) * (1 + 0.06 * Math.sin(ramp(t, at + dur, at + dur + 0.25) * Math.PI)), blur: (1 - p) * 22 });
+  return p;
+}
+function slamWords(head, t, times) { [...head.children].forEach((w, i) => slam(w, t, times[i])); }
+// a chip pops on a beat
+function pop(el, t, at) { const p = ramp(t, at, at + 0.22); put(el, { o: ramp(t, at, at + 0.05), s: t < at ? 0.4 : 0.4 + 0.6 * back(p), y: (1 - out3(p)) * 16 }); }
+function type(el, text, p) {
+  const n = Math.floor(text.length * clamp(p));
+  el.innerHTML = ""; el.append(text.slice(0, n));
+  if (n > 0 && n < text.length) { const c = document.createElement("span"); c.textContent = "▍"; c.style.color = "var(--ai-fg)"; el.append(c); }
+  const r = document.createElement("span"); r.className = "rest"; r.textContent = text.slice(n); el.append(r);
+}
+const since = (t, list) => { let best = 1e9; list.forEach((h) => { if (t >= h) best = Math.min(best, t - h); }); return best; };
+
+// ---- The Tracer: the same Fibonacci ball of dots as features/ask/tracer.tsx ----
+const NS = "http://www.w3.org/2000/svg";
+function grad(svg, id, x1, y1, x2, y2) { svg.insertAdjacentHTML("afterbegin", `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" style="stop-color:var(--accent-bg)"/><stop offset="1" style="stop-color:var(--ai-solid)"/></linearGradient>`); }
+const sphere = (n) => Array.from({ length: n }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / n; return { y, around: Math.sqrt(1 - y * y), angle: i * 2.39996 + 0.5 }; });
+function makeBall(svg, n, dot) {
+  grad(svg, svg.id + "-g", 10, 10, 90, 90);
+  const g = document.createElementNS(NS, "g"); g.setAttribute("fill", `url(#${svg.id}-g)`); svg.appendChild(g);
+  const dots = sphere(n).map((d) => ({ ...d, el: g.appendChild(document.createElementNS(NS, "circle")) }));
+  return (turned) => dots.forEach((d) => {
+    const depth = Math.sin(d.angle + turned) * d.around;
+    d.el.setAttribute("cx", 50 + Math.cos(d.angle + turned) * d.around * 42);
+    d.el.setAttribute("cy", 50 + d.y * 42);
+    d.el.setAttribute("r", (clamp((depth + 0.35) / 0.3) * (dot[0] + Math.max(0, depth) * dot[1])).toFixed(2));
+  });
+}
+const BIG = [0.7, 2.1], SMALL = [4.2, 4.6];
+const ballA = makeBall($("ballA"), 34, SMALL), ballB = makeBall($("ballB"), 34, SMALL), ball7 = makeBall($("ball7"), 190, BIG);
+
+// the swarm: 190 dots start scattered, converge into the ball, then the ball lifts above the title
+const swarm = $("swarm"); grad(swarm, "sw-g", 700, 100, 1220, 620);
+const swG = document.createElementNS(NS, "g"); swG.setAttribute("fill", "url(#sw-g)"); swarm.appendChild(swG);
+const SW = sphere(190).map((d, i) => ({ ...d, sx: rnd(i) * 2400 - 240, sy: rnd(i + 500) * 1400 - 160, delay: rnd(i + 900) * 0.9, el: swG.appendChild(document.createElementNS(NS, "circle")) }));
+function drawSwarm(t) {
+  const turned = t * lerp(3.2, 0.5, ramp(t, 2.6, 5.5));
+  const lift = out3(ramp(t, DROP, DROP + 0.5));
+  const cx = 960, cy = lerp(430, 300, lift), R = lerp(210, 120, lift) * (1 + 0.08 * Math.exp(-since(t, [DROP]) * 8));
+  SW.forEach((d) => {
+    const depth = Math.sin(d.angle + turned) * d.around;
+    const bx = cx + Math.cos(d.angle + turned) * d.around * R, by = cy + d.y * R;
+    const p = out3(ramp(t, 0.3 + d.delay, 2.4 + d.delay * 0.6));
+    const r = lerp(3, clamp((depth + 0.35) / 0.3) * (0.7 + Math.max(0, depth) * 2.1) * R / 42, p);
+    d.el.setAttribute("cx", lerp(d.sx, bx, p)); d.el.setAttribute("cy", lerp(d.sy, by, p)); d.el.setAttribute("r", Math.max(0, r).toFixed(2));
+  });
+  swarm.style.opacity = ramp(t, 0.1, 0.6);
+}
+
+// speed lines
+for (let i = 0; i < 22; i++) { const l = document.createElement("i"); l.style.top = rnd(i + 40) * 1080 + "px"; l.style.width = 200 + rnd(i + 80) * 500 + "px"; $("lines").appendChild(l); }
+function drawLines(t, on, dir = -1) {
+  $("lines").style.opacity = on;
+  [...$("lines").children].forEach((l, i) => { const sp = 2600 + rnd(i) * 2600; const x = ((t * sp + rnd(i + 7) * 2400) % 2600) - 400; l.style.transform = `translateX(${dir < 0 ? 1920 - x : x}px)`; });
+}
+
+const A1 = "The cracks start with the die change T-41 → T-42 at ST20, at 21:55 on 20 November. Every cracked part was pressed after it, above the 195 kN limit.";
+const A2a = "I don't name people as a cause.";
+const A2b = "The records point to the die change at ST20, not to a person.";
+
+const DRAW = [
+  (t, lt) => { // 1 · swarm → ball → title slam
+    drawSwarm(t);
+    const h0 = ease3(t, 0.5, 1.1) * (1 - ramp(t, 2.7, 3.1)); put($("h0"), { o: h0, y: (1 - h0) * 16, blur: (1 - h0) * 8 });
+    slamWords($("h1"), t, [3.2, 3.6, 4.0, 4.4]);
+    pop($("s1chip"), t, 5.2);
+    $("s1").querySelector(".cam").style.transform = `scale(${1 + 0.05 * out3(ramp(t, DROP, 6.4))})`;
+  },
+  (t) => { // 2 · the question, word per beat
+    slamWords($("h2a"), t, [6.4, 6.5, 6.6]);
+    slamWords($("h2b"), t, [6.8, 6.95]);
+    slam($("h2c").children[0], t, 7.2, { from: 2.2 });
+    $("s2").querySelector(".cam").style.transform = `scale(${1 + 0.06 * ramp(t, 6.4, 8.0)})`;
+  },
+  (t, lt) => { // 3 · whip-pan in, cited answer
+    const w = out5(ramp(t, 8.0, 8.35));
+    put($("s3win"), { x: (1 - w) * 1700, r: (1 - w) * 6, blur: (1 - w) * 30 });
+    drawLines(t, (1 - ramp(t, 8.2, 8.5)) * ramp(t, 8.0, 8.05));
+    pop($("q1"), t, 8.4);
+    put($("a1"), { o: ramp(t, 8.8, 8.9), y: (1 - out3(ramp(t, 8.8, 9.0))) * 20 });
+    ballA(t * lerp(6, 0.6, ramp(t, 8.8, 11.2)));
+    type($("a1").querySelector(".txt"), A1, ramp(t, 8.9, 10.9));
+    [...$("a1s").children].forEach((c, i) => pop(c, t, 11.2 + i * 0.2));
+    [...$("a1c").children].forEach((c, i) => pop(c, t, 12.0 + i * 0.4));
+    $("s3cam").style.transform = `scale(${lerp(1, 1.1, inout(ramp(t, 8.4, 13.6)))}) rotate(${lerp(0, -1.2, ramp(t, 8.4, 13.6))}deg)`;
+  },
+  (t) => { // 4 · numbers
+    const p1 = slam($("n1"), t, 13.6, { from: 1.8 }); $("n1v").textContent = Math.round(1246 * out3(ramp(t, 13.6, 14.1))).toLocaleString("en-IN");
+    const p2 = slam($("n2"), t, 14.4, { from: 1.8 }); $("n2v").textContent = Math.round(525 * out3(ramp(t, 14.4, 14.8)));
+    drawLines(t, 0.6 * (ramp(t, 13.6, 13.7)), 1);
+    $("s4").querySelector(".cam").style.transform = `scale(${1 + 0.05 * ramp(t, 13.6, 15.2)})`;
+  },
+  (t) => { // 5 · trap question
+    slamWords($("h5a"), t, [15.2, 15.4]);
+    slamWords($("h5b"), t, [15.6, 15.8]);
+    $("strike").style.transform = `scaleX(${out5(ramp(t, 16.2, 16.4))})`;
+    const k = since(t, [16.2]); $("op").style.color = t >= 16.2 ? "var(--fg-muted)" : "";
+    $("s5").querySelector(".cam").style.transform = `scale(${1 + 0.05 * ramp(t, 15.2, 16.8)}) translateX(${k < 1 ? Math.sin(k * 70) * 14 * Math.exp(-k * 10) : 0}px)`;
+  },
+  (t) => { // 6 · the answer
+    const l = out5(ramp(t, 16.8, 17.1));
+    put($("s6card"), { y: (1 - l) * 300, rx: (1 - l) * 30, s: 0.9 + 0.1 * l, o: ramp(t, 16.8, 16.9), blur: (1 - l) * 10 });
+    ballB(t * lerp(6, 0.6, ramp(t, 16.8, 19.0)));
+    type($("a2a"), A2a, ramp(t, 17.1, 17.8));
+    type($("a2b"), A2b, ramp(t, 17.9, 18.6));
+    [...$("a2s").children].forEach((c, i) => pop(c, t, 18.7 + i * 0.2));
+    if (t < 19.2) put($("stamp"), { o: 0 }); else { const p = ramp(t, 19.2, 19.4); put($("stamp"), { o: 1, s: lerp(2.4, 1, out5(p)), r: -4, blur: (1 - p) * 12 }); }
+    $("s6cam").style.transform = `scale(${lerp(1, 1.06, inout(ramp(t, 16.8, 20)))})`;
+  },
+  (t) => { // 7 · end card on three hits
+    const b = out3(ramp(t, 20.0, 20.4)); put($("ball7"), { o: b, s: 0.5 + 0.5 * back(ramp(t, 20.0, 20.4)) }); ball7(t * lerp(4, 0.6, ramp(t, 20, 22)));
+    slamWords($("h7"), t, [20.0, 20.15, 20.6, 20.75, 21.2, 21.35]);
+    const l = out3(ramp(t, 21.8, 22.3)); put($("s7logo"), { o: l, y: (1 - l) * 24, blur: (1 - l) * 10 });
+    $("s7cam").style.transform = `scale(${1 + 0.04 * ramp(t, 20, 24)})`;
+  },
+];
+
+const TS = 1.25; // film seconds per timeline second
+window.render = function (seconds) {
+  const t = seconds / TS;
+  // beat pulse on the background, shake and flash on the hits
+  const kick = t >= DROP && t < 21.4 ? Math.exp(-(((t - DROP) % BEAT)) * 9) : 0;
+  put($("b1"), { o: 0.16 + 0.12 * kick, x: -300 + Math.sin(t * 0.6) * 260, y: -500 + Math.cos(t * 0.5) * 160, s: 1 + 0.05 * kick, blur: 160 });
+  put($("b2"), { o: 0.14 + 0.1 * kick, x: 1000 + Math.cos(t * 0.55) * 300, y: 250 + Math.sin(t * 0.7) * 200, s: 1 + 0.05 * kick, blur: 160 });
+  $("lines").style.opacity = 0;
+  $("grid").style.transform = `translateY(${(t * 60) % 80}px)`;
+  const k = since(t, HITS), amp = k < 1 ? 7 * Math.exp(-k * 10) : 0;
+  $("inner").style.transform = `translate(${Math.sin(k * 83) * amp}px,${Math.cos(k * 67) * amp}px)`;
+  const f = since(t, FLASH); $("flash").style.opacity = f < 1 ? 0.22 * Math.exp(-f * 9) : 0;
+  $("example").style.opacity = ramp(t, 8.2, 8.5) * (1 - ramp(t, 23.4, 24));
+  $("inner").style.opacity = 1 - ramp(t, 23.0, 24);
+  SCENES.forEach(([a, b], i) => {
+    const el = $("s" + (i + 1));
+    const last = i === SCENES.length - 1, X = 0.28; // crossfade length (timeline seconds)
+    if (t < a || t >= b + (last ? 0 : X)) { el.style.visibility = "hidden"; return; }
+    el.style.visibility = "visible";
+    // soft punch-in: arrive from a little larger and blurred; leave by drifting forward and fading
+    const p = i === 0 ? 1 : inout(ramp(t, a, a + X)), q = last ? 1 : 1 - ramp(t, b, b + X);
+    el.style.opacity = Math.min(p, q);
+    el.style.transform = `scale(${(1 + (1 - p) * 0.08) * (1 + (1 - q) * 0.1)})`;
+    const bl = (1 - p) * 12 + (1 - q) * 14; el.style.filter = bl > 0.05 ? `blur(${bl}px)` : "none";
+    DRAW[i](t, t - a);
+  });
+};
+window.render(0);
+</script>
+</body>
+</html>
