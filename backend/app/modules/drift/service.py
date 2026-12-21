@@ -7,7 +7,7 @@ files arrive. No AI: analytics.spc decides, and every number can be recalculated
 
 import logging
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -40,6 +40,7 @@ OLD = timedelta(days=14)  # a drift that ended this long ago is history, not a w
 NEWS = timedelta(days=7)  # nobody is emailed about a warning older than this
 RETRY = timedelta(minutes=10)
 POINTS = 240  # at most this many on a chart
+SMALL = 60  # and in the list
 BEFORE = 120  # averages shown from before the drift began
 
 NOT_FOUND = AppError(
@@ -301,6 +302,7 @@ class PlantState:
     name: str
     time_zone: str
     checking: bool
+    failed: bool
     newest_at: datetime | None  # how new the data is
     watched: int
     learning: int
@@ -318,6 +320,7 @@ class WarningInfo:
     part_no: str | None
     kind: str
     after_change: bool
+    settled: bool
     started_at: datetime
     found_at: datetime
     last_at: datetime
@@ -352,6 +355,12 @@ def _info(w: DriftWarning, names: dict[uuid.UUID, str]) -> WarningInfo:
     return WarningInfo(**d | {"line": mesdata.named_line(w.line), "checked_by": by})
 
 
+def _small(w: WarningInfo) -> WarningInfo:
+    """With few enough points for the picture in the list."""
+    step = -(-len(w.chart) // SMALL) or 1
+    return replace(w, chart=w.chart[::-step][::-1])
+
+
 def _due(row: DriftCheck | None, now: datetime) -> bool:
     if row is None:
         return True
@@ -371,6 +380,7 @@ async def overview(sessions: Sessions, actor: Actor) -> Overview:
             PlantState(
                 p.id, p.name, p.time_zone,
                 p.id in due or bool(r and r.waiting and not r.tried_at),
+                bool(r and r.waiting and r.tried_at) and p.id not in due,
                 r.newest_at if r else None, r.watched if r else 0, r.learning if r else 0,
             )
             for p in await tenancy.plants(s, ids)
@@ -378,7 +388,11 @@ async def overview(sessions: Sessions, actor: Actor) -> Overview:
         ]  # fmt: skip
         on = await notifications.drift_emails_on(s, actor.user_id)
     return Overview(
-        plants, [_info(w, {}) for w in opened], [_info(w, names) for w in checked], on, due
+        plants,
+        [_small(_info(w, {})) for w in opened],
+        [_small(_info(w, names)) for w in checked],
+        on,
+        due,
     )
 
 

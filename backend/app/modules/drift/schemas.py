@@ -27,6 +27,7 @@ class WarningOut(BaseModel):
     part_no: str | None
     kind: Literal["jump", "creep"]
     after_change: bool = Field(description="Found while learning the new normal after a change.")
+    settled: bool = Field(description="Its level is the normal now; checking it changes nothing.")
     started_at: datetime
     found_at: datetime
     last_at: datetime = Field(description="The newest part looked at.")
@@ -42,12 +43,14 @@ class WarningOut(BaseModel):
     checked_by: str | None
     reason: str | None
     ncr_id: uuid.UUID | None
+    chart: list[tuple[datetime, float]] = Field(
+        description="Averages, oldest first; in the list only a few, for a small picture."
+    )
 
 
 class WarningDetail(WarningOut):
     time_zone: str
     changes: list[ChangeOut]
-    chart: list[tuple[datetime, float]] = Field(description="Averages, oldest first.")
 
 
 class PlantOut(BaseModel):
@@ -55,6 +58,7 @@ class PlantOut(BaseModel):
     name: str
     time_zone: str
     checking: bool
+    failed: bool = Field(description="The last check broke; it is tried again by itself.")
     newest_at: datetime | None = Field(description="When the newest measurement was taken.")
     watched: int = Field(description="Measurements watched.")
     learning: int = Field(description="Of them, with too few parts to know what is normal.")

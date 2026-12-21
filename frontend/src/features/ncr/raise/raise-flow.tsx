@@ -64,7 +64,10 @@ function freshness(h: PlantHealth | undefined): "missing" | "stale" | "fresh" {
  *  step on screen at a time (Hick), the tracker shows where the person is, finished steps can be
  *  reopened, and the answers survive a refresh (sessionStorage) until the NCR is created.
  *  With `ncr` the same flow finishes a draft, or corrects an NCR that isn't contained yet. */
-type Props = { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number; ncr?: NcrDetail };
+type Props = { plants: RaisePlant[]; health: PlantHealth[]; maxMb: number; ncr?: NcrDetail; drift?: FromDrift };
+
+/** A drift warning this NCR starts from: it fills in what is known, and is checked off after. */
+export type FromDrift = { id: string; plantId: string; title: string; part: string; description: string; serials: string[] };
 
 export function RaiseFlow(props: Props) {
   // The saved answers live in sessionStorage, so the flow renders after hydration only.
@@ -77,9 +80,12 @@ export function RaiseFlow(props: Props) {
 
 type Saved = { form: Form; step: StepIndex; reached: StepIndex };
 
-function restore(plants: RaisePlant[]): Saved | null {
+/** Answers are kept per warning, so they never mix with an NCR someone else left half done. */
+const storeFor = (drift?: FromDrift) => (drift ? `${STORE}.${drift.id}` : STORE);
+
+function restore(plants: RaisePlant[], drift?: FromDrift): Saved | null {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as Saved | null;
+    const saved = JSON.parse(sessionStorage.getItem(storeFor(drift)) ?? "null") as Saved | null;
     return saved && plants.some((p) => p.id === saved.form.plantId) ? saved : null;
   } catch {
     return null; // a broken entry is ignored
@@ -108,23 +114,23 @@ function fromNcr(ncr: NcrDetail): Saved {
   };
 }
 
-function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
+function Flow({ plants, health: initialHealth, maxMb, ncr: existing, drift }: Props) {
   const id = useId();
   // An existing NCR always opens as the server has it, so an old tab can't bring back old answers.
-  const [saved] = useState(() => (existing ? fromNcr(existing) : restore(plants)));
+  const [saved] = useState(() => (existing ? fromNcr(existing) : restore(plants, drift)));
   const running = existing !== undefined && existing.status !== "draft";
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<StepIndex>(saved?.step ?? 0);
   const [reached, setReached] = useState<StepIndex>(saved?.reached ?? 0);
   const [form, setForm] = useState<Form>(saved?.form ?? {
-    plantId: plants[0]?.id ?? "",
+    plantId: drift?.plantId ?? plants[0]?.id ?? "",
     customer: "",
     complaint: "",
-    part: "",
+    part: drift?.part ?? "",
     defect: "",
-    description: "",
-    serialText: "",
+    description: drift?.description ?? "",
+    serialText: drift?.serials.join("\n") ?? "",
   });
   const [health, setHealth] = useState(initialHealth);
   const [newer, setNewer] = useState<Record<string, DefectChoice[]>>({}); // codes a file just brought in
@@ -138,9 +144,10 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const defect = (newer[form.plantId] ?? plants.find((p) => p.id === form.plantId)?.defects ?? []).find((d) => d.code === form.defect);
   // Save on every change, so a refresh keeps the answers.
   const isNew = existing === undefined;
+  const store = storeFor(drift);
   useEffect(() => {
-    if (isNew) sessionStorage.setItem(STORE, JSON.stringify({ form, step, reached }));
-  }, [isNew, form, step, reached]);
+    if (isNew) sessionStorage.setItem(store, JSON.stringify({ form, step, reached }));
+  }, [isNew, store, form, step, reached]);
 
   const set = <K extends keyof Form>(k: K) => (v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const plant = plants.find((p) => p.id === form.plantId) ?? plants[0];
@@ -238,6 +245,7 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
   const defectLabel = (defect?.name ?? form.defect).trim();
   /** "Crack on BRK-220", in the plant's own words. */
   const titleFor = (partNo: string) => {
+    if (!defectLabel && drift) return drift.title;
     const what = defectLabel || "Defect";
     return partNo ? `${what} on ${partNo}` : form.complaint.trim() || what;
   };
@@ -265,7 +273,9 @@ function Flow({ plants, health: initialHealth, maxMb, ncr: existing }: Props) {
             : { by_hand: typed, serials }),
       };
       const ncr = existing ? await apiPut<Ncr>(`/ncrs/${existing.id}`, body) : await apiPost<Ncr>("/ncrs", { plant_id: form.plantId, ...body });
-      if (!existing) sessionStorage.removeItem(STORE);
+      if (!existing) sessionStorage.removeItem(store);
+      // The NCR is made; if this fails the warning just stays open.
+      if (drift) await apiPost(`/drift/${drift.id}/checked`, { reason: `Raised ${ncr.number}`, ncr_id: ncr.id }).catch(() => null);
       router.push(`/ncrs/${ncr.id}`);
     } catch (err) {
       setSending(null);

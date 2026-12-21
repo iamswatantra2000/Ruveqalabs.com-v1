@@ -154,3 +154,11 @@
 - **A drift that ended more than 14 days before the newest data isn't reported.** *Why:* the first load of an old file would bury the engineer in history.
 - **One email holds everything new for that plant, and a failed email is tried at the next check.** *Why:* one upload, one email. The row per person and warning is what stops a second one.
 - **The chart is saved with the warning.** *Why:* a checked warning must still show what the engineer saw, also after a rollback.
+
+## SPC drift warnings, screens (21 Dec)
+- **Raise an NCR from a warning fills in the plant, part number, a description in the email's words, and only the parts outside the limits (500 at most).** *Why:* good parts don't belong on an NCR, and an NCR holds 500 serials.
+- **The NCR is named after the warning when no defect is chosen ("Press force at OP30 is creeping up").** *Why:* "Defect on PH-7" says nothing.
+- **Creating that NCR checks off the warning with the NCR linked; if that call fails the warning just stays open.** *Why:* the NCR matters more, and an open warning is safe.
+- **The answers in Raise an NCR are kept per warning.** *Why:* they must not mix with an NCR someone left half done.
+- **The list sends only a thinned chart (60 points); one warning sends the whole one (240).** *Why:* the small picture needs only its shape.
+- **When the part records name no tool, a tool run takes its tool from the tool-change file.** *Why:* the trace page crashed on such plants (found while walking the drift screens); test `test_an_ncr_raised_from_a_warning_can_be_traced`.

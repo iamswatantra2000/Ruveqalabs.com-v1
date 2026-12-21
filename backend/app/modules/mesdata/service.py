@@ -200,6 +200,8 @@ async def runs_containing(
     """Every tool run and lot run that holds all `serials`, shortest first (tool before lot).
     When none does, the ones that hold most of them, fullest first, with what they miss."""
     tools = [Run("tool", **r) for r in await trace.tool_runs(session, plant_id, line, serials)]
+    if any(r.value is None for r in tools):
+        tools = _named(tools, await tool_changes(session, plant_id, line))
     lots = [Run("lot", **r) for r in await trace.lot_runs(session, plant_id, line, serials)]
     runs = tools + lots
     runs = [r for r in runs if not r.missing] or runs
@@ -220,6 +222,27 @@ async def completed_run(
     """Every part that finished `line` between two times (kind "manual": a person set them)."""
     row = await trace.completed_run(session, plant_id, line, from_ts, to_ts)
     return Run("manual", "range", "", **row) if row else None
+
+
+def _named(runs: list[Run], changes: "list[ToolChange]") -> list[Run]:
+    """A plant whose part records name no tool: the tool is the one the change before the run
+    put in, from the tool-change file (the same machine rule as trace.tool_runs)."""
+    out = []
+    for r in runs:
+        if r.value is None:
+            ours = [
+                c
+                for c in changes
+                if c.at <= r.from_ts
+                and (
+                    c.equipment_id == r.key
+                    if c.equipment_id and r.key != r.station
+                    else c.station == r.station
+                )
+            ]
+            r = replace(r, value=(ours[-1].tool_in if ours else None) or "not named")
+        out.append(r)
+    return out
 
 
 async def tool_changes(session: AsyncSession, plant_id: uuid.UUID, line: str) -> list[ToolChange]:

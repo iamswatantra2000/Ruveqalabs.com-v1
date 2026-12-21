@@ -1,4 +1,4 @@
-# Screens · SPC drift warnings (20 Dec 2026, waiting for Swatantra's approval)
+# Screens · SPC drift warnings (20 Dec 2026, approved by Swatantra on 20 Dec; built 21 Dec)
 
 **Figma:** https://www.figma.com/design/LxUhVPPO3S4NB4lGIu3ASV?node-id=52-703 (page "SPC drift warnings")
 

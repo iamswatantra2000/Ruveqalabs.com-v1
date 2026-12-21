@@ -232,3 +232,25 @@ def test_a_check_that_was_lost_is_picked_up(
         m.setattr(drift, "_check", broken)
         _file(client, line, "tool_changes.csv")
     assert not _by_name(client)["Screw torque"]["after_change"]
+
+
+def test_an_ncr_raised_from_a_warning_can_be_traced(
+    client: TestClient,  # noqa: F811
+    line: Seeded,
+) -> None:
+    # The parts name no tool, only the tool-change file does: the trace takes it from there.
+    _file(client, line, "drifting.csv")
+    _file(client, line, "tool_changes.csv")
+    force = _by_name(client)["Press force"]
+    rows = client.get(f"/drift/{force['id']}/parts?limit=500").json()["rows"]
+    serials = [r["serial_no"] for r in rows if r["outside"]]
+    body = {"plant_id": str(line.plants["MNS"]), "title": "Press force", "investigate": True}
+    r = client.post("/ncrs", json=body | {"serials": serials})
+    assert r.status_code == 201, r.text
+    ncr = r.json()["id"]
+    trace = client.get(f"/ncrs/{ncr}/trace")
+    assert trace.status_code == 200, trace.text
+    assert {c["value"] for c in trace.json()["candidates"]} == {"BIT-5"}
+
+    r = client.post(f"/drift/{force['id']}/checked", json={"reason": "Raised it", "ncr_id": ncr})
+    assert r.status_code == 200 and r.json()["ncr_id"] == ncr

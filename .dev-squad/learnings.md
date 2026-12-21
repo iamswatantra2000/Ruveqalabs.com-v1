@@ -99,3 +99,8 @@
 - Known limit: a process that wanders a lot by itself still gives false warnings (38 of 60 quiet runs at a wander of 0.2 of the part spread, none at 0.1). Ingrid should judge this on real data before a pilot relies on it.
 - Known gap: drift emails are tested against a fake mail server only. The first real one goes to ourselves.
 - Known limit: parts without a machine in the file count as one machine per station.
+
+## SPC drift warnings, screens (21 Dec)
+- Walking the whole path in a browser (warning → NCR → trace) found a crash in an older module that no test covered: the trace's tool runs assumed every part names its tool.
+- A copy of the web app for testing needs a real copy of `design-system`, not a link (Turbopack refuses files outside its root), and an empty `.next`.
+- The demo plant's serial example (BRK220-…) refuses the drift plant's PH7- serials; a test copy has to clear it.

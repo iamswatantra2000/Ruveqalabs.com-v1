@@ -557,3 +557,45 @@ export type FloorTask = {
 };
 
 export type FloorTaskList = { items: FloorTask[] };
+
+// ---- SPC drift warnings (backend/app/modules/drift/schemas.py) -------------------------------
+
+export type DriftWarning = {
+  id: string;
+  plant_id: string;
+  line: string | null;
+  station: string;
+  equipment_id: string | null;
+  parameter: string;
+  unit: string | null;
+  part_no: string | null;
+  kind: "jump" | "creep";
+  after_change: boolean;
+  /** Its level is the normal now, so checking it changes nothing. */
+  settled: boolean;
+  started_at: string;
+  found_at: string;
+  last_at: string;
+  ended_at: string | null;
+  normal: number;
+  now: number;
+  low: number | null;
+  high: number | null;
+  /** Measured since it started, and how many of them are outside the limits. */
+  parts: number;
+  outside: number;
+  status: "open" | "checked" | "removed";
+  checked_at: string | null;
+  checked_by: string | null;
+  reason: string | null;
+  ncr_id: string | null;
+  /** [time, average], oldest first. */
+  chart: [string, number][];
+};
+
+export type DriftChange = { kind: string; before: string | null; after: string | null; at: string };
+export type DriftDetail = DriftWarning & { time_zone: string; changes: DriftChange[] };
+export type DriftPlant = { plant_id: string; name: string; time_zone: string; checking: boolean; failed: boolean; newest_at: string | null; watched: number; learning: number };
+export type DriftList = { plants: DriftPlant[]; open: DriftWarning[]; checked: DriftWarning[]; emails_on: boolean };
+export type DriftPart = { serial_no: string; ts: string; value: number; outside: boolean };
+export type DriftParts = { parts: number; outside: number; rows: DriftPart[] };
