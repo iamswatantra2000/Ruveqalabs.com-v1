@@ -1,221 +1,263 @@
+import { TreeStructure } from "@phosphor-icons/react/ssr";
 import { Check } from "lucide-react";
 import Image from "next/image";
 
-import { TRUST } from "./content";
-import { AiChip, Arrow, Citation, Confidence } from "./parts";
+import { ANNOUNCEMENT, TRUST } from "./content";
+import { AiChip, Arrow, Citation, Confidence, Glyph } from "./parts";
 import { WatchButton } from "./video-dialog";
 
-/* Photos (licences in design-squad/ruveqalabs-landing/image-credits.md):
-   - hero-line.jpg: robot assembly line, Clemenspool, CC0 (Wikimedia Commons).
-   - hero-mill.jpg: CNC cutter on a part, Senior Airman David Owsianka, U.S. Air Force, public domain. */
+/* Landing v3 hero (Figma 128:417 desktop, 136:522 mobile): "the evidence line".
+   A glowing cobalt line starts at the defect in the camera, branches to the genealogy and the
+   AI root cause, and runs down into the product section. Photos: image-credits.md. */
 
-function KpiCard() {
+/** 529 parts above the USL, with the press-force sparkline (Figma 129:495). */
+function KpiFloat({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="lp-glass flex items-center gap-3 rounded-2xl px-4 py-3">
-      <span aria-hidden className="size-2.5 rounded-full bg-danger-solid" />
-      <div>
-        <p className="lp-kpi text-fg-primary">
-          <span data-lp-count="529">529</span>
-        </p>
-        <p className="text-caption text-fg-muted">parts above 195 kN · <span className="text-danger-fg">Above USL</span></p>
+    <div className={`lp-float flex flex-col rounded-[18px] ${compact ? "gap-1 px-[15px] py-[13px]" : "gap-1.5 px-5 py-[18px]"}`}>
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden className="lp-dot-glow size-2.5 rounded-full bg-danger-solid" />
+        <span className={`font-signal text-fg-primary ${compact ? "text-[24px] leading-7" : "text-[36px] leading-10"}`}>529</span>
       </div>
+      {compact ? (
+        <p className="font-mono text-[11.5px] leading-4 text-danger-fg">above 195 kN USL</p>
+      ) : (
+        <>
+          <p className="text-[13px] leading-[18px] text-fg-secondary">
+            parts above 195 kN · <span className="text-danger-fg">Above USL</span>
+          </p>
+          <svg aria-hidden viewBox="0 0 220 56" className="h-14 w-[220px] overflow-visible">
+            <path d="M0 18H220" className="stroke-danger-solid" strokeOpacity="0.7" strokeDasharray="3.93 3.93" />
+            <path d="M0 44L20 41L40 45L60 40L80 43L100 38L120 30L135 16L150 12L170 9L190 13L210 8L220 10" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-accent-fg" />
+          </svg>
+          <p className="font-mono text-[11.5px] leading-4 text-fg-muted">USL 195 kN · ST20 press force</p>
+        </>
+      )}
     </div>
   );
 }
 
-function StatusPill() {
+/** Die T-42 → 3 lots → 1,246 parts (Figma 129:506). */
+function GenealogyFloat() {
   return (
-    <div className="lp-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2.5 text-caption whitespace-nowrap text-fg-primary">
-      <span className="grid size-4 place-items-center rounded-full bg-success-bg text-success-fg">
-        <Check aria-hidden size={10} strokeWidth={3} />
+    <div className="lp-float flex flex-col gap-3 rounded-[18px] px-5 py-[18px]">
+      <div className="flex items-center gap-2.5">
+        <Glyph icon={TreeStructure} size="xs" />
+        <p className="font-display text-[16px] leading-6 font-medium tracking-[-0.1px] text-fg-primary">Genealogy traced</p>
+      </div>
+      <svg aria-hidden viewBox="0 0 220 64" className="h-16 w-[220px]">
+        <g className="stroke-accent-fg" strokeOpacity="0.6" fill="none">
+          <path d="M18 32H70" />
+          <path d="M70 32C90 32 90 10 110 10H140" />
+          <path d="M70 32H140" />
+          <path d="M70 32C90 32 90 54 110 54H140" />
+        </g>
+        <circle cx="12" cy="32" r="6" className="fill-accent-bg" />
+        <circle cx="150" cy="10" r="5" className="fill-danger-solid" />
+        <circle cx="150" cy="32" r="5" className="fill-danger-solid" />
+        <circle cx="150" cy="54" r="5" className="fill-strong" />
+      </svg>
+      <p className="font-mono text-[11.5px] leading-4 text-fg-secondary">Die T-42 → 3 lots → 1,246 parts</p>
+    </div>
+  );
+}
+
+function ApprovedFloat({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`lp-float inline-flex items-center rounded-full whitespace-nowrap ${compact ? "gap-2 py-2.5 pr-3.5 pl-2.5" : "gap-2.5 py-3 pr-[18px] pl-3"}`}>
+      <span className={`grid place-items-center rounded-full bg-success-bg text-success-fg ${compact ? "size-[22px]" : "size-[26px]"}`}>
+        <Check aria-hidden size={compact ? 12 : 14} strokeWidth={2.5} />
       </span>
-      Engineer approved · 8D sent
+      <span className={`font-semibold text-fg-primary ${compact ? "text-[12px] leading-4" : "text-[14px] leading-5"}`}>
+        {compact ? "Approved · 8D sent" : "Engineer approved · 8D sent"}
+      </span>
     </div>
   );
 }
 
-function RootCauseCard() {
+function RootCauseFloat({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="lp-glass-solid flex flex-col gap-3 rounded-[18px] px-[18px] py-4 shadow-[var(--shadow-overlay)]">
+    <div className={`lp-float lp-float-ai flex flex-col gap-3 rounded-[18px] ${compact ? "p-[17px]" : "p-5"}`}>
       <div className="flex items-center justify-between gap-2">
         <AiChip>AI · D4 root cause</AiChip>
-        <Confidence level={3} word="High" />
+        {compact ? (
+          <span aria-label="Confidence high" className="flex gap-[3px]">
+            {[0, 1, 2].map((i) => <span key={i} className="h-1 w-3 rounded-[2px] bg-ai-solid" />)}
+          </span>
+        ) : (
+          <Confidence level={3} word="High" />
+        )}
       </div>
-      <p className="lp-display-sm text-fg-primary">Die T-42 change raised press force on ST20 from 21:55.</p>
+      <p className={`font-display font-semibold text-fg-primary ${compact ? "text-[17px] leading-6 tracking-[-0.2px]" : "text-[20px] leading-7 tracking-[-0.3px]"}`}>
+        Die T-42 change raised press force on ST20 from 21:55.
+      </p>
       <div className="flex flex-wrap gap-1.5">
         <Citation>change · T-42</Citation>
-        <Citation>MES · ST20</Citation>
+        <Citation>{compact ? "MES · 21:55" : "MES · ST20 · 21:55"}</Citation>
       </div>
     </div>
   );
 }
 
-/** The vision window: a real line photo, a scan beam, a detection box and a HUD.
- *  GSAP plays scan → detect → trace (landing-motion.tsx); without JS it shows the end state. */
-function VisionCard() {
+/** The station camera: real photo, grid, detection box, the defect dot (where the evidence
+ *  line starts) and the scan line, the only thing on the page that keeps moving. */
+function VisionWindow({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="lp-glass-solid flex flex-col gap-3 rounded-[22px] p-3 shadow-[var(--shadow-overlay)]">
-      <div className="flex items-center gap-2 px-1.5 pt-0.5">
-        <span aria-hidden className="flex gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="size-2 rounded-full bg-strong" />
-          ))}
+    <div className={`lp-float lp-float-strong flex flex-col rounded-[22px] ${compact ? "gap-2.5 p-[11px]" : "gap-3 p-3.5"}`}>
+      <div className="flex items-center gap-1.5 px-1.5">
+        {!compact &&
+          [0, 1, 2].map((i) => <span key={i} aria-hidden className="size-2 rounded-full bg-strong" />)}
+        <span className={`min-w-0 truncate font-mono text-[11.5px] leading-4 text-fg-muted ${compact ? "" : "pl-2"}`}>
+          {compact ? "Line 3 · ST20 · cam 2" : "Vision · Line 3 · ST20 · cam 2"}
         </span>
-        <span className="min-w-0 truncate font-mono text-[11.5px] text-fg-muted">Vision · Line 3 · ST20 · cam 2</span>
         <span className="flex-1" />
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fg-secondary">
-          <span aria-hidden className="lp-rec size-1.5 rounded-full bg-danger-solid" />
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] leading-4 text-fg-secondary">
+          <span aria-hidden className="lp-dot-glow size-[7px] rounded-full bg-danger-solid" />
           LIVE
         </span>
       </div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] border border-subtle bg-sunken">
-        <div data-depth="-6" className="absolute -inset-3">
-          <Image
-            src="/landing/hero-mill.jpg"
-            alt="A cutter machining a metal part on the line, seen by the station camera"
-            fill
-            sizes="(min-width: 1024px) 500px, 100vw"
-            className="lp-photo object-cover"
-          />
-        </div>
-        <div aria-hidden className="lp-grid absolute inset-0" />
-        <div aria-hidden data-lp-scan className="lp-scan" />
-
-        {/* Detection: brackets + label, on the part edge under the cutter. */}
-        <div aria-hidden data-lp-box className="lp-box absolute top-[56%] left-[6%] h-[26%] w-[44%]">
-          <span className="lp-bracket top-0 left-0 border-t-2 border-l-2" />
-          <span className="lp-bracket top-0 right-0 border-t-2 border-r-2" />
-          <span className="lp-bracket bottom-0 left-0 border-b-2 border-l-2" />
-          <span className="lp-bracket right-0 bottom-0 border-r-2 border-b-2" />
-          <span className="lp-box-dot absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full bg-danger-solid" />
-        </div>
-        <div data-lp-tag className="absolute top-[45%] left-[6%] inline-flex h-6 items-center gap-1.5 rounded-full border border-danger-border bg-danger-bg pr-2.5 pl-2 font-mono text-[11px] whitespace-nowrap text-danger-fg">
+      <div className={`relative overflow-hidden rounded-[14px] bg-sunken ${compact ? "aspect-[322/220]" : "aspect-[572/340]"}`}>
+        <Image
+          src="/landing/hero-mill.jpg"
+          alt="A cutter machining a metal part on the line, seen by the station camera"
+          fill
+          sizes="(min-width: 1024px) 572px, 100vw"
+          className="lp-photo object-cover"
+        />
+        <div aria-hidden className="lp-grid lp-grid-cam absolute inset-0" />
+        <div aria-hidden className="lp-cam-shade absolute inset-0" />
+        <div aria-hidden className="lp-detect absolute top-[51.8%] left-[16.8%] h-[32.4%] w-[29.7%] rounded-[4px]" />
+        <span className="absolute top-[41.2%] left-[16.8%] inline-flex items-center gap-1.5 rounded-full border border-danger-fg bg-danger-bg py-1 pr-2.5 pl-2 font-mono text-[11.5px] leading-4 whitespace-nowrap text-danger-fg">
           <span aria-hidden className="size-1.5 rounded-full bg-danger-solid" />
-          <span data-lp-scramble>Edge defect · part 0417</span>
-        </div>
-
-        {/* HUD. */}
-        <span aria-hidden className="lp-hud-corner top-2.5 left-2.5 border-t border-l" />
-        <span aria-hidden className="lp-hud-corner top-2.5 right-2.5 border-t border-r" />
-        <span aria-hidden className="lp-hud-corner bottom-2.5 left-2.5 border-b border-l" />
-        <span aria-hidden className="lp-hud-corner right-2.5 bottom-2.5 border-r border-b" />
-        <span aria-hidden className="lp-hud-text absolute bottom-3.5 left-4 font-mono text-[10.5px]">20 NOV · 21:58:04 · BRK-220</span>
-        <span aria-hidden className="lp-hud-text absolute right-4 bottom-3.5 font-mono text-[10.5px]">
-          frame <span data-lp-frames>0417</span>
+          {compact ? "Edge defect · 0417" : "Edge defect · part 0417"}
         </span>
+        <span aria-hidden className="lp-defect absolute top-[66.5%] left-[30.8%] size-2.5 rounded-full bg-danger-solid" />
+        <span aria-hidden data-lp-scan className="lp-scanline absolute inset-x-0 top-[35.3%] h-0.5" />
+        {!compact && (
+          <>
+            <span aria-hidden className="absolute bottom-2 left-3.5 font-mono text-[11.5px] leading-4 text-fg-secondary">20 NOV · 21:58:04 · BRK-220</span>
+            <span aria-hidden className="absolute right-3.5 bottom-2 font-mono text-[11.5px] leading-4 text-fg-secondary">frame 0417</span>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-/** Hero: a real production line in the background (duotone, Signal tints), and in front the
- *  whole product idea in one moving picture: the camera scans a part, finds a defect, the line
- *  traces it to its root cause, the engineer signs. Text, CTAs and trust strip are unchanged. */
+/** Desktop evidence line (Figma 130:451): defect → AI card, defect → genealogy, defect → down. */
+function EvidenceLine() {
+  return (
+    <svg aria-hidden viewBox="0 0 1200 760" className="lp-evidence pointer-events-none absolute top-0 left-0 h-[760px] w-[1200px] overflow-visible">
+      <defs>
+        <linearGradient id="lp-ev-a" gradientUnits="userSpaceOnUse" x1="496" y1="0" x2="860" y2="0">
+          <stop offset="0" style={{ stopColor: "var(--accent-bg)" }} />
+          <stop offset="1" style={{ stopColor: "var(--brand-to)", stopOpacity: 0.9 }} />
+        </linearGradient>
+        <linearGradient id="lp-ev-b" gradientUnits="userSpaceOnUse" x1="282" y1="0" x2="496" y2="0">
+          <stop offset="0" style={{ stopColor: "var(--accent-bg)" }} />
+          <stop offset="1" style={{ stopColor: "var(--brand-to)", stopOpacity: 0.9 }} />
+        </linearGradient>
+        <linearGradient id="lp-ev-c" gradientUnits="userSpaceOnUse" x1="0" y1="314" x2="0" y2="760">
+          <stop offset="0" style={{ stopColor: "var(--accent-bg)" }} />
+          <stop offset="1" style={{ stopColor: "var(--brand-to)", stopOpacity: 0.9 }} />
+        </linearGradient>
+      </defs>
+      <path data-lp-evidence d="M496 314C616 354 740 330 860 340" stroke="url(#lp-ev-a)" />
+      <path data-lp-evidence d="M496 314C416 334 400 300 282 350" stroke="url(#lp-ev-b)" />
+      <path data-lp-evidence d="M496 314C496 478 600 458 600 760" stroke="url(#lp-ev-c)" />
+    </svg>
+  );
+}
+
 export function Hero() {
   return (
     <section id="top" aria-labelledby="hero-title" className="lp-hero relative isolate overflow-hidden">
-      {/* Background photo: full bleed, duotone, grid, veils. */}
+      {/* Background: grayscale factory photo, cobalt → iris tint, veil, 4 % engineering grid. */}
       <div aria-hidden className="absolute inset-0 -z-10">
-        <div data-lp="art" className="absolute inset-0">
-          <div data-depth="10" className="absolute -inset-6">
-            <Image src="/landing/hero-line.jpg" alt="" fill preload fetchPriority="high" sizes="100vw" className="lp-duotone object-cover object-[72%_40%]" />
-            <div className="lp-tint absolute inset-0" />
-          </div>
+        <div data-lp="art" className="absolute inset-x-0 top-0 h-[760px] lg:h-[1000px]">
+          <Image src="/landing/hero.jpg" alt="" fill preload fetchPriority="high" sizes="100vw" className="lp-hero-photo object-cover" />
+          <div className="lp-tint-v3 absolute inset-0" />
         </div>
-        <div className="lp-grid lp-grid-hero absolute inset-0" />
-        <div className="lp-hero-veil-left absolute inset-0" />
-        <div className="lp-hero-veil-bottom absolute inset-x-0 bottom-0 h-[340px]" />
-        <div className="lp-glow absolute top-[38%] right-[8%] h-[520px] w-[620px]" />
+        <div className="lp-hero-veil3 absolute inset-0" />
+        <div className="lp-grid lp-grid-v3 absolute inset-x-0 top-0 h-[760px] lg:h-[1000px]" />
+        <div className="lp-stage-glow absolute top-[640px] left-1/2 h-[420px] w-[520px] -translate-x-1/2 lg:top-[600px] lg:h-[520px] lg:w-[1100px]" />
       </div>
 
-      <div className="lp-container relative pt-[100px] pb-12 lg:pt-[150px] lg:pb-14 xl:min-h-[1000px] xl:pt-[190px]">
-        <div className="relative z-10 flex max-w-[725px] flex-col gap-5 lg:gap-7">
+      <div className="lp-container relative pt-[96px] pb-14 lg:pt-[150px] lg:pb-24">
+        {/* Headline block (Figma 128:526). */}
+        <div className="relative z-10 flex flex-col items-center text-center">
           <a
             href="#products"
             data-lp="rise"
-            className="lp-glass inline-flex w-fit items-center gap-2.5 rounded-full py-1.5 pr-3.5 pl-1.5 text-body-sm text-fg-secondary hover:text-fg-primary"
+            className="lp-glass inline-flex w-fit items-center gap-2.5 rounded-full py-1.5 pr-3.5 pl-1.5 text-[13px] leading-[18px] text-fg-secondary hover:text-fg-primary"
           >
-            <span className="lp-tile rounded-full px-2.5 py-1 text-caption">New</span>
-            NCRs and 8D reports are open for pilot plants
-            <Arrow size={12} />
+            <span className="lp-new rounded-full px-2.5 py-[3px] text-[12px] leading-4 font-medium tracking-[0.1px] text-fg-primary">New</span>
+            <span className="sm:hidden">{ANNOUNCEMENT.short}</span>
+            <span className="hidden sm:inline">{ANNOUNCEMENT.long}</span>
+            <Arrow size={14} />
           </a>
 
-          <h1 id="hero-title" data-lp="title" className="lp-h1 text-fg-primary">
-            <span data-lp-words>Every defect,</span>
-            <br />
+          <h1 id="hero-title" data-lp="title" className="lp-hero-title mt-[22px] text-fg-primary lg:mt-0">
+            <span data-lp-words className="block">Every defect,</span>
             <span data-lp-line className="lp-gradient-text relative inline-block">
               traced to the line.
-              <svg aria-hidden viewBox="0 0 600 24" preserveAspectRatio="none" className="lp-underline absolute -bottom-[0.12em] left-0 h-[0.16em] w-full">
-                <path data-lp-underline d="M2 16 C 120 4, 260 22, 380 12 S 560 6, 598 10" fill="none" strokeWidth="3" strokeLinecap="round" />
+              <svg aria-hidden viewBox="0 0 640 24" preserveAspectRatio="none" className="lp-underline3 absolute top-[86%] left-[19%] h-[0.21em] w-[57%] overflow-visible">
+                <defs>
+                  <linearGradient id="lp-ul" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" style={{ stopColor: "var(--brand-from)", stopOpacity: 0 }} />
+                    <stop offset="0.4" style={{ stopColor: "var(--accent-bg)" }} />
+                    <stop offset="1" style={{ stopColor: "var(--brand-to)" }} />
+                  </linearGradient>
+                </defs>
+                <path data-lp-underline d="M4 18C160 4 420 2 636 12" fill="none" stroke="url(#lp-ul)" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </span>
           </h1>
 
-          <p data-lp="rise" className="lp-lead max-w-[560px] text-fg-secondary">
-            Ruveqalabs is the AI quality analyst for automotive suppliers. It reads your MES and past 8Ds, finds the
-            root cause with evidence, and drafts the 8D for your engineer to sign.
+          <p data-lp="rise" className="lp-lead3 mt-[18px] max-w-[680px] text-fg-secondary lg:mt-5">
+            <span className="hidden sm:inline">Ruveqalabs is the AI quality analyst for automotive suppliers.</span>
+            <span className="sm:hidden">The AI quality analyst for automotive suppliers.</span> It reads your MES and past 8Ds, finds the root cause with
+            evidence, and drafts the 8D for your engineer to sign.
           </p>
 
-          <div id="hero-cta" data-lp="rise" className="flex flex-col gap-3 sm:flex-row">
-            <a href="#book" data-magnetic className="lp-btn lp-btn-primary rq-shine">
-              Book a demo <Arrow />
+          <div id="hero-cta" data-lp="rise" className="mt-[26px] flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5 lg:mt-8">
+            <a href="#book" data-magnetic className="lp-btn lp-btn-primary lp-btn-lg rq-shine">
+              Book a demo <Arrow size={18} />
             </a>
-            <WatchButton />
-          </div>
-
-          {/* The story in four words, lit one by one as the vision window plays. */}
-          <ol data-lp="rise" aria-label="How a defect is handled" className="hidden items-center gap-2 xl:flex">
-            {["Scan", "Detect", "Trace", "Sign"].map((s, i) => (
-              <li key={s} data-lp-step={i} data-on className="lp-step flex items-center gap-2 font-mono text-[11.5px] tracking-[0.06em] uppercase">
-                <span className="lp-step-dot size-1.5 rounded-full" />
-                {s}
-                {i < 3 ? <span aria-hidden className="lp-step-bar h-px w-8" /> : null}
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Desktop stage: vision window with the cards around it and the trace line. */}
-        <div data-lp-stage className="absolute top-[280px] right-0 hidden w-[480px] xl:block 2xl:top-[260px] 2xl:w-[520px]">
-          <div data-lp="float" className="relative">
-            <div data-depth="-14" className="lp-tilt">
-              <VisionCard />
-            </div>
-          </div>
-          <svg aria-hidden viewBox="0 0 520 260" className="lp-trace pointer-events-none absolute top-[300px] -left-[150px] h-[260px] w-[520px] overflow-visible">
-            <path data-lp-trace d="M290 62 C 290 120, 200 105, 190 164" fill="none" strokeWidth="1.5" />
-            <circle data-lp-trace-dot cx="0" cy="0" r="3.5" />
-          </svg>
-          <div data-lp="float" className="absolute -top-9 -left-24"><div data-depth="-22" className="lp-drift"><KpiCard /></div></div>
-          <div data-lp="float" className="absolute -top-12 right-2"><div data-depth="-26" className="lp-drift lp-drift-2"><StatusPill /></div></div>
-          <div data-lp="float" className="absolute top-[440px] -left-[230px] w-[340px] 2xl:top-[470px]"><div data-depth="-30" className="lp-drift lp-drift-3"><RootCauseCard /></div></div>
-        </div>
-
-        {/* Below 1280: the same story, stacked (no room for two columns). */}
-        <div className="mt-8 flex flex-col gap-4 lg:max-w-[620px] xl:hidden">
-          <VisionCard />
-          <div className="lp-rail lp-rail-phone flex items-stretch gap-3 lg:flex-row">
-            <div className="lp-rail-wide flex flex-col justify-center gap-3 lg:w-[260px] lg:shrink-0">
-              <KpiCard />
-              <StatusPill />
-            </div>
-            <div className="lp-rail-wide lg:flex-1"><RootCauseCard /></div>
+            <WatchButton className="lp-btn-lg" />
           </div>
         </div>
 
-        <ul
-          data-lp="rise"
-          className="lp-glass mt-7 grid grid-cols-2 rounded-2xl py-1 lg:grid-cols-4 lg:py-0 xl:absolute xl:inset-x-0 xl:top-[900px] xl:mt-0"
-        >
-          {TRUST.map((t, i) => (
-            <li
-              key={t}
-              className={`flex min-h-11 items-center gap-2 px-3 py-1 text-body-sm text-fg-secondary sm:gap-2.5 sm:px-4 sm:text-body lg:h-16 lg:justify-center ${i ? "lg:border-l lg:border-subtle" : ""}`}
-            >
-              <span className="lp-tile grid size-[18px] place-items-center rounded-full">
-                <Check aria-hidden size={11} strokeWidth={3} />
-              </span>
-              {t}
+        {/* Desktop evidence stage (Figma 129:451), 1200 × 520; zoomed to 80 % between 1024 and 1279. */}
+        <div data-lp-stage className="lp-stage relative mx-auto mt-16 hidden h-[520px] w-[1200px] lg:block">
+          <EvidenceLine />
+          <div data-lp="float" className="absolute top-10 left-[300px] w-[600px]"><VisionWindow /></div>
+          <div data-lp="float" className="absolute top-[60px] left-0 w-[262px]"><KpiFloat /></div>
+          <div data-lp="float" className="absolute top-[310px] left-5 w-[262px]"><GenealogyFloat /></div>
+          <div data-lp="float" className="absolute top-20 left-[900px]"><ApprovedFloat /></div>
+          <div data-lp="float" className="absolute top-[300px] left-[860px] w-[340px]"><RootCauseFloat /></div>
+          <span aria-hidden data-lp="float" className="lp-node absolute top-[335px] left-[855px]" />
+          <span aria-hidden data-lp="float" className="lp-node absolute top-[345px] left-[277px]" />
+        </div>
+
+        {/* Phone and tablet stage (Figma 136:625): the same story, stacked. */}
+        <div data-lp-stage-sm className="relative mx-auto mt-12 max-w-[560px] lg:hidden">
+          <span aria-hidden className="lp-evline-v absolute top-[60%] left-1/2 -z-10 h-[calc(40%+220px)] w-0.5 -translate-x-1/2" />
+          <div className="flex items-start justify-between gap-2 px-1">
+            <div data-lp="float"><KpiFloat compact /></div>
+            <div data-lp="float" className="pt-2.5"><ApprovedFloat compact /></div>
+          </div>
+          <div data-lp="float" className="relative mx-3 mt-2"><VisionWindow compact /></div>
+          <div data-lp="float" className="relative z-10 -mt-11 ml-auto w-[300px] max-w-[84%]"><RootCauseFloat compact /></div>
+        </div>
+
+        {/* Trust strip (Figma 129:569): one glass strip on desktop, a 2 × 2 grid on phones. */}
+        <ul data-lp="rise" className="lp-trust relative z-10 mt-12 grid grid-cols-2 gap-2 lg:mt-3 lg:flex lg:h-[38px] lg:items-center lg:justify-between lg:gap-0 lg:rounded-[20px] lg:px-7">
+          {TRUST.map(({ label, short, Icon }) => (
+            <li key={label} className="lp-trust-item flex h-11 items-center gap-2 rounded-[14px] px-3 text-[13px] leading-[18px] text-fg-primary lg:h-8 lg:gap-3 lg:rounded-none lg:px-0 lg:text-[14px] lg:leading-5">
+              <span className="hidden lg:contents"><Glyph icon={Icon} size="xs" /></span>
+              <Icon aria-hidden size={16} weight="duotone" className="shrink-0 text-accent-fg lg:hidden" />
+              <span className="lg:hidden">{short}</span>
+              <span className="hidden lg:inline">{label}</span>
             </li>
           ))}
         </ul>

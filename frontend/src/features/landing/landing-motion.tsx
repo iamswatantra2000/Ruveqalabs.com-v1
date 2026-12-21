@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, DrawSVGPlugin, Mot
 const NAV_OFFSET = 96; // fixed nav height + gap; anchors land below it
 
 /** Scroll to an element or "#id": smoothly with ScrollSmoother when it runs, natively otherwise.
- *  Used by in-page links here and by product-tabs.tsx. */
+ *  Used by in-page links here and by console.tsx. */
 export function scrollToTarget(target: string | Element, smooth = true) {
   const el = typeof target === "string" ? document.querySelector(target) : target;
   if (!el) return;
@@ -23,19 +23,16 @@ export function scrollToTarget(target: string | Element, smooth = true) {
   else el.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
 }
 
-/** All motion on the landing page, easing cubic-bezier(0.2, 0, 0, 1):
- *  - hero: the line photo develops (wipe + settle), the headline words blur in and the
- *    underline draws; then the vision window plays the product in 4 beats — scan (beam +
- *    frame counter), detect (brackets snap, label decodes, count runs to 529), trace (a line
- *    runs from the defect to the AI root cause), sign (approval pops) — and keeps scanning;
- *  - pointer depth on hero layers ([data-depth]) and a tilt on the vision window;
- *  - magnetic primary buttons ([data-magnetic]);
+/** All motion on the landing page (Landing v3, handoff-v3.md "Motion"), Signal easing:
+ *  - hero: the photo develops, the headline words blur in and the underline draws; the stage
+ *    floats fade up 12 px, 60 ms apart; the evidence line draws once (1.2 s, ease-out) from the
+ *    defect to the genealogy, the AI root cause and down into the product section;
+ *  - after that only the camera's scan line moves (slow, with a long pause);
+ *  - the story rail fills with scroll; the Tracer turns once as it enters (agent.tsx);
  *  - sections rise once as they enter; the footer wordmark rises from a mask;
- *  - cursor spotlight on cards (fine pointers only); drift pauses when the hero is off screen;
- *  - smooth scrolling: GSAP ScrollSmoother (#smooth-wrapper / #smooth-content), smooth: 1.1,
- *    data-speed / data-lag effects on; native scrolling on touch and under reduced motion.
- *    In-page "#…" links scroll smoothly to their section, below the fixed nav.
- *  The hero timeline waits for the logo intro to hand over (html[data-intro] "play" -> "done").
+ *  - magnetic primary buttons and a cursor spotlight on cards (fine pointers only);
+ *  - smooth scrolling: GSAP ScrollSmoother (#smooth-wrapper / #smooth-content) on fine pointers.
+ *  No other loops. The hero waits for the logo intro (html[data-intro] "play" -> "done").
  *  The H1 is never hidden before JS (it is the LCP). Reduced motion: final state, no movement. */
 export function LandingMotion() {
   useEffect(() => {
@@ -86,67 +83,29 @@ export function LandingMotion() {
       const split = title ? SplitText.create(title, { type: "words", wordsClass: "lp-split-word" }) : undefined;
       const heroRise = q("#top [data-lp=rise]");
 
-      // ---- Hero: photo in, headline, then the story: scan → detect → trace → sign. ----------
-      const steps = q("[data-lp-step]");
-      const step = (i: number) => () => steps.forEach((el, k) => el.toggleAttribute("data-on", k <= i));
-      const scan = q("[data-lp-stage] [data-lp-scan]");
-      const box = q("[data-lp-stage] [data-lp-box]");
-      const tag = q("[data-lp-stage] [data-lp-tag]");
-      const scramble = q("[data-lp-stage] [data-lp-scramble]");
-      const frames = q("[data-lp-stage] [data-lp-frames]")[0];
-      const count = q("[data-lp-stage] [data-lp-count]")[0];
-      const trace = q("[data-lp-trace]");
-      const traceDot = q("[data-lp-trace-dot]");
-      const [kpi, pill, cause] = q("[data-lp-stage] > [data-lp=float]:not(:first-of-type)");
-      const vision = q("[data-lp-stage] > [data-lp=float]")[0];
-
-      gsap.set([box, tag, kpi, pill, cause].flat().filter(Boolean), { autoAlpha: 0 });
-      gsap.set(trace, { drawSVG: "0%" });
-      gsap.set(traceDot, { autoAlpha: 0 });
+      // ---- Hero: photo in, headline, floats, then the evidence line draws once. ------------
+      const floats = q("#top [data-lp=float]");
+      const evidence = q("[data-lp-evidence]");
+      const scan = q("#top [data-lp-scan]");
       gsap.set(q("[data-lp-underline]"), { drawSVG: "0%" });
-      steps.forEach((el) => el.removeAttribute("data-on"));
-      const counter = { n: 0 };
-      const frameCounter = { n: 380 };
+      gsap.set(evidence, { drawSVG: "0%" });
 
       const heroTl = gsap
-        .timeline({ paused: true, defaults: { ease: signal, duration: 0.4 } })
-        // The line photo develops: wipe left → right while settling from a slight zoom.
-        .fromTo(q("[data-lp=art]"), { clipPath: "inset(0 100% 0 0)", scale: 1.08 }, { clipPath: "inset(0 0% 0 0)", scale: 1, duration: 1.4, ease: "power3.inOut" }, 0)
+        .timeline({ paused: true, defaults: { ease: signal, duration: 0.5 } })
+        .fromTo(q("#top [data-lp=art]"), { clipPath: "inset(0 100% 0 0)", scale: 1.06 }, { clipPath: "inset(0 0% 0 0)", scale: 1, duration: 1.4, ease: "power3.inOut" }, 0)
         .fromTo(split?.words ?? [], { y: 10, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", stagger: 0.04 }, 0.1)
-        .fromTo(q("[data-lp-line]"), { y: 10, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, 0.22)
+        .fromTo(q("#top [data-lp-line]"), { y: 10, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)" }, 0.22)
         .to(q("[data-lp-underline]"), { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" }, 0.55)
         .fromTo(heroRise, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.6 }, 0.35)
-        // The vision window swings up into place.
-        .fromTo(vision ?? [], { y: 60, rotationX: 18, autoAlpha: 0, transformPerspective: 1000 }, { y: 0, rotationX: 0, autoAlpha: 1, duration: 1, ease: "expo.out" }, 0.6)
-        // 1. Scan.
-        .call(step(0), [], 1.2)
-        .fromTo(scan, { autoAlpha: 1, yPercent: -110 }, { yPercent: 300, duration: 1.1, ease: "none" }, 1.2)
-        .to(frameCounter, { n: 417, duration: 1.1, ease: "none", onUpdate: () => frames && (frames.textContent = String(Math.round(frameCounter.n)).padStart(4, "0")) }, 1.2)
-        .to(scan, { autoAlpha: 0, duration: 0.25 }, 2.2)
-        // 2. Detect: brackets snap on, the label decodes, the count runs up.
-        .call(step(1), [], 2.15)
-        .fromTo(box, { autoAlpha: 0, scale: 1.35 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 2.15)
-        .fromTo(tag, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 2.3)
-        .to(scramble, { duration: 0.9, scrambleText: { text: "Edge defect · part 0417", chars: "01ABCDEF#·", speed: 0.6 } }, 2.3)
-        .fromTo(kpi ?? [], { autoAlpha: 0, y: 14, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 2.45)
-        .fromTo(counter, { n: 0 }, { n: 529, duration: 1.1, ease: "power2.out", onUpdate: () => count && (count.textContent = Math.round(counter.n).toLocaleString("en-US")) }, 2.45)
-        // 3. Trace: the line runs from the defect to the root cause.
-        .call(step(2), [], 3.1)
-        .to(trace, { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" }, 3.1)
-        .set(traceDot, { autoAlpha: 1 }, 3.1)
-        .to(traceDot, { duration: 0.9, ease: "power2.inOut", motionPath: { path: trace[0] as unknown as SVGPathElement, align: trace[0] as unknown as SVGPathElement, alignOrigin: [0.5, 0.5] } }, 3.1)
-        .fromTo(cause ?? [], { autoAlpha: 0, y: 20, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.6 }, 3.75)
-        // 4. Sign.
-        .call(step(3), [], 4.4)
-        .fromTo(pill ?? [], { autoAlpha: 0, scale: 0.7, y: 8 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(2.4)" }, 4.4)
-        // Idle: the camera keeps scanning, quietly.
-        .call(() => idle.play(), [], 5.2);
+        .fromTo(floats, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.6 }, 0.7)
+        .to(evidence, { drawSVG: "100%", duration: 1.2, ease: "power2.out" }, 1.1)
+        .call(() => idle.play(), [], 2.4);
 
+      // The one thing that keeps moving: the scan line sweeps the camera, then rests.
       const idle = gsap
-        .timeline({ paused: true, repeat: -1, repeatDelay: 3.5 })
-        .fromTo(scan, { autoAlpha: 0.7, yPercent: -110 }, { yPercent: 300, duration: 1.6, ease: "none" })
-        .to(scan, { autoAlpha: 0, duration: 0.3 }, "-=0.3")
-        .fromTo(q("[data-lp-stage] .lp-box-dot"), { scale: 1 }, { scale: 1.8, yoyo: true, repeat: 1, duration: 0.3 }, "<");
+        .timeline({ paused: true, repeat: -1, repeatDelay: 4 })
+        .fromTo(scan, { top: "8%", autoAlpha: 0 }, { top: "92%", autoAlpha: 1, duration: 3.2, ease: "none" })
+        .to(scan, { autoAlpha: 0, duration: 0.4 }, "-=0.4");
 
       // Start once the logo intro hands over (or at once when there is no intro).
       let handOver: MutationObserver | undefined;
@@ -160,56 +119,17 @@ export function LandingMotion() {
       } else heroTl.play();
 
       // Sections rise once as they enter.
-      q("[data-lp=rise]")
-        .filter((el) => !heroRise.includes(el))
+      q("[data-lp=rise], [data-lp=float]")
+        .filter((el) => !el.closest("#top"))
         .forEach((el) => {
           gsap.fromTo(el, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: signal, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
         });
 
-      // As the hero leaves, the photo sinks and the stage lifts (scrubbed, small).
-      gsap.to(q("#top [data-lp=art]")[0] ?? [], { yPercent: 8, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 0.3 } });
-      gsap.to(q("[data-lp-stage]")[0] ?? [], { yPercent: -10, ease: "none", scrollTrigger: { trigger: "#top", start: "top top", end: "bottom top", scrub: 0.3 } });
+      // Story rail: the lit part fills as the steps scroll through.
+      const rail = q("[data-lp-rail]")[0];
+      if (rail) gsap.fromTo(rail, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: rail, start: "top 85%", end: "top 35%", scrub: 0.4 } });
 
-      // Pointer depth: layers with data-depth follow the pointer by that many px; the vision
-      // window tilts toward it. Fine pointers only.
-      const heroEl = q("#top")[0];
       const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-      let onHeroMove: ((ev: Event) => void) | undefined;
-      let onHeroLeave: (() => void) | undefined;
-      if (heroEl && fineHover) {
-        const layers = q("#top [data-depth]").map((el) => ({
-          d: Number(el.dataset.depth),
-          x: gsap.quickTo(el, "x", { duration: 0.8, ease: "power3.out" }),
-          y: gsap.quickTo(el, "y", { duration: 0.8, ease: "power3.out" }),
-        }));
-        const tilt = q("#top .lp-tilt")[0];
-        const rx = tilt ? gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3.out" }) : undefined;
-        const ry = tilt ? gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3.out" }) : undefined;
-        if (tilt) gsap.set(tilt, { transformPerspective: 1000 });
-        onHeroMove = (ev) => {
-          const e = ev as PointerEvent;
-          const r = heroEl.getBoundingClientRect();
-          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-          const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-          layers.forEach((l) => {
-            l.x(nx * l.d);
-            l.y(ny * l.d * 0.6);
-          });
-          rx?.(-ny * 5);
-          ry?.(nx * 7);
-        };
-        onHeroLeave = () => {
-          layers.forEach((l) => {
-            l.x(0);
-            l.y(0);
-          });
-          rx?.(0);
-          ry?.(0);
-        };
-        heroEl.addEventListener("pointermove", onHeroMove, { passive: true });
-        heroEl.addEventListener("pointerleave", onHeroLeave);
-      }
-
       // Magnetic primary buttons: they lean toward the pointer, then spring back.
       const magnets = q("[data-magnetic]").map((el) => {
         const mx = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
@@ -245,19 +165,12 @@ export function LandingMotion() {
         handOver?.disconnect();
         split?.revert();
         idle.kill();
-        if (heroEl && onHeroMove) heroEl.removeEventListener("pointermove", onHeroMove);
-        if (heroEl && onHeroLeave) heroEl.removeEventListener("pointerleave", onHeroLeave);
         magnets.forEach(({ el, move, leave }) => {
           el.removeEventListener("pointermove", move);
           el.removeEventListener("pointerleave", leave);
         });
       };
     });
-
-    // Drift pauses when the hero is off screen.
-    const hero = document.getElementById("top");
-    const io = new IntersectionObserver(([e]) => page.classList.toggle("lp-paused", !(e?.isIntersecting ?? true)));
-    if (hero) io.observe(hero);
 
     // Cursor spotlight on fine pointers: one listener for every .lp-spot card.
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -272,7 +185,6 @@ export function LandingMotion() {
 
     return () => {
       mm.revert();
-      io.disconnect();
       page.removeEventListener("pointermove", onMove);
       document.removeEventListener("click", onAnchor);
       root.classList.remove("lp-js");
