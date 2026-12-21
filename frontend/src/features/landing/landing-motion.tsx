@@ -127,22 +127,22 @@ export function LandingMotion() {
           gsap.fromTo(el, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: signal, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
         });
 
-      // Story rail (desktop): plays once. Each step rises as the lit line reaches its node
-      // (node centres sit at 12.5 / 37.5 / 62.5 % of the row; the lit part is 62 % wide).
+      // Story rail (desktop): follows the scroll. Each step rises as the lit line reaches its dot;
+      // the line stops at step 3 (the active draft), then step 4 rises unlit.
       const rail = q("[data-lp-rail]")[0];
       if (rail && railOn) {
         const steps = q("[data-lp-step]");
-        const beat = 0.5;
-        const railTl = gsap.timeline({ paused: true, defaults: { ease: signal } });
-        gsap.set(rail, { scaleX: 0 });
-        steps.forEach((step, i) => {
-          railTl.fromTo(step, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, i * beat);
+        const rise = (i: number, at: number) =>
+          steps[i] && railTl.fromTo(steps[i], { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out" }, at);
+        const railTl = gsap.timeline({
+          scrollTrigger: { trigger: rail.parentElement, start: "top 85%", end: "top 35%", scrub: 0.6 },
         });
-        railTl
-          .to(rail, { scaleX: 0.2, duration: 0.3, ease: "power2.out" }, 0.05)
-          .to(rail, { scaleX: 0.6, duration: beat, ease: "power1.inOut" }, beat - 0.2)
-          .to(rail, { scaleX: 1, duration: beat, ease: "power1.inOut" }, 2 * beat - 0.2);
-        ScrollTrigger.create({ trigger: rail, start: "top 80%", once: true, onEnter: () => railTl.play() });
+        railTl.fromTo(rail, { scaleX: 0 }, { scaleX: 0.5, duration: 0.7, ease: "none" }, 0.3);
+        railTl.to(rail, { scaleX: 1, duration: 0.7, ease: "none" }, 1.1);
+        rise(0, 0);
+        rise(1, 0.85);
+        rise(2, 1.65);
+        rise(3, 2.0);
       }
 
       const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
