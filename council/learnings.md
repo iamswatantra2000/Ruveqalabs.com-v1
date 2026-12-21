@@ -10,3 +10,5 @@
 - 2026-12-19 · A filler value that code needs ("Not given") will reach a customer unless one function turns it back into "nothing" where people read it. Reading the finished report as the customer found what the tests had not.
 - 2026-12-19 · Ask the demo data a question before planning around it. The demo plant holds week 47 twice, from two slightly different files, so a simple search put 4,874 parts in 4,928 places. The 8D already had the right rule; a new application must reuse it, not count again.
 - 2026-12-20 · Walk a spec's own example through every path before trusting its checks. The Studio PDF's Station 4 example had a branch that could never run and an endless retest loop, and its seven listed checks do not clearly rule out either.
+- 2026-12-21 · Check a recommendation against the founder's latest decisions before giving it. "Freeze features until the gate" was proposed while D-012 already said more applications come first.
+- 2026-12-21 · Plans go stale the moment work starts: `spc-drift.md` still said "nothing is built" after the drift warnings were committed. Update the plan's status in the same commit as the work.

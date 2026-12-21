@@ -121,3 +121,25 @@
 **Email was planned as the second step; Swatantra moved it to the first.** *Why:* it is the easiest way to reach a quality engineer. It can go out right after an upload, so it needs no daily job.
 **Elena's conditions:** no part numbers, customers or operators in an email; her security check still comes before real plant data.
 **Plan:** `docs/plans/spc-drift.md`, waiting for approval.
+
+## D-013 MFA is built last, as its own block — 2026-12-21
+**Decision (by Swatantra):** the second sign-in check (MFA) for office roles is designed and built last, not now.
+*Why:* it is a crucial part of the auth system and needs several focused hours; it should not be squeezed between other work.
+**Effect on Elena's gate (22 Jan):** MFA stays on the gate, scheduled as the final block before 22 Jan. The other gate items go first.
+
+## D-014 Supplier quality is the next application; gate work runs alongside — 2026-12-21
+**Decision (Architects team, on Swatantra's ask to "decide the further plan"):** the fourth application is Supplier quality, first version: per supplier, lots used, parts built, supplier-cause NCRs and PPM, from plant data and NCRs. No AI, no email, no supplier logins. Plan: `docs/plans/supplier-quality.md`.
+*Options:* PFMEA gap finder (needs a new upload type and heavy AI matching); Cp/Cpk on drift (a follow-up, not an application); freezing features until 22 Jan (goes against D-012).
+*Why:* it reuses data we already hold (`material_consumption.supplier_code`, NCRs) and an existing permission (`SUPPLIER_COMPLAINTS`), and it is next on the portal list.
+**Blame rule (Kiran, Elena):** a supplier counts against an NCR only when an engineer marks it; the app only suggests.
+**One task per team, in this order:**
+- Developers: close Drift warnings first (ADR-018, mark `docs/plans/spc-drift.md` as built), then build Supplier quality.
+- MES (Tanvi, Ingrid): the supplier answer key on the demo data.
+- Deployment (Yash): nightly backup on the Mac and one tested restore, written into `docs/runbooks/restore.md`. Free; no new hosting.
+- Vision AI (Aditi): AI test set from 1 case to 30 before any new AI feature.
+- MFA stays last (D-013).
+
+## D-015 "Hosting in the client's region" waits for the first real client — 2026-12-21
+**Decision (Architects team):** no hosting move or spending now. The item stays on Elena's gate and must be settled by Swatantra before the first real client file is uploaded, not before a fixed date.
+*Why:* Swatantra keeps the backend on his Mac with nothing paid, and under D-012 there is no real-factory test until more applications exist; real client data is what makes this item binding. Choosing hosting means spending money, which is his decision.
+*Disagreement left visible:* Vikram wanted the choice made this week so the 22 Jan date stays real; Elena and Kiran held that 22 Jan only matters once a client file is coming.
