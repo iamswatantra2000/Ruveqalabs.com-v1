@@ -1,6 +1,6 @@
 # SPC drift warnings, first version: plan
 
-20 Dec 2026 · **Status: waiting for Swatantra's approval. Nothing is built.**
+20 Dec 2026 · **Status (21 Dec): built on `feat/any-plant`, walked through by Kavya, not live.** Commits `8f24659`, `9c3d1da`, `436a894`; ADR-018; docs page `spc-drift-early-warning.mdx`. Going live waits for the joint go-live with Swatantra.
 Owners: Kiran (scope), Rohan (plant data), Ingrid (drift rules), Vikram (design), Elena (safety). Third application in Quality Intelligence.
 
 ## Goal
