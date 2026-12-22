@@ -1,5 +1,7 @@
 """The 8D PDF builds from a minimal NCR and from one with findings, report and actions."""
 
+from typing import Any
+
 from app.modules.eightd import pdf
 from app.modules.eightd.service import SECTIONS, facts, finding_ids, for_customer
 
@@ -86,7 +88,7 @@ def test_the_summary_takes_a_missing_cause_from_the_accepted_5_why() -> None:
 
 
 def test_the_customer_never_sees_an_inspectors_id() -> None:
-    seen = {
+    seen: dict[str, Any] = {
         "id": "F1",
         "kind": "inspector",
         "group": "escape",
@@ -95,7 +97,7 @@ def test_the_customer_never_sees_an_inspectors_id() -> None:
         "decision": "confirmed",
         "evidence": [{"summary": "S1: VIS-CRK OK by OP29 at ST30", "id": "F1.E1"}],
     }
-    ncr = BASE | {
+    ncr: dict[str, Any] = BASE | {
         "findings": {"factors": [seen, seen | {"label": "Inspection by OP2 at ST30 let it by"}]},
         "report": {
             "D1": {"text": "Team: OP29, QE07"},
