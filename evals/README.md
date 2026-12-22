@@ -9,8 +9,10 @@ AI eval set and runner for the investigation and 8D draft flows.
   from the planted cause. Regenerate with `python3 evals/runner/make_cases.py`.
 - `runner/` — `rank_cases.py` scores Find cause on the simulated cases (code only, no AI, ~2 s;
   also in CI as `backend/tests/unit/test_eval_cases.py`); `ask_*.py` score the Quality agent with
-  the real model.
+  the real model; `ai_d4.py` scores the AI's D4 root-cause draft on the simulated cases with the
+  real model, through the app's own prompt, request and check (about $0.02 a case, not in CI).
   `cd backend && uv run python ../evals/runner/rank_cases.py --out ../evals/reports/find-cause.md`
+  `cd backend && uv run python ../evals/runner/ai_d4.py --out ../evals/reports/ai-d4.md`
 - `reports/` — recorded scores per release (committed, so regressions are visible).
 
 ## Rules
