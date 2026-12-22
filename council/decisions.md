@@ -168,3 +168,10 @@
 **Result:** 29 of 29 cases right; no inspector blamed wrongly in any case. Unit tests added that fail on the old rules.
 **Cases 018 and 019 changed from 12 to 25 returned parts.** *Why:* at 12 the weak inspector's numbers match ordinary inspectors' (p about 0.04 in four cases), so the expectation could not be met by any method without blaming innocent people. Kiran: the product should say nothing about an inspector on a small complaint, and now does.
 *Disagreement left visible:* Nikhil wanted the AI wording scored before this fix, so the AI is measured on the old ranking too; Swatantra chose the fix first.
+
+## D-019 The AI's D4 draft is scored on the 29 simulated cases — 2026-12-22
+**Decision (by Swatantra: "Score the AI"; method by Nikhil, Elena):** a runner (`evals/runner/ai_d4.py`) drafts D4 for every simulated case through the app's own path: ranking, facts and finding ids, masking, the D4 prompt and the exact gateway request (both moved into functions so the eval cannot drift from the app; behaviour unchanged, 260 tests pass).
+**Right means:** the cause's finding is cited under "why it happened"; no decoy or ruled-out factor is cited as a cause; an expected escape is cited; no cause claimed when none was found; "too few lots" said as uncertain; no blame on a person.
+**Result:** 29 of 29 right with `claude-sonnet-5-5`; 2 of 293 sentences dropped by the app's check; half the drafts within 10 s; **$0.52 for all 29** ($0.018 each, measured). A person read the drafts, not only the score.
+**Gate item "AI test set passing": met on the simulated cases.** Not covered: case 001 (needs the database), D2, and real plant data.
+**Found:** (a) the number check reads digits in names like "T-24" as numbers and dropped one true sentence; (b) the facts given to the AI don't say how many parts were caught in house, so "26 bad parts vs 4 returned" can't be explained. Both small; for the Developers team.

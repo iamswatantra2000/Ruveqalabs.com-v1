@@ -51,6 +51,28 @@ def available() -> bool:
     return s.llm_provider == "fake" or (s.llm_provider == "anthropic" and bool(s.llm_api_key))
 
 
+def request_body(
+    *, system: str, prompt: str, schema: dict[str, Any], fast: bool = False, max_tokens: int = 16000
+) -> dict[str, Any]:
+    """The Messages API request every structured call sends (also used by the AI evals, so they
+    test exactly what the app sends)."""
+    s = get_settings()
+    body: dict[str, Any] = {
+        "model": s.llm_model_fast if fast else s.llm_model,
+        "max_tokens": max_tokens,
+        "system": system,
+        "messages": [{"role": "user", "content": prompt}],
+        "thinking": {"type": "adaptive"},
+        "output_config": {
+            "effort": "low" if fast else "high",
+            "format": {"type": "json_schema", "schema": schema},
+        },
+    }
+    if not fast:  # Haiku has no server-side fallback
+        body |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
+    return body
+
+
 async def structured(
     sessions: Sessions,
     ctx: TenantContext,
@@ -76,20 +98,10 @@ async def structured(
     async with tenant_transaction(sessions, ctx) as db:
         if await repository.tokens_since(db, month) >= s.llm_monthly_token_cap:
             raise OVER_CAP
-    model = s.llm_model_fast if fast else s.llm_model
-    body: dict[str, Any] = {
-        "model": model,
-        "max_tokens": max_tokens,
-        "system": system,
-        "messages": [{"role": "user", "content": prompt}],
-        "thinking": {"type": "adaptive"},
-        "output_config": {
-            "effort": "low" if fast else "high",
-            "format": {"type": "json_schema", "schema": schema},
-        },
-    }
-    if not fast:  # Haiku has no server-side fallback
-        body |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
+    body = request_body(
+        system=system, prompt=prompt, schema=schema, fast=fast, max_tokens=max_tokens
+    )
+    model = body["model"]
     started = time.monotonic()
     status, data, error, usage = "ok", None, None, {"input_tokens": 0, "output_tokens": 0}
     provider = s.llm_provider

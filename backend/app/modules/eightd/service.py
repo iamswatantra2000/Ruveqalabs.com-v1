@@ -428,6 +428,19 @@ def _fake_d2(sources: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def d4_prompt(listing: str) -> str:
+    """The D4 request; `listing` is the masked "id: text" lines. evals/runner/ai_d4.py uses it."""
+    return (
+        f"Draft D4 Root cause for this NCR.\n\nFacts and findings:\n{listing}\n\n"
+        "Write: (1) why it happened, from the 'why it happened' findings, as a cause chain "
+        "(what changed, what it did to the process, how that made the defect); (2) why it "
+        "wasn't caught, from the 'why it escaped' findings; (3) one sentence on each ruled-"
+        "out factor (R…) saying why it isn't a cause. Then a 5-Why chain for occurrence and "
+        "for escape. Put what still needs checking (for example a change record, a first-off "
+        "approval, an inspector certificate) in gaps."
+    )
+
+
 async def draft(
     sessions: Sessions,
     ctx: TenantContext,
@@ -446,15 +459,7 @@ async def draft(
     masked = {k: mask(v) for k, v in sources.items()}
     listing = "\n".join(f"{k}: {v}" for k, v in masked.items())
     if section == "D4":
-        prompt = (
-            f"Draft D4 Root cause for this NCR.\n\nFacts and findings:\n{listing}\n\n"
-            "Write: (1) why it happened, from the 'why it happened' findings, as a cause chain "
-            "(what changed, what it did to the process, how that made the defect); (2) why it "
-            "wasn't caught, from the 'why it escaped' findings; (3) one sentence on each ruled-"
-            "out factor (R…) saying why it isn't a cause. Then a 5-Why chain for occurrence and "
-            "for escape. Put what still needs checking (for example a change record, a first-off "
-            "approval, an inspector certificate) in gaps."
-        )
+        prompt = d4_prompt(listing)
         schema, fast, fake = D4_SCHEMA, False, lambda: _fake_d4(masked)
     else:
         prompt = (
