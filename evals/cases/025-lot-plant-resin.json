@@ -1,0 +1,82 @@
+{
+ "id": "025-lot-plant-resin",
+ "kind": "sim",
+ "title": "Lot plant: sink marks from resin lot R-2",
+ "why": "",
+ "seed": 20261223,
+ "unit": "lot",
+ "returned": 8,
+ "plant": {
+  "prefix": "025-L",
+  "start": "2026-11-16T06:00:00",
+  "parts": 90,
+  "cycle_s": 3600,
+  "stations": [
+   {
+    "name": "IM",
+    "machines": [
+     "IM-1",
+     "IM-2",
+     "IM-3"
+    ],
+    "tool": "MO-1",
+    "operators": {
+     "A": "OP1",
+     "B": "OP2",
+     "C": "OP3"
+    }
+   }
+  ],
+  "materials": [
+   {
+    "type": "resin",
+    "lots": [
+     [
+      0,
+      "R-1"
+     ],
+     [
+      30,
+      "R-2"
+     ],
+     [
+      60,
+      "R-3"
+     ]
+    ]
+   }
+  ],
+  "inspection": {
+   "station": "IM",
+   "check_code": "LOT",
+   "inspectors": {
+    "A": "QA1",
+    "B": "QA2",
+    "C": "QA3"
+   },
+   "catch": {
+    "QA1": 0.0,
+    "QA2": 0.0,
+    "QA3": 0.0
+   }
+  }
+ },
+ "defect": {
+  "code": "DEF-6",
+  "base_rate": 0.0,
+  "causes": [
+   {
+    "when": {
+     "lot:resin": "R-2"
+    },
+    "rate": 0.4
+   }
+  ]
+ },
+ "expected": {
+  "top3": [
+   "lot:resin:R-2"
+  ],
+  "first": "lot:resin:R-2"
+ }
+}

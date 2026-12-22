@@ -1,0 +1,128 @@
+{
+ "id": "017-tool-and-inspector-escape",
+ "kind": "sim",
+ "title": "Burrs from tool T-24; inspector QI3 passes most of them",
+ "why": "",
+ "seed": 20261215,
+ "unit": "part",
+ "returned": 12,
+ "plant": {
+  "prefix": "017-",
+  "start": "2026-11-16T06:00:00",
+  "parts": 3000,
+  "cycle_s": 60,
+  "stations": [
+   {
+    "name": "ST10",
+    "machines": [
+     "M-10"
+    ],
+    "tool": "D-11",
+    "operators": {
+     "A": "OP11",
+     "B": "OP12",
+     "C": "OP13"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 280,
+     "usl": 340,
+     "mean": 310,
+     "sd": 6
+    }
+   },
+   {
+    "name": "ST20",
+    "machines": [
+     "M-20"
+    ],
+    "tool": "T-21",
+    "operators": {
+     "A": "OP21",
+     "B": "OP22",
+     "C": "OP23"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 160,
+     "usl": 195,
+     "mean": 180,
+     "sd": 3
+    },
+    "tool_changes": [
+     [
+      1500,
+      "T-24"
+     ]
+    ]
+   },
+   {
+    "name": "ST30",
+    "operators": {
+     "A": "OP31",
+     "B": "OP32",
+     "C": "OP33"
+    },
+    "offset_s": 120
+   },
+   {
+    "name": "ST40",
+    "operators": {
+     "A": "OP41",
+     "B": "OP42",
+     "C": "OP43"
+    },
+    "offset_s": 240
+   }
+  ],
+  "materials": [
+   {
+    "type": "coil",
+    "lots": [
+     [
+      0,
+      "CL-100"
+     ],
+     [
+      600,
+      "CL-101"
+     ]
+    ]
+   }
+  ],
+  "inspection": {
+   "station": "ST40",
+   "check_code": "VIS",
+   "inspectors": {
+    "A": "QI1",
+    "B": "QI2",
+    "C": "QI3"
+   },
+   "catch": {
+    "QI3": 0.2
+   }
+  }
+ },
+ "defect": {
+  "code": "DEF-4",
+  "base_rate": 0.0002,
+  "causes": [
+   {
+    "when": {
+     "tool:ST20": "T-24"
+    },
+    "rate": 0.05
+   }
+  ]
+ },
+ "expected": {
+  "top3": [
+   "tool:ST20:T-24"
+  ],
+  "escape": [
+   "inspector:ST40:QI3"
+  ]
+ }
+}

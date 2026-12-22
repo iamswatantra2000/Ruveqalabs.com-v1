@@ -1,0 +1,134 @@
+{
+ "id": "030-lot-drives-param",
+ "kind": "sim",
+ "title": "Hard coil CL-701 pushes ST10 force over the limit (6,000 parts)",
+ "why": "",
+ "seed": 20261228,
+ "unit": "part",
+ "returned": 12,
+ "plant": {
+  "prefix": "030-",
+  "start": "2026-11-16T06:00:00",
+  "parts": 6000,
+  "cycle_s": 60,
+  "stations": [
+   {
+    "name": "ST10",
+    "machines": [
+     "M-10"
+    ],
+    "tool": "D-11",
+    "operators": {
+     "A": "OP11",
+     "B": "OP12",
+     "C": "OP13"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 280,
+     "usl": 340,
+     "mean": 310,
+     "sd": 6,
+     "mean_when": [
+      {
+       "if": "lot:coil",
+       "is": "CL-701",
+       "mean": 337
+      }
+     ]
+    }
+   },
+   {
+    "name": "ST20",
+    "machines": [
+     "M-20"
+    ],
+    "tool": "T-21",
+    "operators": {
+     "A": "OP21",
+     "B": "OP22",
+     "C": "OP23"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 160,
+     "usl": 195,
+     "mean": 180,
+     "sd": 3
+    }
+   },
+   {
+    "name": "ST30",
+    "operators": {
+     "A": "OP31",
+     "B": "OP32",
+     "C": "OP33"
+    },
+    "offset_s": 120
+   },
+   {
+    "name": "ST40",
+    "operators": {
+     "A": "OP41",
+     "B": "OP42",
+     "C": "OP43"
+    },
+    "offset_s": 240
+   }
+  ],
+  "materials": [
+   {
+    "type": "coil",
+    "lots": [
+     [
+      0,
+      "CL-700"
+     ],
+     [
+      2000,
+      "CL-701"
+     ],
+     [
+      4000,
+      "CL-702"
+     ]
+    ]
+   }
+  ],
+  "inspection": {
+   "station": "ST40",
+   "check_code": "VIS",
+   "inspectors": {
+    "A": "QI1",
+    "B": "QI2",
+    "C": "QI3"
+   }
+  }
+ },
+ "defect": {
+  "code": "DEF-1",
+  "base_rate": 0.0002,
+  "causes": [
+   {
+    "when": {
+     "param:ST10": "above"
+    },
+    "rate": 0.6
+   },
+   {
+    "when": {
+     "lot:coil": "CL-701"
+    },
+    "rate": 0.03
+   }
+  ]
+ },
+ "expected": {
+  "top3": [
+   "param:ST10:force:above",
+   "lot:coil:CL-701"
+  ]
+ }
+}

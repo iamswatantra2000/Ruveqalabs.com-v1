@@ -1,0 +1,133 @@
+{
+ "id": "009-lot-with-decoy-tool-change",
+ "kind": "sim",
+ "title": "Bad coil lot; a die change at ST10 the same hour is a decoy",
+ "why": "1,200 parts ran with D-19 on the next coil lot and none failed, so the die must be ruled out.",
+ "seed": 20261207,
+ "unit": "part",
+ "returned": 12,
+ "plant": {
+  "prefix": "009-",
+  "start": "2026-11-16T06:00:00",
+  "parts": 3000,
+  "cycle_s": 60,
+  "stations": [
+   {
+    "name": "ST10",
+    "machines": [
+     "M-10"
+    ],
+    "tool": "D-11",
+    "operators": {
+     "A": "OP11",
+     "B": "OP12",
+     "C": "OP13"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 280,
+     "usl": 340,
+     "mean": 310,
+     "sd": 6
+    },
+    "tool_changes": [
+     [
+      950,
+      "D-19"
+     ]
+    ]
+   },
+   {
+    "name": "ST20",
+    "machines": [
+     "M-20"
+    ],
+    "tool": "T-21",
+    "operators": {
+     "A": "OP21",
+     "B": "OP22",
+     "C": "OP23"
+    },
+    "param": {
+     "name": "force",
+     "unit": "kN",
+     "lsl": 160,
+     "usl": 195,
+     "mean": 180,
+     "sd": 3
+    }
+   },
+   {
+    "name": "ST30",
+    "operators": {
+     "A": "OP31",
+     "B": "OP32",
+     "C": "OP33"
+    },
+    "offset_s": 120
+   },
+   {
+    "name": "ST40",
+    "operators": {
+     "A": "OP41",
+     "B": "OP42",
+     "C": "OP43"
+    },
+    "offset_s": 240
+   }
+  ],
+  "materials": [
+   {
+    "type": "coil",
+    "lots": [
+     [
+      0,
+      "CL-300"
+     ],
+     [
+      1000,
+      "CL-301"
+     ],
+     [
+      1800,
+      "CL-302"
+     ]
+    ]
+   }
+  ],
+  "inspection": {
+   "station": "ST40",
+   "check_code": "VIS",
+   "inspectors": {
+    "A": "QI1",
+    "B": "QI2",
+    "C": "QI3"
+   }
+  }
+ },
+ "defect": {
+  "code": "DEF-2",
+  "base_rate": 0.0,
+  "causes": [
+   {
+    "when": {
+     "lot:coil": "CL-301"
+    },
+    "rate": 0.15
+   }
+  ]
+ },
+ "expected": {
+  "top3": [
+   "lot:coil:CL-301"
+  ],
+  "first": "lot:coil:CL-301",
+  "not_top3": [
+   "tool:ST10:D-19"
+  ],
+  "ruled_out": [
+   "tool:ST10:D-19"
+  ]
+ }
+}
