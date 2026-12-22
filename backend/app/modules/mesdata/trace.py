@@ -141,12 +141,21 @@ async def tool_runs(
                 WHERE plant_id = :plant AND line = :line AND event_type = 'tool_change'
             ),
             raw AS (
-                SELECT DISTINCT p.station, p.equipment_id,
-                       coalesce(p.equipment_id, p.station) AS mach,
-                       p.serial_no, p.ts, p.ts_start, p.tool_id, p.unit_kind = 'lot' AS is_lot
-                FROM production_events p
-                WHERE p.plant_id = :plant AND p.line = :line AND p.event_type = 'station_pass'
-                  AND {CURRENT}
+                SELECT station COLLATE "default" AS station,
+                       equipment_id COLLATE "default" AS equipment_id,
+                       coalesce(equipment_id, station) COLLATE "default" AS mach,
+                       serial_no COLLATE "default" AS serial_no, ts, ts_start,
+                       tool_id COLLATE "default" AS tool_id, is_lot
+                FROM (  -- repeats are found bytewise ("C"): the same rows, sorted much faster
+                    SELECT DISTINCT p.ts, p.serial_no COLLATE "C" AS serial_no,
+                           p.station COLLATE "C" AS station,
+                           p.equipment_id COLLATE "C" AS equipment_id,
+                           p.ts_start, p.tool_id COLLATE "C" AS tool_id,
+                           p.unit_kind = 'lot' AS is_lot
+                    FROM production_events p
+                    WHERE p.plant_id = :plant AND p.line = :line AND p.event_type = 'station_pass'
+                      AND {CURRENT}
+                ) d
             ),
             machines AS (SELECT DISTINCT station, equipment_id, mach FROM raw),
             vague AS (
@@ -167,9 +176,9 @@ async def tool_runs(
                 SELECT *, CASE WHEN is_lot THEN
                        coalesce(ts_start, lag(ts) OVER w, ts) END AS began
                 FROM raw WHERE mach IN (SELECT mach FROM told)
-                WINDOW w AS (PARTITION BY mach ORDER BY ts, serial_no)
+                WINDOW w AS (PARTITION BY mach ORDER BY ts)
             ),
-            ends AS (
+            ends AS MATERIALIZED (  -- or s1 is counted twice for every row
                 SELECT t.*, (SELECT count(*) FROM told c WHERE c.mach = t.mach
                              AND (c.at < t.ts OR (c.at = t.ts AND NOT t.is_lot))) AS s1
                 FROM timed t

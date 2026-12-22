@@ -4,6 +4,7 @@ import { GLOSSARY_HREF, listGlossary } from "./glossary";
  *  What's new section has release-note pages to read this from. Server only. */
 export function getWhatsNew(): { date: string; title: string; href: string }[] {
   return [
+    { date: "2026-12-22", title: "Catch a process drifting", href: "/docs/product/spc-drift-early-warning" },
     { date: "2026-12-22", title: "Find your biggest defects", href: "/docs/product/defect-pareto" },
     { date: "2026-12-22", title: "Reading a Pareto chart", href: "/docs/quality/pareto-charts" },
     { date: "2026-12-13", title: "Guides for NCRs and containment", href: "/docs/product/raise-an-ncr" },

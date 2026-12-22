@@ -43,11 +43,6 @@ _BASE = f"""
 """  # noqa: S608 - constant SQL
 
 
-# Postgres guesses 100 times too many rows for the join to `part` and compiles the query (JIT),
-# which took longer than running it. Off for this transaction only.
-_NO_JIT = text("SELECT set_config('jit', 'off', true)")
-
-
 async def newest(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
     """When the plant's newest inspection result was taken; None without any."""
     found: datetime | None = await session.scalar(
@@ -63,7 +58,6 @@ async def counts(
     Checked: parts per week, for the whole plant and for each line, station and part number alone
     (`dim` names which; a part checked at two stations is one part for the plant)."""
     params = {"plant": plant_id, "tz": tz, "since": since}
-    await session.execute(_NO_JIT)
     # One statement, so the one-result-per-check read (most of the time) runs once for both.
     rows = await session.execute(
         text(f"""
@@ -121,7 +115,6 @@ async def rejected_parts(
     }  # fmt: skip
     filt = f"AND {col} = :value" if col else ""
     code = "defect_code IS NULL" if codes is None else "upper(defect_code) = ANY(:codes)"
-    await session.execute(_NO_JIT)
     rows = await session.execute(
         text(f"""
             WITH {_BASE}

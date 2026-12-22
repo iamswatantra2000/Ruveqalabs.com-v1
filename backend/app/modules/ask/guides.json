@@ -442,17 +442,17 @@
  },
  {
   "page": "product/spc-drift-early-warning",
-  "title": "SPC Drift Early Warning",
-  "heading": "What it is for",
-  "anchor": "what-it-is-for",
-  "text": "A process can drift slowly: a press force creeps up over a shift, or a dimension moves towards its limit. Every part is still in spec, so nobody notices, until the first part isn't. SPC Drift Early Warning is planned to watch your process data and warn before a process goes out of spec, while there is still time to adjust it. It will use the same data as the rest of Ruveqalabs, so a warning can lead straight into an investigation if a problem does appear. Confirm: what the warning looks like, which control-chart rules it uses, and who receives it, once the module is specified."
+  "title": "Catch a process drifting",
+  "heading": "Steps",
+  "anchor": "steps",
+  "text": "1. Open Drift warnings In Quality Intelligence , find Drift warnings and select Open . Each row shows the value now, the normal value, and how many parts are outside the limits. 2. Open a warning See when it started and what changed around that time, such as a tool change. If nothing was recorded, it says so. 3. Look at the parts Parts outside the limits come first. 4. Decide Select Raise an NCR to start one with the parts already filled in. If it isn't a problem, select Mark as checked and write what you found."
  },
  {
   "page": "product/spc-drift-early-warning",
-  "title": "SPC Drift Early Warning",
-  "heading": "What you can use today",
-  "anchor": "what-you-can-use-today",
-  "text": "- The 8D / CAPA Copilot. When a drift does cause a defect, raise an NCR and Ruveqalabs investigates it with your MES data. Start with the quick start. - Quality and MES intelligence. The pages on describing a problem and genealogy show how drift and its suspect parts are found after the fact. Read next: What is Ruveqalabs"
+  "title": "Catch a process drifting",
+  "heading": "If you get stuck",
+  "anchor": "if-you-get-stuck",
+  "text": "Each time plant data is loaded. A warning is found in the data you load, so load it often. It needs about 1,000 parts of one part number to learn what is normal. Until then it can't warn you. No. A warning means the process moved. The row tells you whether any parts are outside the limits. It moves to the Checked list with your reason. If the process stayed at the new level, those values count as normal from then on. That happens when a tool change file is loaded later. The start moves to the change, which is closer to what happened. It depends on your role. A supervisor can read warnings but can't raise an NCR from one or mark it as checked. Read next: Find your biggest defects"
  },
  {
   "page": "product/the-ncr-list",

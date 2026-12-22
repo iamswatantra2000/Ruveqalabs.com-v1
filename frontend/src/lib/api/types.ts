@@ -490,7 +490,8 @@ export type Factor = {
   change?: { at: string; equipment_id: string | null; reference: string | null };
 };
 
-export type RuledOut = { key: string; kind: string; label: string; score: number; why: string };
+/** `status` is absent on causes ranked before 22 Dec 2026: those all count as ruled out. */
+export type RuledOut = { key: string; kind: string; label: string; score: number; why: string; status?: "ruled_out" | "not_proven" };
 
 export type Findings = {
   factors: Factor[];

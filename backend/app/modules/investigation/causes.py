@@ -432,7 +432,7 @@ def rank(
         chance = 0.0 if unit == "lot" else _binom_tail(len(bad), len(f.parts & bad), share_g)
         if chance > MAX_CHANCE and share_r < ALWAYS_SHOWN:
             continue
-        reason = None
+        reason, status = None, "not_proven"
         for _, _, _, y in kept:
             without = f.parts - y.parts
             if len(without) >= min_clean and not (without & bad):
@@ -440,11 +440,13 @@ def rank(
                     f"{len(without):,} {unit}s had {_low(f.label)} without "
                     f"{_low(y.label)}, and none of them had {defect_name}."
                 )
+                status = "ruled_out"
                 break
         if reason is None and chance > MAX_CHANCE:
             reason = (
                 f"On {len(f.parts & bad)} of the {len(bad)} bad {unit}s, but it is on "
-                f"{_pct(share_g)} of the good {unit}s too, so this many could be chance."
+                f"{_pct(share_g)} of the good {unit}s too, so this many could be chance. "
+                f"To settle it, check {unit}s made with it and {unit}s made without it."
             )
         if reason is None and score < MIN_SCORE:
             reason = (
@@ -458,6 +460,7 @@ def rank(
                     "kind": f.kind,
                     "label": f.label,
                     "score": round(score, 3),
+                    "status": status,  # ruled_out: the data clears it; not_proven: it can't tell
                     "why": reason,
                 }
             )

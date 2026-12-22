@@ -1,10 +1,25 @@
 """SQL for the names and limits a plant's own data uses (ADR-015). Tenant-scoped, like trace.py."""
 
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+
+@asynccontextmanager
+async def bulk_read(session: AsyncSession) -> AsyncIterator[None]:
+    """For queries that read a plant's whole history and join it to itself. Just after a file is
+    loaded Postgres has no row counts yet, guesses a handful and picks nested loops, which then
+    run for minutes. Hash joins and sorts in memory are quick with or without the counts.
+    Ends with the block; on an error the transaction ends anyway."""
+    await session.execute(text("SET LOCAL enable_nestloop = off"))
+    await session.execute(text("SET LOCAL work_mem = '64MB'"))
+    yield
+    await session.execute(text("SET LOCAL enable_nestloop TO DEFAULT"))
+    await session.execute(text("SET LOCAL work_mem TO DEFAULT"))
 
 
 def KEY(col: str) -> str:  # noqa: N802 - reads as a constant in the SQL below

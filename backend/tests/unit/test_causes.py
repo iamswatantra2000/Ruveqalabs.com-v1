@@ -106,3 +106,12 @@ def test_escape_is_relative_to_the_other_inspectors() -> None:
     found = causes.rank(rows, returned, "BUR-04", TZ)["factors"]
     esc = [f for f in found if f["group"] == "escape"]
     assert [f["key"] for f in esc] == ["inspector:ST10:B2"]
+
+
+def test_what_could_be_chance_is_not_proven_rather_than_ruled_out() -> None:
+    # OPB made 60% of the parts and all 4 returned ones: that could be chance, or the cause.
+    rows = _plant(300, {f"P{i}": "OPB" for i in range(300) if i % 5 < 3})
+    found = causes.rank(rows, ["P0", "P1", "P2", "P5"], "X", TZ)
+    (row,) = [r for r in found["ruled_out"] if r["key"] == "operator:ST30:OPB"]
+    assert found["factors"] == [] and row["status"] == "not_proven"
+    assert "To settle it" in row["why"]
