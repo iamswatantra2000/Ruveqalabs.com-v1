@@ -15,3 +15,5 @@
 - 2026-12-22 · A test command piped into `tail` reports tail's exit code, not pytest's, and can cut off the summary line. A run that hides its result proves nothing; write the log to a file and keep the exit code.
 - 2026-12-22 · A scheduled job that works from the terminal can fail under launchd: macOS blocks background jobs from ~/Desktop. Prove a scheduled job by running it through the scheduler (`launchctl kickstart`), not by hand.
 - 2026-12-22 · When a new test set scores badly on its first run, check the cases before the app: 20 of 23 first failures were mistakes in the simulated plants. Fix only what was wrong with the plant, never a case to fit the app's answer.
+- 2026-12-22 · Before fixing a test that fails, check that the data can answer it at all. Two escape cases asked for an inspector who, with 12 returned parts, looked exactly like the innocent ones; "fixing" the app to pass them would have blamed people.
+- 2026-12-22 · The project's pytest config already has `-q`; adding `-q` again hides the pass/fail summary. Run plain `uv run pytest` and keep the exit code.

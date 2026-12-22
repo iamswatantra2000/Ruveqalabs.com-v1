@@ -69,6 +69,9 @@ def judge(case: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     for k in want.get("escape", []):
         if k not in esc:
             wrong.append(f"escape {k} missed")
+    for k in esc:
+        if k not in want.get("escape", []):
+            wrong.append(f"blamed {k}")
     return wrong, found
 
 

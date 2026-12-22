@@ -160,3 +160,11 @@
 **5 Test set:** 29 simulated plants (each one planted cause, expected answer written from it) + BRK-220 = 30. Find cause right on 26 of 29, gate 80% passed; runs in CI in 2 s. *Why simulated:* a plant per case by hand would take weeks; a seeded simulator gives exact answer keys. **Not done:** the AI wording (D4 sentences with citations) is not scored on these cases; that needs the real model (cost) and goes to Aditi.
 **Found, for the Developers team:** (a) an inspector who lets parts through is only found through the returned sample; (b) part plants have no minimum sample, so a chance shift split with 4 returned parts gets ranked. Cases 018, 019, 026 stay failing until fixed in `investigation/causes.py`.
 **Seen while checking:** the live API on :8010 and the tunnel are down (since 21 Dec). The watcher reports it. Not restarted: going live is done with Swatantra.
+
+## D-018 Find cause: a chance check, and inspector escapes judged against the others — 2026-12-22
+**Decision (by Swatantra: "Fix cause ranking"; method by the Architects team):** two rules added to `investigation/causes.py`.
+- **Chance check:** a factor on parts is ranked only if its share of bad parts would come up by chance less than 1 in 1,000 times. *Why 1 in 1,000:* a file holds dozens of factors, so 1 in 20 would find a false cause in most NCRs; in the 29 cases real causes sit below 1 in 10^15 and the false one at 1 in 22, so the line has a wide margin.
+- **Escapes:** an inspector is named when they passed at least 3 returned parts and their share of passed bad parts is above the others' at that station by more than chance (1 in 100). Replaces the fixed 30-point gap, which never fires when most bad parts are caught in-house.
+**Result:** 29 of 29 cases right; no inspector blamed wrongly in any case. Unit tests added that fail on the old rules.
+**Cases 018 and 019 changed from 12 to 25 returned parts.** *Why:* at 12 the weak inspector's numbers match ordinary inspectors' (p about 0.04 in four cases), so the expectation could not be met by any method without blaming innocent people. Kiran: the product should say nothing about an inspector on a small complaint, and now does.
+*Disagreement left visible:* Nikhil wanted the AI wording scored before this fix, so the AI is measured on the old ranking too; Swatantra chose the fix first.

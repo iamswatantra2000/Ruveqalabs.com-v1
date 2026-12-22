@@ -332,7 +332,8 @@ case(
     d("DEF-4", [{"when": {"tool:ST20": "T-24"}, "rate": 0.05}]),
     {"top3": ["tool:ST20:T-24"], "escape": ["inspector:ST40:QI3"]},
 )
-# Known limit, as in 019 below: left failing on purpose.
+# 25 returned, not 12: with 12, the weak inspector looks like an ordinary one by chance
+# (p about 0.04 for both), so no method could name them without blaming innocent inspectors.
 p = plant(
     "018-",
     materials=[{"type": "coil", "lots": [[0, "CL-400"], [1000, "CL-401"], [2600, "CL-402"]]}],
@@ -344,14 +345,15 @@ case(
     p,
     d("DEF-2", [{"when": {"lot:coil": "CL-401"}, "rate": 0.08}]),
     {"top3": ["lot:coil:CL-401"], "escape": ["inspector:ST40:QI2"]},
+    returned=25,
 )
 p = plant("019-")
 s = st(p, "ST10")
 s["tool_changes"] = [[1600, "D-15"]]
 s["param"]["mean_changes"] = [[1600, 338]]
 p["inspection"]["catch"] = {"QI1": 0.25}
-# Known limit (22 Dec 2026): only caught or returned parts are known bad, so with 12 returned of
-# ~170 that slipped through, an inspector who misses 75% does not stand out. Left failing on purpose.
+# 25 returned, as 018. Before the 22 Dec fix the 30-point rule missed this even at 40 returned:
+# most bad parts are caught in-house, so every miss rate is small.
 case(
     "019-param-and-inspector-escape",
     "Force above limit after D-15; inspector QI1 misses them",
@@ -364,6 +366,7 @@ case(
         ],
     ),
     {"top3": ["param:ST10:force:above", "tool:ST10:D-15"], "escape": ["inspector:ST40:QI1"]},
+    returned=25,
 )
 
 # G. Decoys that must not win.
@@ -483,8 +486,7 @@ case(
 
 # I. No real cause: background defects only. The app must not make one up.
 p = plant("026-", parts=4000)
-# Known weakness (22 Dec 2026): part plants have no minimum sample, so 3 of 4 returned parts from
-# one shift rank that shift's operators. Left failing on purpose; the fix belongs in causes.py.
+# Before the 22 Dec chance check, 3 of 4 returned parts from one shift ranked that shift's operators.
 case(
     "026-no-cause-background",
     "Random background defects only: nothing should be ranked",

@@ -14,13 +14,20 @@ Method (D-003, `.dev-squad/build-plan.md` Slice 3):
 - Confound check: a factor is ruled out when, without a stronger factor, at least MIN_PARTS
   parts had it and none of them was bad. This is what clears a coil that also ran clean before a
   die change.
-- Escape factors (why it wasn't caught): an inspector who passed bad parts far more often than
-  the other inspectors at the same station.
+- Chance check (parts): a factor is ranked only if a share of bad parts this high would come up by
+  chance less than MAX_CHANCE of the time, given how common the factor is among good parts. With
+  few returned parts, most from one shift can be chance (1 in 22 in an eval); real causes are far
+  below 1 in 1,000.
+- Escape factors (why it wasn't caught): an inspector whose share of passed bad parts (passed at
+  inspection, found later) is higher than the other inspectors' at the same station, beyond what
+  chance gives (MAX_ESCAPE_CHANCE). Relative, not a fixed gap: when most bad parts are caught
+  in-house, every miss rate is small, and a fixed 30-point gap never fires.
 - Lots: a lot is one observation, however many pieces it holds. Below MIN_LOTS the differences are
   listed but neither scored nor ruled out (`counts.too_few`): with two bad lots out of five, a
   factor on both of them is often chance.
 """
 
+import math
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -40,6 +47,43 @@ MIN_LOTS = (3, 10)
 COMMON = 0.98  # on (nearly) every part in the window: says nothing, so not shown at all
 ALWAYS_SHOWN = 0.9  # on this share of returned parts: if not ranked, say why it was ruled out
 KIND_ORDER = {"parameter": 0, "tool": 1, "machine": 2, "lot": 3, "operator": 4}
+# Chance limits. A file holds dozens of factors, so 1 in 20 would find a false cause in most NCRs.
+MAX_CHANCE = 0.001  # occurrence factors on parts (evals: real causes < 1e-15, a chance split 0.046)
+MAX_ESCAPE_CHANCE = 0.01  # inspectors (evals: real escapes <= 0.0006, ordinary inspectors >= 0.036)
+MIN_ESCAPED = 3  # returned parts an inspector passed before they can be named
+
+
+def _log_comb(n: int, k: int) -> float:
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def _binom_tail(n: int, k: int, p: float) -> float:
+    """P(at least k of n) when each has the factor with probability p."""
+    if k <= 0:
+        return 1.0
+    if p <= 0.0:
+        return 0.0
+    if p >= 1.0:
+        return 1.0
+    lp, lq = math.log(p), math.log1p(-p)
+    return min(1.0, sum(math.exp(_log_comb(n, i) + i * lp + (n - i) * lq) for i in range(k, n + 1)))
+
+
+def _hyper_tail(total: int, marked: int, drawn: int, k: int) -> float:
+    """P(at least k marked) when `drawn` are picked from `total`, of which `marked` are marked."""
+    hi = min(marked, drawn)
+    if k <= 0:
+        return 1.0
+    if k > hi:
+        return 0.0
+    base = _log_comb(total, drawn)
+    return min(
+        1.0,
+        sum(
+            math.exp(_log_comb(marked, i) + _log_comb(total - marked, drawn - i) - base)
+            for i in range(k, hi + 1)
+        ),
+    )
 
 
 def _n(x: float) -> str:
@@ -310,7 +354,12 @@ def _escapes(
         o_passed = sum(len(v["passed"]) for v in others)
         miss = len(b["passed"]) / len(b["seen"])
         o_miss = o_passed / o_seen if o_seen else 0.0
-        if len(b["returned_passed"]) < 2 or miss - o_miss < 0.3:
+        if len(b["returned_passed"]) < MIN_ESCAPED or miss <= o_miss or not o_seen:
+            continue
+        chance = _hyper_tail(
+            len(b["seen"]) + o_seen, len(b["passed"]) + o_passed, len(b["seen"]), len(b["passed"])
+        )
+        if chance > MAX_ESCAPE_CHANCE:
             continue
         out.append(
             {
@@ -380,6 +429,9 @@ def rank(
             continue
         if score < MIN_SCORE and share_r < ALWAYS_SHOWN:
             continue
+        chance = 0.0 if unit == "lot" else _binom_tail(len(bad), len(f.parts & bad), share_g)
+        if chance > MAX_CHANCE and share_r < ALWAYS_SHOWN:
+            continue
         reason = None
         for _, _, _, y in kept:
             without = f.parts - y.parts
@@ -389,6 +441,11 @@ def rank(
                     f"{_low(y.label)}, and none of them had {defect_name}."
                 )
                 break
+        if reason is None and chance > MAX_CHANCE:
+            reason = (
+                f"On {len(f.parts & bad)} of the {len(bad)} bad {unit}s, but it is on "
+                f"{_pct(share_g)} of the good {unit}s too, so this many could be chance."
+            )
         if reason is None and score < MIN_SCORE:
             reason = (
                 f"On every returned {unit}, but also on {_pct(share_g)} of the good {unit}s "

@@ -14,12 +14,9 @@ RUNNER = Path(__file__).resolve().parents[3] / "evals" / "runner"
 sys.path.insert(0, str(RUNNER))
 import rank_cases  # type: ignore[import-not-found]  # noqa: E402
 
-# Found 22 Dec 2026, see evals/reports/find-cause.md. Fixes belong in investigation/causes.py.
-KNOWN_WRONG = {
-    "018-lot-and-inspector-escape",  # escapes only visible through the returned sample
-    "019-param-and-inspector-escape",  # same
-    "026-no-cause-background",  # no minimum sample for parts: a chance shift split is ranked
-}
+# Cases the ranking gets wrong today, with why (see evals/reports/find-cause.md). Empty since the
+# chance check and the relative escape test (22 Dec 2026).
+KNOWN_WRONG: set[str] = set()
 CASES = rank_cases.sim_cases()
 
 
