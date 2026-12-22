@@ -180,3 +180,10 @@
 **Decision (by Swatantra):** build more quality tools now; link them together after; then fix the other things. This sets aside D-016's "no new application now".
 **Waits until then:** MFA (D-013), the client onboarding script, the two small AI fixes (D-019), alert emails (SMTP), the joint go-live.
 *Elena's note, left visible:* no real client file before MFA and hosting are settled; fake data only until then. Nothing in this decision changes that.
+
+## D-021 Process capability: answer key and rules built — 2026-12-22
+**Done (tasks 1 and 2 of `docs/plans/process-capability.md`, approved by Arjun on Swatantra's instruction):** `evals/runner/capability_key.py` writes `evals/capability/answer_key.json` from `demo_brk220/scenario.toml` with textbook formulas, never the app's code. `analytics/capability.py` is the pure calculation; 14 unit tests pass against the key and 9 hand-made cases (centred, off centre, wide, one limit, no limits, too few, tool change, not bell-shaped, weekly trend).
+**Rules decided:** short-term spread pooled within groups of 25 (the drift module's groups, so a tool change starts a new row); long-term spread worked out exactly from the groups, so no raw values are read; "off centre" means centring alone would lift the colour; colour not checked in the key within 0.05 of 1.33 / 1.67 (sampling alone flips it).
+**Why next to the drift rules:** same groups, same module, one read through `mesdata`'s service; no new tables.
+**Corrected:** the plan's first example said Cpk 0.24 for ST20 on T-42; the key says 0.13 (the drift's average, not its start).
+**Next:** task 3, the Figma screens, which need Swatantra's own approval.
