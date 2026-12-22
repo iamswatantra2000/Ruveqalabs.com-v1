@@ -180,3 +180,17 @@
 **Decision (by Swatantra):** build more quality tools now; link them together after; then fix the other things. This sets aside D-016's "no new application now".
 **Waits until then:** MFA (D-013), the client onboarding script, the two small AI fixes (D-019), alert emails (SMTP), the joint go-live.
 *Elena's note, left visible:* no real client file before MFA and hosting are settled; fake data only until then. Nothing in this decision changes that.
+
+## D-021 Process capability: answer key and rules built — 2026-12-22
+**Done (tasks 1 and 2 of `docs/plans/process-capability.md`, approved by Arjun on Swatantra's instruction):** `evals/runner/capability_key.py` writes `evals/capability/answer_key.json` from `demo_brk220/scenario.toml` with textbook formulas, never the app's code. `analytics/capability.py` is the pure calculation; 14 unit tests pass against the key and 9 hand-made cases (centred, off centre, wide, one limit, no limits, too few, tool change, not bell-shaped, weekly trend).
+**Rules decided:** short-term spread pooled within groups of 25 (the drift module's groups, so a tool change starts a new row); long-term spread worked out exactly from the groups, so no raw values are read; "off centre" means centring alone would lift the colour; colour not checked in the key within 0.05 of 1.33 / 1.67 (sampling alone flips it).
+**Why next to the drift rules:** same groups, same module, one read through `mesdata`'s service; no new tables.
+**Corrected:** the plan's first example said Cpk 0.24 for ST20 on T-42; the key says 0.13 (the drift's average, not its start).
+**Next:** task 3, the Figma screens, which need Swatantra's own approval.
+
+## D-022 Process capability built: service, API and screens — 2026-12-22
+**Done (tasks 4 and 5 of `docs/plans/process-capability.md`, screens approved by Swatantra):** `capability` module (`GET /capability`, `/capability/{id}`, `/capability/download.csv`, audited) reading `mesdata` and `masterdata` through their services; no new tables. Screens at `/quality/capability` with a tile in Quality Intelligence, built 1:1 from Figma, checked in the browser in light and dark.
+**Checked against the planted key (integration test):** every key row within ±0.10; ST20 gives two rows (T-41 below target, T-42 not capable, off centre near the upper limit); ST10 on B-07 dips red in week 49; 529 planted parts above 195 kN, the app counts 518–529 depending on the window; another company sees nothing; a supplier quality engineer is refused; the download is recorded.
+**Changed from the plan:** the period is "last 4 weeks / 13 weeks / all" (`weeks`), not free from/to dates: the same three choices as the screens, and nothing to type on a plant tablet.
+**Rules added:** colour follows the rounded number (1.668 shows 1.67 and is green); histogram bars start on the lower limit with a width that divides the limits' span, so no bar straddles a limit.
+**Not met: speed.** Each call takes 1.5–2.5 s on the demo plant against "under 1 s". The cost is the shared plant-data read that Drift also uses (sorting 0.9 s of text keys). Sorting with the "C" collation measured 0.6 s instead of 0.9 s. Left as a follow-up for Sara, since it changes Drift too.

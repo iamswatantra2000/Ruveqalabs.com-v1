@@ -1,0 +1,77 @@
+{
+  "source": "database/seeds/demo_brk220/scenario.toml",
+  "tolerance": 0.1,
+  "rows": [
+    {
+      "row": "ST10",
+      "station": "ST10",
+      "parameter": "press_force",
+      "lsl": 280.0,
+      "usl": 340.0,
+      "mean": 310.0,
+      "sd": 6.0,
+      "cp": 1.67,
+      "cpk": 1.67,
+      "ppk": 1.67,
+      "colour": "good",
+      "colour_checked": false
+    },
+    {
+      "row": "ST20 on T-41",
+      "station": "ST20",
+      "parameter": "press_force",
+      "lsl": 160.0,
+      "usl": 195.0,
+      "mean": 181.5,
+      "sd": 3.2,
+      "cp": 1.82,
+      "cpk": 1.41,
+      "ppk": 1.41,
+      "colour": "fair",
+      "colour_checked": true
+    },
+    {
+      "row": "ST30",
+      "station": "ST30",
+      "parameter": "press_force",
+      "lsl": 40.0,
+      "usl": 58.0,
+      "mean": 48.0,
+      "sd": 2.2,
+      "cp": 1.36,
+      "cpk": 1.21,
+      "ppk": 1.21,
+      "colour": "poor",
+      "colour_checked": true
+    },
+    {
+      "row": "ST40",
+      "station": "ST40",
+      "parameter": "marking_force",
+      "lsl": 0.8,
+      "usl": 1.6,
+      "mean": 1.2,
+      "sd": 0.08,
+      "cp": 1.67,
+      "cpk": 1.67,
+      "ppk": 1.67,
+      "colour": "good",
+      "colour_checked": false
+    },
+    {
+      "row": "ST20 on T-42 (after regrind, week 47 window)",
+      "station": "ST20",
+      "parameter": "press_force",
+      "lsl": 160.0,
+      "usl": 195.0,
+      "mean": 193.7,
+      "sd": 3.4,
+      "drift": 2.2,
+      "cp": 1.72,
+      "cpk": 0.13,
+      "ppk": 0.13,
+      "colour": "poor",
+      "colour_checked": true
+    }
+  ]
+}

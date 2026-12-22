@@ -635,3 +635,48 @@ export type SupplierDetail = { days: number | null; row: SupplierRow; ncrs: Supp
 
 /** GET /ncrs/{id}/suppliers: a suggestion for the person who decides, never a cause. */
 export type SupplierHint = { supplier: string; lots: string[]; parts: number };
+
+/** Process capability (backend capability module, docs/plans/process-capability.md). */
+export type CapabilityRow = {
+  /** Opaque: names the plant, measurement and tool. */
+  id: string;
+  plant_id: string;
+  plant_code: string;
+  line: string;
+  station: string;
+  equipment_id: string | null;
+  parameter: string;
+  unit: string | null;
+  part_no: string | null;
+  /** Null when the station has no recorded tool changes. */
+  tool: string | null;
+  low: number | null;
+  high: number | null;
+  parts: number;
+  mean: number | null;
+  cp: number | null;
+  cpk: number | null;
+  pp: number | null;
+  ppk: number | null;
+  level: "good" | "fair" | "poor" | "unknown";
+  why: "capable" | "spread" | "off_centre" | "too_few" | "no_limits";
+  near: "upper" | "lower" | null;
+  says: string;
+  first_at: string;
+  last_at: string;
+};
+
+export type CapabilityList = { weeks: number | null; rows: CapabilityRow[] };
+
+export type CapabilityDetail = {
+  weeks: number | null;
+  time_zone: string;
+  row: CapabilityRow;
+  sd_within: number | null;
+  sd_overall: number | null;
+  care: boolean;
+  outside: number;
+  bins: { start: number; end: number; parts: number }[];
+  trend: { week: string; parts: number; cpk: number | null; ppk: number | null }[];
+  change: { at: string; before: string | null; after: string | null; before_cpk: number | null } | null;
+};
