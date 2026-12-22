@@ -1,4 +1,4 @@
-# Screens · Defect Pareto (22 Dec 2026, for Swatantra's approval)
+# Screens · Defect Pareto (22 Dec 2026, approved by Swatantra on 22 Dec)
 
 **Figma:** https://www.figma.com/design/LxUhVPPO3S4NB4lGIu3ASV?node-id=65-1089 (page "Defect Pareto")
 

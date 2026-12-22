@@ -680,3 +680,35 @@ export type CapabilityDetail = {
   trend: { week: string; parts: number; cpk: number | null; ppk: number | null }[];
   change: { at: string; before: string | null; after: string | null; before_cpk: number | null } | null;
 };
+
+/** Defect Pareto (backend/app/modules/pareto/schemas.py). */
+export type ParetoBar = { code: string | null; name: string | null; parts: number; share: number; running: number; rate: number | null; rising: boolean };
+export type ParetoWhere = ["line" | "station" | "part_no", string] | null;
+export type ParetoList = {
+  weeks: number | null;
+  where: ParetoWhere;
+  says: string;
+  judged: boolean;
+  latest_week: string | null;
+  bars: ParetoBar[];
+  choices: { lines: string[]; stations: string[]; part_nos: string[] };
+  first_week: string | null;
+  last_week: string | null;
+  time_zone: string;
+};
+export type ParetoWeek = { week: string; parts: number; checked: number; rate: number | null };
+export type ParetoPart = { serial_no: string; plant_id: string; plant_code: string; at: string; line: string | null; station: string | null; part_no: string | null; remarks: string | null };
+export type ParetoDetail = {
+  weeks: number | null;
+  where: ParetoWhere;
+  judged: boolean;
+  latest_week: string | null;
+  bar: ParetoBar;
+  before_rate: number | null;
+  trend: ParetoWeek[];
+  stations: { name: string; parts: number }[];
+  part_nos: { name: string; parts: number }[];
+  total: number;
+  parts: ParetoPart[];
+  time_zone: string;
+};

@@ -83,9 +83,9 @@ One task at a time; each ends with passing tests.
 |---|---|---|---|
 | 1 ✅ | **Answer key** from the planted settings: rejects per defect, week and station for weeks 47 to 50, plus small fake cases (no code, batch rows, same file twice, a later load that disagrees) | Tanvi, Ingrid | A small script prints the expected table |
 | 2 ✅ | **Rules:** `analytics/pareto.py`, pure functions | Aman | "Done when" 3 to 5 pass against the key |
-| 3 | **Screens in Figma:** list, one defect, empty, loading, error, in light and dark | Maya, Leo | Swatantra approves them |
-| 4 | **Service and API**, through `mesdata`'s service | Aman, Sara | Every key count exact on the loaded demo plant; week 47 loaded twice counts once; the 29 disagreeing parts follow the later load; RLS test; another plant sees nothing; under a second |
-| 5 | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |
+| 3 ✅ | **Screens in Figma:** list, one defect, empty, loading, error, in light and dark | Maya, Leo | Swatantra approves them |
+| 4 ✅ | **Service and API**, through `mesdata`'s service | Aman, Sara | Every key count exact on the loaded demo plant; week 47 loaded twice counts once; the 29 disagreeing parts follow the later load; RLS test; another plant sees nothing; under a second |
+| 5 ✅ (browser check with Swatantra) | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |
 | 6 | Kavya's walkthrough, docs page, Learn lesson "Reading a Pareto" | Kavya, Tara, Devika | "Done when" 9 |
 
 ## Linking later (D-020's second step), noted now so the design allows it

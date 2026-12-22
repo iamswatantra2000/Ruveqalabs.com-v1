@@ -23,3 +23,5 @@
 - 2026-12-22 · A Next.js production build fixes its API proxy address at build time. Rebuild with `API_URL` set for the backend you test against; a server started later with a different `API_URL` still proxies to the old one.
 - 2026-12-22 · Most of a slow read was the database sorting text keys under the en_US collation; the "C" collation sorted the same rows in two thirds of the time. Look at what the sort compares before adding memory or caches.
 - 2026-12-22 · Write the plan's examples from the rule, not from the story: "week 47 cracks are rising" read naturally, but the approved rule needs two earlier weeks, and week 47 is the first. The answer key caught it before any code relied on it.
+- 2026-12-22 · Before calling a missing week a bug, check whose rows they are: the local week 50 belonged to another test company, so the Pareto leaving it out was tenant isolation working.
+- 2026-12-22 · The import refuses a byte-identical file (duplicate_file), so "the same file loaded twice" is tested with a re-saved copy: same rows, new bytes, as a plant's re-export would be.

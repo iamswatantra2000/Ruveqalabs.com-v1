@@ -201,3 +201,9 @@
 **Corrected in the plan:** it listed week 47 as rising; the approved rule can't judge the first full week of data. Rule kept, example fixed.
 **Found for task 4:** the local demo database holds week 47 twice, the second from a re-export where 29 parts went from pass to fail; counting rows would show 328 cracks instead of 164. The service's test loads the planted file twice and a disagreeing copy.
 **Next:** task 3, the Figma screens, which need Swatantra's own approval.
+
+## D-024 · Defect Pareto built (22 Dec 2026)
+- **Screens approved by Swatantra; service, API and screens built.** `GET /pareto`, `/pareto/{code}`, `/pareto/download.csv`; tile "Defect Pareto" for everyone who may view 8D investigations. *Why:* a Pareto is where an investigation starts, so it follows 8D's view rights (admins see none).
+- **One result per part, station, check and time; the newest load wins; a part counts once per defect.** *Why:* plants re-export files; counting rows would double rejects.
+- **Rejected parts open Traceability Q&A's part history,** only for people who may ask it. *Why:* the next question is what the part went through, and that page already answers it.
+- **"Show all" returns up to 1,000 parts.** *Why:* one page should stay fast; more is a download.

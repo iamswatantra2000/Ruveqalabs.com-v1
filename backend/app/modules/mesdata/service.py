@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.mesdata import lookups, repository, series, trace, vocabulary
+from app.modules.mesdata import rejects as rejected_sql
 from app.modules.mesdata.models import PlantChange
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
@@ -942,3 +943,73 @@ async def histogram(
     """How one series' values fall in bins of `step` from `lo`, inside the given time windows:
     ([(bin, parts)], parts, parts outside the limits). A value loaded twice counts once."""
     return await series.histogram(session, plant_id, asdict(of), windows, lo, step, low, high)
+
+
+# ---- Rejected and checked parts (defect Pareto) ----------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Rejected:
+    week: str  # ISO week in the plant's time zone, "2026-W47"
+    line: str | None
+    station: str | None
+    part_no: str | None
+    defect_code: str | None  # as loaded; None: rejected with no code
+    parts: int
+
+
+@dataclass(frozen=True, slots=True)
+class Checked:
+    week: str
+    dim: str  # plant, line, station or part_no
+    value: str | None  # the line, station or part number; None for the plant
+    parts: int
+
+
+@dataclass(frozen=True, slots=True)
+class RejectedPart:
+    serial_no: str
+    ts: datetime
+    line: str | None
+    station: str | None
+    part_no: str | None
+    remarks: str | None
+
+
+async def newest_inspection(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    """When the plant's newest inspection result was taken; None without any."""
+    return await rejected_sql.newest(session, plant_id)
+
+
+async def rejects_and_checks(
+    session: AsyncSession, plant_id: uuid.UUID, tz: str, since: datetime | None
+) -> tuple[list[Rejected], list[Checked]]:
+    """Rejected parts per week, line, station, part number and defect; parts checked per week for
+    the plant and per line, station and part number. One result per part, station, check and
+    time, the newest load winning; a part counts once per defect."""
+    rej, chk = await rejected_sql.counts(session, plant_id, tz, since)
+    return (
+        [
+            Rejected(
+                r["week"], r["line"], r["station"], r["part_no"], r["defect_code"], int(r["parts"])
+            )
+            for r in rej
+        ],
+        [Checked(c["week"], c["dim"], c["value"], int(c["parts"])) for c in chk],
+    )
+
+
+async def rejected_parts(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    tz: str,
+    since: datetime | None,
+    codes: list[str] | None,
+    where: tuple[str, str] | None,
+    limit: int,
+) -> tuple[int, list[RejectedPart]]:
+    """Parts first rejected for a defect (any spelling in `codes`; None: no code), oldest first."""
+    total, rows = await rejected_sql.rejected_parts(
+        session, plant_id, tz, since, codes, where, limit
+    )
+    return total, [RejectedPart(**r) for r in rows]

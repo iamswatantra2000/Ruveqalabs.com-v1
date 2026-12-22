@@ -1,4 +1,4 @@
-import { ChartLine, ClipboardList, Gauge, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
+import { ChartBarDecreasing, ChartLine, ClipboardList, Gauge, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
 
 import type { Section, ToolId } from "./catalog";
 
@@ -8,6 +8,7 @@ const TOOL: Record<ToolId, LucideIcon> = {
   "spc-drift": ChartLine,
   supplier: Truck,
   capability: Gauge,
+  pareto: ChartBarDecreasing,
   pfmea: ListChecks,
 };
 const SECTION: Record<Section["id"], LucideIcon> = { quality: ShieldCheck };

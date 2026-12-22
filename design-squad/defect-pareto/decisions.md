@@ -7,3 +7,4 @@
 - **Rejected parts open Traceability Q&A.** *Why:* the next question after "which parts" is "what did they go through", and that page already answers it.
 - **No shift, operator or inspector split.** *Why:* Elena's rule; who caught a defect is not who caused it.
 - **No violet.** *Why:* nothing here is AI.
+- **Swatantra approved all 6 screens, light and dark.** *Why:* his review on 22 Dec ("Approve the screens"); Naina and Ravi build them 1:1.
