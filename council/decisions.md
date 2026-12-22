@@ -187,3 +187,10 @@
 **Why next to the drift rules:** same groups, same module, one read through `mesdata`'s service; no new tables.
 **Corrected:** the plan's first example said Cpk 0.24 for ST20 on T-42; the key says 0.13 (the drift's average, not its start).
 **Next:** task 3, the Figma screens, which need Swatantra's own approval.
+
+## D-022 Process capability built: service, API and screens — 2026-12-22
+**Done (tasks 4 and 5 of `docs/plans/process-capability.md`, screens approved by Swatantra):** `capability` module (`GET /capability`, `/capability/{id}`, `/capability/download.csv`, audited) reading `mesdata` and `masterdata` through their services; no new tables. Screens at `/quality/capability` with a tile in Quality Intelligence, built 1:1 from Figma, checked in the browser in light and dark.
+**Checked against the planted key (integration test):** every key row within ±0.10; ST20 gives two rows (T-41 below target, T-42 not capable, off centre near the upper limit); ST10 on B-07 dips red in week 49; 529 planted parts above 195 kN, the app counts 518–529 depending on the window; another company sees nothing; a supplier quality engineer is refused; the download is recorded.
+**Changed from the plan:** the period is "last 4 weeks / 13 weeks / all" (`weeks`), not free from/to dates: the same three choices as the screens, and nothing to type on a plant tablet.
+**Rules added:** colour follows the rounded number (1.668 shows 1.67 and is green); histogram bars start on the lower limit with a width that divides the limits' span, so no bar straddles a limit.
+**Not met: speed.** Each call takes 1.5–2.5 s on the demo plant against "under 1 s". The cost is the shared plant-data read that Drift also uses (sorting 0.9 s of text keys). Sorting with the "C" collation measured 0.6 s instead of 0.9 s. Left as a follow-up for Sara, since it changes Drift too.

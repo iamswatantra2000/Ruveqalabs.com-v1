@@ -10,3 +10,4 @@
 - **"No limits" offers Match your columns.** *Why:* limits are usually missing because the LSL/USL columns weren't matched, and that screen already exists.
 - **No violet.** *Why:* nothing here is AI.
 - **Swatantra approved all 7 screens, light and dark.** *Why:* his review on 22 Dec ("Approve the screens"); Naina and Ravi build them 1:1.
+- **Built 1:1 by Naina and Ravi, checked in light and dark.** One change from Figma: the note "Read with care" shows once, in the sentence under the title, not again under the sums.
