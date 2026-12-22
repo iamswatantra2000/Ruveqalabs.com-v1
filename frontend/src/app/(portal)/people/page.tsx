@@ -1,10 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { peopleAccess } from "@/features/admin/people/access";
 import { PeopleList } from "@/features/admin/people/people-list";
+import { noAccess } from "@/features/portal/no-access";
 import { apiGet } from "@/lib/api/server";
 import type { Me, People } from "@/lib/api/types";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "People and Employee IDs" };
 export default async function Page() {
   const me = await apiGet<Me>("/auth/me");
   const access = peopleAccess(me);
-  if (!access) notFound();
+  if (!access) redirect(noAccess("/users"));
   const people = await apiGet<People>("/users");
 
   return (

@@ -13,6 +13,7 @@ from app.core.errors import AppError
 from app.core.permissions import TICK_CONTAINMENT, VIEW_NCRS, Access, Action
 from app.core.storage import StoreDep
 from app.modules.eightd import form, pdf, word
+from app.modules.eightd.service import for_customer
 from app.modules.identity.service import Actor, require, require_any
 from app.modules.investigation.service import ManualRange, to_json
 from app.modules.ncr import photos, service
@@ -239,7 +240,7 @@ async def _report(
 ) -> tuple[NcrDetailOut, dict[str, Any], dict[str, bytes]]:
     detail = _detail(await service.get_detail(sessions, actor, ncr_id))
     pictures = await photos.read_all(sessions, store, actor, ncr_id) if detail.photos else {}
-    return detail, detail.model_dump(mode="json"), pictures
+    return detail, for_customer(detail.model_dump(mode="json")), pictures
 
 
 def _file(data: bytes, media_type: str, name: str) -> Response:

@@ -50,6 +50,32 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "api-studio",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && DATABASE_URL=postgresql+psycopg://ruveqa_app:app-local@127.0.0.1:55432/ruveqalabs_studio REDIS_URL=redis://localhost:6379/7 LLM_PROVIDER= SMTP_URL= STORAGE_BACKEND=memory exec uv run uvicorn app.main:app --host 127.0.0.1 --port 8026 --no-access-log"
+      ],
+      "port": 8026
+    },
+    {
+      "name": "web-studio",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SITE_ONLY=0",
+        "API_URL=http://127.0.0.1:8026",
+        "npm",
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3006"
+      ],
+      "port": 3006
     }
   ]
 }

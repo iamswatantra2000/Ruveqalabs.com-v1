@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { num } from "./format";
 import { FIELD, FieldSelect } from "./field-select";
-import { btn, FlowHeader, Problem, Spin } from "@/features/ncr/flow-ui";
+import { btn, FlowHeader, Problem, Spin, PLANT_DATA } from "@/features/ncr/flow-ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type ColumnField, type ImportDetail, type MatchColumn, type MatchSheet } from "@/lib/api/types";
 import { dateTime } from "@/lib/plant-time";
@@ -30,7 +30,7 @@ function Frame({ job, inline, lead, rest, actions, children }: { job: ImportDeta
   }
   return (
     <div className="flex flex-col gap-10">
-      <FlowHeader crumbs={[{ label: "MES data", href: "/imports" }, { label: "Add a file" }]} eyebrow={`${job.file_name} · ${job.plant_code}`} lead={lead} rest={rest}>
+      <FlowHeader root={PLANT_DATA} crumbs={[{ label: "Add a file" }]} eyebrow={`${job.file_name} · ${job.plant_code}`} lead={lead} rest={rest}>
         {actions}
       </FlowHeader>
       <div className="@container pt-rise pt-rise-2 flex flex-col gap-6">{children}</div>

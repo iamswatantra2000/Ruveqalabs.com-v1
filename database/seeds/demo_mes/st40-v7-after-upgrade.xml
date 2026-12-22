@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plant_process format="demo-mes/1" plant="MNS" line="3">
+  <station id="ST40" name="Torque station" version="7">
+    <value name="serial" type="text"/>
+    <value name="torque_nm" type="number"/>
+    <step id="scan_part" kind="scan" title="Scan serial" sets="serial"/>
+    <step id="read_torque" kind="read" title="Get torque" query="torque_by_serial" sets="torque_nm"/>
+    <step id="check_torque" kind="check" title="Check torque" value="torque_nm" min="42" max="46"/>
+    <step id="send_result" kind="send" title="Send result" service="complete_operation"/>
+    <step id="rework" kind="screen" title="Rework" text="Loosen and tighten again" tries="2"/>
+    <step id="scrap_part" kind="screen" title="Set part aside" text="Put the part in the red box"/>
+    <link from="scan_part" to="read_torque" when="always"/>
+    <link from="read_torque" to="check_torque" when="always"/>
+    <link from="check_torque" to="send_result" when="pass"/>
+    <link from="check_torque" to="rework" when="fail"/>
+    <link from="rework" to="read_torque" when="try again"/>
+    <link from="rework" to="scrap_part" when="tries used up"/>
+  </station>
+</plant_process>

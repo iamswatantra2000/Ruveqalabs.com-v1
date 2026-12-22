@@ -1,9 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { SettingsHeader } from "@/features/admin/plant/shell";
+import { noAccess } from "@/features/portal/no-access";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Plant settings" };
 export default async function Page() {
   const me = await apiGet<Me>("/auth/me");
   const plants = me.plants.filter((p) => p.permissions.manage_users);
-  if (!plants.length) notFound();
+  if (!plants.length) redirect(noAccess("/plants"));
   if (plants.length === 1) redirect(`/plant-settings/${plants[0]!.id}`);
   return (
     <div className="flex flex-col gap-10">

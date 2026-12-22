@@ -278,11 +278,58 @@ def finding_ids(
         for e in f.get("evidence", []):
             out[e["id"]] = f"{e['table']} row {e['source_row']}: {e['summary']}"
     for i, r in enumerate(findings.get("ruled_out", []), start=1):
-        out[f"R{i}"] = f"Ruled out: {r['label']}. {r['why']}"
+        if r.get("status") != "not_proven":
+            out[f"R{i}"] = f"Ruled out: {r['label']}. {r['why']}"
+        elif not confirmed_only:  # a draft must not tell the customer it isn't the cause
+            out[f"R{i}"] = f"Not proven either way: {r['label']}. {r['why']}"
     for f in findings.get("factors", []):
         if f.get("decision") == "dismissed":
             out[f"{f['id']}-dismissed"] = f"Dismissed by the QE: {f['label']}."
     return out
+
+
+_NAMED = re.compile(r"^(?:Inspection by (?P<inspector>.+?)|Operator (?P<operator>.+?)) at ")
+
+
+def for_customer(ncr: dict[str, Any]) -> dict[str, Any]:
+    """The NCR as it leaves the plant: people named in the findings become "Inspector A",
+    "Operator A" everywhere except the team (D1) and the sign-off. The app keeps their IDs."""
+    alias: dict[str, tuple[str, str]] = {}
+    seen: dict[str, int] = {}
+    for f in (ncr.get("findings") or {}).get("factors", []):
+        m = _NAMED.match(f["label"]) if f.get("kind") in ("inspector", "operator") else None
+        if m and (who := m["inspector"] or m["operator"]) not in alias:
+            role = f["kind"].capitalize()
+            seen[role] = n = seen.get(role, 0) + 1
+            alias[who] = (role, chr(64 + n) if n <= 26 else str(n))
+    if not alias:
+        return ncr
+    ids = "|".join(re.escape(x) for x in sorted(alias, key=len, reverse=True))
+    named = re.compile(rf"(?:\b(inspector|operator)\s+)?(?<!\w)({ids})(?!\w)", re.I)
+    known = {k.lower(): v for k, v in alias.items()}
+
+    def sub(m: re.Match[str]) -> str:
+        role, letter = known[m[2].lower()]
+        return f"{m[1] or role} {letter}"
+
+    def clean(x: Any) -> Any:
+        if isinstance(x, str):
+            return named.sub(sub, x)
+        if isinstance(x, list):
+            return [clean(v) for v in x]
+        if isinstance(x, dict):
+            return {k: clean(v) for k, v in x.items()}
+        return x
+
+    report = {k: v if k == "D1" else clean(v) for k, v in (ncr.get("report") or {}).items()}
+    actions = [
+        a | {k: clean(a.get(k)) for k in ("title", "check", "evidence")}
+        for a in ncr.get("actions") or []
+    ]
+    photos = [p | {"caption": clean(p["caption"])} for p in ncr.get("photos") or []]
+    return ncr | {
+        "findings": clean(ncr["findings"]), "report": report, "actions": actions, "photos": photos
+    }  # fmt: skip
 
 
 class Mask:
@@ -454,6 +501,7 @@ async def draft(
     """Draft D2 or D4 for one NCR; returns the section to store (source "ai", not accepted)."""
     mask = Mask(ncr.get("customer"), staff_ids)
     sources = facts(ncr)
+    sources.pop("N10", None)  # tasks go on being done after the draft: only D3 (live) counts them
     if section == "D4":
         sources |= finding_ids(findings, ncr["time_zone"], confirmed_only=True)
     masked = {k: mask(v) for k, v in sources.items()}

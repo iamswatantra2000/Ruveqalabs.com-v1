@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { DeviceGate } from "@/components/shell/device-gate";
 import { PortalBar } from "@/components/shell/portal-bar";
 import { QualityAgent } from "@/features/ask/agent";
 import { askPlants } from "@/features/ask/plants";
+import { openTools, QUALITY } from "@/features/portal/catalog";
+import { noAccess } from "@/features/portal/no-access";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet } from "@/lib/api/server";
 import type { Me } from "@/lib/api/types";
@@ -15,6 +18,8 @@ import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const me = await apiGet<Me>("/auth/me");
+  // These pages are all Quality Intelligence. IT works in MES Intelligence only (D-029).
+  if (!openTools(QUALITY, me).length) redirect(noAccess("/quality"));
   return (
     <PageTransition>
     <DeviceGate>

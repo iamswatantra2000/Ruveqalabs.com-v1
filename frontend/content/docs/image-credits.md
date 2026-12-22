@@ -5,7 +5,7 @@ Every image used in a docs page, with its source and licence. Rules: `README.md`
 | File | Used on | Source | Author | Licence |
 | --- | --- | --- | --- | --- |
 | `public/docs-images/quality/8d-method-1.jpg` | quality/8d-method | [Commons](https://commons.wikimedia.org/wiki/File:MetalFatigue_006.jpg) | National Institute of Standards and Technology | Public domain |
-| `public/docs-images/quality/describe-a-problem-1.png` | quality/describe-a-problem | [Commons](https://commons.wikimedia.org/wiki/File:Pareto_chart_of_titanium_investment_casting_defects.svg) | DanielPenfield | CC BY-SA 3.0 (rendered from SVG, put on white) |
+| `public/docs-images/quality/describe-a-problem-1.png` | quality/describe-a-problem, quality/pareto-charts | [Commons](https://commons.wikimedia.org/wiki/File:Pareto_chart_of_titanium_investment_casting_defects.svg) | DanielPenfield | CC BY-SA 3.0 (rendered from SVG, put on white) |
 | `public/docs-images/quality/5-why-and-fishbone-1.png` | quality/5-why-and-fishbone | [Commons](https://commons.wikimedia.org/wiki/File:Cause_and_effect_diagram_for_defect_XXX.svg) | DanielPenfield | CC BY-SA 3.0 (rendered from SVG, put on white) |
 | `public/docs-images/quality/linked-is-not-caused-1.png` | quality/linked-is-not-caused | [Commons](https://commons.wikimedia.org/wiki/File:Correlation_examples2.svg) | DenisBoigelot | CC0 |
 | `public/docs-images/mes/what-is-an-mes-1.jpg` | mes/what-is-an-mes | [Commons](https://commons.wikimedia.org/wiki/File:Ford_Motor_Company_moving_assembly_line,_Trafford_Park,_Manchester,_1923.jpg) | Unknown author | Public domain |
@@ -23,4 +23,5 @@ Screenshots of the Ruveqalabs app in the demo plant ("Demo Brackets (fake)", syn
 | File | Used on |
 | --- | --- |
 | `public/docs-images/product/the-ncr-list-1.png` | product/the-ncr-list |
+| `public/docs-images/product/defect-pareto-1.png`, `-2.png` (captured 2026-12-22) | product/defect-pareto |
 | `public/docs-images/product/find-the-suspect-range-1.png`, `-2.png` | product/find-the-suspect-range |

@@ -10,6 +10,9 @@
 @import "./app.css";
 /* Portal (sign-in, dashboard, Quality hub): the landing look in both themes. Not Signal. */
 @import "./portal.css";
+/* Rlabs Studio: its colours (design-system/rlabs-studio) and the few parts only it has. */
+@import "../../../design-system/rlabs-studio/tokens.css";
+@import "./studio.css";
 
 /* Self-hosted Signal fonts (SIL OFL 1.1): no requests to Google at runtime. */
 @font-face {

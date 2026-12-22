@@ -490,7 +490,8 @@ export type Factor = {
   change?: { at: string; equipment_id: string | null; reference: string | null };
 };
 
-export type RuledOut = { key: string; kind: string; label: string; score: number; why: string };
+/** `status` is absent on causes ranked before 22 Dec 2026: those all count as ruled out. */
+export type RuledOut = { key: string; kind: string; label: string; score: number; why: string; status?: "ruled_out" | "not_proven" };
 
 export type Findings = {
   factors: Factor[];
@@ -679,4 +680,99 @@ export type CapabilityDetail = {
   bins: { start: number; end: number; parts: number }[];
   trend: { week: string; parts: number; cpk: number | null; ppk: number | null }[];
   change: { at: string; before: string | null; after: string | null; before_cpk: number | null } | null;
+};
+
+/** Defect Pareto (backend/app/modules/pareto/schemas.py). */
+export type ParetoBar = { code: string | null; name: string | null; parts: number; share: number; running: number; rate: number | null; rising: boolean };
+export type ParetoWhere = ["line" | "station" | "part_no", string] | null;
+export type ParetoList = {
+  weeks: number | null;
+  where: ParetoWhere;
+  says: string;
+  judged: boolean;
+  latest_week: string | null;
+  bars: ParetoBar[];
+  choices: { lines: string[]; stations: string[]; part_nos: string[] };
+  first_week: string | null;
+  last_week: string | null;
+  time_zone: string;
+};
+export type ParetoWeek = { week: string; parts: number; checked: number; rate: number | null };
+export type ParetoPart = { serial_no: string; plant_id: string; plant_code: string; at: string; line: string | null; station: string | null; part_no: string | null; remarks: string | null };
+export type ParetoDetail = {
+  weeks: number | null;
+  where: ParetoWhere;
+  judged: boolean;
+  latest_week: string | null;
+  bar: ParetoBar;
+  before_rate: number | null;
+  trend: ParetoWeek[];
+  stations: { name: string; parts: number }[];
+  part_nos: { name: string; parts: number }[];
+  total: number;
+  parts: ParetoPart[];
+  time_zone: string;
+};
+
+/** Rlabs Studio (backend/app/modules/studio/schemas.py). */
+export type StudioLoaded = { stations: { process_id: string; line: string; code: string; name: string; version: number; steps: number; new: boolean }[] };
+export type StudioStationRow = { process_id: string; code: string; name: string; version: number; steps: number; findings: number; not_read: number; versions: number };
+export type StudioLine = { plant_id: string; plant_code: string; line: string; stations: StudioStationRow[] };
+export type StudioLines = { lines: StudioLine[] };
+export type StudioKind = "scan" | "read" | "check" | "screen" | "send" | "machine" | "hold" | "release";
+export type StudioStep = { id: string; kind: StudioKind | string; title: string; detail: string; says: string[]; settings: Record<string, string>; reads: string[]; writes: string[]; operator_sees: string | null };
+export type StudioLink = { source: string; target: string; when: string };
+export type StudioUse = { step_id: string; how: "set" | "add" | "back" | "read" };
+export type StudioValue = { name: string; label: string; unit: string; type: string; changed_by: StudioUse[]; used_by: StudioUse[] };
+export type StudioFinding = { kind: string; step_id: string; value: string | null; title: string; body: string; steps: string[] };
+export type StudioVersion = { id: string; number: number; file_name: string; created_at: string };
+export type StudioStation = {
+  process_id: string;
+  plant_id: string;
+  plant_code: string;
+  line: string;
+  code: string;
+  name: string;
+  version: StudioVersion;
+  versions: StudioVersion[];
+  steps: StudioStep[];
+  links: StudioLink[];
+  values: StudioValue[];
+  findings: StudioFinding[];
+  not_read: string[];
+  past_parts: StudioPastParts | null;
+  time_zone: string;
+};
+export type StudioPastParts = { file_name: string; parts: number; first_at: string; last_at: string; values: string[] };
+export type StudioMoment = { serial: string; at: string };
+export type StudioSide = { version: StudioVersion; label: string; made: number | null; stopped: StudioMoment | null; holds: StudioMoment[]; hold_count: number };
+export type StudioChangedPart = { serial: string; at: string; readings: Record<string, number | string | null>; before: boolean | null; after: boolean | null };
+export type StudioChange = {
+  kind: string;
+  title: string;
+  before: string | null;
+  after: string | null;
+  step_id: string | null;
+  side: "before" | "after";
+  effect: string | null;
+  tone: "stops" | "parts" | "people" | "unknown" | "none";
+  parts: StudioChangedPart[];
+  parts_total: number;
+};
+export type StudioCompare = {
+  process_id: string;
+  plant_code: string;
+  line: string;
+  code: string;
+  name: string;
+  time_zone: string;
+  before: StudioSide;
+  after: StudioSide;
+  verdict: "stops" | "different" | "to_check" | "same" | "no_parts";
+  title: string;
+  why: string | null;
+  fix: string[];
+  to_check: string[];
+  changes: StudioChange[];
+  past_parts: StudioPastParts | null;
 };

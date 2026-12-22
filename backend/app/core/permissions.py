@@ -20,6 +20,9 @@ class Role(StrEnum):
     PLANT_HEAD = "plant_head"
     SUPPLIER_QUALITY_ENGINEER = "supplier_quality_engineer"
     AUDITOR = "auditor"
+    # The IT people who build and change the plant's MES processes (D-029). Not in the spec table:
+    # Rlabs Studio is theirs alone, and they have nothing in the quality apps.
+    MES_ENGINEER = "mes_engineer"
 
 
 class Action(StrEnum):
@@ -35,6 +38,7 @@ class Action(StrEnum):
     SUPPLIER_COMPLAINTS = "supplier_complaints"
     ASK_MES = "ask_mes"
     EXPORT_REPORTS = "export_reports"
+    EDIT_PROCESS = "edit_process"  # Rlabs Studio, for IT only (D-029)
 
 
 class Access(IntEnum):
@@ -44,11 +48,12 @@ class Access(IntEnum):
 
 R, A = Role, Action
 Y, V = Access.DO, Access.VIEW
+QUALITY_ROLES = tuple(role for role in Role if role is not Role.MES_ENGINEER)
 
 MATRIX: dict[Action, dict[Role, Access]] = {
     A.MANAGE_USERS: {R.ADMIN: Y, R.QUALITY_HEAD: V, R.PLANT_HEAD: V},
     A.IMPORT_DATA: {R.ADMIN: Y, R.QUALITY_ENGINEER: Y, R.QUALITY_HEAD: V},
-    A.RAISE_NCR: {role: Y for role in Role if role is not R.AUDITOR},
+    A.RAISE_NCR: {role: Y for role in QUALITY_ROLES if role is not R.AUDITOR},
     A.INVESTIGATE_8D: {
         R.QUALITY_ENGINEER: Y,
         R.QUALITY_HEAD: Y,
@@ -77,8 +82,9 @@ MATRIX: dict[Action, dict[Role, Access]] = {
         R.SUPPLIER_QUALITY_ENGINEER: Y,
         R.AUDITOR: V,
     },
-    A.ASK_MES: dict.fromkeys(Role, Y),
-    A.EXPORT_REPORTS: {role: Y for role in Role if role is not R.PRODUCTION_SUPERVISOR},
+    A.ASK_MES: dict.fromkeys(QUALITY_ROLES, Y),
+    A.EXPORT_REPORTS: {role: Y for role in QUALITY_ROLES if role is not R.PRODUCTION_SUPERVISOR},
+    A.EDIT_PROCESS: {R.MES_ENGINEER: Y},
 }
 
 # Derived rules for things the spec matrix has no row for. Each lists (action, access) pairs;

@@ -22,7 +22,7 @@ Only `.mdx` files are pages. Images go in `frontend/public/docs-images/<section>
 
 | Folder | Section | Groups (frontmatter `group`) |
 | --- | --- | --- |
-| `product` | Ruveqalabs docs | `get-started`, `ncrs`, `8d-investigations`, `trace-and-containment`, `data-and-imports`, `administration`, `security-and-trust`, `roadmap`, `reference` |
+| `product` | Ruveqalabs docs | `get-started`, `ncrs`, `8d-investigations`, `trace-and-containment`, `quality-tools`, `data-and-imports`, `administration`, `security-and-trust`, `roadmap`, `reference` |
 | `quality` | Quality intelligence | `quality-basics`, `quality-control-tools`, `statistics`, `problem-solving`, `prevention`, `standards`, `quality-intelligence` |
 | `mes` | MES intelligence | `mes-fundamentals`, `production-data`, `traceability`, `getting-data-out`, `mes-data-in-ruveqalabs` |
 

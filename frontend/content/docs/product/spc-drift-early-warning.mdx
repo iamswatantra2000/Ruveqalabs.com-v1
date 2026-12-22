@@ -1,24 +1,20 @@
 ---
-title: SPC Drift Early Warning
-description: A planned part of Ruveqalabs that warns before a process goes out of spec. Not built yet; here is what it is for and what you can use today.
-type: explanation
-audience: [everyone]
+title: "Catch a process drifting"
+description: Open Drift warnings. It tells you when a measurement moves away from its normal, often before a part is out of its limits.
+type: how-to
+audience: [quality-engineer, quality-head, supervisor]
 section: product
-group: roadmap
-order: 1
-updated: 2026-12-12
+group: quality-tools
+order: 2
+layout: short
+time: 2 min
+updated: 2026-12-22
 status: published
 ---
 
-# SPC Drift Early Warning
+# Catch a process drifting
 
-**Planned.** This part of Ruveqalabs isn't built yet. This page says what it is for, so you can plan around it. Nothing here describes a screen you can open today.
-
-## What it is for
-
-A process can drift slowly: a press force creeps up over a shift, or a dimension moves towards its limit. Every part is still in spec, so nobody notices, until the first part isn't.
-
-SPC Drift Early Warning is planned to watch your process data and warn before a process goes out of spec, while there is still time to adjust it. It will use the same data as the rest of Ruveqalabs, so a warning can lead straight into an investigation if a problem does appear.
+A press force can creep up over a shift while every part is still inside its limits. **Drift warnings** learns what is normal for each measurement and warns you when it jumps or creeps away.
 
 <Figure
   src="/docs-images/product/spc-drift-early-warning-1.png"
@@ -31,10 +27,48 @@ SPC Drift Early Warning is planned to watch your process data and warn before a 
   source="https://commons.wikimedia.org/wiki/File:ControlChart.svg"
 />
 
-> [!TODO] Confirm: what the warning looks like, which control-chart rules it uses, and who receives it, once the module is specified.
+## Steps
 
-## What you can use today
-- **The 8D / CAPA Copilot.** When a drift does cause a defect, raise an <Term id="ncr">NCR</Term> and Ruveqalabs investigates it with your MES data. Start with the [quick start](/docs/product/quick-start).
-- **Quality and MES intelligence.** The pages on [describing a problem](/docs/quality/describe-a-problem) and [genealogy](/docs/mes/genealogy-and-traceability) show how drift and its suspect parts are found after the fact.
+1. **Open Drift warnings**
 
-**Read next:** [What is Ruveqalabs](/docs/product/what-is-ruveqalabs)
+   In **Quality Intelligence**, find **Drift warnings** and select **Open**. Each row shows the value now, the normal value, and how many parts are outside the limits.
+
+2. **Open a warning**
+
+   See when it started and what changed around that time, such as a tool change. If nothing was recorded, it says so.
+
+3. **Look at the parts**
+
+   Parts outside the limits come first.
+
+4. **Decide**
+
+   Select **Raise an NCR** to start one with the parts already filled in. If it isn't a problem, select **Mark as checked** and write what you found.
+
+## If you get stuck
+
+<Help title="When does it check?" open>
+Each time plant data is loaded. A warning is found in the data you load, so load it often.
+</Help>
+
+<Help title="It says it needs more parts">
+It needs about 1,000 parts of one part number to learn what is normal. Until then it can't warn you.
+</Help>
+
+<Help title="Is a warning the same as a bad part?">
+No. A warning means the process moved. The row tells you whether any parts are outside the limits.
+</Help>
+
+<Help title="What happens after I mark it as checked?">
+It moves to the Checked list with your reason. If the process stayed at the new level, those values count as normal from then on.
+</Help>
+
+<Help title="The start time changed">
+That happens when a tool change file is loaded later. The start moves to the change, which is closer to what happened.
+</Help>
+
+<Help title="I can see a warning but not act on it">
+It depends on your role. A supervisor can read warnings but can't raise an NCR from one or mark it as checked.
+</Help>
+
+**Read next:** [Find your biggest defects](/docs/product/defect-pareto)

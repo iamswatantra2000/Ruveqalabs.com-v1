@@ -23,6 +23,8 @@ from app.modules.ingestion.api import router as ingestion_router
 from app.modules.masterdata.api import router as plant_settings_router
 from app.modules.ncr.api import floor_router
 from app.modules.ncr.api import router as ncr_router
+from app.modules.pareto.api import router as pareto_router
+from app.modules.studio.api import router as studio_router
 from app.modules.supplier_quality.api import router as supplier_router
 from app.modules.waitlist.api import router as waitlist_router
 
@@ -70,6 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(drift_router)
     app.include_router(supplier_router)
     app.include_router(capability_router)
+    app.include_router(pareto_router)
+    app.include_router(studio_router)
     app.include_router(waitlist_router)
     return app
 

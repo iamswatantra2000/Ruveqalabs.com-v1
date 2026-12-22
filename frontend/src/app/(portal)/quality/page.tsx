@@ -1,11 +1,13 @@
 import { ArrowRight, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { Crumbs } from "@/features/ncr/flow-ui";
 import { ago, needsMe, whoFrom } from "@/features/ncr/queue";
 import { freshnessOf } from "@/features/portal/briefing";
-import { QUALITY, toolState, type ToolId } from "@/features/portal/catalog";
+import { openTools, QUALITY, toolState, type ToolId } from "@/features/portal/catalog";
+import { noAccess } from "@/features/portal/no-access";
 import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { ToolIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
@@ -16,8 +18,9 @@ export const metadata: Metadata = { title: QUALITY.title };
 /** Quality Intelligence: one choice between its built tools, each with one live line. The work
  *  itself (what needs you, stages, data status) is on the tool's own first screen. */
 export default async function Page() {
-  const [me, list, health, drift] = await Promise.all([
-    apiGet<Me>("/auth/me"),
+  const me = await apiGet<Me>("/auth/me");
+  if (!openTools(QUALITY, me).length) redirect(noAccess("/quality"));
+  const [list, health, drift] = await Promise.all([
     apiGet<NcrList>("/ncrs").catch(() => null),
     apiGet<DataHealth>("/imports/health").catch(() => null),
     apiGet<{ open: number }>("/drift/count").catch(() => null),

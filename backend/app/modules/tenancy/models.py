@@ -68,7 +68,7 @@ class Membership(Base):
         ForeignKeyConstraint(["tenant_id", "user_id"], ["users.tenant_id", "users.id"]),
         ForeignKeyConstraint(["tenant_id", "plant_id"], ["plants.tenant_id", "plants.id"]),
         CheckConstraint("cardinality(roles) >= 1", name="roles_not_empty"),
-        # Only the 8 fixed roles (core/permissions.py; migration 0003).
+        # Only the fixed roles (core/permissions.py; migrations 0003 and 0022).
         CheckConstraint(f"roles <@ ARRAY[{_KNOWN_ROLES}]::text[]", name="roles_known"),
     )
 

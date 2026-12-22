@@ -1,0 +1,85 @@
+---
+title: "Find your biggest defects"
+description: Open Defect Pareto. It puts the defects behind most rejected parts first, and marks the ones that are rising.
+type: how-to
+audience: [quality-engineer, quality-head, supervisor]
+section: product
+group: quality-tools
+order: 1
+layout: short
+time: 2 min
+updated: 2026-12-22
+status: published
+---
+
+# Find your biggest defects
+
+<Figure
+  src="/docs-images/product/defect-pareto-1.png"
+  width="2208"
+  height="1191"
+  alt="Defect Pareto for the demo plant, titled 3 defects make 90% of rejected parts. Crack 167 parts, Burr 60 parts marked Rising, Dimension out of tolerance 35 parts, Scratch 30 parts"
+  caption="The demo plant. Cracks are the biggest defect, but burrs are the one rising this week."
+/>
+
+## Steps
+
+1. **Open Defect Pareto**
+
+   In **Quality Intelligence**, find **Defect Pareto** and select **Open**. The title says how few defects make most of the rejected parts.
+
+2. **Look for Rising**
+
+   A defect marked **Rising** got worse in the newest week. Start there, even if its bar is short.
+
+3. **Narrow it down**
+
+   Choose a line, a station or a part number, and **4 weeks**, **13 weeks** or **All**.
+
+4. **Open a defect**
+
+   See it week by week, the stations and part numbers it came from, and every rejected part. Select a part to see how it was made.
+
+<Figure
+  src="/docs-images/product/defect-pareto-2.png"
+  width="2208"
+  height="1276"
+  alt="The Burr page: 60 parts, marked Rising. The weekly chart shows none in W46 to W48 and 6.8 per 1,000 checked in W49. All 60 came from station ST30 and part number BRK-220"
+  caption="One defect. Burrs went from none to 60 parts in a week, all found at ST30."
+/>
+
+## If you get stuck
+
+<Help title="What does Rising mean exactly?" open>
+In the newest week, the share of checked parts rejected for this defect was at least twice what it was in the weeks before, and at least 5 more parts were rejected. It needs two earlier weeks of data, so it shows from the third week.
+</Help>
+
+<Help title="What is the running share?">
+It adds up the shares from the top. If the second row says 78%, the first two defects together make 78% of the rejected parts.
+</Help>
+
+<Help title="The numbers don't match my own count">
+Each part counts once for each defect, even if its file was loaded twice or it failed the same check again. If two files disagree about a part, the newest file wins. Your own count may be counting rows.
+</Help>
+
+<Help title="It says No defect code">
+Those parts were rejected, but the plant file had no code for them. They get their own row so that they aren't lost.
+</Help>
+
+<Help title="A week is missing from the chart">
+No inspection results were loaded for that week, and the text above the chart says so. Load the file for that week and it appears.
+</Help>
+
+<Help title="The station is where the defect was found, not made">
+That's right. The Pareto shows the station that rejected the part. To see where the part was made and with which tools, select the part.
+</Help>
+
+<Help title="Can I see it by shift or operator?">
+No. Who caught a defect isn't who caused it, so the Pareto never splits by shift, operator or inspector.
+</Help>
+
+<Help title="I can't open Defect Pareto">
+It depends on your role. Everyone who can view 8D investigations can open it. An admin role alone can't.
+</Help>
+
+New to Pareto charts? Read [Reading a Pareto chart](/docs/quality/pareto-charts).

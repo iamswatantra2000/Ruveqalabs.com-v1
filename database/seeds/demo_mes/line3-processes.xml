@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plant_process format="demo-mes/1" plant="MNS" line="3">
+  <station id="ST10" name="Blank" version="3">
+    <value name="coil_lot" type="text"/>
+    <value name="serial" type="text"/>
+    <step id="scan_coil" kind="scan" title="Scan coil" sets="coil_lot"/>
+    <step id="load_blank" kind="screen" title="Load blank" text="Load the blank"/>
+    <step id="press_blank" kind="machine" title="Cut blank" tag="ST10.cut"/>
+    <step id="mark_serial" kind="machine" title="Mark serial" tag="ST10.mark" sets="serial"/>
+    <step id="send_blank" kind="send" title="Send result" service="complete_operation"/>
+    <link from="scan_coil" to="load_blank" when="always"/>
+    <link from="load_blank" to="press_blank" when="always"/>
+    <link from="press_blank" to="mark_serial" when="always"/>
+    <link from="mark_serial" to="send_blank" when="always"/>
+  </station>
+  <station id="ST20" name="Press" version="5">
+    <value name="serial" type="text"/>
+    <value name="force_kn" type="number"/>
+    <step id="scan_part" kind="scan" title="Scan part" sets="serial"/>
+    <step id="check_route" kind="check" title="Check route" service="route_is_allowed"/>
+    <step id="load_part" kind="screen" title="Load part" text="Place the part in the die"/>
+    <step id="read_force" kind="read" title="Read press force" tag="ST20.force_kn" sets="force_kn"/>
+    <step id="check_force" kind="check" title="Check force" value="force_kn" min="165"/>
+    <step id="log_force" kind="send" title="Log force" service="log_measurement"/>
+    <step id="send_press" kind="send" title="Send result" service="complete_operation"/>
+    <link from="scan_part" to="check_route" when="always"/>
+    <link from="check_route" to="load_part" when="always"/>
+    <link from="load_part" to="read_force" when="always"/>
+    <link from="read_force" to="check_force" when="always"/>
+    <link from="check_force" to="log_force" when="always"/>
+    <link from="log_force" to="send_press" when="always"/>
+  </station>
+  <station id="ST30" name="Form" version="4">
+    <value name="serial" type="text"/>
+    <value name="temp_c" type="number"/>
+    <value name="crack_seen" type="yes/no"/>
+    <step id="scan_part" kind="scan" title="Scan part" sets="serial"/>
+    <step id="load_form" kind="screen" title="Load part" text="Place the part in the tool"/>
+    <step id="read_temp" kind="read" title="Read temperature" tag="ST30.temp_c" sets="temp_c"/>
+    <step id="check_temp" kind="check" title="Check temperature" value="temp_c" min="18" max="60"/>
+    <step id="form_part" kind="machine" title="Form part" tag="ST30.start"/>
+    <step id="look_cracks" kind="screen" title="Look for cracks" text="Any crack on the bend?" sets="crack_seen"/>
+    <step id="log_look" kind="send" title="Log inspection" service="log_inspection"/>
+    <step id="send_form" kind="send" title="Send result" service="complete_operation"/>
+    <link from="scan_part" to="load_form" when="always"/>
+    <link from="load_form" to="read_temp" when="always"/>
+    <link from="read_temp" to="check_temp" when="always"/>
+    <link from="check_temp" to="form_part" when="always"/>
+    <link from="form_part" to="look_cracks" when="always"/>
+    <link from="look_cracks" to="log_look" when="always"/>
+    <link from="log_look" to="send_form" when="always"/>
+  </station>
+  <station id="ST40" name="Torque station" version="8">
+    <value name="serial" type="text"/>
+    <value name="torque_nm" type="number"/>
+    <value name="fail_count" type="number"/>
+    <step id="scan_part" kind="scan" title="Scan part" sets="serial"/>
+    <step id="read_torque" kind="read" title="Read torque" tag="ST40.torque_nm" sets="torque_nm"/>
+    <step id="check_torque" kind="check" title="Check torque" value="torque_nm" min="43" max="47" on_fail="fail_count = fail_count + 1"/>
+    <step id="send_result" kind="send" title="Send result" service="complete_operation"/>
+    <step id="rework" kind="screen" title="Rework" text="Loosen and tighten again" tries="2"/>
+    <step id="hold_station" kind="hold" title="Hold station" when="fail_count &gt;= 2" message="14"/>
+    <link from="scan_part" to="read_torque" when="always"/>
+    <link from="read_torque" to="check_torque" when="always"/>
+    <link from="check_torque" to="send_result" when="pass"/>
+    <link from="check_torque" to="rework" when="fail"/>
+    <link from="rework" to="read_torque" when="try again"/>
+    <link from="rework" to="hold_station" when="always"/>
+  </station>
+  <station id="ST50" name="Pack" version="2">
+    <value name="serial" type="text"/>
+    <value name="box_count" type="number"/>
+    <step id="scan_part" kind="scan" title="Scan part" sets="serial"/>
+    <step id="pick_box" kind="screen" title="Pick box" text="Take box type B"/>
+    <step id="count_parts" kind="read" title="Count parts" tag="ST50.count" sets="box_count"/>
+    <step id="print_label" kind="machine" title="Print label" tag="ST50.print"/>
+    <step id="send_pack" kind="send" title="Send result" service="move_to_store"/>
+    <link from="scan_part" to="pick_box" when="always"/>
+    <link from="pick_box" to="count_parts" when="always"/>
+    <link from="count_parts" to="print_label" when="always"/>
+    <link from="print_label" to="send_pack" when="always"/>
+  </station>
+</plant_process>

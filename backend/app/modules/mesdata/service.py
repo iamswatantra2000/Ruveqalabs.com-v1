@@ -13,7 +13,9 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.mesdata import lookups, repository, series, trace, vocabulary
+from app.modules.mesdata import rejects as rejected_sql
 from app.modules.mesdata.models import PlantChange
+from app.modules.mesdata.vocabulary import bulk_read
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
 # are filled in here, so callers can't tag rows with someone else's tenant or job.
@@ -199,10 +201,13 @@ async def runs_containing(
 ) -> list[Run]:
     """Every tool run and lot run that holds all `serials`, shortest first (tool before lot).
     When none does, the ones that hold most of them, fullest first, with what they miss."""
-    tools = [Run("tool", **r) for r in await trace.tool_runs(session, plant_id, line, serials)]
+    async with bulk_read(session):
+        by_tool = await trace.tool_runs(session, plant_id, line, serials)
+        by_lot = await trace.lot_runs(session, plant_id, line, serials)
+    tools = [Run("tool", **r) for r in by_tool]
     if any(r.value is None for r in tools):
         tools = _named(tools, await tool_changes(session, plant_id, line))
-    lots = [Run("lot", **r) for r in await trace.lot_runs(session, plant_id, line, serials)]
+    lots = [Run("lot", **r) for r in by_lot]
     runs = tools + lots
     runs = [r for r in runs if not r.missing] or runs
     if await trace.any_lots(session, plant_id, serials):
@@ -274,18 +279,20 @@ async def range_profile(
     limits_set, limits [{station, parameter, unit, side, lim, parts}], locations
     {location: parts}, units [{number, location, pieces}] (lots only) for the parts in `run`.
     Lots count as pieces, but `out_of_limit` counts lots."""
-    return await trace.range_profile(
-        session,
-        plant_id,
-        line,
-        kind=run.kind,
-        key=run.key,
-        value=run.value,
-        from_ts=run.from_ts,
-        to_ts=run.to_ts,
-        defect_codes=defect_codes,
-        limits=[asdict(x) for x in limits],
-    )
+    async with bulk_read(session):
+        found = await trace.range_profile(
+            session,
+            plant_id,
+            line,
+            kind=run.kind,
+            key=run.key,
+            value=run.value,
+            from_ts=run.from_ts,
+            to_ts=run.to_ts,
+            defect_codes=defect_codes,
+            limits=[asdict(x) for x in limits],
+        )
+    return found
 
 
 async def window(
@@ -298,7 +305,11 @@ async def window(
 ) -> dict[str, list[dict[str, Any]]]:
     """Parts completed on `line` in [from_ts, to_ts] with their passes, parameters, lots,
     inspections, and the line's equipment events (see trace.window)."""
-    return await trace.window(session, plant_id, line, from_ts, to_ts, [asdict(x) for x in limits])
+    async with bulk_read(session):
+        rows = await trace.window(
+            session, plant_id, line, from_ts, to_ts, [asdict(x) for x in limits]
+        )
+    return rows
 
 
 async def lot_pieces(session: AsyncSession, plant_id: uuid.UUID, lots: list[str]) -> dict[str, int]:
@@ -882,7 +893,9 @@ async def averages(
 ) -> dict[Series, list[Average]]:
     rows = [asdict(c) | {"whole": c.parameter is None} for c in cuts]
     out: dict[Series, list[Average]] = {}
-    for r in await series.averages(session, plant_id, size, rows):
+    async with bulk_read(session):
+        found = await series.averages(session, plant_id, size, rows)
+    for r in found:
         key = Series(**{k: r[k] for k in Series.__slots__})
         out.setdefault(key, []).append(Average(**{k: r[k] for k in Average.__slots__}))
     return out
@@ -910,9 +923,10 @@ async def parts_measured(
     offset: int = 0,
 ) -> tuple[int, int, list[MeasuredPart]]:
     """(parts, how many outside the limits, one page): those outside the limits come first."""
-    n, outside, rows = await series.parts(
-        session, plant_id, asdict(of), start, end, low, high, limit=limit, offset=offset
-    )
+    async with bulk_read(session):
+        n, outside, rows = await series.parts(
+            session, plant_id, asdict(of), start, end, low, high, limit=limit, offset=offset
+        )
     return n, outside, [MeasuredPart(**r) for r in rows]
 
 
@@ -941,4 +955,78 @@ async def histogram(
 ) -> tuple[list[tuple[int, int]], int, int]:
     """How one series' values fall in bins of `step` from `lo`, inside the given time windows:
     ([(bin, parts)], parts, parts outside the limits). A value loaded twice counts once."""
-    return await series.histogram(session, plant_id, asdict(of), windows, lo, step, low, high)
+    async with bulk_read(session):
+        found = await series.histogram(session, plant_id, asdict(of), windows, lo, step, low, high)
+    return found
+
+
+# ---- Rejected and checked parts (defect Pareto) ----------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Rejected:
+    week: str  # ISO week in the plant's time zone, "2026-W47"
+    line: str | None
+    station: str | None
+    part_no: str | None
+    defect_code: str | None  # as loaded; None: rejected with no code
+    parts: int
+
+
+@dataclass(frozen=True, slots=True)
+class Checked:
+    week: str
+    dim: str  # plant, line, station or part_no
+    value: str | None  # the line, station or part number; None for the plant
+    parts: int
+
+
+@dataclass(frozen=True, slots=True)
+class RejectedPart:
+    serial_no: str
+    ts: datetime
+    line: str | None
+    station: str | None
+    part_no: str | None
+    remarks: str | None
+
+
+async def newest_inspection(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    """When the plant's newest inspection result was taken; None without any."""
+    return await rejected_sql.newest(session, plant_id)
+
+
+async def rejects_and_checks(
+    session: AsyncSession, plant_id: uuid.UUID, tz: str, since: datetime | None
+) -> tuple[list[Rejected], list[Checked]]:
+    """Rejected parts per week, line, station, part number and defect; parts checked per week for
+    the plant and per line, station and part number. One result per part, station, check and
+    time, the newest load winning; a part counts once per defect."""
+    async with bulk_read(session):
+        rej, chk = await rejected_sql.counts(session, plant_id, tz, since)
+    return (
+        [
+            Rejected(
+                r["week"], r["line"], r["station"], r["part_no"], r["defect_code"], int(r["parts"])
+            )
+            for r in rej
+        ],
+        [Checked(c["week"], c["dim"], c["value"], int(c["parts"])) for c in chk],
+    )
+
+
+async def rejected_parts(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    tz: str,
+    since: datetime | None,
+    codes: list[str] | None,
+    where: tuple[str, str] | None,
+    limit: int,
+) -> tuple[int, list[RejectedPart]]:
+    """Parts first rejected for a defect (any spelling in `codes`; None: no code), oldest first."""
+    async with bulk_read(session):
+        total, rows = await rejected_sql.rejected_parts(
+            session, plant_id, tz, since, codes, where, limit
+        )
+    return total, [RejectedPart(**r) for r in rows]

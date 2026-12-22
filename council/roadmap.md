@@ -14,6 +14,8 @@
 ### Rlabs Studio
 Decided by Swatantra, 20 Dec 2026 (D-008). A separate product inside Ruveqalabs that makes station workflows simple to write, run and roll out. It adds to a plant's MES; it does not replace it.
 
+**22 Dec 2026 (D-024):** Studio sits in a new portal section, **MES Intelligence**. It is proven first on a fake MES we build (Demo MES). Product document: `docs/products/rlabs-studio.md` (six parts: Explain, Verify, Change, Floor helper, Shortcuts, Closed loop). Own brand environment: `design-squad/rlabs-studio/brief.md` (three directions, Swatantra picks). The start conditions below are unchanged. Development phases: `docs/plans/rlabs-studio-development-plan.md` (D-028, approved 22 Dec 2026).
+
 **Idea:** every solved problem becomes a check that stops it happening again, in every plant.
 
 | Order | Part | What it does |

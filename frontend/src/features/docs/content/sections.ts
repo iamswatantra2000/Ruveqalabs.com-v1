@@ -14,6 +14,7 @@ export const SECTIONS: readonly Section[] = [
       { id: "ncrs", label: "NCRs" },
       { id: "8d-investigations", label: "8D investigations" },
       { id: "trace-and-containment", label: "Trace and containment" },
+      { id: "quality-tools", label: "Quality tools" },
       { id: "data-and-imports", label: "Data and imports" },
       { id: "administration", label: "Administration" },
       { id: "security-and-trust", label: "Security and trust" },

@@ -40,6 +40,7 @@ overview page under Roadmap.
 | **NCRs** | The NCR list ✓ · Raise an NCR ✓ · Read an NCR ✓ | live; written 2026-12-13 |
 | **8D investigations** | Start an 8D · Describe the problem (D2) · Contain suspect parts (D3) · Find the root cause (D4) · Actions and close (D5–D8) · Export the 8D report | D3 is live (Slice 2); the rest wait for their screens |
 | **Trace and containment** | Find the suspect range ✓ · Block suspect parts ✓ · Trace a part backward · Trace a lot forward · Release parts | range and block live (written 2026-12-13); tracing and release wait for their screens |
+| **Quality tools** | Find your biggest defects (Defect Pareto) ✓ · Process capability · Supplier quality · Drift warnings | added 2026-12-22; one page per built tool |
 | **Data and imports** | Import MES data · What data Ruveqalabs needs · Fix import errors | live (Slice 1), by Omar |
 | **Administration** | Sign in · Users and roles · Plant setup · SSO | sign-in live; the rest are planned |
 | **Security and trust** | Your data and tenancy · Read-only to your MES · How the AI uses your data · Audit trail | Omar, with Elena checking |
@@ -55,7 +56,7 @@ and each ends with "How Ruveqalabs uses this".
 | Group | Pages |
 | --- | --- |
 | **Quality basics** | What quality means on a production line ✓ · Specifications and tolerances ✓ · Nonconformance and the NCR ✓ · Cost of poor quality ✓ |
-| **Quality control tools** | The 7 basic quality tools · Pareto charts · Check sheets and histograms · Inspection and sampling (AQL) · Measurement system analysis (gauge R&R) |
+| **Quality control tools** | The 7 basic quality tools · Pareto charts ✓ · Check sheets and histograms · Inspection and sampling (AQL) · Measurement system analysis (gauge R&R) |
 | **Statistics for quality** | Variation and its causes · SPC and control charts · Control chart rules · Process capability (Cp and Cpk) |
 | **Problem solving** | The 8D method, D0 to D8 ✓ · Describe a problem with 5W2H and is / is not ✓ · 5-Why and the fishbone diagram ✓ · Linked to is not caused by ✓ · Write an 8D report your customer accepts ✓ · PDCA, DMAIC and 8D compared |
 | **Prevention** | FMEA · Control plans · Poka-yoke (mistake-proofing) · CAPA |

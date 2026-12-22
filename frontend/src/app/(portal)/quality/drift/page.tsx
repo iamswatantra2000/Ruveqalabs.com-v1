@@ -30,7 +30,9 @@ export default async function Page() {
   const first = checking && !watched && !d.open.length;
   const early = !first && !watched && !d.open.length && !failed;
   const n = d.open.length;
-  const title = first ? "Drift warnings" : early ? "Too early to tell" : n ? `${n} measurement${n === 1 ? " is" : "s are"} drifting` : failed ? "The newest data isn't checked yet" : "Nothing is drifting";
+  const now = d.open.filter((w) => !w.ended_at).length;
+  const over = n - now;
+  const title = first ? "Drift warnings" : early ? "Too early to tell" : now ? `${now} measurement${now === 1 ? " is" : "s are"} drifting` : n ? "Nothing is drifting now" : failed ? "The newest data isn't checked yet" : "Nothing is drifting";
 
   return (
     <PageTransition>
@@ -42,6 +44,11 @@ export default async function Page() {
             <h1 className="fl-h1 text-fg-primary">{title}</h1>
             {emailed && !first && !early && <Emails initial={d.emails_on} />}
           </div>
+          {over > 0 && (
+            <p className="type-body text-fg-secondary">
+              {over} earlier drift{over === 1 ? " is" : "s are"} over, but nobody has checked {over === 1 ? "it" : "them"} yet.
+            </p>
+          )}
           {early && <p className="max-w-2xl type-body text-fg-secondary">Ruveqalabs needs about 1,000 parts of one part number to learn what is normal.</p>}
         </header>
         {first && <Loader size="page" text="Checking your measurements" />}

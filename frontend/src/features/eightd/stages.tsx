@@ -100,7 +100,7 @@ export function FindCause({ ncr, canAct, canMarkSupplier = false }: { ncr: NcrDe
       ncr={ncr}
       shown={1}
       lead={n === 0 ? `Nothing sets the bad ${unit}s apart.` : few ? `${n} thing${n === 1 ? " is" : "s are"} different on the bad ${unit}s.` : `${n} thing${n === 1 ? " sets" : "s set"} the bad ${unit}s apart.`}
-      rest={f.factors.length === 0 ? "Add the cause yourself." : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
+      rest={f.factors.length === 0 ? (f.ruled_out.some((r) => r.status === "not_proven") ? "Check what isn't proven, or add the cause yourself." : "Add the cause yourself.") : !live ? `${confirmed} confirmed.` : undecided ? `${undecided} left to decide.` : confirmed ? "All decided." : "Confirm at least one."}
       problem={problem}
       actions={
         live && (
@@ -118,17 +118,25 @@ export function FindCause({ ncr, canAct, canMarkSupplier = false }: { ncr: NcrDe
       <Cols
         side={
           <>
-            {f.ruled_out.length > 0 && (
-              <Card title="Ruled out">
-                <ul className="flex flex-col gap-4">
-                  {f.ruled_out.map((r) => (
-                    <li key={r.key} className="flex flex-col gap-0.5">
-                      <span className="type-body font-medium text-fg-primary">{r.label}</span>
-                      <span className="type-body-sm text-fg-muted">{r.why}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
+            {(
+              [
+                ["Not proven", f.ruled_out.filter((r) => r.status === "not_proven")],
+                ["Ruled out", f.ruled_out.filter((r) => r.status !== "not_proven")],
+              ] as const
+            ).map(
+              ([title, rows]) =>
+                rows.length > 0 && (
+                  <Card key={title} title={title}>
+                    <ul className="flex flex-col gap-4">
+                      {rows.map((r) => (
+                        <li key={r.key} className="flex flex-col gap-0.5">
+                          <span className="type-body font-medium text-fg-primary">{r.label}</span>
+                          <span className="type-body-sm text-fg-muted">{r.why}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                ),
             )}
             {f.timeline.length > 0 && (
               <Card title="What changed on the line">

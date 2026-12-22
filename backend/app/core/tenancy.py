@@ -20,9 +20,12 @@ class TenantContext:
         return cls(tenant_id, tuple(plant_ids))
 
 
+# jit off: Postgres over-guesses the rows of our plant queries and compiles them, which took longer
+# than running them (22 Dec 2026: the trace 7.9 s with it, 3.2 s without). Same answers either way.
 _SET_CONTEXT = text(
     "SELECT set_config('app.tenant_id', :tenant_id, true),"
-    "       set_config('app.plant_ids', :plant_ids, true)"
+    "       set_config('app.plant_ids', :plant_ids, true),"
+    "       set_config('jit', 'off', true)"
 )
 
 

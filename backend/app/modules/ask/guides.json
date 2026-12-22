@@ -154,6 +154,20 @@
   "text": "With the parts contained, the next stage is Find cause : compare good and bad parts to find what changed. See Read an NCR for all five steps. Containment is not a fix. The problem can still happen until the root cause is found and corrected. Keep the block until the corrective action is proved to work. Read next: The 8D method, D0 to D8"
  },
  {
+  "page": "product/defect-pareto",
+  "title": "Find your biggest defects",
+  "heading": "Steps",
+  "anchor": "steps",
+  "text": "1. Open Defect Pareto In Quality Intelligence , find Defect Pareto and select Open . The title says how few defects make most of the rejected parts. 2. Look for Rising A defect marked Rising got worse in the newest week. Start there, even if its bar is short. 3. Narrow it down Choose a line, a station or a part number, and 4 weeks , 13 weeks or All . 4. Open a defect See it week by week, the stations and part numbers it came from, and every rejected part. Select a part to see how it was made."
+ },
+ {
+  "page": "product/defect-pareto",
+  "title": "Find your biggest defects",
+  "heading": "If you get stuck",
+  "anchor": "if-you-get-stuck",
+  "text": "In the newest week, the share of checked parts rejected for this defect was at least twice what it was in the weeks before, and at least 5 more parts were rejected. It needs two earlier weeks of data, so it shows from the third week. It adds up the shares from the top. If the second row says 78%, the first two defects together make 78% of the rejected parts. Each part counts once for each defect, even if its file was loaded twice or it failed the same check again. If two files disagree about a part, the newest file wins. Your own count may be counting rows. Those parts were rejected, but the plant file had no code for them. They get their own row so that they aren't lost. No inspection results were loaded for that week, and the text above the chart says so. Load the file for that week and it appears. That's right. The Pareto shows the station that rejected the part. To see where the part was made and with which tools, select the part. No. Who caught a defect isn't who caused it, so the Pareto never splits by shift, operator or inspector. It depends on your role. Everyone who can view 8D investigations can open it. An admin role alone can't. New to Pareto charts? Read Reading a Pareto chart."
+ },
+ {
   "page": "product/find-the-suspect-range",
   "title": "Find the suspect range",
   "heading": "What the suspect range is",
@@ -345,6 +359,13 @@
  {
   "page": "product/glossary",
   "title": "Glossary",
+  "heading": "Pareto chart",
+  "anchor": "pareto",
+  "text": "A chart that counts problems by type and puts the biggest first, so you can see the few defects behind most rejected parts. See Reading a Pareto chart."
+ },
+ {
+  "page": "product/glossary",
+  "title": "Glossary",
   "heading": "PLC (programmable logic controller)",
   "anchor": "plc",
   "text": "A small industrial computer that controls a machine, such as a press, and reports its signals and alarms. Level 2 in ISA-95."
@@ -421,17 +442,17 @@
  },
  {
   "page": "product/spc-drift-early-warning",
-  "title": "SPC Drift Early Warning",
-  "heading": "What it is for",
-  "anchor": "what-it-is-for",
-  "text": "A process can drift slowly: a press force creeps up over a shift, or a dimension moves towards its limit. Every part is still in spec, so nobody notices, until the first part isn't. SPC Drift Early Warning is planned to watch your process data and warn before a process goes out of spec, while there is still time to adjust it. It will use the same data as the rest of Ruveqalabs, so a warning can lead straight into an investigation if a problem does appear. Confirm: what the warning looks like, which control-chart rules it uses, and who receives it, once the module is specified."
+  "title": "Catch a process drifting",
+  "heading": "Steps",
+  "anchor": "steps",
+  "text": "1. Open Drift warnings In Quality Intelligence , find Drift warnings and select Open . Each row shows the value now, the normal value, and how many parts are outside the limits. 2. Open a warning See when it started and what changed around that time, such as a tool change. If nothing was recorded, it says so. 3. Look at the parts Parts outside the limits come first. 4. Decide Select Raise an NCR to start one with the parts already filled in. If it isn't a problem, select Mark as checked and write what you found."
  },
  {
   "page": "product/spc-drift-early-warning",
-  "title": "SPC Drift Early Warning",
-  "heading": "What you can use today",
-  "anchor": "what-you-can-use-today",
-  "text": "- The 8D / CAPA Copilot. When a drift does cause a defect, raise an NCR and Ruveqalabs investigates it with your MES data. Start with the quick start. - Quality and MES intelligence. The pages on describing a problem and genealogy show how drift and its suspect parts are found after the fact. Read next: What is Ruveqalabs"
+  "title": "Catch a process drifting",
+  "heading": "If you get stuck",
+  "anchor": "if-you-get-stuck",
+  "text": "Each time plant data is loaded. A warning is found in the data you load, so load it often. It needs about 1,000 parts of one part number to learn what is normal. Until then it can't warn you. No. A warning means the process moved. The row tells you whether any parts are outside the limits. It moves to the Checked list with your reason. If the process stayed at the new level, those values count as normal from then on. That happens when a tool change file is loaded later. The start moves to the change, which is closer to what happened. It depends on your role. A supervisor can read warnings but can't raise an NCR from one or mark it as checked. Read next: Find your biggest defects"
  },
  {
   "page": "product/the-ncr-list",
@@ -908,6 +929,41 @@
   "heading": "Recap",
   "anchor": "recap",
   "text": "- A nonconformance is anything that doesn't meet its requirement. - An NCR records one nonconformance with facts: part, defect, where, how many. - After the NCR: contain, decide on the parts, investigate, then close. Read next: Cost of poor quality"
+ },
+ {
+  "page": "quality/pareto-charts",
+  "title": "Reading a Pareto chart",
+  "heading": "What it is",
+  "anchor": "what-it-is",
+  "text": "A Pareto chart counts problems by type and puts the biggest first. It answers one question: where should we start? A plant may have twenty kinds of defect. Usually only a few of them make most of the rejected parts. This is often called the 80/20 rule: about 80% of the trouble comes from about 20% of the causes. The exact numbers vary, but the pattern is common."
+ },
+ {
+  "page": "quality/pareto-charts",
+  "title": "Reading a Pareto chart",
+  "heading": "How to read one",
+  "anchor": "how-to-read-one",
+  "text": "Here are the rejected BRK-220 brackets at the demo plant, weeks 46 to 49. Defect Parts Share Running share --- --- --- --- Crack 167 57% 57% Burr 60 21% 78% Dimension out of tolerance 35 12% 90% Scratch 30 10% 100% 1. Start at the top. Cracks are more than half of all rejected parts. 2. Follow the running share. It adds the shares from the top down. Two defects make 78%, and three make 90%. 3. Find where it levels off. After the first few defects, each new one adds little. Work on the ones before that point."
+ },
+ {
+  "page": "quality/pareto-charts",
+  "title": "Reading a Pareto chart",
+  "heading": "Three mistakes to avoid",
+  "anchor": "three-mistakes-to-avoid",
+  "text": "1. Counting without the number checked A week with twice as many parts will have more rejects, even if nothing got worse. Compare the rate : rejected parts for every 1,000 checked. 2. Looking only at the biggest bar The biggest bar can be an old problem. At the demo plant, 164 of the 167 cracks came in one week, after a die change. By week 49 there was one. Burrs are a smaller bar, but they went from none to 60 parts in that same week. Burrs are the problem to look at today . So read a Pareto together with the trend: what is biggest, and what is rising? 3. Treating the chart as the cause A Pareto tells you what happens most and where it was found. It doesn't tell you why . The station that rejects a part is often not the station that damaged it. Use the chart to choose the problem, then find the cause with a 5-Why and a fishbone diagram."
+ },
+ {
+  "page": "quality/pareto-charts",
+  "title": "Reading a Pareto chart",
+  "heading": "How Ruveqalabs uses this",
+  "anchor": "how-ruveqalabs-uses-this",
+  "text": "Defect Pareto builds this chart from the inspection results in your plant files. It counts each part once per defect, shows the rate per 1,000 checked, and marks the defects that are rising. The counting is plain arithmetic: no AI is used. See Find your biggest defects."
+ },
+ {
+  "page": "quality/pareto-charts",
+  "title": "Reading a Pareto chart",
+  "heading": "Recap",
+  "anchor": "recap",
+  "text": "- A Pareto chart puts the biggest problem first, so you know where to start. - The running share shows how few defects make most of the rejects. - Check the rate and the trend before you choose, and look for the cause separately. Read next: Describe a problem with 5W2H and is / is not"
  },
  {
   "page": "quality/specifications-and-tolerances",

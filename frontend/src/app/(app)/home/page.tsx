@@ -27,6 +27,8 @@ export default async function Page() {
   ]);
   const now = new Date();
   const canRaise = me.plants.some((p) => p.permissions.raise_ncr === "do");
+  const seesData = me.plants.some((p) => p.permissions.import_data !== undefined);
+  const onFloor = me.plants.some((p) => p.permissions.sign_handover === "do"); // supervisors run the floor
   const who = whoFrom(me);
   const mine = list.items.filter((n) => needsMe(n, who)).sort(byUrgency);
   const waiting = list.items.filter((n) => n.status !== "closed" && !needsMe(n, who));
@@ -130,7 +132,15 @@ export default async function Page() {
                 <p className="type-body-sm text-fg-muted">Nothing is with anyone else.</p>
               )}
             </Card>
-            <FreshnessCard f={freshnessOf(health, now)} />
+            {seesData && <FreshnessCard f={freshnessOf(health, now)} />}
+            {onFloor && (
+              <Card title="Sorting tasks">
+                <p className="type-body-sm text-fg-secondary">Tick off the parts your shift has sorted or put on hold.</p>
+                <Link href="/floor/containment" className={`${btn.ghostSm} mt-1 self-start`}>
+                  Open the floor view <ArrowRight aria-hidden size={15} strokeWidth={2} className="pt-arrow" />
+                </Link>
+              </Card>
+            )}
           </aside>
         </div>
       </div>

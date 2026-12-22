@@ -36,10 +36,10 @@ export function freshnessOf(
 
 export function FreshnessCard({ f }: { f: Freshness | null }) {
   const text = !f
-    ? "MES data status unavailable"
+    ? "Plant data status unavailable"
     : !f.at
-    ? "No MES data imported yet"
-    : `MES data ${ago(f.at.toISOString())} · ${plural(
+    ? "No plant data yet"
+    : `Plant data ${ago(f.at.toISOString())} · ${plural(
         f.parts,
         "part"
       )} on record`;
@@ -64,7 +64,7 @@ export function FreshnessCard({ f }: { f: Freshness | null }) {
         transitionTypes={["nav-forward"]}
         className="flex items-center gap-1.5 font-medium text-accent-fg hover:underline"
       >
-        Imports <ArrowRight aria-hidden size={14} strokeWidth={2} />
+        See plant data <ArrowRight aria-hidden size={14} strokeWidth={2} />
       </Link>
     </section>
   );

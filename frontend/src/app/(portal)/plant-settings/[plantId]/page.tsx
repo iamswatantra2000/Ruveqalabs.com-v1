@@ -1,11 +1,12 @@
 import { ChevronRight, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import type { Setting } from "@/features/admin/plant/editors";
 import { SettingsHeader } from "@/features/admin/plant/shell";
 import { num } from "@/features/ncr/ui";
+import { noAccess } from "@/features/portal/no-access";
 import { apiGet, apiGetOr404 } from "@/lib/api/server";
 import type { Me, PlantSettings } from "@/lib/api/types";
 import { time } from "@/lib/plant-time";
@@ -18,7 +19,7 @@ const many = (n: number, one: string) => `${num(n)} ${one}${n === 1 ? "" : "s"}`
 export default async function Page({ params }: { params: Promise<{ plantId: string }> }) {
   const { plantId } = await params;
   const me = await apiGet<Me>("/auth/me");
-  if (!me.plants.some((p) => p.id === plantId && p.permissions.manage_users)) notFound();
+  if (!me.plants.some((p) => p.id === plantId && p.permissions.manage_users)) redirect(noAccess("/plants"));
   const s = await apiGetOr404<PlantSettings>(`/plants/${plantId}/settings`);
 
   /** Names in the data that nobody explained come first: they are what is left to do. */

@@ -1,11 +1,11 @@
 import type { Me } from "@/lib/api/types";
 
 /** The product catalog behind the portal (ADR-012 flow): dashboard → section → tool → sub-app.
- *  Only Quality Intelligence is live; other sections join this list when they are built.
+ *  Live: Quality Intelligence and MES Intelligence; others join this list when they are built.
  *  MES data has no tile: the import lives inside Raise an NCR (ADR-013).
  *  Access here only decides what a tile shows. Every API call is checked again on the server. */
 
-export type ToolId = "ncr-8d" | "trace-qa" | "spc-drift" | "supplier" | "capability" | "pfmea";
+export type ToolId = "ncr-8d" | "trace-qa" | "spc-drift" | "supplier" | "capability" | "pareto" | "pfmea" | "studio";
 
 export type Tool = {
   id: ToolId;
@@ -19,7 +19,7 @@ export type Tool = {
 };
 
 export type Section = {
-  id: "quality";
+  id: "quality" | "mes";
   title: string;
   body: string;
   href: string;
@@ -67,12 +67,36 @@ export const QUALITY: Section = {
       href: "/quality/capability",
       needs: ["act_on_spc"],
     },
+    {
+      id: "pareto",
+      title: "Defect Pareto",
+      body: "The few defects behind most rejected parts, and which one is rising this week.",
+      href: "/quality/pareto",
+      needs: ["investigate_8d"],
+    },
     { id: "pfmea", title: "PFMEA gap finder", body: "Checks your PFMEA against real failures." },
   ],
 };
 
-/** Sections on the dashboard, in order. Quality only for now (13 Dec decision). */
-export const SECTIONS: Section[] = [QUALITY];
+/** MES Intelligence (22 Dec 2026, D-029): works beside the plant's own MES, never in place of it. */
+export const MES: Section = {
+  id: "mes",
+  title: "MES Intelligence",
+  body: "For IT: understand and improve the processes your MES already runs.",
+  href: "/mes",
+  tools: [
+    {
+      id: "studio",
+      title: "Rlabs Studio",
+      body: "Read any station's process in plain words, and see what looks wrong.",
+      href: "/studio",
+      needs: ["edit_process"],
+    },
+  ],
+};
+
+/** Sections on the dashboard, in order. */
+export const SECTIONS: Section[] = [QUALITY, MES];
 
 export type ToolState = "open" | "no-access" | "soon";
 
@@ -81,6 +105,13 @@ export function toolState(tool: Tool, me: Me): ToolState {
   if (!tool.needs) return "open";
   const reach = me.plants.some((p) => tool.needs!.some((a) => p.permissions[a] !== undefined));
   return reach ? "open" : "no-access";
+}
+
+/** The sections this person can use, so nobody meets a door that never opens. Someone with no
+ *  access at all sees every section, to know what to ask the admin for. */
+export function mySections(me: Me): Section[] {
+  const open = SECTIONS.filter((s) => openTools(s, me).length > 0);
+  return open.length ? open : SECTIONS;
 }
 
 /** Tools a person can open now, for the dashboard count. */

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { num } from "./format";
-import { btn, FlowHeader, Problem, Spin } from "@/features/ncr/flow-ui";
+import { btn, FlowHeader, Problem, Spin, PLANT_DATA } from "@/features/ncr/flow-ui";
 import { apiPatch } from "@/lib/api/client";
 import { ApiError, type ColumnField, type ImportDetail, type NewNames } from "@/lib/api/types";
 
@@ -61,7 +61,7 @@ export function LayoutSaved({ job, names, isAdmin, onDetails }: { job: ImportDet
   const link = "font-medium text-accent-fg hover:underline";
   return (
     <div className="flex flex-col gap-10">
-      <FlowHeader crumbs={[{ label: "MES data", href: "/imports" }, { label: "Add a file" }]} eyebrow={`${job.file_name} · ${job.plant_code}`} lead={`${num(match.parts)} ${match.parts === 1 ? "part" : "parts"} added.`} rest="This layout is saved.">
+      <FlowHeader root={PLANT_DATA} crumbs={[{ label: "Add a file" }]} eyebrow={`${job.file_name} · ${job.plant_code}`} lead={`${num(match.parts)} ${match.parts === 1 ? "part" : "parts"} added.`} rest="This layout is saved.">
         <button type="button" className={btn.ghost} onClick={onDetails}>
           View import
         </button>

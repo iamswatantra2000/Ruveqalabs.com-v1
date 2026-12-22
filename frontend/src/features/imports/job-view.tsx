@@ -13,7 +13,7 @@ import { LayoutSaved } from "./layout-saved";
 import { MatchColumns, ReadBack } from "./match-columns";
 import { Stepper } from "./stepper";
 import { buttonClass } from "@/components/ui/button";
-import { Crumbs } from "@/features/ncr/flow-ui";
+import { Crumbs, PLANT_DATA } from "@/features/ncr/flow-ui";
 import { apiPost } from "@/lib/api/client";
 import { ApiError, type ImportDetail, type NewNames } from "@/lib/api/types";
 
@@ -83,7 +83,7 @@ export function JobView({ job, canImport, names, isAdmin }: { job: ImportDetail;
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Crumbs items={[{ label: "MES data", href: "/imports" }, { label: job.number }]} />
+          <Crumbs root={PLANT_DATA} items={[{ label: job.number }]} />
           <h1 className="mt-3 fl-h1 text-fg-primary">{loaded ? "Import complete" : closed ? job.number : "Check the file"}</h1>
           <p className="mt-1 type-body-sm text-fg-secondary">
             <span className="font-mono">{job.file_name}</span> · {fileSize(job.file_size)} · {job.plant_code} · uploaded {dayTime(job.created_at, job.time_zone)}

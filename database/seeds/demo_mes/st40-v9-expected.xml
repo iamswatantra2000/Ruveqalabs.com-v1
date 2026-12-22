@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plant_process format="demo-mes/1" plant="MNS" line="3">
+  <station id="ST40" name="Torque station" version="9">
+    <value name="serial" type="text"/>
+    <value name="torque_nm" type="number"/>
+    <value name="fail_count" type="number"/>
+    <step id="scan_part" kind="scan" title="Scan part" sets="serial"/>
+    <step id="read_torque" kind="read" title="Read torque" tag="ST40.torque_nm" sets="torque_nm"/>
+    <step id="check_torque" kind="check" title="Check torque" value="torque_nm" min="43" max="47" on_fail="fail_count = fail_count + 1" on_pass="fail_count = 0"/>
+    <step id="send_result" kind="send" title="Send result" service="complete_operation"/>
+    <step id="rework" kind="screen" title="Rework" text="Loosen and tighten again" tries="2"/>
+    <step id="hold_station" kind="hold" title="Hold station" when="fail_count &gt;= 2" message="14"/>
+    <step id="release_hold" kind="release" title="Release hold" role="supervisor" resets="fail_count"/>
+    <link from="scan_part" to="read_torque" when="always"/>
+    <link from="read_torque" to="check_torque" when="always"/>
+    <link from="check_torque" to="send_result" when="pass"/>
+    <link from="check_torque" to="rework" when="fail"/>
+    <link from="rework" to="read_torque" when="try again"/>
+    <link from="rework" to="hold_station" when="always"/>
+    <link from="hold_station" to="release_hold" when="always"/>
+    <link from="release_hold" to="scan_part" when="always"/>
+  </station>
+</plant_process>

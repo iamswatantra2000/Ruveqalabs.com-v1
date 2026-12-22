@@ -34,6 +34,8 @@ const ROUTES = [
   "/docs/product/find-the-suspect-range",
   "/docs/product/block-suspect-parts",
   "/docs/quality/write-an-8d-report",
+  "/docs/product/defect-pareto",
+  "/docs/quality/pareto-charts",
   "/docs/product/what-is-ruveqalabs",
   "/docs/product/spc-drift-early-warning",
   "/docs/product/glossary",
@@ -98,7 +100,7 @@ for (const width of [1440, 1280, 1024, 768]) {
   });
 }
 
-test("keyboard path: home → section → page → diagram part, focus visible, reduced motion", async ({ page }) => {
+test("keyboard path: home → guides, section → page → diagram part, focus visible, reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const ring = () =>
     page.evaluate(() => {
@@ -108,18 +110,19 @@ test("keyboard path: home → section → page → diagram part, focus visible, 
       const visible = cs.outlineStyle !== "none" && cs.outlineWidth !== "0px" ? "outline" : cs.boxShadow !== "none" ? "shadow" : "";
       return `${el.tagName}:${(el.textContent ?? "").trim().slice(0, 40)}:${visible}`;
     });
-  // home: the Quality intelligence card is reachable by Tab
+  // home: All guides is reachable by Tab, with a visible focus ring
   await open(page, "/docs");
   let found = "";
   for (let i = 0; i < 60 && !found; i++) {
     await page.keyboard.press("Tab");
-    const r = await ring();
-    if (/^A:.*Quality intelligence/.test(r) && !/Ruveqalabs docs/.test(r)) found = r;
+    const href = await page.evaluate(() => document.activeElement?.getAttribute("href"));
+    if (href === "/docs/guides") found = await ring();
   }
   expect(found).toMatch(/:(outline|shadow)$/);
   await page.keyboard.press("Enter");
-  await page.waitForURL(/\/docs\/quality$/);
+  await page.waitForURL(/\/docs\/guides$/);
   // section page → first page
+  await open(page, "/docs/quality");
   await page.locator('main a[href^="/docs/quality/"]').first().focus();
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/docs\/quality\/.+/);

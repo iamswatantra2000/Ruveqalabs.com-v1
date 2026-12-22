@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { peopleAccess } from "@/features/admin/people/access";
-import { openTools, SECTIONS } from "@/features/portal/catalog";
+import { mySections, openTools } from "@/features/portal/catalog";
 import { PageTransition, Shared } from "@/features/portal/page-transition";
 import { SectionIcon } from "@/features/portal/tool-icon";
 import { apiGet } from "@/lib/api/server";
@@ -22,8 +22,7 @@ function greeting(now: Date, tz: string): string {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-/** The product dashboard: where every sign-in lands. One tile per product section; only Quality
- *  Intelligence is live, so the screen holds a single, obvious choice. */
+/** The product dashboard: where every sign-in lands. One tile per product section the person can use. */
 export default async function Page() {
   const me = await apiGet<Me>("/auth/me");
   const first = me.user.display_name.trim().split(/\s+/)[0];
@@ -43,7 +42,7 @@ export default async function Page() {
           Your products
         </h2>
         <ul className="grid gap-6 lg:grid-cols-2">
-          {SECTIONS.map((s) => {
+          {mySections(me).map((s) => {
             const ready = openTools(s, me);
             return (
               <li key={s.id}>
