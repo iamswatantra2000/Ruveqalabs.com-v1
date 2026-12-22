@@ -144,3 +144,36 @@
 - **The job acts for one named workspace and finds its plants through their members.** *Why:* it needs no new way around the isolation between companies.
 - **Email is off until `SMTP_URL` is set, and no schedule is installed.** *Why:* sending needs an account and a sender address that only Swatantra can choose.
 - **Built without a design round.** *Why:* the same as step 6; it reuses existing parts, and he should look at it.
+
+## SPC drift warnings, backend (20 Dec)
+- **The check reads the whole plant again after every load and rollback.** *Why:* files arrive late and out of order. Reading everything gives one answer whatever the order, and takes about 1.4 seconds on the demo plant's 75,000 values.
+- **"Check needed" is saved in the same transaction as the load, and opening the drift page picks up a lost check.** *Why:* a restart between the two would otherwise lose a warning, and it needs no extra running program.
+- **Each part number at each machine has its own normal.** *Why:* two part types on one press have different forces, and mixed they look like jumps.
+- **A drift that a tool change doesn't stop stays one warning.** *Why:* the first version made three warnings of one worn punch. One problem must be one line on the screen.
+- **Marking a warning as checked makes the current values the new normal.** *Why:* otherwise the next file brings the same warning back, and people stop reading them.
+- **A drift that ended more than 14 days before the newest data isn't reported.** *Why:* the first load of an old file would bury the engineer in history.
+- **One email holds everything new for that plant, and a failed email is tried at the next check.** *Why:* one upload, one email. The row per person and warning is what stops a second one.
+- **The chart is saved with the warning.** *Why:* a checked warning must still show what the engineer saw, also after a rollback.
+
+## SPC drift warnings, screens (21 Dec)
+- **Raise an NCR from a warning fills in the plant, part number, a description in the email's words, and only the parts outside the limits (500 at most).** *Why:* good parts don't belong on an NCR, and an NCR holds 500 serials.
+- **The NCR is named after the warning when no defect is chosen ("Press force at OP30 is creeping up").** *Why:* "Defect on PH-7" says nothing.
+- **Creating that NCR checks off the warning with the NCR linked; if that call fails the warning just stays open.** *Why:* the NCR matters more, and an open warning is safe.
+- **The answers in Raise an NCR are kept per warning.** *Why:* they must not mix with an NCR someone left half done.
+- **The list sends only a thinned chart (60 points); one warning sends the whole one (240).** *Why:* the small picture needs only its shape.
+- **When the part records name no tool, a tool run takes its tool from the tool-change file.** *Why:* the trace page crashed on such plants (found while walking the drift screens); test `test_an_ncr_raised_from_a_warning_can_be_traced`.
+
+## SPC drift warnings, Kavya's walkthrough (21 Dec)
+- Walkthrough passed on a test copy with fake data; the report is `docs/plans/spc-drift-walkthrough.md`. Why: done-when 7 of the plan.
+- The press-force NCR range issue is logged, not fixed here. Why: what range an NCR from a drift should take is a quality-method call for Ingrid, not a screen fix.
+- Fixed: an NCR raised from a drift warning suggests the range "every part since the drift began" first; the tool runs stay as other choices. Why: Kavya's walkthrough; a tool near the drift may not touch the measurement that drifted, and the drift's start is the evidence the engineer acted on.
+- The NCR module looks the warning up through `drift.service.raised_as`, imported inside the function. Why: drift already imports the NCR service, so a top-level import would loop; this keeps "only another module's service".
+
+## 21 Dec 2026 · Supplier quality, backend (D-014)
+- Drift closed out: ADR-018 written, `docs/plans/spc-drift.md` marked built. Why: Architects' order, paperwork before the next app.
+- PPM counts the pieces **reported** on supplier-cause NCRs (6 for CC-2026-135), not the suspect range (2,981). Why: a suspect part isn't a bad part; PPM against a supplier must be parts that failed.
+- Parts built = distinct serials in `material_consumption` per trimmed supplier code; a lot unit counts its pieces from the newest export. Why: the 19 Dec double-load learning; the files carry "SUP-N02 " with a trailing space on purpose.
+- Marking a supplier needs `INVESTIGATE_8D` or `SUPPLIER_COMPLAINTS` (do), not `RAISE_NCR`. Options: anyone who can raise an NCR (the plan's first wording). Why: every role but auditor can raise an NCR, so a supervisor could blame a supplier; blame belongs with the 8D investigator.
+- `supplier_code` is a column on `ncrs` (migration 0021), no new table. Why: one supplier per NCR covers every planted case; a table waits for a real NCR with two.
+- Module `supplier_quality` has no tables; it reads `mesdata.service` and `ncr.service` only.
+- Screens not built. Why: Swatantra's rule, every screen is designed in Figma and approved before it is built.

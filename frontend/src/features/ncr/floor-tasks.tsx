@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleCheck } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
@@ -131,7 +132,7 @@ function TaskCard({ item }: { item: FloorTask }) {
           disabled={busy}
           className="flex h-control-floor min-w-44 items-center justify-center gap-2 rounded-button bg-accent-bg px-5 type-floor-body font-semibold text-fg-on-accent hover:bg-accent-hover disabled:opacity-60"
         >
-          {busy && <LoaderCircle aria-hidden size={20} className="animate-spin" />}
+          {busy && <Spin />}
           Mark checked
         </button>
       </div>

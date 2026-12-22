@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, Download, LoaderCircle, OctagonX, TriangleAlert, Upload } from "lucide-react";
+import { CircleCheck, Download, OctagonX, TriangleAlert, Upload } from "lucide-react";
+import { Loader, Spin } from "@/features/portal/loader";
 import { useId, useRef, useState } from "react";
 
 import { groupIssues, issuesCsv, num, splitMessage, where } from "@/features/imports/format";
@@ -193,7 +194,7 @@ export function InlineImport({
         )}
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={btn.primarySm} disabled={state.at === "loading"} onClick={() => void load(job)}>
-            {state.at === "loading" && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
+            {state.at === "loading" && <Spin />}
             {state.at === "loading" ? "Adding…" : "Add to plant data"}
           </button>
           <button type="button" className={btn.ghostSm} disabled={state.at === "loading"} onClick={() => setState({ at: "choose" })}>
@@ -209,7 +210,7 @@ export function InlineImport({
     return (
       <div className="flex flex-col items-start gap-4" aria-busy={checking || undefined}>
         <button type="button" className={btn.primarySm} disabled={checking} onClick={() => input.current?.click()}>
-          {checking && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
+          {checking && <Spin />}
           {checking ? "Checking every row…" : "Choose a file"}
         </button>
         <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void send(e.target.files?.[0])} />
@@ -240,12 +241,20 @@ export function InlineImport({
         aria-labelledby={`${id}-t`}
         className="flex flex-col items-center gap-3 rounded-[16px] border border-dashed border-strong bg-surface px-6 py-14 text-center duration-fast data-over:border-accent-fg data-over:bg-accent-subtle"
       >
-        <span className="flex size-11 items-center justify-center rounded-full bg-sunken text-fg-secondary">
-          {checking ? <LoaderCircle aria-hidden size={20} strokeWidth={1.5} className="animate-spin" /> : <Upload aria-hidden size={20} strokeWidth={1.5} />}
-        </span>
-        <p id={`${id}-t`} className="pt-h2 text-fg-primary">
-          {checking ? `Checking ${state.file}…` : "Drop the MES export here"}
-        </p>
+        {checking ? (
+          <div id={`${id}-t`}>
+            <Loader text={`Checking ${state.file}`} />
+          </div>
+        ) : (
+          <>
+            <span className="flex size-11 items-center justify-center rounded-full bg-sunken text-fg-secondary">
+              <Upload aria-hidden size={20} strokeWidth={1.5} />
+            </span>
+            <p id={`${id}-t`} className="pt-h2 text-fg-primary">
+              Drop the MES export here
+            </p>
+          </>
+        )}
         <p className="max-w-md type-body-sm text-fg-secondary">
           {checking ? "Every row is checked. A week's export takes a few seconds." : "Any export with a serial number and a time. The first time, you say what its columns hold."}
         </p>

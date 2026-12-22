@@ -16,15 +16,17 @@ export const metadata: Metadata = { title: QUALITY.title };
 /** Quality Intelligence: one choice between its built tools, each with one live line. The work
  *  itself (what needs you, stages, data status) is on the tool's own first screen. */
 export default async function Page() {
-  const [me, list, health] = await Promise.all([
+  const [me, list, health, drift] = await Promise.all([
     apiGet<Me>("/auth/me"),
     apiGet<NcrList>("/ncrs").catch(() => null),
     apiGet<DataHealth>("/imports/health").catch(() => null),
+    apiGet<{ open: number }>("/drift/count").catch(() => null),
   ]);
   const tools = QUALITY.tools.filter((t) => toolState(t, me) !== "soon");
   const status: Partial<Record<ToolId, string | null>> = {
     "ncr-8d": ncrStatus(list, me),
     "trace-qa": dataStatus(health),
+    "spc-drift": drift && (drift.open ? `${drift.open} to look at` : "No warnings"),
   };
   const firstOpen = tools.find((t) => toolState(t, me) === "open")?.id;
 
@@ -39,7 +41,7 @@ export default async function Page() {
           <p className="type-body text-fg-secondary">What do you want to do?</p>
         </header>
 
-        <ul className="pt-rise pt-rise-2 grid gap-6 md:grid-cols-2">
+        <ul className="pt-rise pt-rise-2 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {tools.map((t) => {
             const open = toolState(t, me) === "open";
             const inner = (

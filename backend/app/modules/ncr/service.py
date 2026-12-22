@@ -74,6 +74,7 @@ class NcrInfo:
     submitted_by: uuid.UUID | None = None
     due_on: date | None = None  # when the customer wants the 8D
     late: bool = False
+    supplier_code: str | None = None  # the supplier a person marked as the cause
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,6 +190,7 @@ def _info(
         ncr.due_on is not None
         and ncr.status not in ("approved", "closed")
         and ncr.due_on < plant_today(plants[ncr.plant_id].time_zone),
+        ncr.supplier_code,
     )
 
 
@@ -633,6 +635,66 @@ async def set_due(
     return await get_detail(sessions, actor, ncr_id)
 
 
+SUPPLIER_LONGEST = 64
+
+
+async def set_supplier(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID, code: str | None, *, ip: str | None
+) -> NcrDetail:
+    """A person marks (or clears) the supplier that caused this NCR. Only people do this; the
+    app suggests suppliers from the lots in the NCR's parts (`supplier_hints`)."""
+    code = (code or "").strip() or None
+    if code and len(code) > SUPPLIER_LONGEST:
+        raise AppError(422, "supplier_too_long", "A supplier code is at most 64 characters.")
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await load_ncr(s, actor, ncr_id, lock=True)
+        if ncr.status == "closed":
+            raise AppError(409, "wrong_step", "This NCR is closed.")
+        before = ncr.supplier_code
+        if before != code:
+            ncr.supplier_code = code
+            ncr.updated_at = datetime.now(UTC)
+            await audit_ncr(s, actor, ncr, "ncr.supplier_changed", {"from": before, "to": code}, ip)
+    return await get_detail(sessions, actor, ncr_id)
+
+
+async def supplier_hints(
+    sessions: Sessions, actor: Actor, ncr_id: uuid.UUID
+) -> list[mes.SupplierHint]:
+    async with tenant_transaction(sessions, context_of(actor.session)) as s:
+        ncr = await load_ncr(s, actor, ncr_id)
+        return await mes.suppliers_in(s, ncr.plant_id, await repository.items(s, ncr.id))
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierNcr:
+    id: uuid.UUID
+    number: str
+    title: str
+    status: str
+    plant_id: uuid.UUID
+    supplier_code: str
+    created_at: datetime
+    closed_at: datetime | None
+    parts_reported: int  # pieces the customer or plant reported: a serial is one
+
+
+async def supplier_ncrs(
+    s: AsyncSession, plant_ids: list[uuid.UUID], since: datetime | None
+) -> list[SupplierNcr]:
+    """NCRs a person marked as caused by a supplier, raised since `since` (None: all). Call
+    inside the caller's tenant transaction."""
+    rows = await repository.with_supplier(s, plant_ids, since)
+    counts = await repository.item_counts(s, [n.id for n in rows]) if rows else {}
+    return [
+        SupplierNcr(
+            n.id, n.number, n.title, n.status, n.plant_id, n.supplier_code or "",
+            n.created_at, n.closed_at, counts.get(n.id, 0),
+        )
+        for n in rows
+    ]  # fmt: skip
+
+
 @dataclass(frozen=True, slots=True)
 class PulseInfo:
     """The plant numbers on the Quality Intelligence dashboard (all from NCR data)."""
@@ -882,8 +944,22 @@ async def trace(
         ncr = await load_ncr(s, actor, ncr_id)
         serials = await repository.items(s, ncr.id)
         return await investigation.trace(
-            s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+            s,
+            ncr.plant_id,
+            serials,
+            ncr.defect_code,
+            await _zone(s, ncr),
+            pick,
+            await _drift_start(s, ncr.id),
         )
+
+
+async def _drift_start(s: AsyncSession, ncr_id: uuid.UUID) -> tuple[datetime, str] | None:
+    """When the drift warning this NCR was raised from began. Imported here, not at the top:
+    the drift module already imports this one."""
+    from app.modules.drift import service as drift  # noqa: PLC0415
+
+    return await drift.raised_as(s, ncr_id)
 
 
 def _plan_tasks(
@@ -954,7 +1030,13 @@ async def confirm_containment(
             )
         else:
             tr = await investigation.trace(
-                s, ncr.plant_id, serials, ncr.defect_code, await _zone(s, ncr), pick
+                s,
+                ncr.plant_id,
+                serials,
+                ncr.defect_code,
+                await _zone(s, ncr),
+                pick,
+                await _drift_start(s, ncr.id),
             )
             rng = tr.suggested
             if rng is None or (pick and rng.candidate.id != pick):

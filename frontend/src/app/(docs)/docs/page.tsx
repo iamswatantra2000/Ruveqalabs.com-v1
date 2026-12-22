@@ -1,87 +1,87 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { listDocs } from "@/features/docs/content/loader";
-import { SECTIONS } from "@/features/docs/content/sections";
-import { getWhatsNew } from "@/features/docs/content/whats-new";
-import { ListPageSkeleton } from "@/features/docs/shell/doc-skeleton";
-import { formatDate, SectionCard } from "@/features/docs/shell/parts";
+import { Bracket } from "@/features/docs/case/parts";
+import { CASE_STEPS, stepHref } from "@/features/docs/case/steps";
+import { buttonClass } from "@/features/docs/components/button-styles";
+import { BigSearch } from "@/features/docs/search/big-search";
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+const COMMON = [
+  ["Raise an NCR", "/docs/product/raise-an-ncr"],
+  ["Block parts at risk", "/docs/product/block-suspect-parts"],
+  ["Read an NCR", "/docs/product/read-an-ncr"],
+] as const;
 
-/** Docs home: one card per section (Ruveqalabs docs, Quality intelligence, MES intelligence)
- *  and the What's new rail. `?state=loading | error`. */
-export default async function DocsHome({ searchParams }: Props) {
-  const state = (await searchParams).state;
-  if (state === "loading") return <ListPageSkeleton />;
+const PARTS = 30;
+const CHANGE = 12;
+const RETURNED = new Set([12, 14, 16, 19]);
+const LINK = "inline-flex min-h-11 items-center gap-1.5 rounded-input text-accent-fg hover:underline [[data-density=floor]_&]:min-h-docs-target";
 
-  const docs = listDocs();
-
-  if (state === "error") {
-    // The section cards failed: fall back to a plain list of every page (flows.md D01 error).
-    return (
-      <div className="flex w-docs-content flex-col gap-6">
-        <h1 className="type-docs-h1 text-fg-primary">Ruveqalabs Docs</h1>
-        <p className="rounded-card border border-warning-border bg-warning-bg px-4 py-3 type-docs-small text-fg-secondary">
-          Part of this page didn&apos;t load. Here is every page as a plain list.
-        </p>
-        <ul className="flex flex-col gap-2">
-          {docs.map((d) => (
-            <li key={d.href}>
-              <Link href={d.href} className="type-docs-body text-accent-fg hover:underline">
-                {d.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
+/** Docs home (Figma DS1): one example case to follow, then a quick way to an answer. */
+export default function DocsHome() {
   return (
-    <div className="flex gap-docs-gap">
-      <div className="flex w-docs-content min-w-0 flex-col gap-10 [[data-density=floor]_&]:w-full">
-        <header className="flex flex-col gap-2">
-          <p className="type-label text-fg-muted">Docs</p>
-          <h1 className="type-docs-h1 text-fg-primary">Ruveqalabs Docs</h1>
-          <p className="type-docs-lead text-fg-secondary">How to use Ruveqalabs, and the quality and MES knowledge behind it.</p>
-        </header>
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col">
+      <header className="flex flex-col items-center gap-5 pt-8 pb-12 text-center lg:pt-12">
+        <p className="type-docs-small text-fg-secondary">An example case, with made-up data</p>
+        <h1 className="type-docs-display text-balance text-fg-primary">
+          14 brackets came back cracked. <span className="text-fg-muted lg:block">See how a quality team solves it.</span>
+        </h1>
+        <Link href={stepHref(CASE_STEPS[0]!.slug)} className={buttonClass("primary", "mt-3")}>
+          Start the case
+        </Link>
+      </header>
 
-        <section aria-label="Sections" className="grid grid-cols-1 gap-4">
-          {SECTIONS.map((s) => {
-            const pages = docs.filter((d) => d.section === s.id);
-            return (
-              <SectionCard
-                key={s.id}
-                eyebrow={`${pages.length} ${pages.length === 1 ? "page" : "pages"}`}
-                title={s.label}
-                blurb={s.blurb}
-                meta={s.groups
-                  .filter((g) => pages.some((p) => p.group === g.id))
-                  .map((g) => (
-                    <span key={g.id}>{g.label}</span>
-                  ))}
-                href={`/docs/${s.id}`}
-              />
-            );
-          })}
-        </section>
+      <div aria-hidden className="flex justify-between pb-10">
+        {Array.from({ length: PARTS }, (_, i) => (
+          <span key={i} className={`docs-part ${i % 2 ? "max-sm:hidden" : ""}`} style={{ animationDelay: `${i * 18}ms` }}>
+            <Bracket kind={i < CHANGE ? "safe" : RETURNED.has(i) ? "returned" : "suspect"} className="w-4 lg:w-[26px]" />
+          </span>
+        ))}
       </div>
 
-      <aside aria-labelledby="whats-new" className="ml-4 hidden w-docs-toc shrink-0 flex-col gap-3 xl:flex [[data-density=floor]_&]:hidden">
-        <h2 id="whats-new" className="type-label text-fg-muted">
-          What&apos;s new
+      <ol aria-label="The case in five steps" className="grid gap-y-6 sm:grid-cols-5">
+        {CASE_STEPS.map((s, i) => (
+          <li key={s.slug}>
+            <Link href={stepHref(s.slug)} className="group flex gap-4 rounded-input sm:flex-col">
+              <span className="flex items-center">
+                <span
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-full border type-docs-small-strong transition-colors duration-fast group-hover:border-accent-bg group-hover:text-accent-fg ${
+                    i === 0 ? "border-accent-bg bg-accent-subtle text-accent-fg" : "border-default text-fg-secondary"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                {i < CASE_STEPS.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-default sm:block" />}
+              </span>
+              <span className="flex flex-col gap-0.5 sm:pr-4">
+                <span className="type-docs-h4 text-fg-primary">{s.name}</span>
+                <span className="type-docs-small text-fg-secondary">{s.question}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+
+      <section aria-labelledby="answer" className="flex flex-col items-center gap-5 pt-20">
+        <h2 id="answer" className="type-docs-h4 text-fg-primary">
+          Just need an answer?
         </h2>
-        <ul className="flex flex-col gap-3">
-          {getWhatsNew().map((n) => (
-            <li key={n.title} className="border-l border-default pl-3">
-              <Link href={n.href} className="flex flex-col gap-0.5 rounded-input">
-                <span className="type-docs-caption text-fg-muted">{formatDate(n.date, false)}</span>
-                <span className="type-docs-small text-fg-secondary hover:text-fg-primary">{n.title}</span>
+        <BigSearch />
+        <ul className="flex flex-wrap justify-center gap-x-8">
+          {COMMON.map(([label, href]) => (
+            <li key={href}>
+              <Link href={href} className={`${LINK} type-docs-small`}>
+                {label}
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/docs/guides" className={`${LINK} type-docs-small-strong`}>
+              All guides <ArrowRight aria-hidden size={16} strokeWidth={1.5} />
+            </Link>
+          </li>
         </ul>
-      </aside>
+      </section>
     </div>
   );
 }

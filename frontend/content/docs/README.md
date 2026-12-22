@@ -38,6 +38,8 @@ type: how-to            # tutorial | how-to | reference | explanation | release-
 audience: [quality-engineer]   # quality-engineer | quality-head | supervisor | admin | evaluator | everyone
 section: product
 group: ncrs
+layout: short           # optional: the short guide layout (answer, one picture, steps, folded help)
+case: complaint         # optional, short guides: the step of the example case that shows this task
 order: 2                # position inside the group
 time: 3 min             # reading time, optional
 updated: 2026-12-06
@@ -69,6 +71,9 @@ components remain; spec in `components.md`:
 | `<Term id="ncr">NCR</Term>` | Shows the glossary definition on hover or tap. Use on the first use of a term. |
 | `<Diagram name="…">` with `<Part>` | One of our own diagrams (8D, fishbone, ISA-95, genealogy, NCR lifecycle); the part text is readable below it. |
 | `<Figure …/>` | An image with its caption and credit line (see Images). |
+| `<Help title="…">` | Short guides: one folded answer under "If you get stuck". Add `open` to the first. The title is also found by search. |
+| `<RaiseNcrPicture />` | Drawn picture of the first Raise an NCR screen. |
+| `<NcrPicture />` | Drawn picture of the top of an NCR: the sentence, its button and the five steps. |
 | `<Feedback />` | "Was this page helpful?"; added to every page automatically. |
 
 ## Images

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Live-app watcher every 5 minutes. Installed by `make watch-install`, which copies watch.sh to
+     ~/ruveqalabs-backups/bin/ and fills in __HOME__. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.ruveqalabs.watch</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>__HOME__/ruveqalabs-backups/bin/watch.sh</string></array>
+  <key>WorkingDirectory</key><string>__HOME__/ruveqalabs-backups</string>
+  <key>StartInterval</key><integer>300</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__HOME__/ruveqalabs-backups/watch-launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/ruveqalabs-backups/watch-launchd.log</string>
+</dict>
+</plist>

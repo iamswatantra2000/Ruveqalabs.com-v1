@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { ArrowRight, OctagonX, TriangleAlert } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 
@@ -142,7 +143,7 @@ export function SignInForm({ next }: { next: string }) {
       <button type="submit" disabled={sending || problem?.blocked} className="pt-btn pt-btn-primary w-full">
         {sending ? (
           <>
-            <LoaderCircle aria-hidden size={18} strokeWidth={1.75} className="animate-spin" /> Signing in…
+            <Spin /> Signing in…
           </>
         ) : (
           <>

@@ -46,8 +46,20 @@ export const QUALITY: Section = {
       href: "/ask",
       needs: ["ask_mes"],
     },
-    { id: "spc-drift", title: "SPC drift warnings", body: "A trend on any characteristic, flagged before it crosses a limit." },
-    { id: "supplier", title: "Supplier quality", body: "PPM, NCRs and 8D response time for every supplier." },
+    {
+      id: "spc-drift",
+      title: "Drift warnings",
+      body: "See when a measurement creeps or jumps, before parts go bad.",
+      href: "/quality/drift",
+      needs: ["act_on_spc"],
+    },
+    {
+      id: "supplier",
+      title: "Supplier quality",
+      body: "PPM and NCRs for every supplier, counted from your parts.",
+      href: "/quality/suppliers",
+      needs: ["supplier_complaints"],
+    },
     { id: "pfmea", title: "PFMEA gap finder", body: "Checks your PFMEA against real failures." },
   ],
 };

@@ -53,6 +53,9 @@ from app.modules.ncr.schemas import (
     SectionIn,
     SerialCheckIn,
     SerialCheckOut,
+    SupplierHintList,
+    SupplierHintOut,
+    SupplierIn,
     TaskOut,
     TickIn,
     TraceOut,
@@ -68,6 +71,12 @@ Blocker = Annotated[Actor, Depends(require(Action.BLOCK_STOCK))]
 Ticker = Annotated[Actor, Depends(require_any(*TICK_CONTAINMENT))]
 Investigator = Annotated[Actor, Depends(require(Action.INVESTIGATE_8D))]
 Approver = Annotated[Actor, Depends(require(Action.APPROVE_8D))]
+SupplierMarker = Annotated[
+    Actor,
+    Depends(
+        require_any((Action.INVESTIGATE_8D, Access.DO), (Action.SUPPLIER_COMPLAINTS, Access.DO))
+    ),
+]
 Actioner = Annotated[
     Actor,
     Depends(require_any((Action.INVESTIGATE_8D, Access.DO), (Action.APPROVE_8D, Access.DO))),
@@ -183,6 +192,27 @@ async def set_due(
     ncr_id: uuid.UUID, body: DueIn, actor: Actioner, sessions: SessionsDep, ip: ClientIpDep
 ) -> NcrDetailOut:
     return _detail(await service.set_due(sessions, actor, ncr_id, body.due_on, ip=ip))
+
+
+@router.put("/{ncr_id}/supplier")
+async def set_supplier(
+    ncr_id: uuid.UUID,
+    body: SupplierIn,
+    actor: SupplierMarker,
+    sessions: SessionsDep,
+    ip: ClientIpDep,
+) -> NcrDetailOut:
+    """Mark the supplier that caused this NCR, or clear it. A person decides; never the app."""
+    return _detail(await service.set_supplier(sessions, actor, ncr_id, body.supplier_code, ip=ip))
+
+
+@router.get("/{ncr_id}/suppliers")
+async def supplier_hints(
+    ncr_id: uuid.UUID, actor: Viewer, sessions: SessionsDep
+) -> SupplierHintList:
+    """Suppliers whose lots are in this NCR's parts: suggestions for the person who decides."""
+    found = await service.supplier_hints(sessions, actor, ncr_id)
+    return SupplierHintList(items=[SupplierHintOut(**asdict(h)) for h in found])
 
 
 @router.get("/{ncr_id}")

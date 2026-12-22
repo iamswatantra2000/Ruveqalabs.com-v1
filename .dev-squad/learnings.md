@@ -93,3 +93,21 @@
 - Asking for a due date on an approved 8D looked harmless in code and silly on screen. Walk each new control through every status.
 - Known gap: real delivery is not tested, only the conversation with the mail server. Send the first one to ourselves.
 - Known gap: if the database fails right after an email goes out, that one email can repeat.
+
+## SPC drift warnings, backend (20 Dec)
+- A fake plant with an answer key found what unit tests did not: loading the tool-change file split one creep into three warnings.
+- Known limit: a process that wanders a lot by itself still gives false warnings (38 of 60 quiet runs at a wander of 0.2 of the part spread, none at 0.1). Ingrid should judge this on real data before a pilot relies on it.
+- Known gap: drift emails are tested against a fake mail server only. The first real one goes to ourselves.
+- Known limit: parts without a machine in the file count as one machine per station.
+
+## SPC drift warnings, screens (21 Dec)
+- Walking the whole path in a browser (warning → NCR → trace) found a crash in an older module that no test covered: the trace's tool runs assumed every part names its tool.
+- A copy of the web app for testing needs a real copy of `design-system`, not a link (Turbopack refuses files outside its root), and an empty `.next`.
+- The demo plant's serial example (BRK220-…) refuses the drift plant's PH7- serials; a test copy has to clear it.
+
+## SPC drift warnings, Kavya's walkthrough (21 Dec)
+- An NCR raised from a drift warning gets its range from the trace, which looks for the nearest tool change on the machine. For a measurement the tool doesn't touch (press force vs. a screw bit) that is the wrong anchor; the drift's own start is the better one.
+- A test API needs `SMTP_URL=log` to show the emails it would send; with it empty, nothing is sent or logged.
+- The NCR is linked to its warning only after it is created (the raise flow marks the warning checked, then opens the NCR), so the trace must look the warning up each time, not at creation.
+- 21 Dec 2026 · The plan's first rule for who may blame a supplier ("anyone who can raise an NCR") read fine and was wrong: the role matrix lets supervisors raise NCRs. A test that signs in as a supervisor caught it. Check a new permission against the matrix, not against the plan's wording.
+- 21 Dec 2026 · The supplier answer key reads the plant xlsx files directly, so it shares no code with the app's counting; the app matched it on the first run (36,550 parts each, 164 PPM for SUP-N02).

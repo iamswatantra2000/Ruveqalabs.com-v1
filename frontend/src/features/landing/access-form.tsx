@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, CircleCheck, Copy, LoaderCircle, OctagonX, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, CircleCheck, Copy, OctagonX, TriangleAlert } from "lucide-react";
+import { Spin } from "@/features/portal/loader";
 import { useEffect, useId, useRef, useState } from "react";
 
 const ROLES = [
@@ -16,10 +17,6 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/;
 const SITE_URL = "https://ruveqalabs.com";
 
 type Ticket = { ticket: string; position: number; already_joined: boolean };
-type Step =
-  | { kind: "email"; error?: string }
-  | { kind: "role"; sending?: string; error?: string }
-  | { kind: "joined"; ticket: Ticket };
 
 async function join(email: string, role: string): Promise<Ticket> {
   let resp: Response;
@@ -38,135 +35,96 @@ async function join(email: string, role: string): Promise<Ticket> {
   throw new Error(body?.error?.message ?? "Something went wrong on our side. Try again in a minute.");
 }
 
-/** Early-access request (the landing CTA), in two short steps: email, then role (one tap sends it).
- *  States: email, invalid email, role, sending, failed, joined, already joined. */
-export function AccessForm() {
+type State = { kind: "form"; error?: string; field?: "email"; sending?: boolean } | { kind: "joined"; ticket: Ticket };
+
+/** Book a demo (Landing v3 CTA, Figma 135:885): work email + role in one form, one button.
+ *  Same endpoint as before (/api/waitlist). States: idle, invalid email, sending, failed, joined,
+ *  already joined. */
+export function DemoForm() {
   const id = useId();
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<Step>({ kind: "email" });
+  const [role, setRole] = useState<string>(ROLES[0].value);
+  const [state, setState] = useState<State>({ kind: "form" });
   const emailRef = useRef<HTMLInputElement>(null);
-  const stepRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
 
-  // Move focus with the step, so keyboard and screen-reader users follow along.
   useEffect(() => {
-    if (step.kind === "role" && !step.sending && !step.error) stepRef.current?.querySelector<HTMLButtonElement>("button[data-role]")?.focus();
-    if (step.kind === "joined") stepRef.current?.focus();
-  }, [step]);
+    if (state.kind === "joined") doneRef.current?.focus();
+  }, [state.kind]);
 
-  if (step.kind === "joined") {
+  if (state.kind === "joined") {
     return (
-      <div ref={stepRef} tabIndex={-1} className="outline-none focus-visible:shadow-none">
-        <Joined email={email} ticket={step.ticket} />
+      <div ref={doneRef} tabIndex={-1} className="outline-none focus-visible:shadow-none">
+        <Joined email={email} ticket={state.ticket} />
       </div>
     );
   }
 
-  if (step.kind === "role") {
-    const sending = step.sending;
-    async function pick(role: string) {
-      setStep({ kind: "role", sending: role });
-      try {
-        setStep({ kind: "joined", ticket: await join(email, role) });
-      } catch (err) {
-        setStep({ kind: "role", error: (err as Error).message });
-      }
-    }
-    return (
-      <div ref={stepRef} className="flex flex-col gap-3">
-        <p id={`${id}-role-q`} className="type-body-sm font-semibold text-fg-primary">
-          Last step: which is closest to your role?
-        </p>
-        <div role="group" aria-labelledby={`${id}-role-q`} aria-busy={sending ? true : undefined} className="grid w-full grid-cols-2 gap-2">
-          {ROLES.map((r) => (
-            <button
-              key={r.value}
-              type="button"
-              data-role={r.value}
-              disabled={Boolean(sending)}
-              onClick={() => pick(r.value)}
-              className="flex h-11 items-center justify-center gap-2 rounded-button border border-default bg-sunken px-3 type-body-sm font-medium whitespace-nowrap text-fg-primary duration-fast hover:border-accent-fg hover:bg-accent-subtle disabled:cursor-progress disabled:opacity-45 data-[on=true]:border-accent-fg data-[on=true]:bg-accent-subtle data-[on=true]:opacity-100"
-              data-on={sending === r.value}
-            >
-              {sending === r.value && <LoaderCircle aria-hidden size={14} strokeWidth={1.5} className="animate-spin" />}
-              {r.label}
-            </button>
-          ))}
-        </div>
-        {step.error && <Alert>{step.error}</Alert>}
-        <button
-          type="button"
-          disabled={Boolean(sending)}
-          onClick={() => {
-            setStep({ kind: "email" });
-            window.requestAnimationFrame(() => emailRef.current?.focus());
-          }}
-          className="inline-flex h-control-sm w-fit items-center gap-1 rounded-button pr-2 type-caption text-fg-muted duration-fast hover:text-fg-primary disabled:opacity-45"
-        >
-          <ChevronLeft aria-hidden size={14} strokeWidth={1.5} />
-          {email}
-        </button>
-      </div>
-    );
-  }
-
-  function next(e: React.FormEvent<HTMLFormElement>) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const value = email.trim().toLowerCase();
     if (!EMAIL.test(value)) {
-      setStep({ kind: "email", error: value ? "Enter an email like name@company.com." : "Enter your work email to request access." });
+      setState({ kind: "form", field: "email", error: value ? "Enter an email like name@company.com." : "Enter your work email to book a demo." });
       emailRef.current?.focus();
       return;
     }
     setEmail(value);
-    setStep({ kind: "role" });
+    setState({ kind: "form", sending: true });
+    try {
+      setState({ kind: "joined", ticket: await join(value, role) });
+    } catch (err) {
+      setState({ kind: "form", error: (err as Error).message });
+    }
   }
 
-  const error = step.error;
+  const emailError = state.field === "email" ? state.error : undefined;
   return (
-    <form noValidate onSubmit={next} aria-label="Request early access" className="flex flex-col gap-2.5">
-      <label htmlFor={`${id}-email`} className="sr-only">
-        Work email
-      </label>
-      {/* Phone: field and button stacked, full width. sm and up: one pill with the button inside. */}
-      <div
-        data-error={error ? true : undefined}
-        className="group flex w-full flex-col gap-2 duration-fast sm:h-[52px] sm:flex-row sm:items-center sm:rounded-card sm:border sm:border-default sm:bg-sunken sm:p-1.5 sm:pl-4 sm:hover:border-strong sm:focus-within:border-accent-fg sm:focus-within:bg-surface sm:focus-within:shadow-focus data-error:sm:border-danger-solid"
-      >
-        <input
-          ref={emailRef}
-          id={`${id}-email`}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="you@yourplant.com"
-          value={email}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : `${id}-note`}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (error) setStep({ kind: "email" });
-          }}
-          className="h-12 w-full min-w-0 rounded-card sm:flex-1 border border-default bg-sunken px-4 type-body text-[16px] text-fg-primary outline-none duration-fast placeholder:text-fg-muted focus:border-accent-fg focus:bg-surface group-data-error:border-danger-solid sm:h-full sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:focus:bg-transparent sm:focus-visible:shadow-none"
-        />
-        <button
-          type="submit"
-          data-magnetic
-          className="rq-shine flex h-12 shrink-0 items-center justify-center gap-1 rounded-button sm:h-full bg-accent-bg pr-3 pl-4 type-body font-semibold whitespace-nowrap text-fg-on-accent duration-fast hover:bg-accent-hover"
-        >
-          Get early access
-          <ChevronRight aria-hidden size={16} strokeWidth={2} />
-        </button>
-      </div>
-      {error ? (
-        <p id={`${id}-error`} className="flex items-center gap-1.5 type-caption text-danger-fg">
+    <form noValidate onSubmit={submit} aria-label="Book a demo" aria-busy={state.sending ? true : undefined} className="flex flex-col gap-3">
+      <label htmlFor={`${id}-email`} className="sr-only">Work email</label>
+      <input
+        ref={emailRef}
+        id={`${id}-email`}
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        placeholder="you@yourplant.com"
+        value={email}
+        aria-invalid={emailError ? true : undefined}
+        aria-describedby={emailError ? `${id}-error` : undefined}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          if (state.error) setState({ kind: "form" });
+        }}
+        className="lp-input h-[52px] w-full rounded-[12px] px-4 text-[16px] text-fg-primary outline-none placeholder:text-fg-muted aria-invalid:border-danger-solid"
+      />
+      {emailError && (
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-[13px] text-danger-fg">
           <TriangleAlert aria-hidden size={14} strokeWidth={1.5} className="shrink-0" />
-          {error}
-        </p>
-      ) : (
-        <p id={`${id}-note`} className="type-caption text-fg-muted">
-          No newsletters. We only email you about your access.
+          {emailError}
         </p>
       )}
+      <label htmlFor={`${id}-role`} className="sr-only">Your role</label>
+      <div className="relative">
+        <select
+          id={`${id}-role`}
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          className="lp-input h-[52px] w-full appearance-none rounded-[12px] pr-10 pl-4 text-[14px] text-fg-primary outline-none sm:text-[15px]"
+        >
+          {ROLES.map((r) => (
+            <option key={r.value} value={r.value}>
+              Role · {r.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden size={16} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-fg-muted" />
+      </div>
+      {state.error && !emailError && <Alert>{state.error}</Alert>}
+      <button type="submit" disabled={state.sending} data-magnetic className="lp-btn lp-btn-primary rq-shine mt-1 w-full disabled:cursor-progress disabled:opacity-70">
+        <Spin on={Boolean(state.sending)} />
+        Book my demo
+        {!state.sending && <ChevronRight aria-hidden size={16} strokeWidth={2} className="lp-arrow" />}
+      </button>
     </form>
   );
 }
@@ -183,10 +141,6 @@ function Alert({ children }: { children: React.ReactNode }) {
 function Joined({ email, ticket }: { email: string; ticket: Ticket }) {
   const [copied, setCopied] = useState(false);
   const again = ticket.already_joined;
-
-  useEffect(() => {
-    window.dispatchEvent(new Event("rq:joined")); // the page flares the evidence line
-  }, []);
 
   async function copy() {
     try {

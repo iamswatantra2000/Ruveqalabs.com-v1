@@ -1,125 +1,60 @@
 ---
 title: "Raise an NCR"
-description: Turn a customer complaint into an NCR in four steps, check the plant's MES data is up to date, and enter the affected serials so the investigation can start.
+description: Select Raise an NCR on the NCR list, then answer four short screens. An NCR is the record of a problem with parts.
 type: how-to
 audience: [quality-engineer]
 section: product
 group: ncrs
 order: 2
-time: 6 min
-updated: 2026-12-13
+layout: short
+case: complaint
+time: 2 min
+updated: 2026-12-20
 status: published
 ---
 
 # Raise an NCR
 
-**Goal:** You'll raise an NCR from a customer complaint, with the affected parts found in the plant's data, so Ruveqalabs can find the suspect range.  ·  **Time:** 6 min
+<RaiseNcrPicture />
 
-## Before you start
+1. **Complaint**
 
-- Every role except auditor can raise an NCR.
-- Have the complaint at hand: the customer, their complaint number and the serial numbers of the bad parts.
-- To add MES data during the flow, you need the quality engineer or admin role. If you don't have it, ask a quality engineer to add the data, or save a draft.
+   Enter the customer, their complaint number and the defect. Or paste the customer's email and let the AI fill them in, then check every field.
 
-The flow has four steps: **Complaint**, **Plant data**, **Affected parts** and **Review**. Your answers are kept if you refresh the page. You can select a finished step in the tracker to go back to it.
+2. **Plant data**
 
-## 1. Complaint
+   Check that it says **Up to date**. If it doesn't, add a newer export from your MES, the system that records production.
 
-Select **New NCR** on the NCR list. The first step asks **What did the customer report?**
+3. **Affected parts**
 
-<Figure
-  src="/docs-images/product/raise-an-ncr-1.png"
-  width="1600"
-  height="1215"
-  alt="Step 1 of 4, What did the customer report, with Customer OEM-A, Complaint reference CC-2026-118, Defect Crack (CRK-01) and a short description filled in"
-  caption="Step 1 for the demo complaint from OEM-A."
-/>
+   Paste the serial or lot numbers from the complaint.
 
-1. Enter the **Customer**, for example `OEM-A`.
-2. Enter the **Complaint reference**: the customer's own number for the complaint, for example `CC-2026-118`.
-3. Choose the **Defect** from the plant's defect codes, for example **Crack (CRK-01)**.
-4. If you work at more than one plant, choose the **Plant**.
-5. Optional: describe **What did the customer see?** Write what was seen, not what you think caused it.
-6. Select **Continue**.
+4. **Check**
 
-## 2. Plant data
+   Read it once, then select **Create and investigate**.
 
-The second step asks **Is the plant's MES data up to date?** Ruveqalabs traces parts through the plant's MES data, so that data must cover the days the bad parts were made.
+## If you get stuck
 
-<Figure
-  src="/docs-images/product/raise-an-ncr-2.png"
-  width="1600"
-  height="1215"
-  alt="Step 2 of 4, Is the plant's MES data up to date, with a card for Plant 1 showing the date range and number of parts in its MES data"
-  caption="Step 2 shows the dates and the number of parts the plant's MES data covers."
-/>
+<Help title="Some numbers weren't found" open>
+Check for a typing mistake. If the parts were made after the last export, add a newer one.
+</Help>
 
-The card shows the dates and the number of parts the data covers, with one of three labels:
+<Help title="I have no plant data">
+On the **Plant data** screen, select **Carry on without data**. Then type the lot or serial numbers from the label.
+</Help>
 
-| Label | Meaning | What to do |
-| --- | --- | --- |
-| **Up to date** | The newest data is less than 2 days old | Select **Continue** |
-| **Older than 2 days** | The data may not include the newest parts | If the bad parts were made recently, select **Add a newer export** |
-| **Missing** | The plant has no MES data yet | Add the plant's export; you can't continue without it |
+<Help title="The parts come from more than one line">
+Raise one NCR for each line. Put only that line's numbers in each one.
+</Help>
 
-To add data, select **Add a newer export** and choose the export file from your MES (the largest file allowed is 50 MB). The import runs inside this step, so you don't lose your answers.
+<Help title="It offers parts the customer didn't report">
+These are parts your plant rejected for the same defect. Add only the ones that belong to this complaint. Older, unrelated ones can stop Ruveqalabs from finding which parts are at risk.
+</Help>
 
-## 3. Affected parts
+<Help title="I'm not ready to finish">
+Select **Save as draft**. Your answers are kept. Later, open the draft and select **Finish the draft**.
+</Help>
 
-The third step asks **Which parts are affected?**
-
-If the plant's own inspection rejected parts for the same defect, Ruveqalabs offers them first. All of them are ticked.
-
-<Figure
-  src="/docs-images/product/raise-an-ncr-3.png"
-  width="1600"
-  height="1565"
-  alt="Step 3 of 4 with an offer: 164 parts were rejected for Crack (CRK-01) in the latest MES data, a ticked list of serials, a Use these 164 parts button and a Not these, I'll type the serials link"
-  caption="The offer of the plant's own crack rejects. Use it only if those parts belong to this complaint."
-/>
-
-> [!WARNING] Untick any rejects that don't belong to this complaint. The plant's rejects can include normal background defects from before the problem started. In the demo plant, the 164 crack rejects include a few cracks from 16 to 19 November, days before the die change. With those parts included, no single tool or material run holds every affected part, so Ruveqalabs can't suggest a suspect range.
-
-Then:
-
-1. Select **Use these parts** to add the ticked rejects, or **Not these, I'll type the serials**.
-2. Paste or type the serials from the complaint in **Affected serials**: one per line, or separated by commas.
-3. Wait for the check under the box. Each serial is looked up in the plant's data.
-
-<Figure
-  src="/docs-images/product/raise-an-ncr-4.png"
-  width="1600"
-  height="1215"
-  alt="Affected serials box with 14 BRK220-L3 serials and a green check: All 14 found, L3, BRK-220, made 20 to 21 Nov"
-  caption="All 14 returned serials are found: one line, one part number, made on 20 and 21 November."
-/>
-
-| What the check says | What to do |
-| --- | --- |
-| **All 14 found · L3 · BRK-220 · made 20–21 Nov** | Select **Continue** |
-| **2 of 14 aren't in Plant 1's data yet** | Correct typing mistakes. If the parts were made after the last export, select **Add MES data** and add a newer export |
-| **These serials come from lines L2, L3. Raise one NCR per line.** | Split the serials and raise one NCR for each line |
-
-You can't continue until every serial is found and all of them come from one line.
-
-## 4. Review
-
-The last step, **Check and create**, shows what the NCR will say: the title (for example **Cracked BRK-220**), plant, customer, complaint, defect and affected parts.
-
-<Figure
-  src="/docs-images/product/raise-an-ncr-5.png"
-  width="1600"
-  height="1215"
-  alt="Step 4 of 4, Check and create, listing the NCR title Cracked BRK-220, plant, customer OEM-A, complaint CC-2026-118, defect Crack and 14 serials on L3"
-  caption="Check the NCR before you create it."
-/>
-
-Select **Create and investigate**. Ruveqalabs creates the NCR with the next number for the plant, such as `NCR-MNS-2026-002`, and opens it at the first stage, **Contain**.
-
-> [!NOTE] **Save as draft** is on every step. A draft keeps your answers but doesn't start the investigation. Use it when the serials or the MES data aren't ready yet.
-
-## What happens next
-
-Ruveqalabs traces the affected parts through the plant's data and suggests the suspect range. See [Find the suspect range](/docs/product/find-the-suspect-range).
-
-**Read next:** [Read an NCR](/docs/product/read-an-ncr)
+<Help title="I can't raise an NCR or add an export">
+Every role except auditor can raise an NCR. Adding an export needs the quality engineer or admin role. Ask your admin if you need access.
+</Help>

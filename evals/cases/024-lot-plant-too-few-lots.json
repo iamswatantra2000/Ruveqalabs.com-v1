@@ -1,0 +1,85 @@
+{
+ "id": "024-lot-plant-too-few-lots",
+ "kind": "sim",
+ "title": "Lot plant with 9 lots: too few to rank, must say so",
+ "why": "With 2 bad lots of 9, any split is likely chance; the app must list, not rank.",
+ "seed": 20261222,
+ "unit": "lot",
+ "returned": 2,
+ "plant": {
+  "prefix": "024-L",
+  "start": "2026-11-16T06:00:00",
+  "parts": 9,
+  "cycle_s": 3600,
+  "stations": [
+   {
+    "name": "IM",
+    "machines": [
+     "IM-1",
+     "IM-2",
+     "IM-3"
+    ],
+    "tool": "MO-1",
+    "operators": {
+     "A": "OP1",
+     "B": "OP2",
+     "C": "OP3"
+    },
+    "tool_changes": [
+     [
+      5,
+      "MO-2"
+     ]
+    ]
+   }
+  ],
+  "materials": [
+   {
+    "type": "resin",
+    "lots": [
+     [
+      0,
+      "R-1"
+     ],
+     [
+      3,
+      "R-2"
+     ],
+     [
+      6,
+      "R-3"
+     ]
+    ]
+   }
+  ],
+  "inspection": {
+   "station": "IM",
+   "check_code": "LOT",
+   "inspectors": {
+    "A": "QA1",
+    "B": "QA2",
+    "C": "QA3"
+   },
+   "catch": {
+    "QA1": 0.0,
+    "QA2": 0.0,
+    "QA3": 0.0
+   }
+  }
+ },
+ "defect": {
+  "code": "DEF-6",
+  "base_rate": 0.0,
+  "causes": [
+   {
+    "when": {
+     "tool:IM": "MO-2"
+    },
+    "rate": 0.7
+   }
+  ]
+ },
+ "expected": {
+  "too_few": true
+ }
+}

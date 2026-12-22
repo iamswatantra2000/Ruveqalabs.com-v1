@@ -36,6 +36,13 @@ class Ncr(Base):
         ForeignKeyConstraint(["tenant_id", "submitted_by"], ["users.tenant_id", "users.id"]),
         ForeignKeyConstraint(["tenant_id", "approved_by"], ["users.tenant_id", "users.id"]),
         ForeignKeyConstraint(["tenant_id", "closed_by"], ["users.tenant_id", "users.id"]),
+        Index(
+            "ix_ncrs_supplier",
+            "tenant_id",
+            "plant_id",
+            "supplier_code",
+            postgresql_where=text("supplier_code IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -51,6 +58,9 @@ class Ncr(Base):
     defect_code: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     due_on: Mapped[date | None] = mapped_column(Date)  # when the customer wants the 8D
+    # The supplier an engineer marked as the cause (docs/plans/supplier-quality.md). Never set
+    # by code: the app only suggests suppliers from the lots in the NCR's parts.
+    supplier_code: Mapped[str | None] = mapped_column(Text)
     # The confirmed suspect range and its counts, frozen at confirmation so a later import
     # can't change what was blocked.
     containment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

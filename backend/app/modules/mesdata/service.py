@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.mesdata import lookups, repository, trace, vocabulary
+from app.modules.mesdata import lookups, repository, series, trace, vocabulary
 from app.modules.mesdata.models import PlantChange
 
 # Column order per table for load_rows. tenant_id, plant_id and import_job_id come first and
@@ -200,6 +200,8 @@ async def runs_containing(
     """Every tool run and lot run that holds all `serials`, shortest first (tool before lot).
     When none does, the ones that hold most of them, fullest first, with what they miss."""
     tools = [Run("tool", **r) for r in await trace.tool_runs(session, plant_id, line, serials)]
+    if any(r.value is None for r in tools):
+        tools = _named(tools, await tool_changes(session, plant_id, line))
     lots = [Run("lot", **r) for r in await trace.lot_runs(session, plant_id, line, serials)]
     runs = tools + lots
     runs = [r for r in runs if not r.missing] or runs
@@ -220,6 +222,27 @@ async def completed_run(
     """Every part that finished `line` between two times (kind "manual": a person set them)."""
     row = await trace.completed_run(session, plant_id, line, from_ts, to_ts)
     return Run("manual", "range", "", **row) if row else None
+
+
+def _named(runs: list[Run], changes: "list[ToolChange]") -> list[Run]:
+    """A plant whose part records name no tool: the tool is the one the change before the run
+    put in, from the tool-change file (the same machine rule as trace.tool_runs)."""
+    out = []
+    for r in runs:
+        if r.value is None:
+            ours = [
+                c
+                for c in changes
+                if c.at <= r.from_ts
+                and (
+                    c.equipment_id == r.key
+                    if c.equipment_id and r.key != r.station
+                    else c.station == r.station
+                )
+            ]
+            r = replace(r, value=(ours[-1].tool_in if ours else None) or "not named")
+        out.append(r)
+    return out
 
 
 async def tool_changes(session: AsyncSession, plant_id: uuid.UUID, line: str) -> list[ToolChange]:
@@ -281,6 +304,39 @@ async def window(
 async def lot_pieces(session: AsyncSession, plant_id: uuid.UUID, lots: list[str]) -> dict[str, int]:
     """Pieces of each of these lots in the plant data now (the newest export of a lot counts)."""
     return await trace.lot_pieces(session, plant_id, lots)
+
+
+# ---- Supplier quality (docs/plans/supplier-quality.md) ----------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierHint:
+    """A supplier whose lots are in an NCR's parts: a suggestion, never the cause."""
+
+    supplier: str
+    lots: list[str]
+    parts: int  # how many of the NCR's serials or lots hold its material
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierUse:
+    supplier: str
+    lots: int
+    parts_built: int  # pieces built with its lots, each part once
+
+
+async def suppliers_in(
+    session: AsyncSession, plant_id: uuid.UUID, serials: list[str]
+) -> list[SupplierHint]:
+    if not serials:
+        return []
+    return [SupplierHint(*r) for r in await trace.suppliers_in(session, plant_id, serials)]
+
+
+async def supplier_use(
+    session: AsyncSession, plant_id: uuid.UUID, since: datetime | None
+) -> list[SupplierUse]:
+    return [SupplierUse(*r) for r in await trace.supplier_use(session, plant_id, since)]
 
 
 # ---- Traceability Q&A (ADR-016) -------------------------------------------------------------
@@ -750,3 +806,124 @@ async def measured(session: AsyncSession, plant_id: uuid.UUID) -> list[Measured]
 async def staff_ids(session: AsyncSession, plant_id: uuid.UUID) -> list[str]:
     """Every operator and inspector ID in the plant's data."""
     return await vocabulary.staff_ids(session, plant_id)
+
+
+# ---- Measurements over time, for the drift check ---------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Series:
+    """One measurement of one part number at one station and machine."""
+
+    line: str
+    station: str
+    equipment_id: str | None
+    parameter: str
+    unit: str | None
+    part_no: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Average:
+    first_at: datetime
+    last_at: datetime
+    mean: float
+    sd: float
+    segment: int
+
+
+@dataclass(frozen=True, slots=True)
+class Cut:
+    """A moment a series starts afresh. Without a parameter it is a tool change: it holds for
+    every measurement at the station (and machine, when the plant named one)."""
+
+    line: str
+    station: str
+    equipment_id: str | None
+    at: datetime
+    parameter: str | None = None
+    unit: str | None = None
+    part_no: str | None = None
+
+    def hits(self, x: Series) -> bool:
+        """Same rule as the CASE in series.averages."""
+        if (self.line, self.station) != (x.line, x.station):
+            return False
+        if self.parameter is None:
+            return None in (self.equipment_id, x.equipment_id) or (
+                self.equipment_id == x.equipment_id
+            )
+        return (self.equipment_id, self.parameter, self.unit, self.part_no) == (
+            x.equipment_id, x.parameter, x.unit, x.part_no
+        )  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class AnyChange:
+    line: str | None
+    station: str | None
+    equipment_id: str | None
+    kind: str  # "tool" for a row of a tool-change sheet, else one of CHANGE_KINDS
+    before: str | None
+    after: str | None
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class MeasuredPart:
+    serial_no: str
+    ts: datetime
+    value: float
+    outside: bool
+
+
+async def averages(
+    session: AsyncSession, plant_id: uuid.UUID, size: int, cuts: list[Cut]
+) -> dict[Series, list[Average]]:
+    rows = [asdict(c) | {"whole": c.parameter is None} for c in cuts]
+    out: dict[Series, list[Average]] = {}
+    for r in await series.averages(session, plant_id, size, rows):
+        key = Series(**{k: r[k] for k in Series.__slots__})
+        out.setdefault(key, []).append(Average(**{k: r[k] for k in Average.__slots__}))
+    return out
+
+
+async def all_changes(session: AsyncSession, plant_id: uuid.UUID) -> list[AnyChange]:
+    return [AnyChange(**r) for r in await series.changes(session, plant_id)]
+
+
+async def newest_value(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
+    """When the plant's newest measurement was taken; None without any."""
+    return await series.newest_value(session, plant_id)
+
+
+async def parts_measured(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    of: Series,
+    start: datetime,
+    end: datetime,
+    low: float | None,
+    high: float | None,
+    *,
+    limit: int,
+    offset: int = 0,
+) -> tuple[int, int, list[MeasuredPart]]:
+    """(parts, how many outside the limits, one page): those outside the limits come first."""
+    n, outside, rows = await series.parts(
+        session, plant_id, asdict(of), start, end, low, high, limit=limit, offset=offset
+    )
+    return n, outside, [MeasuredPart(**r) for r in rows]
+
+
+def limit_for(limits: list[LimitFor], of: Series) -> LimitFor | None:
+    """The plant's limits for one series: same part, station, measurement and unit."""
+    key = [limit_key(x or "") for x in (of.part_no, of.station, of.parameter, of.unit)]
+    return next(
+        (
+            x
+            for x in limits
+            if [limit_key(y or "") for y in (x.part_no, x.station, x.parameter, x.unit)] == key
+        ),
+        None,
+    )

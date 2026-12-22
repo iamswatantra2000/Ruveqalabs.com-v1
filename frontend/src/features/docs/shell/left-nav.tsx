@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 
-import type { NavModel, NavSection } from "./nav-model";
+import type { NavModel, NavPage, NavSection } from "./nav-model";
 
 /** Docs left nav: the three sections (Ruveqalabs docs, Quality intelligence, MES intelligence).
  *  Each section is a link to its landing page plus a disclosure (aria-expanded) with its groups
@@ -26,6 +26,25 @@ const ROW =
   "relative flex min-h-docs-nav-row w-full items-center gap-2 rounded-input px-3 type-docs-small transition-colors duration-fast [[data-density=floor]_&]:type-docs-floor-body";
 const CURRENT =
   "aria-[current=page]:bg-accent-subtle aria-[current=page]:font-semibold aria-[current=page]:text-accent-fg aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1 aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-accent-bg";
+
+function PageLinks({ pages, pathname, onNavigate }: { pages: NavPage[]; pathname: string; onNavigate?: () => void }) {
+  return (
+    <ul className="flex flex-col gap-0.5">
+      {pages.map((p) => (
+        <li key={p.href}>
+          <Link
+            href={p.href}
+            onClick={onNavigate}
+            aria-current={pathname === p.href ? "page" : undefined}
+            className={`${ROW} ${CURRENT} py-1.25 text-fg-secondary hover:bg-sunken hover:text-fg-primary`}
+          >
+            <span className="flex-1 truncate">{p.title}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function SectionBlock({ section: s, pathname, onNavigate }: { section: NavSection; pathname: string; onNavigate?: () => void }) {
   const [open, setOpen] = useState(true);
@@ -62,20 +81,7 @@ function SectionBlock({ section: s, pathname, onNavigate }: { section: NavSectio
           {s.groups.map((g) => (
             <div key={g.id} className="flex flex-col gap-0.5">
               <p className="px-3 pt-2 type-label text-fg-muted [[data-density=floor]_&]:type-floor-label">{g.label}</p>
-              <ul className="flex flex-col gap-0.5">
-                {g.pages.map((p) => (
-                  <li key={p.href}>
-                    <Link
-                      href={p.href}
-                      onClick={onNavigate}
-                      aria-current={pathname === p.href ? "page" : undefined}
-                      className={`${ROW} ${CURRENT} py-1.25 text-fg-secondary hover:bg-sunken hover:text-fg-primary`}
-                    >
-                      <span className="flex-1 truncate">{p.title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <PageLinks pages={g.pages} pathname={pathname} onNavigate={onNavigate} />
             </div>
           ))}
         </div>
@@ -84,14 +90,36 @@ function SectionBlock({ section: s, pathname, onNavigate }: { section: NavSectio
   );
 }
 
-/** The sticky 264 px rail (desk). Hidden in floor density, where the drawer takes over. */
+/** The sticky 264 px rail (desk). On a guide it lists that guide's topic only, with a way back to
+ *  All guides; section pages keep the full list. Hidden in floor density, where the drawer takes over. */
 export function DocsLeftNav({ model }: { model: NavModel }) {
+  const pathname = usePathname();
+  const topic = model.flatMap((s) => s.groups).find((g) => g.pages.some((p) => p.href === pathname));
   return (
     <nav
       aria-label="Docs"
-      className="sticky top-docs-topbar h-[calc(100dvh-var(--docs-topbar-h))] w-docs-nav shrink-0 overflow-y-auto border-r border-subtle px-3 py-6 [[data-density=floor]_&]:hidden"
+      className={`sticky top-docs-topbar h-[calc(100dvh-var(--docs-topbar-h))] w-docs-nav shrink-0 overflow-y-auto px-3 [[data-density=floor]_&]:hidden ${topic ? "py-10" : "border-r border-subtle py-6"}`}
     >
-      <DocsNavList model={model} />
+      {topic ? (
+        <div className="flex flex-col gap-4">
+          <AllGuides />
+          <div className="flex flex-col gap-1">
+            <p className="px-3 pb-1 type-docs-h4 text-fg-primary">{topic.label}</p>
+            <PageLinks pages={topic.pages} pathname={pathname} />
+          </div>
+        </div>
+      ) : (
+        <DocsNavList model={model} />
+      )}
     </nav>
+  );
+}
+
+export function AllGuides({ className = "px-3" }: { className?: string }) {
+  return (
+    <Link href="/docs/guides" className={`flex min-h-11 items-center gap-2 self-start rounded-input type-docs-small text-fg-secondary hover:text-fg-primary ${className}`}>
+      <ArrowLeft aria-hidden size={16} strokeWidth={1.5} />
+      All guides
+    </Link>
   );
 }

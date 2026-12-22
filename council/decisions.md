@@ -114,3 +114,57 @@
 **Later:** a "This is wrong" button before the first pilot; top defects and trend wait for the five quality engineer interviews.
 **Elena's conditions for the download:** only for people who can already see the parts, every download recorded, no operator names.
 **First if time is tight:** Elena's gate of 22 January.
+
+## D-012 SPC drift warnings is the next application, with email in the first version — 2026-12-20
+**Decision (by Swatantra):** build more applications before testing in a real factory, and alert quality engineers by email from the first version.
+**Next application:** SPC drift warnings. *Why:* the 6 Dec build plan already has it after Traceability, and the measurements are already loaded. This sets aside "second module by pilot pull" in the roadmap.
+**Email was planned as the second step; Swatantra moved it to the first.** *Why:* it is the easiest way to reach a quality engineer. It can go out right after an upload, so it needs no daily job.
+**Elena's conditions:** no part numbers, customers or operators in an email; her security check still comes before real plant data.
+**Plan:** `docs/plans/spc-drift.md`, waiting for approval.
+
+## D-013 MFA is built last, as its own block — 2026-12-21
+**Decision (by Swatantra):** the second sign-in check (MFA) for office roles is designed and built last, not now.
+*Why:* it is a crucial part of the auth system and needs several focused hours; it should not be squeezed between other work.
+**Effect on Elena's gate (22 Jan):** MFA stays on the gate, scheduled as the final block before 22 Jan. The other gate items go first.
+
+## D-014 Supplier quality is the next application; gate work runs alongside — 2026-12-21
+**Decision (Architects team, on Swatantra's ask to "decide the further plan"):** the fourth application is Supplier quality, first version: per supplier, lots used, parts built, supplier-cause NCRs and PPM, from plant data and NCRs. No AI, no email, no supplier logins. Plan: `docs/plans/supplier-quality.md`.
+*Options:* PFMEA gap finder (needs a new upload type and heavy AI matching); Cp/Cpk on drift (a follow-up, not an application); freezing features until 22 Jan (goes against D-012).
+*Why:* it reuses data we already hold (`material_consumption.supplier_code`, NCRs) and an existing permission (`SUPPLIER_COMPLAINTS`), and it is next on the portal list.
+**Blame rule (Kiran, Elena):** a supplier counts against an NCR only when an engineer marks it; the app only suggests.
+**One task per team, in this order:**
+- Developers: close Drift warnings first (ADR-018, mark `docs/plans/spc-drift.md` as built), then build Supplier quality.
+- MES (Tanvi, Ingrid): the supplier answer key on the demo data.
+- Deployment (Yash): nightly backup on the Mac and one tested restore, written into `docs/runbooks/restore.md`. Free; no new hosting.
+- Vision AI (Aditi): AI test set from 1 case to 30 before any new AI feature.
+- MFA stays last (D-013).
+
+## D-015 "Hosting in the client's region" waits for the first real client — 2026-12-21
+**Decision (Architects team):** no hosting move or spending now. The item stays on Elena's gate and must be settled by Swatantra before the first real client file is uploaded, not before a fixed date.
+*Why:* Swatantra keeps the backend on his Mac with nothing paid, and under D-012 there is no real-factory test until more applications exist; real client data is what makes this item binding. Choosing hosting means spending money, which is his decision.
+*Disagreement left visible:* Vikram wanted the choice made this week so the 22 Jan date stays real; Elena and Kiran held that 22 Jan only matters once a client file is coming.
+
+## D-016 No new application now: ship, then pass Elena's gate — 2026-12-21
+**Decision (by Swatantra, on the Architects team's review):** no fifth application yet. Finish the open tasks first.
+*Why:* four applications are built and none has been used outside; 5 of 7 gate items are open with 32 days to 22 Jan; 42 commits are not on `main`; discovery calls are at 0 of 15.
+**Order:** merge `feat/any-plant` into `main` (the publish hold in `frontend/vercel.json` stays; going live is done together with Swatantra) → nightly backup and a tested restore → error alerts → fill in the 7 runbooks → AI test set from 1 case to 30 → MFA last (D-013).
+**Next application:** chosen after the gate passes and the first quality engineer interviews are in.
+*Disagreement left visible:* Vikram would allow a small fifth application alongside the gate work; Kiran, Elena and Nikhil said no.
+
+## D-017 D-016 items 1 to 5 done; how each was done — 2026-12-22
+**By:** Architects team, on Swatantra's ask to "complete from 1 to 5". MFA stays last (D-013).
+**Order changed (merge last, not first):** items 2–5 change code, so one full test run on the finished branch proves everything; merging first would have needed two runs of ~25 minutes.
+**2 Backup:** nightly at 02:30 by launchd, database dumped inside the Postgres container (the Mac's pg_dump 15 cannot read Postgres 16) plus the S3 volume, 14 kept, in `~/ruveqalabs-backups/nightly`. *Why launchd:* it runs a missed job on wake, and the Mac sleeps. The script is copied out of the repo because macOS blocks background jobs from reading ~/Desktop. Restore tested into a scratch database: all 31 tables and 481,066 rows match live, forced RLS on 29 tables.
+**3 Alerts:** two parts. The API emails one alert per kind of error per 15 minutes, with only the error type, the route with IDs hidden and the request ID (*why:* error messages can carry part numbers and names). A watcher on the Mac checks Docker, API, tunnel and backup age every 5 minutes and shows a macOS notification on change. *Free, nothing new hosted.* **Gap:** emails go out only once `SMTP_URL` and `ALERT_EMAIL` are set; neither is set today.
+**4 Runbooks:** all 7 written from how the system really runs (Mac, quick tunnel, Vercel hold), plus `error-alert.md`. **Gap:** onboarding and offboarding a tenant have no script; the runbooks give the manual steps and say so.
+**5 Test set:** 29 simulated plants (each one planted cause, expected answer written from it) + BRK-220 = 30. Find cause right on 26 of 29, gate 80% passed; runs in CI in 2 s. *Why simulated:* a plant per case by hand would take weeks; a seeded simulator gives exact answer keys. **Not done:** the AI wording (D4 sentences with citations) is not scored on these cases; that needs the real model (cost) and goes to Aditi.
+**Found, for the Developers team:** (a) an inspector who lets parts through is only found through the returned sample; (b) part plants have no minimum sample, so a chance shift split with 4 returned parts gets ranked. Cases 018, 019, 026 stay failing until fixed in `investigation/causes.py`.
+**Seen while checking:** the live API on :8010 and the tunnel are down (since 21 Dec). The watcher reports it. Not restarted: going live is done with Swatantra.
+
+## D-018 Find cause: a chance check, and inspector escapes judged against the others — 2026-12-22
+**Decision (by Swatantra: "Fix cause ranking"; method by the Architects team):** two rules added to `investigation/causes.py`.
+- **Chance check:** a factor on parts is ranked only if its share of bad parts would come up by chance less than 1 in 1,000 times. *Why 1 in 1,000:* a file holds dozens of factors, so 1 in 20 would find a false cause in most NCRs; in the 29 cases real causes sit below 1 in 10^15 and the false one at 1 in 22, so the line has a wide margin.
+- **Escapes:** an inspector is named when they passed at least 3 returned parts and their share of passed bad parts is above the others' at that station by more than chance (1 in 100). Replaces the fixed 30-point gap, which never fires when most bad parts are caught in-house.
+**Result:** 29 of 29 cases right; no inspector blamed wrongly in any case. Unit tests added that fail on the old rules.
+**Cases 018 and 019 changed from 12 to 25 returned parts.** *Why:* at 12 the weak inspector's numbers match ordinary inspectors' (p about 0.04 in four cases), so the expectation could not be met by any method without blaming innocent people. Kiran: the product should say nothing about an inspector on a small complaint, and now does.
+*Disagreement left visible:* Nikhil wanted the AI wording scored before this fix, so the AI is measured on the old ranking too; Swatantra chose the fix first.

@@ -14,6 +14,10 @@ export type Frontmatter = {
   time?: string;
   updated?: string;
   status: DocStatus;
+  /** "short": the answer, one picture, short steps, then folded help (Figma "Docs · Story redesign", DS3). */
+  layout?: "short";
+  /** Short guides: the step of the example case that shows this task (features/docs/case/steps.ts). */
+  case?: string;
 };
 
 /** One .mdx file, without its compiled body (cheap: used for nav, lists and search). */

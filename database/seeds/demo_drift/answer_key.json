@@ -1,0 +1,41 @@
+{
+  "limits": {
+    "Press force": [
+      43.0,
+      53.0
+    ],
+    "Screw torque": [
+      8.3,
+      9.7
+    ],
+    "Bore diameter": [
+      21.97,
+      22.03
+    ],
+    "Oil temperature": null
+  },
+  "quiet.csv": {
+    "drifts": [],
+    "first_outside": {}
+  },
+  "drifting.csv": {
+    "drifts": [
+      {
+        "measurement": "Press force",
+        "kind": "creep",
+        "way": "up",
+        "from": "2026-12-04T06:00:00"
+      },
+      {
+        "measurement": "Screw torque",
+        "kind": "jump",
+        "way": "down",
+        "from": "2026-12-06T08:00:00"
+      }
+    ],
+    "first_outside": {
+      "FORCE": "2026-12-08T12:03:00",
+      "TORQUE": "2026-12-10T05:00:00"
+    }
+  }
+}

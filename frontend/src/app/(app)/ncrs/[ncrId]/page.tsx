@@ -28,6 +28,7 @@ export default async function Page({ params, searchParams }: Props) {
       canTick={perms.block_stock === "do" || perms.sign_handover === "do"}
       canInvestigate={perms.investigate_8d === "do"}
       canApprove={perms.approve_8d === "do"}
+      canMarkSupplier={perms.investigate_8d === "do" || perms.supplier_complaints === "do"}
       meId={me.user.id}
       view={step && /^[0-4]$/.test(step) ? Number(step) : null}
     />

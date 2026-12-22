@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { Photos } from "./photos";
 import { dueDay, FormLink, Glance, KindTag, PdfLink, ReportSection, SECTION_TITLES, sectionOf, SOURCE, Sources, WordLink } from "./report-parts";
 import { useAct } from "./use-act";
+import { SupplierCard } from "@/features/supplier/card";
 import { emptyWhys, filledWhys, unfinished, WhyEditor, type WhyRows } from "./why-editor";
 import { WhyList } from "./why-list";
 import { TABLE_LABEL } from "@/features/imports/format";
@@ -34,7 +35,7 @@ const PHOTO_SECTIONS = ["D2", "D3", "D4"]; // D6 gets its photos once the fix is
 
 /* ---- Step 2 · Find cause ------------------------------------------------------------------- */
 
-export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) {
+export function FindCause({ ncr, canAct, canMarkSupplier = false }: { ncr: NcrDetail; canAct: boolean; canMarkSupplier?: boolean }) {
   const { busy, problem, run } = useAct();
   const [adding, setAdding] = useState(false);
   const f = ncr.findings;
@@ -174,6 +175,7 @@ export function FindCause({ ncr, canAct }: { ncr: NcrDetail; canAct: boolean }) 
               Add a cause yourself
             </button>
           ))}
+        <SupplierCard ncr={ncr} canMark={canMarkSupplier} />
         {f.counts && f.computed_at && (
           <p className="type-body-sm text-fg-muted">
             {num(f.counts.returned)} affected and {num(f.counts.bad - f.counts.returned)} in-house rejects compared with {num(f.counts.good)} good {unit}s. {few ? "Compared" : "Ranked"} {dayTime(f.computed_at, ncr.time_zone)}.

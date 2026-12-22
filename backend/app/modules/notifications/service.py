@@ -1,7 +1,7 @@
 """Public interface of the notifications module; the only thing other modules may import.
 
-Callers (ncr.reminders) decide what is late and own the transaction; this sends each email once
-and remembers it."""
+Callers (ncr.reminders, drift) decide what to say and own the transaction; this sends each email
+once and remembers it."""
 
 import uuid
 from datetime import UTC, date, datetime
@@ -59,3 +59,52 @@ async def send_once(
 async def last_sent(s: AsyncSession, action_ids: list[uuid.UUID]) -> dict[uuid.UUID, datetime]:
     """When each action's owner was last reminded."""
     return await repository.last_sent(s, action_ids) if action_ids else {}
+
+
+# ---- Drift warnings ---------------------------------------------------------------------------
+
+
+async def not_told(
+    s: AsyncSession, warning_ids: list[uuid.UUID], user_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[uuid.UUID]]:
+    """person -> the warnings they should still hear about. Nobody who switched the emails off."""
+    if not warning_ids or not user_ids:
+        return {}
+    told = await repository.told(s, warning_ids)
+    off = await repository.drift_off(s, user_ids)
+    out = {u: [w for w in warning_ids if (w, u) not in told] for u in user_ids if u not in off}
+    return {u: ws for u, ws in out.items() if ws}
+
+
+async def send_drift(
+    s: AsyncSession,
+    mailer: Mailer,
+    mail: Mail,
+    *,
+    tenant_id: uuid.UUID,
+    plant_id: uuid.UUID,
+    user_id: uuid.UUID,
+    warning_ids: list[uuid.UUID],
+) -> bool:
+    """One email about these warnings. A failed one is tried again at the plant's next check."""
+    error = None
+    try:
+        await mailer.send(mail)
+    except MailError as exc:
+        error = str(exc)[:500]
+    row = {
+        "tenant_id": tenant_id, "plant_id": plant_id, "user_id": user_id,
+        "status": "failed" if error else "sent", "error": error, "tried_at": datetime.now(UTC),
+    }  # fmt: skip
+    await repository.save_told(s, [row | {"warning_id": w} for w in warning_ids])
+    return error is None
+
+
+async def drift_emails_on(s: AsyncSession, user_id: uuid.UUID) -> bool:
+    return not await repository.drift_off(s, [user_id])
+
+
+async def set_drift_emails(
+    s: AsyncSession, tenant_id: uuid.UUID, user_id: uuid.UUID, on: bool
+) -> None:
+    await repository.set_drift_off(s, tenant_id, user_id, not on)

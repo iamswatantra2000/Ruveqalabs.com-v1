@@ -1,5 +1,5 @@
 # Developer entry points.
-.PHONY: up down reset logs ps check api api-test lint migrate migrate-down migration seed reminders test web web-install web-check
+.PHONY: up down reset logs ps check backup backup-install watch-install restore-test api api-test lint migrate migrate-down migration seed reminders test web web-install web-check
 
 # 8010: port 8000 is used by the old Ruveqa containers on this machine. Override: make api API_PORT=8020
 API_PORT ?= 8010
@@ -21,6 +21,27 @@ ps:
 
 check:   ## T0.2 done-when: health, pgvector, app role without BYPASSRLS, Redis, bucket
 	sh infra/scripts/check-local.sh
+
+backup:  ## back up the live database and uploaded files to ~/ruveqalabs-backups/nightly (keeps 14)
+	sh infra/scripts/backup.sh
+
+backup-install: ## run `make backup` every night at 02:30 (launchd; runs on wake if the Mac slept)
+	mkdir -p $(HOME)/ruveqalabs-backups/nightly $(HOME)/ruveqalabs-backups/bin $(HOME)/Library/LaunchAgents
+	cp infra/scripts/backup.sh $(HOME)/ruveqalabs-backups/bin/backup.sh
+	sed -e "s|__HOME__|$(HOME)|g" infra/launchd/com.ruveqalabs.backup.plist > $(HOME)/Library/LaunchAgents/com.ruveqalabs.backup.plist
+	launchctl bootout gui/$$(id -u)/com.ruveqalabs.backup 2>/dev/null || true
+	launchctl bootstrap gui/$$(id -u) $(HOME)/Library/LaunchAgents/com.ruveqalabs.backup.plist
+	launchctl print gui/$$(id -u)/com.ruveqalabs.backup | grep -E 'state =|program' | head -2
+
+watch-install: ## check every 5 minutes that the live app is up; macOS notification when that changes
+	mkdir -p $(HOME)/ruveqalabs-backups/bin $(HOME)/Library/LaunchAgents
+	cp infra/scripts/watch.sh $(HOME)/ruveqalabs-backups/bin/watch.sh
+	sed -e "s|__HOME__|$(HOME)|g" infra/launchd/com.ruveqalabs.watch.plist > $(HOME)/Library/LaunchAgents/com.ruveqalabs.watch.plist
+	launchctl bootout gui/$$(id -u)/com.ruveqalabs.watch 2>/dev/null || true
+	launchctl bootstrap gui/$$(id -u) $(HOME)/Library/LaunchAgents/com.ruveqalabs.watch.plist
+
+restore-test: ## restore the newest backup into a scratch database and compare with live: make restore-test [f=path]
+	sh infra/scripts/restore-test.sh $(f)
 
 api:     ## run the API with reload on 127.0.0.1:$(API_PORT)
 	cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port $(API_PORT) --reload --no-access-log

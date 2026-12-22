@@ -3,6 +3,7 @@ import { DENSITY_SCRIPT, DOCS_ROOT_ID } from "@/features/docs/shell/density";
 import { DocsProviders } from "@/features/docs/shell/docs-providers";
 import { DocsLeftNav } from "@/features/docs/shell/left-nav";
 import { buildNavModel } from "@/features/docs/shell/nav-model";
+import { DocsMain, GuidesOnly } from "@/features/docs/shell/story";
 import { DocsTopBar } from "@/features/docs/shell/top-bar";
 import { hasSessionCookie } from "@/lib/auth/session";
 
@@ -39,13 +40,10 @@ export default async function DocsLayout({
       <DocsProviders>
         <DocsTopBar signedIn={signedIn} model={model} />
         <div className="flex">
-          <DocsLeftNav model={model} />
-          <main
-            id="main"
-            className="min-w-0 flex-1 pt-docs-pad-top pb-docs-pad-bottom pl-docs-gap [[data-density=floor]_&]:px-8 [[data-density=floor]_&]:pt-8"
-          >
-            {children}
-          </main>
+          <GuidesOnly>
+            <DocsLeftNav model={model} />
+          </GuidesOnly>
+          <DocsMain>{children}</DocsMain>
         </div>
       </DocsProviders>
     </div>

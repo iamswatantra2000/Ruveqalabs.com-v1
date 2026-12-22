@@ -4,7 +4,10 @@
 import { Callout } from "./callout";
 import { Diagram, Part } from "./diagram/diagram";
 import { Figure } from "./figure";
+import { Help } from "./help";
+import { NcrPicture } from "./ncr-picture";
 import { Entry } from "./placeholders";
+import { RaiseNcrPicture } from "./raise-ncr-picture";
 import { Term } from "./term";
 
 /** The page shell renders <Feedback> under every page, so the tag in MDX is a no-op. */
@@ -20,4 +23,7 @@ export const docsMdxComponents = {
   Figure,
   Feedback,
   Entry,
+  Help,
+  NcrPicture,
+  RaiseNcrPicture,
 };

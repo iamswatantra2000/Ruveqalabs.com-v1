@@ -17,6 +17,11 @@ export function Loader({ text = "Loading", size = "card", ai = false }: { text?:
   );
 }
 
+/** The same ball, small, beside the words of a button or a line that is busy. */
+export function Spin({ on = true, px = 18 }: { on?: boolean; px?: number }) {
+  return on ? <Tracer size="small" px={px} busy ink /> : null;
+}
+
 /** While a page's data loads. Next.js shows it through loading.tsx. */
 export function PageLoader() {
   return (

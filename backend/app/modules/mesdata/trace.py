@@ -534,3 +534,59 @@ async def window(
         rows = await session.execute(text(sql), params | extra)  # constant SQL, values bound
         out[name] = [dict(r._mapping) for r in rows]
     return out
+
+
+# ---- Supplier quality (docs/plans/supplier-quality.md) ---------------------------------------
+# Supplier codes are trimmed: plant files carry trailing spaces, and "SUP-N02 " is SUP-N02.
+
+_SUPPLIER = "NULLIF(btrim(supplier_code), '')"
+
+
+async def suppliers_in(
+    session: AsyncSession, plant_id: uuid.UUID, serials: list[str]
+) -> list[tuple[str, list[str], int]]:
+    """(supplier, its lots, how many of these serials hold them) for the material in `serials`,
+    the most serials first. Only a suggestion: a person decides which supplier caused it."""
+    rows = await session.execute(
+        text(f"""
+            WITH {_BAD}
+            SELECT {_SUPPLIER} AS sup, array_agg(DISTINCT btrim(m.lot_no) ORDER BY btrim(m.lot_no)),
+                   count(DISTINCT m.serial_no)
+            FROM material_consumption m JOIN bad USING (serial_no)
+            WHERE m.plant_id = :plant AND {_SUPPLIER} IS NOT NULL
+            GROUP BY 1 ORDER BY 3 DESC, 1
+        """),  # noqa: S608
+        {"plant": plant_id, "serials": serials},
+    )
+    return [(r[0], list(r[1]), int(r[2])) for r in rows]
+
+
+async def supplier_use(
+    session: AsyncSession, plant_id: uuid.UUID, since: datetime | None
+) -> list[tuple[str, int, int]]:
+    """(supplier, lots, pieces built with them) since `since` (None: all the data). A serial
+    counts once however often it was loaded; a lot unit counts its pieces (the newest export)."""
+    rows = await session.execute(
+        text(f"""
+            WITH used AS (
+                SELECT DISTINCT {_SUPPLIER} AS sup, btrim(lot_no) AS lot, serial_no
+                FROM material_consumption
+                WHERE plant_id = :plant AND {_SUPPLIER} IS NOT NULL
+                  AND (CAST(:since AS timestamptz) IS NULL OR ts >= :since)
+            ),
+            lots AS (
+                SELECT p.serial_no, sum(p.qty) AS pieces FROM production_events p
+                WHERE p.plant_id = :plant AND p.unit_kind = 'lot'
+                  AND p.event_type = 'completed' AND {CURRENT}
+                GROUP BY 1
+            ),
+            parts AS (SELECT DISTINCT sup, serial_no FROM used)
+            SELECT u.sup, u.lots, p.pieces FROM
+                (SELECT sup, count(DISTINCT lot) AS lots FROM used GROUP BY 1) u
+                JOIN (SELECT parts.sup, sum(coalesce(lots.pieces, 1)) AS pieces
+                      FROM parts LEFT JOIN lots USING (serial_no) GROUP BY 1) p USING (sup)
+            ORDER BY 1
+        """),  # noqa: S608
+        {"plant": plant_id, "since": since},
+    )
+    return [(r[0], int(r[1]), int(r[2])) for r in rows]

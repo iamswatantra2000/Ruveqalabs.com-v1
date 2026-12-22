@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { CASE_STEPS, stepHref } from "@/features/docs/case/steps";
 import { DOCS_LIVE } from "@/lib/docs-live";
 import { SITE_ONLY } from "@/lib/site-mode";
 
@@ -25,7 +26,7 @@ function isOpen(path: string): boolean {
 // Next 16). Known pages come from the build's search index (visible pages only, so drafts stay
 // 404 in production); if the index can't be read, the request passes through unchanged.
 const IS_DEV = process.env.NODE_ENV !== "production";
-const DOCS_ROUTES = new Set(["/docs", "/docs/product", "/docs/quality", "/docs/mes", "/docs/ask", "/docs/search-index.json", "/docs/page-not-found"]);
+const DOCS_ROUTES = new Set(["/docs", "/docs/product", "/docs/quality", "/docs/mes", "/docs/ask", "/docs/guides", "/docs/case", ...CASE_STEPS.map((s) => stepHref(s.slug)), "/docs/search-index.json", "/docs/page-not-found"]);
 const DOCS_DEV_ROUTES = new Set(["/docs/dev/components", "/docs/dev-states/d14"]);
 let docPages: { at: number; hrefs: Promise<Set<string> | null> } | undefined;
 
