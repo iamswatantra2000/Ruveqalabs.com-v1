@@ -111,3 +111,7 @@
 - The NCR is linked to its warning only after it is created (the raise flow marks the warning checked, then opens the NCR), so the trace must look the warning up each time, not at creation.
 - 21 Dec 2026 · The plan's first rule for who may blame a supplier ("anyone who can raise an NCR") read fine and was wrong: the role matrix lets supervisors raise NCRs. A test that signs in as a supervisor caught it. Check a new permission against the matrix, not against the plan's wording.
 - 21 Dec 2026 · The supplier answer key reads the plant xlsx files directly, so it shares no code with the app's counting; the app matched it on the first run (36,550 parts each, 164 PPM for SUP-N02).
+- 22 Dec 2026 · Writing the "value nobody sets" rule found a flaw in our own fake data that nobody had planted. Write the rules before trusting the data.
+- 22 Dec 2026 · Two sessions on one checkout: Next.js allows one dev server per folder, `localhost` cookies are shared across ports, and tests flush their Redis number. Use a mirrored copy, a `name.localhost` address, and your own database and Redis number.
+- 23 Dec 2026 · A crawl as every role finds what a walk as one role can't: most problems only showed for people without a right.
+- 23 Dec 2026 · Print the sentences a rule writes and read them. The numbers were right, but two changes claimed credit for the same 9 parts.

@@ -1,0 +1,43 @@
+/* Rlabs Studio: Studio's values for Signal's semantic names, on any page that holds `.studio`.
+   Set on <body>, so dialogs and the page behind follow too. Contrast is in
+   design-squad/rlabs-studio/brief.md (all text pairs 4.5:1 or more). */
+[data-theme="light"] body:has(.studio) {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #eff8fe;
+  --border-subtle: #e6eef4;
+  --border-default: #d5dee3;
+  --border-strong: #bdc6cb;
+  --border-control: #828a8f;
+  --fg-primary: #191f23;
+  --fg-secondary: #535b5f;
+  --fg-muted: #6a7176;
+  --fg-on-accent: #ffffff;
+  --accent-bg: #1f807b;
+  --accent-hover: #1e6662;
+  --accent-fg: #1e6662;
+  --accent-subtle: #ebfbf9;
+  --focus-ring: #1f807b;
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #1f807b;
+}
+[data-theme="dark"] body:has(.studio) {
+  --bg-canvas: #191f23;
+  --bg-surface: #20272c;
+  --bg-raised: #20272c;
+  --bg-sunken: #141a1d;
+  --border-subtle: #293034;
+  --border-default: #3e4549;
+  --border-strong: #535b5f;
+  --border-control: #9fa8ad;
+  --fg-primary: #eff8fe;
+  --fg-secondary: #bdc6cb;
+  --fg-muted: #9fa8ad;
+  --fg-on-accent: #191f23;
+  --accent-bg: #3dbcb5;
+  --accent-hover: #62dbd4;
+  --accent-fg: #62dbd4;
+  --accent-subtle: #122120;
+  --focus-ring: #3dbcb5;
+  --shadow-focus: 0 0 0 2px #191f23, 0 0 0 4px #3dbcb5;
+}

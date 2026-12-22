@@ -177,3 +177,21 @@
 - `supplier_code` is a column on `ncrs` (migration 0021), no new table. Why: one supplier per NCR covers every planted case; a table waits for a real NCR with two.
 - Module `supplier_quality` has no tables; it reads `mesdata.service` and `ncr.service` only.
 - Screens not built. Why: Swatantra's rule, every screen is designed in Figma and approved before it is built.
+
+- 22 Dec 2026 · Rlabs Studio 1.1 to 1.3 [Aman, Sara, Naina, Ravi]:
+  - Findings are worked out on reading, not stored | Why: a better rule shows at once on every saved version.
+  - A saved version can't be changed: the app role has no update or delete on `studio_versions` | Why: ADR-020; compare and approval need it.
+  - Studio's colours are new values for Signal's names on pages with `.studio` | Why: buttons and cards stay the shared ones, and Signal is untouched.
+  - The Home box finds a station by words; it doesn't use AI, so it doesn't promise it. Change and Compare say "Coming next".
+  - "Next step" walks a person through a process one step at a time | Why: Swatantra wants nobody confused.
+  - Dashboard shows only sections a person can use.
+- 22 Dec 2026 · Studio welcome [Aman, Naina]: "seen" is kept per person on the server (`studio_people`, migration 0023), not in the browser | Why: "one time only" must hold on every computer. It is saved when the animation starts, so a reload in the middle doesn't replay it. If the server can't be asked, Home opens without it.
+
+- 23 Dec 2026 · Studio Compare, slice 1.5 [Aman, Sara, Naina, Ravi]:
+  - The replay walks the real graph of any station, not only ST40. What it can't know is counted and shown under "to check"; the verdict is then never a plain "same" | Why: ADR-020.
+  - **Differs from Figma screen 10:** after an upgrade that moved a query, the design says "Same result". The app says all parts end the same way *and* asks to check the query, because one recorded reading was used for both versions.
+  - The reasons are written by code, so they carry no AI mark (Figma shows one).
+  - Past parts come from a CSV per station, 50,000 at most; the newest file counts.
+- 23 Dec 2026 · Links and UX, both sections [Maya, Zara, Ravi, Naina]:
+  - `apiGet` sends a 403 to `/no-access`, which names what the role doesn't include | Why: "check your connection" sent people looking for a fault that wasn't there.
+  - Sample-data previews (`/preview/8d/*`) are closed in production | Why: they look like a real NCR.

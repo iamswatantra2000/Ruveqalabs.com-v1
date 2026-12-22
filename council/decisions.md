@@ -207,3 +207,77 @@
 - **One result per part, station, check and time; the newest load wins; a part counts once per defect.** *Why:* plants re-export files; counting rows would double rejects.
 - **Rejected parts open Traceability Q&A's part history,** only for people who may ask it. *Why:* the next question is what the part went through, and that page already answers it.
 - **"Show all" returns up to 1,000 parts.** *Why:* one page should stay fast; more is a download.
+
+## D-024 Rlabs Studio: an AI layer over existing MES tools, proven on a fake MES, with its own brand — 2026-12-22
+**Decided by Swatantra:**
+- "We don't have to replace anything; we build products over the existing tools."
+- Fake MES data that behaves as a company's MES comes first, and the platform is built over it.
+- Studio goes under **MES Intelligence → Rlabs Studio**.
+- Studio gets its own design environment (colours, logo, brand identity). If no direction fits, it continues with today's look.
+
+**Written (Architects + MES teams):** `docs/products/rlabs-studio.md`.
+- Six parts: Explain, Verify (7 code checks + replay), Change (incl. bulk), Floor helper, Shortcuts (prepare, one confirm), Closed loop from 8D.
+- Demo MES: a separate small service, reached only through a vendor-neutral `MesAdapter`.
+- Slices S0 to S6.
+
+**Designed (Designers + MES teams):** `design-squad/rlabs-studio/brief.md`, with Figma file Rh1QdKX2oHnnPDNwBLaf1N.
+- Analysis of today's screens.
+- Three directions, contrast computed: A Viridian Workbench, B Fuchsia Forge, C Cobalt Studio (today's look).
+
+*Why over, not replace:* plants won't rip out a validated MES; prepare-then-commit keeps the MES's own checks; it matches D-008.
+*Why a fake MES:* no client and no licensed system can be used. Our own ISA-95-based format, not shaped like any vendor's product, gives answer keys for every part.
+*Input used:* Swatantra's earlier spec, for its vendor-neutral ideas only ("AI compiles, determinism runs", typed graph, seven checks, dry run, pilot KPIs). Its replacement strategy and vendor internals are left out (employer boundary).
+**Unchanged:** D-008's start conditions (contract and licence check first), the approval rule, and D-020's order. Only documents and Figma were made; no code.
+*Disagreements, left visible:*
+- Vikram: Demo MES must stay tiny.
+- Sanjay: Shortcuts first after S0; Rohan and Ingrid: Explain first.
+- Maya and Leo: direction A; Zara: B; Ingrid: A or C.
+**Waiting on Swatantra:** pick a brand direction; approve the product document; choose when S0 may start.
+
+## D-025 Studio brand: Direction A, Inter + Funnel Display, logo redesign in progress — 2026-12-22
+**Decided by Swatantra:** Direction A (Viridian Workbench) colours; Inter and Funnel Display only; the first logo is rejected. Six new logo concepts are in the Figma file (board "Logo concepts v2"), waiting for his pick. Public research on Process Builder and Desktop Client comes next, to sharpen Studio's design (`design-squad/rlabs-studio/decisions.md`).
+**Later the same day:** logo round 3 follows the Ruveqalabs logo's style (four options, Fan out recommended), waiting for Swatantra's pick. The research on existing tools is done (`design-squad/rlabs-studio/research-existing-tools.md`), and its design changes are in the product document.
+
+## D-026 Studio logo chosen; map of where AI takes over the work, for approval — 2026-12-22
+**Decided by Swatantra:** the Fan out logo.
+**Proposed (MES, Architects, Designers):** `design-squad/rlabs-studio/ai-transformation-map.md`. One app with two rooms (Build for engineers, Work for operators). Lead with understanding, changing and **proving** existing MES logic, because "chat with your MES" is already sold by others. Compare (old version against new) is added to the first slice.
+*Why Compare:* a partner of the vendor says the 2025 Apriso release needs manual migration and re-validation of existing processes, so plants have a reason to need it.
+*Biggest unknown:* whether a plant can export its process logic, and whether its licence allows a third party to read it.
+**Unchanged:** D-008 conditions, no code.
+**Waiting on Swatantra:** approve the app's shape and the order.
+
+## D-027 Studio phase 1: covers building and changing, connects by MCP or similar, two senior approvals — 2026-12-22
+**Decided by Swatantra:** phase 1 covers what a process authoring tool is for; fake MES data may be created for testing; Studio connects through MCP or another connector and completes the work; a senior authority approves before pre-prod and before production.
+**Designed (Architects + Designers):** `docs/plans/rlabs-studio-phase-1.md`, 26 Figma screens, and `database/seeds/demo_mes` (11 of 11 checks pass).
+**How approval is enforced:** by the connector, with a signed approval for one package and one environment; never by the AI, never by the author. *Why the connector:* a rule that lives only on a screen can be bypassed.
+**Changes D-024:** the change no longer ends as a package to import by hand, where the plant's tool allows imports. **Extends D-008:** approval now also before pre-prod.
+**Unchanged:** D-008 condition 1 (contract and licence check) before app code; fake data only; MFA (D-013) before any real approval.
+**Not covered yet:** background jobs, links to other systems, many plants, languages, the code editor screen.
+**Waiting on Swatantra:** the screens; who approves at each gate; starting the contract check.
+
+## D-028 Studio development plan in seven phases, approved — 2026-12-22
+**Approved by Swatantra the same day ("Approve the plan").** Phase 0 started: tasks 0.5 and 0.6. App code still waits for 0.1.
+**Done the same day:** four more screens (30 in all, each in light and dark) and ADR-020 to ADR-023, proposed. ADR-019 stays reserved for Supplier quality. *New condition from ADR-022:* before a real plant, approvers sign with their own passkey, so not even our server can fake an approval.
+**Asked by Swatantra:** a phase-wise development plan. **Written (Architects):** `docs/plans/rlabs-studio-development-plan.md`.
+**Proposed order:** 0 Ready · 1 Understand · 2 Change · 3 Release (Demo MES) · 4 Work · 5 Pilot · 6 Grow. What D-027 calls phase 1 is development phases 1 to 3.
+*Why:* reading is the lowest risk and useful alone; checks come before AI drafts; nothing is written to an MES until approvals work.
+*Found in the code:* background workers and `identity/signatures.py` are empty files, so both are in the plan.
+*Disagreements, left visible:* Kiran would show phase 1 to plants before phase 2; Nikhil wants AI drafting before hand editing; Elena wants MFA before phase 3.
+**Waiting on Swatantra:** contract and licence check, the screens, who approves at each gate, and the order against D-020.
+
+## D-029 Studio development started; Studio is for IT only; live MES data is the target — 2026-12-22
+**Decided by Swatantra:** start building Rlabs Studio under the new MES Intelligence section. It is only for IT people who work on process authoring and client tools. Once connected to a plant's MES it works on live data.
+**Effect on D-008:** app code began before the contract and licence check (condition 1), on fake data only. The check is still open, and still comes before any real vendor system, client file or sale.
+**Effect on the plan:** new role "MES engineer"; every other role is refused. The operator parts of phase 4 leave Studio.
+**Built (slices 1.1 to 1.3):** `backend/app/modules/studio`, migration 0022, `/mes` and `/studio` screens, `design-system/rlabs-studio`. Finds exactly the 3 planted problems. No AI yet: every sentence is written by code.
+**Waiting on Swatantra:** the contract check; who approves at each gate; the order against D-020.
+
+## D-030 SQL Server workspace in Rlabs Studio, for later — 2026-12-22
+**Decided by Swatantra:** Studio also gets a tool for SQL Server work (run queries and the usual tasks), but not now. It is in phase 6 of the development plan.
+**To settle at design time:** senior approval for data changes in pre-prod and production, limits, audit, and each vendor's licence terms. ADR-021 stays as it is.
+
+## D-031 MES and Quality Intelligence: separate screens in one application — 2026-12-23
+**Decided by Swatantra:** both sections stay separate in UI and UX under one application. Their data may connect underneath if required. Links between screens and the UX were to be checked and fixed in both.
+**Done:** every reachable screen opened as five roles (191 pages). No link or breadcrumb leads from one section into the other, and none leads to a dead end.
+**Fixed:** a refused right looked like a broken connection; unknown addresses showed a bare 404; eight addresses showed an empty page; plant data sat under NCRs; the drift title counted drifts that are over; supervisors had no link to their sorting tasks; Studio's breadcrumbs differed from page to page.
+**Also built:** Compare in Rlabs Studio (slice 1.5).
