@@ -175,3 +175,8 @@
 **Result:** 29 of 29 right with `claude-sonnet-5-5`; 2 of 293 sentences dropped by the app's check; half the drafts within 10 s; **$0.52 for all 29** ($0.018 each, measured). A person read the drafts, not only the score.
 **Gate item "AI test set passing": met on the simulated cases.** Not covered: case 001 (needs the database), D2, and real plant data.
 **Found:** (a) the number check reads digits in names like "T-24" as numbers and dropped one true sentence; (b) the facts given to the AI don't say how many parts were caught in house, so "26 bad parts vs 4 returned" can't be explained. Both small; for the Developers team.
+
+## D-020 Quality tools first, then link them, then the rest — 2026-12-22
+**Decision (by Swatantra):** build more quality tools now; link them together after; then fix the other things. This sets aside D-016's "no new application now".
+**Waits until then:** MFA (D-013), the client onboarding script, the two small AI fixes (D-019), alert emails (SMTP), the joint go-live.
+*Elena's note, left visible:* no real client file before MFA and hosting are settled; fake data only until then. Nothing in this decision changes that.
