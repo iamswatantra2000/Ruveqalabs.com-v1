@@ -8,6 +8,7 @@ import uuid
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.alerts import report_error
 from app.core.errors import internal_error_body
 from app.core.logging import request_id_var
 
@@ -54,8 +55,9 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_with_id)
-        except Exception:
+        except Exception as exc:
             error_log.exception("unhandled error", extra={"path": scope["path"]})
+            report_error(exc, scope["path"], rid)
             if response_started:
                 raise  # headers already sent; nothing safe left to do but let the server close it
             body = json.dumps(internal_error_body(rid)).encode()

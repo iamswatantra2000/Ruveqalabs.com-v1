@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     email_from: str = "no-reply@ruveqalabs.com"
     app_url: str = "http://localhost:3000"  # where the link in an email points
 
+    # Error alerts (core/alerts.py): an email per kind of unhandled API error. Needs SMTP_URL too.
+    alert_email: str = ""
+    alert_every_minutes: int = 15
+
     @model_validator(mode="after")
     def _real_pepper_outside_local(self) -> "Settings":
         if self.app_env in ("staging", "prod") and self.login_id_pepper.startswith("local-only"):
