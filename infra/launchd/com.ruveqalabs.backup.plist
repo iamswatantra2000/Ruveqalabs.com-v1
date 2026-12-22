@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nightly backup at 02:30. If the Mac is asleep then, launchd runs it once on wake.
+     Installed by `make backup-install`, which copies backup.sh to ~/ruveqalabs-backups/bin/ and fills in __HOME__. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.ruveqalabs.backup</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>__HOME__/ruveqalabs-backups/bin/backup.sh</string></array>
+  <key>WorkingDirectory</key><string>__HOME__/ruveqalabs-backups</string>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>__HOME__/ruveqalabs-backups/nightly/launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/ruveqalabs-backups/nightly/launchd.log</string>
+</dict>
+</plist>
