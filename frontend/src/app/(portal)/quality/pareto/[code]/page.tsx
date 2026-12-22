@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { btn, Crumbs, Tag } from "@/features/ncr/flow-ui";
 import { WeekRates } from "@/features/pareto/charts";
-import { count, defectName, plural, query, rate, weeksFrom, whereFrom, wk, type Place } from "@/features/pareto/words";
+import { count, defectName, gapLine, plural, query, rate, weeksFrom, whereFrom, wk, type Place } from "@/features/pareto/words";
 import { PageTransition } from "@/features/portal/page-transition";
 import { apiGet, apiGetOr404 } from "@/lib/api/server";
 import type { Me, ParetoDetail } from "@/lib/api/types";
@@ -26,6 +26,7 @@ export default async function Page({ params, searchParams }: Props) {
   const ask = new Set(me.plants.filter((p) => p.permissions.ask_mes === "do").map((p) => p.id));
   const first = d.parts[0];
   const latest = d.trend.at(-1);
+  const gap = gapLine(d.trend.map((w) => w.week));
 
   return (
     <PageTransition>
@@ -50,6 +51,7 @@ export default async function Page({ params, searchParams }: Props) {
             Rejected parts per 1,000 checked.
             {latest && latest.rate !== null ? ` ${wk(latest.week)}: ${rate(latest.rate)}` : ""}
             {d.judged && d.before_rate !== null ? `, against ${d.before_rate ? rate(d.before_rate) : "none"} in the weeks before.` : "."}
+            {gap ? ` ${gap}` : ""}
           </p>
           <WeekRates d={d} />
         </section>
@@ -113,7 +115,9 @@ function sentence(d: ParetoDetail): string {
   const latest = d.trend.at(-1);
   if (b.rising && latest && d.latest_week) {
     const before = d.trend.slice(0, -1).reduce((a, w) => a + w.parts, 0);
-    parts.push(`${count(latest.parts)} in ${wk(d.latest_week)}, against ${before ? count(before) : "none"} in the ${d.trend.length - 1} ${plural(d.trend.length - 1, "week")} before.`);
+    const n = d.trend.length - 1;
+    const gap = gapLine(d.trend.map((w) => w.week)) ? " with results" : "";
+    parts.push(`${count(latest.parts)} in ${wk(d.latest_week)}, against ${before ? count(before) : "none"} in the ${n} earlier ${plural(n, "week")}${gap}.`);
   } else {
     parts.push(`${Math.round(b.share)}% of all rejected parts${b.rate !== null ? `, ${rate(b.rate)} per 1,000 checked` : ""}.`);
   }

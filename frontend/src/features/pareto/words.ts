@@ -41,6 +41,35 @@ export const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? o
 /** "W49" from "2026-W49". */
 export const wk = (week: string) => week.split("-")[1] ?? week;
 
+/** Weeks between the first and last with nothing checked: a file not loaded, or a shutdown. The
+ *  chart has no bar for them, so the page says it: "2 weeks before" must not hide a hole. */
+export function missingWeeks(weeks: string[]): string[] {
+  const has = new Set(weeks);
+  const out: string[] = [];
+  const last = weeks.at(-1);
+  if (!last) return out;
+  for (let w = nextWeek(weeks[0]!); w < last; w = nextWeek(w)) if (!has.has(w)) out.push(w);
+  return out;
+}
+
+/** The ISO week after "2026-W49". 4 January is always in week 1. */
+function nextWeek(week: string): string {
+  const [y, n] = week.split("-W").map(Number) as [number, number];
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const thursday = new Date(Date.UTC(y, 0, 4 - ((jan4.getUTCDay() + 6) % 7) + 3 + 7 * n));
+  const year = thursday.getUTCFullYear();
+  const no = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / 86_400_000 / 7) + 1;
+  return `${year}-W${String(no).padStart(2, "0")}`;
+}
+
+/** "No inspection results for W48." or "" when every week has some. */
+export function gapLine(weeks: string[]): string {
+  const m = missingWeeks(weeks).map(wk);
+  if (!m.length) return "";
+  if (m.length > 3) return `No inspection results for ${m.length} of the weeks in between.`;
+  return `No inspection results for ${m.length > 1 ? `${m.slice(0, -1).join(", ")} and ` : ""}${m.at(-1)}.`;
+}
+
 /** The line under the title: what is rising, or why nothing can be. */
 export function risingLine(d: ParetoList): string | null {
   if (!d.bars.length) return null;

@@ -1,0 +1,82 @@
+---
+title: "Reading a Pareto chart"
+description: A Pareto chart puts the most common defect first, so you work on the few that matter. Learn to read one, and the three mistakes to avoid.
+type: explanation
+audience: [everyone]
+section: quality
+group: quality-control-tools
+order: 2
+time: 5 min
+updated: 2026-12-22
+status: published
+---
+
+# Reading a Pareto chart
+
+**Goal:** You'll be able to read a Pareto chart, choose which defect to work on first, and avoid three common mistakes.  ·  **Time:** 5 min
+
+## What it is
+
+A <Term id="pareto">Pareto chart</Term> counts problems by type and puts the biggest first. It answers one question: **where should we start?**
+
+A plant may have twenty kinds of defect. Usually only a few of them make most of the rejected parts. This is often called the 80/20 rule: about 80% of the trouble comes from about 20% of the causes. The exact numbers vary, but the pattern is common.
+
+<Figure
+  src="/docs-images/quality/describe-a-problem-1.png"
+  width="1380"
+  height="1400"
+  alt="Pareto chart: one bar per casting defect type, tallest on the left, with a line rising to 100 percent"
+  caption="A classic Pareto chart of casting defects. The bars are counts, biggest first. The line adds up the shares until it reaches 100%."
+  author="DanielPenfield"
+  licence="CC BY-SA 3.0"
+  licenceUrl="https://creativecommons.org/licenses/by-sa/3.0/"
+  source="https://commons.wikimedia.org/wiki/File:Pareto_chart_of_titanium_investment_casting_defects.svg"
+/>
+
+## How to read one
+
+Here are the rejected BRK-220 brackets at the demo plant, weeks 46 to 49.
+
+| Defect | Parts | Share | Running share |
+| --- | --- | --- | --- |
+| Crack | 167 | 57% | 57% |
+| Burr | 60 | 21% | 78% |
+| Dimension out of tolerance | 35 | 12% | 90% |
+| Scratch | 30 | 10% | 100% |
+
+1. **Start at the top.** Cracks are more than half of all rejected parts.
+2. **Follow the running share.** It adds the shares from the top down. Two defects make 78%, and three make 90%.
+3. **Find where it levels off.** After the first few defects, each new one adds little. Work on the ones before that point.
+
+## Three mistakes to avoid
+
+### 1. Counting without the number checked
+
+A week with twice as many parts will have more rejects, even if nothing got worse. Compare the **rate**: rejected parts for every 1,000 checked.
+
+### 2. Looking only at the biggest bar
+
+The biggest bar can be an old problem. At the demo plant, 164 of the 167 cracks came in one week, after a die change. By week 49 there was one. Burrs are a smaller bar, but they went from none to 60 parts in that same week. Burrs are the problem to look at **today**.
+
+So read a Pareto together with the trend: what is biggest, and what is rising?
+
+### 3. Treating the chart as the cause
+
+A Pareto tells you **what** happens most and where it was found. It doesn't tell you **why**. The station that rejects a part is often not the station that damaged it. Use the chart to choose the problem, then find the cause with a [5-Why and a fishbone diagram](/docs/quality/5-why-and-fishbone).
+
+## How Ruveqalabs uses this
+
+**Defect Pareto** builds this chart from the inspection results in your plant files. It counts each part once per defect, shows the rate per 1,000 checked, and marks the defects that are rising. The counting is plain arithmetic: no AI is used. See [Find your biggest defects](/docs/product/defect-pareto).
+
+## Recap
+
+- A Pareto chart puts the biggest problem first, so you know where to start.
+- The running share shows how few defects make most of the rejects.
+- Check the rate and the trend before you choose, and look for the cause separately.
+
+**Read next:** [Describe a problem with 5W2H and is / is not](/docs/quality/describe-a-problem)
+
+## Further reading
+
+- Pareto chart, Wikipedia: https://en.wikipedia.org/wiki/Pareto_chart
+- Pareto principle, Wikipedia: https://en.wikipedia.org/wiki/Pareto_principle

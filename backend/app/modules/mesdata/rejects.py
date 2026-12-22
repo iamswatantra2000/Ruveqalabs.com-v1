@@ -43,6 +43,11 @@ _BASE = f"""
 """  # noqa: S608 - constant SQL
 
 
+# Postgres guesses 100 times too many rows for the join to `part` and compiles the query (JIT),
+# which took longer than running it. Off for this transaction only.
+_NO_JIT = text("SELECT set_config('jit', 'off', true)")
+
+
 async def newest(session: AsyncSession, plant_id: uuid.UUID) -> datetime | None:
     """When the plant's newest inspection result was taken; None without any."""
     found: datetime | None = await session.scalar(
@@ -58,19 +63,9 @@ async def counts(
     Checked: parts per week, for the whole plant and for each line, station and part number alone
     (`dim` names which; a part checked at two stations is one part for the plant)."""
     params = {"plant": plant_id, "tz": tz, "since": since}
-    rejected = await session.execute(
-        text(f"""
-            WITH {_BASE}
-            SELECT week, line, station, part_no, defect_code, count(*) AS parts FROM first_fail
-            GROUP BY 1, 2, 3, 4, 5
-            UNION ALL
-            SELECT week, line, station, part_no, defect_code, sum(coalesce(qty_failed, 1))
-            FROM r WHERE failed AND serial_no IS NULL
-            GROUP BY 1, 2, 3, 4, 5
-        """),  # noqa: S608 - constant SQL
-        params,
-    )
-    checked = await session.execute(
+    await session.execute(_NO_JIT)
+    # One statement, so the one-result-per-check read (most of the time) runs once for both.
+    rows = await session.execute(
         text(f"""
             WITH {_BASE},
             per AS (
@@ -80,18 +75,31 @@ async def counts(
                 SELECT week, line, station, part_no, NULL, coalesce(qty_checked, 1) FROM r
                 WHERE serial_no IS NULL
             )
-            SELECT week,
-                   CASE WHEN GROUPING(line) = 0 THEN 'line'
+            SELECT NULL AS dim, NULL AS value, week, line, station, part_no, defect_code,
+                   count(*) AS parts
+            FROM first_fail GROUP BY week, line, station, part_no, defect_code
+            UNION ALL
+            SELECT NULL, NULL, week, line, station, part_no, defect_code,
+                   sum(coalesce(qty_failed, 1))
+            FROM r WHERE failed AND serial_no IS NULL
+            GROUP BY week, line, station, part_no, defect_code
+            UNION ALL
+            SELECT CASE WHEN GROUPING(line) = 0 THEN 'line'
                         WHEN GROUPING(station) = 0 THEN 'station'
-                        WHEN GROUPING(part_no) = 0 THEN 'part_no' ELSE 'plant' END AS dim,
-                   coalesce(line, station, part_no) AS value,
-                   count(DISTINCT serial_no) + coalesce(sum(qty), 0) AS parts
+                        WHEN GROUPING(part_no) = 0 THEN 'part_no' ELSE 'plant' END,
+                   coalesce(line, station, part_no), week, NULL, NULL, NULL, NULL,
+                   count(DISTINCT serial_no) + coalesce(sum(qty), 0)
             FROM per
             GROUP BY GROUPING SETS ((week), (week, line), (week, station), (week, part_no))
         """),  # noqa: S608 - constant SQL
         params,
     )
-    return [dict(x._mapping) for x in rejected], [dict(x._mapping) for x in checked]
+    found = [dict(x._mapping) for x in rows]
+    places = ("week", "line", "station", "part_no", "defect_code", "parts")
+    return (
+        [{k: x[k] for k in places} for x in found if x["dim"] is None],
+        [{k: x[k] for k in ("week", "dim", "value", "parts")} for x in found if x["dim"]],
+    )
 
 
 async def rejected_parts(
@@ -113,16 +121,16 @@ async def rejected_parts(
     }  # fmt: skip
     filt = f"AND {col} = :value" if col else ""
     code = "defect_code IS NULL" if codes is None else "upper(defect_code) = ANY(:codes)"
-    total = await session.scalar(
-        text(f"WITH {_BASE} SELECT count(*) FROM first_fail WHERE {code} {filt}"),  # noqa: S608 - constant SQL
-        params,
-    )
+    await session.execute(_NO_JIT)
     rows = await session.execute(
         text(f"""
             WITH {_BASE}
-            SELECT serial_no, ts, line, station, part_no, remarks FROM first_fail
+            SELECT serial_no, ts, line, station, part_no, remarks, count(*) OVER () AS total
+            FROM first_fail
             WHERE {code} {filt} ORDER BY ts, serial_no LIMIT :limit
         """),  # noqa: S608 - constant SQL
         params,
     )
-    return int(total or 0), [dict(x._mapping) for x in rows]
+    found = [dict(x._mapping) for x in rows]
+    total = int(found[0]["total"]) if found else 0
+    return total, [{k: v for k, v in x.items() if k != "total"} for x in found]

@@ -1,6 +1,6 @@
 # Defect Pareto and trends, first version: plan
 
-22 Dec 2026 · **Status: approved by Swatantra on 22 Dec ("Approve the plan"): scope, rules, who sees it, and starting task 1. The Figma screens still need his own approval.** Chosen in Founder's Arena on 22 Dec as the tool after Process capability (D-020: quality tools first).
+22 Dec 2026 · **Status: built, all 6 tasks done on 22 Dec, not live.** Plan and Figma screens approved by Swatantra the same day. Walkthrough: `defect-pareto-walkthrough.md`. Docs: `product/defect-pareto`, `quality/pareto-charts`. Going live waits for the joint go-live (D-020). Chosen in Founder's Arena on 22 Dec as the tool after Process capability (D-020: quality tools first).
 Owners: Kiran (scope), Ingrid (Pareto rules), Tanvi (answer key), Sara (the inspection read), Elena (safety), Nikhil (AI: none in this version), Maya and Leo (screens), Naina and Ravi (build).
 Sixth application in Quality Intelligence, after NCRs and 8D, Traceability Q&A, Drift warnings, Supplier quality and Process capability.
 
@@ -85,8 +85,8 @@ One task at a time; each ends with passing tests.
 | 2 ✅ | **Rules:** `analytics/pareto.py`, pure functions | Aman | "Done when" 3 to 5 pass against the key |
 | 3 ✅ | **Screens in Figma:** list, one defect, empty, loading, error, in light and dark | Maya, Leo | Swatantra approves them |
 | 4 ✅ | **Service and API**, through `mesdata`'s service | Aman, Sara | Every key count exact on the loaded demo plant; week 47 loaded twice counts once; the 29 disagreeing parts follow the later load; RLS test; another plant sees nothing; under a second |
-| 5 ✅ (browser check with Swatantra) | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |
-| 6 | Kavya's walkthrough, docs page, Learn lesson "Reading a Pareto" | Kavya, Tara, Devika | "Done when" 9 |
+| 5 ✅ | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |
+| 6 ✅ | Kavya's walkthrough, docs page, Learn lesson "Reading a Pareto" | Kavya, Tara, Devika | "Done when" 9 |
 
 ## Linking later (D-020's second step), noted now so the design allows it
 
@@ -110,3 +110,12 @@ One task at a time; each ends with passing tests.
 2. The rules: parts not rows, the later load wins, and "rising" means at least twice the rate and at least 5 more parts.
 3. Who sees it: everyone with view access to 8D investigations, supplier quality engineers and auditors included.
 4. Starting task 1. The screens come back for a separate approval in Figma, before any screen code.
+
+## Decisions and learnings at the end (22 Dec)
+
+- **A week with no inspection results is named on the defect's page.** *Why:* the rule compares with the earlier weeks that have data, so "2 weeks before" read as W47 and W48 when W48 was never loaded.
+- **The counts are read in one statement instead of two, and one defect's parts in one instead of two.** *Why:* each ran the same heavy one-result-per-check read.
+- **Postgres's query compilation (JIT) is off for these reads only.** *Why:* it took 330 of 560 ms, because Postgres guesses over 100 times too many rows after the join to part numbers. *Options:* an index or a cache (more to keep right); off for the whole database (touches every other query).
+- **The bare 404 is left for the Designers.** *Why:* every new screen is designed in Figma first, and all the quality tools share the gap.
+- **Learning:** time a page on a full month of data, not on what happens to be loaded. With three weeks it just met the target; with four it missed it.
+- **Learning:** read the query plan before rewriting a query. Merging the reads alone changed little; the plan showed the real cost.

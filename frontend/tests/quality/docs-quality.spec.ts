@@ -34,6 +34,8 @@ const ROUTES = [
   "/docs/product/find-the-suspect-range",
   "/docs/product/block-suspect-parts",
   "/docs/quality/write-an-8d-report",
+  "/docs/product/defect-pareto",
+  "/docs/quality/pareto-charts",
   "/docs/product/what-is-ruveqalabs",
   "/docs/product/spc-drift-early-warning",
   "/docs/product/glossary",

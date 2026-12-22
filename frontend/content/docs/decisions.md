@@ -85,3 +85,12 @@ new entry; old entries are not rewritten.
 | The "before you submit" list is a plain list, not checkboxes | Swatantra: no checks or tick-offs in the docs. |
 | Nonconformance page gains dispositions (scrap, rework, repair, use as is, return to supplier) and the MRB | A core NCR concept that was missing. |
 | Search results region made keyboard-focusable | More pages made the results scroll; axe requires the region to be reachable. |
+
+## 2026-12-22 — Defect Pareto pages (Tara and Devika)
+
+| Decision | Why |
+| --- | --- |
+| New group **Quality tools** under Ruveqalabs docs, after Trace and containment | Defect Pareto is not an NCR or a trace page, and Process capability, Supplier quality and Drift warnings need the same home. |
+| The product page is a short guide; the teaching is a separate page under Quality control tools | One page, one type: the engineer who only wants to use it reads for 2 minutes. |
+| The lesson reuses the Pareto chart image already in the docs | It is the right picture, and its licence is already recorded. |
+| Every number is from the demo plant, weeks 46 to 49 | It matches the screenshots, and burrs are rising there, so the page can teach "biggest" against "rising". |
