@@ -15,5 +15,6 @@ const ROLE: Record<string, string> = {
   plant_head: "Plant head",
   supplier_quality_engineer: "Supplier QE",
   auditor: "Auditor",
+  mes_engineer: "MES engineer (IT)",
 };
 export const roleName = (r: string) => ROLE[r] ?? r.replace(/_/g, " ");

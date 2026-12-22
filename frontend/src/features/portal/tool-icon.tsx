@@ -1,4 +1,4 @@
-import { ChartBarDecreasing, ChartLine, ClipboardList, Gauge, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
+import { ChartBarDecreasing, ChartLine, ClipboardList, Gauge, ListChecks, MessagesSquare, ShieldCheck, Truck, Waypoints, Workflow, type LucideIcon } from "lucide-react";
 
 import type { Section, ToolId } from "./catalog";
 
@@ -10,8 +10,9 @@ const TOOL: Record<ToolId, LucideIcon> = {
   capability: Gauge,
   pareto: ChartBarDecreasing,
   pfmea: ListChecks,
+  studio: Waypoints,
 };
-const SECTION: Record<Section["id"], LucideIcon> = { quality: ShieldCheck };
+const SECTION: Record<Section["id"], LucideIcon> = { quality: ShieldCheck, mes: Workflow };
 
 export function ToolIcon({ id, size = 22 }: { id: ToolId; size?: number }) {
   const Icon = TOOL[id];

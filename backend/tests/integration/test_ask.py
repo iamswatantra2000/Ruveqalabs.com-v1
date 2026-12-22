@@ -187,10 +187,15 @@ def test_a_material_lot_on_a_plant_that_tracks_parts(
     for typed in ("ML-88%", "ML-8815' OR '1'='1", "x" * 80):
         assert _ask(client, a, typed)["status"] == "not_found"
 
-    # Every role may ask. Another company sees nothing of it, not even that the lot exists.
+    # Every quality role may ask; IT (Rlabs Studio only, D-029) may not. Another company sees
+    # nothing of it, not even that the lot exists.
     for i, role in enumerate(Role):
         _sign_in(client, _add_user(owner, a, role.value, f"ZZ{i:02d}"))
-        assert _ask(client, a, "ML-8815")["pieces"] == want["pieces"], role
+        if role is Role.MES_ENGINEER:
+            refused = client.get("/ask/answer", params=_q(a, "lot_used", "ML-8815"))
+            assert refused.status_code == 403
+        else:
+            assert _ask(client, a, "ML-8815")["pieces"] == want["pieces"], role
     _as(client, b)
     assert _ask(client, b, "ML-8815")["status"] == "no_records"
     for path in PATHS:

@@ -1,0 +1,52 @@
+{
+ "line": {
+  "stations": 5,
+  "steps": {
+   "ST10": 5,
+   "ST20": 7,
+   "ST30": 8,
+   "ST40": 6,
+   "ST50": 5
+  }
+ },
+ "findings": [
+  [
+   "ST20",
+   "check_force",
+   "no upper limit"
+  ],
+  [
+   "ST40",
+   "fail_count",
+   "never goes back to zero"
+  ],
+  [
+   "ST40",
+   "hold_station",
+   "never released"
+  ]
+ ],
+ "v7_to_v8": {
+  "parts": 4812,
+  "limit_changes": 9,
+  "stops_at_part": "0048411",
+  "parts_before_stop": 217,
+  "stop_time": "2026-11-25T10:05"
+ },
+ "upgrade": {
+  "parts": 4812,
+  "different": 0,
+  "renamed_steps": 2,
+  "moved_queries": 1
+ },
+ "v9": {
+  "findings": 0,
+  "parts": 4812,
+  "holds": 2,
+  "released": 2
+ },
+ "broken": {
+  "file": "broken-stops-halfway.xml",
+  "stops_in": "ST30"
+ }
+}

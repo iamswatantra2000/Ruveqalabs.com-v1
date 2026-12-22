@@ -14,7 +14,8 @@ from app.core.permissions import (
 )
 
 # Copied from the spec table. Y = can do, V = view only, - = no access.
-# Columns: Admin, QE, Quality head, Process eng., Supervisor, Plant head, SQE, Auditor.
+# Columns: Admin, QE, Quality head, Process eng., Supervisor, Plant head, SQE, Auditor; then
+# MES engineer (IT), our own addition: Rlabs Studio and nothing else (D-029).
 COLUMNS = (
     Role.ADMIN,
     Role.QUALITY_ENGINEER,
@@ -24,27 +25,29 @@ COLUMNS = (
     Role.PLANT_HEAD,
     Role.SUPPLIER_QUALITY_ENGINEER,
     Role.AUDITOR,
+    Role.MES_ENGINEER,
 )
 SPEC = {
-    Action.MANAGE_USERS:        "Y - V - - V - -",
-    Action.IMPORT_DATA:         "Y Y V - - - - -",
-    Action.RAISE_NCR:           "Y Y Y Y Y Y Y -",
-    Action.INVESTIGATE_8D:      "- Y Y V V V V V",
-    Action.APPROVE_8D:          "- - Y - - V - V",
-    Action.BLOCK_STOCK:         "- Y Y - - Y - -",
-    Action.ACT_ON_SPC:          "- Y Y Y V V - V",
-    Action.APPROVE_PFMEA:       "- - Y V - V - V",
-    Action.SIGN_HANDOVER:       "- - - - Y V - V",
-    Action.SUPPLIER_COMPLAINTS: "- V Y - - V Y V",
-    Action.ASK_MES:             "Y Y Y Y Y Y Y Y",
-    Action.EXPORT_REPORTS:      "Y Y Y Y - Y Y Y",
+    Action.MANAGE_USERS:        "Y - V - - V - - -",
+    Action.IMPORT_DATA:         "Y Y V - - - - - -",
+    Action.RAISE_NCR:           "Y Y Y Y Y Y Y - -",
+    Action.INVESTIGATE_8D:      "- Y Y V V V V V -",
+    Action.APPROVE_8D:          "- - Y - - V - V -",
+    Action.BLOCK_STOCK:         "- Y Y - - Y - - -",
+    Action.ACT_ON_SPC:          "- Y Y Y V V - V -",
+    Action.APPROVE_PFMEA:       "- - Y V - V - V -",
+    Action.SIGN_HANDOVER:       "- - - - Y V - V -",
+    Action.SUPPLIER_COMPLAINTS: "- V Y - - V Y V -",
+    Action.ASK_MES:             "Y Y Y Y Y Y Y Y -",
+    Action.EXPORT_REPORTS:      "Y Y Y Y - Y Y Y -",
+    Action.EDIT_PROCESS:        "- - - - - - - - Y",  # not in the spec table
 }  # fmt: skip
 CELL = {"Y": Access.DO, "V": Access.VIEW, "-": None}
 
 
-def test_there_are_8_roles_and_12_actions() -> None:
-    assert len(Role) == 8 and set(COLUMNS) == set(Role)
-    assert set(SPEC) == set(MATRIX) == set(Action) and len(Action) == 12
+def test_there_are_9_roles_and_13_actions() -> None:
+    assert len(Role) == 9 and set(COLUMNS) == set(Role)
+    assert set(SPEC) == set(MATRIX) == set(Action) and len(Action) == 13
 
 
 @pytest.mark.parametrize("action", list(Action))
