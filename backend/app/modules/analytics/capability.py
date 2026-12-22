@@ -122,10 +122,12 @@ def measure(
     level: Level = "unknown"
     why: Why = "capable"
     if cpk is not None:
-        level = _level(cpk)
+        # The colour follows the number on the screen: 1.668 shows as 1.67, so it is green.
+        level = _level(round(cpk, 2))
         if level != "good":
             # Would centring alone lift the colour? Then the trouble is the centre, not the spread.
-            why = "off_centre" if cp is not None and _RANK[_level(cp)] > _RANK[level] else "spread"
+            lifted = cp is not None and _RANK[_level(round(cp, 2))] > _RANK[level]
+            why = "off_centre" if lifted else "spread"
 
     care = False
     if outside is not None and sd_overall > 0:

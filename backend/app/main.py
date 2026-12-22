@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.core.storage import make_store
 from app.modules.ask.api import router as ask_router
+from app.modules.capability.api import router as capability_router
 from app.modules.drift.api import router as drift_router
 from app.modules.identity.api import router as identity_router
 from app.modules.identity.api import users_router
@@ -68,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ask_router)
     app.include_router(drift_router)
     app.include_router(supplier_router)
+    app.include_router(capability_router)
     app.include_router(waitlist_router)
     return app
 

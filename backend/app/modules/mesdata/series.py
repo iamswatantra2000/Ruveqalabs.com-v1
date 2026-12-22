@@ -141,3 +141,41 @@ async def parts(
         bound | {"limit": limit, "offset": offset},
     )
     return int(n), int(outside), [dict(r._mapping) for r in rows]
+
+
+async def histogram(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    series: dict[str, Any],
+    windows: list[tuple[datetime, datetime]],
+    lo: float,
+    step: float,
+    low: float | None,
+    high: float | None,
+) -> tuple[list[tuple[int, int]], int, int]:
+    """([(bin, parts)], parts, parts outside the limits) for values measured inside any window.
+    Bin b holds values in [lo + b*step, lo + (b+1)*step)."""
+    cte = _VALUES.format(
+        where=f"""{SAME} AND EXISTS (
+            SELECT 1 FROM unnest(CAST(:starts AS timestamptz[]), CAST(:ends AS timestamptz[]))
+                AS w (s, e) WHERE pp.ts BETWEEN w.s AND w.e)"""  # noqa: S608 - constant SQL
+    )
+    bound = series | {
+        "plant": plant_id, "starts": [w[0] for w in windows], "ends": [w[1] for w in windows],
+        "lo": lo, "step": step, "low": low, "high": high,
+    }  # fmt: skip
+    of = "part_no IS NOT DISTINCT FROM :part_no"
+    out = "coalesce(value < CAST(:low AS float8) OR value > CAST(:high AS float8), false)"
+    rows = await session.execute(
+        text(f"""
+            WITH {cte}, b AS (
+                SELECT floor((value - :lo) / :step)::int AS bin, {out} AS outside
+                FROM v WHERE {of}
+            )
+            SELECT bin, count(*) AS n, count(*) FILTER (WHERE outside) AS o
+            FROM b GROUP BY bin ORDER BY bin
+        """),  # noqa: S608 - constant SQL, values bound
+        bound,
+    )
+    found = [(int(r.bin), int(r.n), int(r.o)) for r in rows]
+    return [(b, n) for b, n, _ in found], sum(n for _, n, _ in found), sum(o for *_, o in found)

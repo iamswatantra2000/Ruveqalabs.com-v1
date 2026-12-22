@@ -9,3 +9,4 @@
 - **No action button on any screen.** *Why:* capability only reads; the plan has nothing to act on yet. An NCR from a red row is for the linking step (D-020).
 - **"No limits" offers Match your columns.** *Why:* limits are usually missing because the LSL/USL columns weren't matched, and that screen already exists.
 - **No violet.** *Why:* nothing here is AI.
+- **Swatantra approved all 7 screens, light and dark.** *Why:* his review on 22 Dec ("Approve the screens"); Naina and Ravi build them 1:1.
