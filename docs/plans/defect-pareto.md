@@ -1,6 +1,6 @@
 # Defect Pareto and trends, first version: plan
 
-22 Dec 2026 · **Status: for Swatantra's approval.** Chosen in Founder's Arena on 22 Dec as the tool after Process capability (D-020: quality tools first).
+22 Dec 2026 · **Status: approved by Swatantra on 22 Dec ("Approve the plan"): scope, rules, who sees it, and starting task 1. The Figma screens still need his own approval.** Chosen in Founder's Arena on 22 Dec as the tool after Process capability (D-020: quality tools first).
 Owners: Kiran (scope), Ingrid (Pareto rules), Tanvi (answer key), Sara (the inspection read), Elena (safety), Nikhil (AI: none in this version), Maya and Leo (screens), Naina and Ravi (build).
 Sixth application in Quality Intelligence, after NCRs and 8D, Traceability Q&A, Drift warnings, Supplier quality and Process capability.
 
@@ -12,7 +12,7 @@ Tell the quality engineer **which few defects make most of the rejects, and whic
 
 | Week | What was planted | The Pareto should say |
 |---|---|---|
-| 47 | 164 cracks (CRK-01) at ST30 after the die change to T-42; 18 scratches; 12 dimension rejects | Cracks are 85% of the week's rejects and rising |
+| 47 | 164 cracks (CRK-01) at ST30 after the die change to T-42; 18 scratches; 12 dimension rejects | Cracks are 85% of the week's rejects; "rising" not judged yet (the first week of data has no two earlier weeks) |
 | 48 | Normal running on T-41; a few scratches | Nothing rising |
 | 49 | Blank die B-07 refitted without regrind: about 60 burrs (BUR-04) until it was pulled | Burrs are new this week and rising |
 | 50 | Undersize nut threads: one lab audit fail; normal dimension rejects | Nothing rising (one lab fail is not a trend) |
@@ -23,7 +23,7 @@ Tell the quality engineer **which few defects make most of the rejects, and whic
 2. **Parts, not rows:** a part counts once per defect, however many times its row was loaded. The same file loaded twice counts once. When two loads disagree on the same part and check, the later load wins. (The local demo database has exactly this: week 47 loaded twice, once from a re-export where 29 parts changed from pass to fail.)
 3. The Pareto shows defects worst first, with the running share (for example, "2 defects make 80% of rejects"). Rejects with no defect code show as their own bar, "No defect code", never hidden.
 4. Each defect has a reject rate per 1,000 parts checked, so a busy week doesn't look worse just for making more parts.
-5. **Rising:** a defect is marked rising when its latest-week rate is at least twice its rate over the weeks before and at least 5 more parts were rejected. It needs at least two earlier weeks. Weeks 47 and 49 above are rising; week 50 is not.
+5. **Rising:** a defect is marked rising when its latest-week rate is at least twice its rate over the weeks before and at least 5 more parts were rejected. It needs at least two earlier weeks. Burrs in week 49 are rising; nothing in weeks 48 and 50 is. *(Corrected 22 Dec while writing the key: week 47 was listed as rising, but it is the first full week of data, so the approved rule cannot judge it.)*
 6. One defect opens a page with its weekly trend, the stations and part numbers it came from, and the list of rejected parts (each opens in Traceability Q&A).
 7. A filter by line, station or part number narrows everything at once.
 8. Nobody sees another company's or plant's rejects.
@@ -81,8 +81,8 @@ One task at a time; each ends with passing tests.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| 1 | **Answer key** from the planted settings: rejects per defect, week and station for weeks 47 to 50, plus small fake cases (no code, batch rows, same file twice, a later load that disagrees) | Tanvi, Ingrid | A small script prints the expected table |
-| 2 | **Rules:** `analytics/pareto.py`, pure functions | Aman | "Done when" 3 to 5 pass against the key |
+| 1 ✅ | **Answer key** from the planted settings: rejects per defect, week and station for weeks 47 to 50, plus small fake cases (no code, batch rows, same file twice, a later load that disagrees) | Tanvi, Ingrid | A small script prints the expected table |
+| 2 ✅ | **Rules:** `analytics/pareto.py`, pure functions | Aman | "Done when" 3 to 5 pass against the key |
 | 3 | **Screens in Figma:** list, one defect, empty, loading, error, in light and dark | Maya, Leo | Swatantra approves them |
 | 4 | **Service and API**, through `mesdata`'s service | Aman, Sara | Every key count exact on the loaded demo plant; week 47 loaded twice counts once; the 29 disagreeing parts follow the later load; RLS test; another plant sees nothing; under a second |
 | 5 | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |

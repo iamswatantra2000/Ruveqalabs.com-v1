@@ -1,0 +1,182 @@
+{
+  "source": [
+    "database/seeds/demo_brk220/scenario.toml",
+    "database/seeds/ncr_pack/generate.py"
+  ],
+  "rule": {
+    "ratio": 2.0,
+    "more_parts": 5,
+    "earlier_weeks": 2
+  },
+  "weeks": [
+    {
+      "file": "line3_mes_week47_fixed.xlsx",
+      "iso_weeks": [
+        "2026-W46",
+        "2026-W47"
+      ],
+      "parts": 9840,
+      "rejects": {
+        "CRK-01": {
+          "ST30": 164
+        },
+        "SCR-02": {
+          "ST30": 18
+        },
+        "DIM-03": {
+          "ST30": 12
+        }
+      },
+      "exact_iso": {
+        "2026-W47": [
+          "CRK-01",
+          "SCR-02"
+        ]
+      }
+    },
+    {
+      "file": "line3_mes_week48.xlsx",
+      "iso_weeks": [
+        "2026-W48"
+      ],
+      "parts": 8909,
+      "rejects": {
+        "CRK-01": {
+          "ST30": 2
+        },
+        "SCR-02": {
+          "ST30": 9
+        },
+        "DIM-03": {
+          "ST30": 11
+        }
+      },
+      "exact_iso": {
+        "2026-W48": [
+          "CRK-01",
+          "DIM-03",
+          "SCR-02"
+        ]
+      }
+    },
+    {
+      "file": "line3_mes_week49.xlsx",
+      "iso_weeks": [
+        "2026-W49"
+      ],
+      "parts": 8852,
+      "rejects": {
+        "CRK-01": {
+          "ST30": 1
+        },
+        "SCR-02": {
+          "ST30": 3
+        },
+        "DIM-03": {
+          "ST30": 12
+        },
+        "BUR-04": {
+          "ST30": 60
+        }
+      },
+      "exact_iso": {
+        "2026-W49": [
+          "BUR-04",
+          "CRK-01",
+          "DIM-03",
+          "SCR-02"
+        ]
+      }
+    },
+    {
+      "file": "line3_mes_week50.xlsx",
+      "iso_weeks": [
+        "2026-W50"
+      ],
+      "parts": 8949,
+      "rejects": {
+        "CRK-01": {
+          "ST30": 1
+        },
+        "SCR-02": {
+          "ST30": 2
+        },
+        "DIM-03": {
+          "ST30": 10,
+          "QLAB": 1
+        }
+      },
+      "exact_iso": {
+        "2026-W50": [
+          "CRK-01",
+          "DIM-03",
+          "SCR-02"
+        ]
+      }
+    }
+  ],
+  "pareto_all": [
+    {
+      "defect": "CRK-01",
+      "parts": 168,
+      "share": 54.9,
+      "running": 54.9
+    },
+    {
+      "defect": "BUR-04",
+      "parts": 60,
+      "share": 19.6,
+      "running": 74.5
+    },
+    {
+      "defect": "DIM-03",
+      "parts": 46,
+      "share": 15.0,
+      "running": 89.5
+    },
+    {
+      "defect": "SCR-02",
+      "parts": 32,
+      "share": 10.5,
+      "running": 100.0
+    }
+  ],
+  "rising_after": [
+    {
+      "loaded": [
+        "line3_mes_week47_fixed.xlsx"
+      ],
+      "judged": false,
+      "rising": []
+    },
+    {
+      "loaded": [
+        "line3_mes_week47_fixed.xlsx",
+        "line3_mes_week48.xlsx"
+      ],
+      "judged": true,
+      "rising": []
+    },
+    {
+      "loaded": [
+        "line3_mes_week47_fixed.xlsx",
+        "line3_mes_week48.xlsx",
+        "line3_mes_week49.xlsx"
+      ],
+      "judged": true,
+      "rising": [
+        "BUR-04"
+      ]
+    },
+    {
+      "loaded": [
+        "line3_mes_week47_fixed.xlsx",
+        "line3_mes_week48.xlsx",
+        "line3_mes_week49.xlsx",
+        "line3_mes_week50.xlsx"
+      ],
+      "judged": true,
+      "rising": []
+    }
+  ]
+}
