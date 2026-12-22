@@ -5,7 +5,7 @@ import type { Me } from "@/lib/api/types";
  *  MES data has no tile: the import lives inside Raise an NCR (ADR-013).
  *  Access here only decides what a tile shows. Every API call is checked again on the server. */
 
-export type ToolId = "ncr-8d" | "trace-qa" | "spc-drift" | "supplier" | "pfmea";
+export type ToolId = "ncr-8d" | "trace-qa" | "spc-drift" | "supplier" | "capability" | "pfmea";
 
 export type Tool = {
   id: ToolId;
@@ -59,6 +59,13 @@ export const QUALITY: Section = {
       body: "PPM and NCRs for every supplier, counted from your parts.",
       href: "/quality/suppliers",
       needs: ["supplier_complaints"],
+    },
+    {
+      id: "capability",
+      title: "Process capability",
+      body: "Cp and Cpk for every measurement, so you know which process can hold its limits.",
+      href: "/quality/capability",
+      needs: ["act_on_spc"],
     },
     { id: "pfmea", title: "PFMEA gap finder", body: "Checks your PFMEA against real failures." },
   ],

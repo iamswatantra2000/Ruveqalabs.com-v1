@@ -1,4 +1,4 @@
-import { ChartLine, ClipboardList, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
+import { ChartLine, ClipboardList, Gauge, ListChecks, MessagesSquare, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
 
 import type { Section, ToolId } from "./catalog";
 
@@ -7,6 +7,7 @@ const TOOL: Record<ToolId, LucideIcon> = {
   "trace-qa": MessagesSquare,
   "spc-drift": ChartLine,
   supplier: Truck,
+  capability: Gauge,
   pfmea: ListChecks,
 };
 const SECTION: Record<Section["id"], LucideIcon> = { quality: ShieldCheck };

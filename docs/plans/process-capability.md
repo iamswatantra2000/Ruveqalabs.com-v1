@@ -14,7 +14,7 @@ For every measurement at every station, tell the quality engineer **whether the 
 |---|---|---|---|---|---|
 | ST10 | press force | 280–340 kN | 310 ± 6 | 1.67 | Capable |
 | ST20 on tool T-41 | press force | 160–195 kN | 181.5 ± 3.2 | 1.41 | Capable, but close to the 1.67 target |
-| ST20 on T-42 after regrind | press force | 160–195 kN | 192.6 ± 3.4, rising | 0.24 | Not capable: running near the upper limit |
+| ST20 on T-42 after regrind | press force | 160–195 kN | 192.6 rising to 194.8, ± 3.4 | 0.13 | Not capable: running at the upper limit |
 | ST30 | press force | 40–58 kN | 48 ± 2.2 | 1.21 | Not capable: off centre (Cp 1.36 if centred) |
 | ST40 | marking force | 0.8–1.6 kN | 1.2 ± 0.08 | 1.67 | Capable |
 
@@ -65,7 +65,7 @@ flowchart TD
 | Part | Job | Today |
 |---|---|---|
 | `mesdata` | Group statistics per series (already used by Drift), limits per series | Built; maybe one new read for the long-term spread |
-| `capability` | `rules.py`: the pure calculation, no database. `service.py`: reads through `mesdata`'s service, never its repository | New |
+| `capability` | `analytics/capability.py`: the pure calculation, no database (built). `service.py`: reads through `mesdata`'s service, never its repository | New |
 | Frontend | `features/capability/`, the tile in `portal/catalog.ts` | New |
 
 **No new tables and no migration.** It is worked out when someone opens the page. *Why:* fewer moving parts. If it gets slow on a big plant (Sara's watch point: 150,000 rows today), we add a weekly roll-up then.
@@ -84,17 +84,17 @@ One task at a time; each ends with passing tests.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| 1 | **Answer key** from the planted settings, plus small fake series: centred, off centre, wide, one limit, no limits, 60 parts, not bell-shaped | Tanvi, Ingrid | A small script prints the expected table |
-| 2 | **Rules:** `capability/rules.py`, pure functions | Aman | "Done when" 1 to 6 pass against the answer key |
+| 1 ✅ | **Answer key** from the planted settings, plus small fake series: centred, off centre, wide, one limit, no limits, 60 parts, not bell-shaped | Tanvi, Ingrid | A small script prints the expected table |
+| 2 ✅ | **Rules:** `analytics/capability.py`, pure functions, next to the drift rules | Aman | "Done when" 1 to 6 pass against the answer key |
 | 3 | **Screens in Figma:** list, one measurement, empty, loading, error, in light and dark | Maya, Leo | Swatantra approves them |
-| 4 | **Service and API**, through `mesdata`'s service | Aman, Sara | RLS test; another plant sees nothing; same file loaded twice counts once; under a second on the demo plant |
+| 4 | **Service and API**, through `mesdata`'s service | Aman, Sara | Every key row within ±0.10 on the loaded demo plant; ST20 shows T-41 and T-42 as two rows (blurred, week 47 reads 0.72); ST10's trend dips red in week 49 (blank die B-07 refitted without regrind, `ncr_pack`); RLS test; another plant sees nothing; same file loaded twice counts once; under a second on the demo plant |
 | 5 | **Screens in code**, Signal tokens only | Naina, Ravi | Matches Figma; `make web-check` passes; seen in the browser in light and dark |
 | 6 | Kavya's walkthrough, docs page `process-capability.mdx`, Learn lesson, ADR | Kavya, Tara, Devika, Vikram | "Done when" 9 |
 
 ## Linking later (D-020's second step), noted now so the design allows it
 
 - **Drift warnings:** each warning shows the measurement's Cpk before and after the drift.
-- **8D:** Find cause shows "Cpk at ST20 fell from 1.41 to 0.24 after the tool change" as a lead.
+- **8D:** Find cause shows "Cpk at ST20 fell from 1.41 to 0.13 after the tool change" as a lead.
 - **PFMEA gap finder:** a low Cpk with a low occurrence rating is a gap.
 
 ## Risks

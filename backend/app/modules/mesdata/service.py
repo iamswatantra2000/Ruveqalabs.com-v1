@@ -927,3 +927,18 @@ def limit_for(limits: list[LimitFor], of: Series) -> LimitFor | None:
         ),
         None,
     )
+
+
+async def histogram(
+    session: AsyncSession,
+    plant_id: uuid.UUID,
+    of: Series,
+    windows: list[tuple[datetime, datetime]],
+    lo: float,
+    step: float,
+    low: float | None,
+    high: float | None,
+) -> tuple[list[tuple[int, int]], int, int]:
+    """How one series' values fall in bins of `step` from `lo`, inside the given time windows:
+    ([(bin, parts)], parts, parts outside the limits). A value loaded twice counts once."""
+    return await series.histogram(session, plant_id, asdict(of), windows, lo, step, low, high)
