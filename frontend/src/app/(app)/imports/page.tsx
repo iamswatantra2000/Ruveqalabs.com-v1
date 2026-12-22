@@ -6,7 +6,7 @@ import { dayTime, fileSize, num } from "@/features/imports/format";
 import { ImportStatusChip } from "@/features/imports/import-status";
 import { Stepper } from "@/features/imports/stepper";
 import { UploadCard } from "@/features/imports/upload-card";
-import { FlowHeader } from "@/features/ncr/flow-ui";
+import { FlowHeader, PLANT_DATA } from "@/features/ncr/flow-ui";
 import { apiGet } from "@/lib/api/server";
 import type { DataHealth, ImportList, Me } from "@/lib/api/types";
 
@@ -26,7 +26,7 @@ export default async function Page() {
   return (
     <div className="flex flex-col gap-10">
       <FlowHeader
-        crumbs={[{ label: "MES data" }]}
+        root={PLANT_DATA}
         eyebrow={me.plants.map((p) => p.name).join(" · ")}
         lead="Import MES data."
         rest={last?.loaded_at ? `Last import ${dayTime(last.loaded_at, last.time_zone)}.` : "Nothing imported yet."}

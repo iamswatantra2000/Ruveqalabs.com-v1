@@ -1,4 +1,6 @@
-// S07 Documents — stub, built in its slice.
+import { notFound } from "next/navigation";
+
+/** Not built yet: says so clearly instead of showing an empty page. */
 export default function Page() {
-  return null;
+  notFound();
 }

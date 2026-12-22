@@ -5,10 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { ApiError, type ApiErrorBody } from "./types";
 import { API_ORIGIN } from "@/lib/api/origin";
+import { noAccess } from "@/features/portal/no-access";
 
 
 /** GET from the FastAPI app on the server, forwarding the visitor's session cookie.
- *  A 401 (no session, or it ended) sends the visitor to sign-in; other errors throw ApiError. */
+ *  A 401 (no session, or it ended) sends the visitor to sign-in, a 403 to a page that says whose
+ *  job this is; other errors throw ApiError. */
 export async function apiGet<T>(path: string): Promise<T> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) redirect("/sign-in");
@@ -17,6 +19,7 @@ export async function apiGet<T>(path: string): Promise<T> {
     cache: "no-store",
   });
   if (resp.status === 401) redirect("/sign-in");
+  if (resp.status === 403) redirect(noAccess(path));
   if (!resp.ok) {
     const body = (await resp.json().catch(() => null)) as ApiErrorBody | null;
     throw new ApiError(resp.status, body?.error?.code ?? "error", body?.error?.message ?? `API ${resp.status}`);

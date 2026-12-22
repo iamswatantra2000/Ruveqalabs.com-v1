@@ -19,6 +19,12 @@ const ROOT: Crumb[] = [
   { label: "NCRs and 8D", href: "/home" },
 ];
 
+/** Plant data serves every quality tool, so it hangs on the section, not on NCRs. */
+export const PLANT_DATA: Crumb[] = [
+  { label: "Quality Intelligence", href: "/quality" },
+  { label: "Plant data", href: "/imports" },
+];
+
 /** Where this page sits: every 8D page starts from the hub and the 8D home. */
 export function Crumbs({ items = [], root = ROOT }: { items?: Crumb[]; root?: Crumb[] }) {
   const trail = [...root, ...items];
@@ -43,10 +49,10 @@ export function Crumbs({ items = [], root = ROOT }: { items?: Crumb[]; root?: Cr
 }
 
 /** Never wraps: the headline takes the room left and wraps itself; the actions stay right. */
-export function FlowHeader({ crumbs = [], eyebrow, lead, rest, headingRef, children }: { crumbs?: Crumb[]; eyebrow: ReactNode; lead: string; rest?: string; headingRef?: Ref<HTMLHeadingElement>; children?: ReactNode }) {
+export function FlowHeader({ crumbs = [], root, eyebrow, lead, rest, headingRef, children }: { crumbs?: Crumb[]; root?: Crumb[]; eyebrow: ReactNode; lead: string; rest?: string; headingRef?: Ref<HTMLHeadingElement>; children?: ReactNode }) {
   return (
     <header className="pt-rise flex flex-col gap-3">
-      <Crumbs items={crumbs} />
+      <Crumbs items={crumbs} root={root} />
       <div className="flex items-end justify-between gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <p className="pt-eyebrow text-fg-muted">{eyebrow}</p>
