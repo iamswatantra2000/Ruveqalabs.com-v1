@@ -12,3 +12,6 @@
 - 2026-12-20 · Walk a spec's own example through every path before trusting its checks. The Studio PDF's Station 4 example had a branch that could never run and an endless retest loop, and its seven listed checks do not clearly rule out either.
 - 2026-12-21 · Check a recommendation against the founder's latest decisions before giving it. "Freeze features until the gate" was proposed while D-012 already said more applications come first.
 - 2026-12-21 · Plans go stale the moment work starts: `spc-drift.md` still said "nothing is built" after the drift warnings were committed. Update the plan's status in the same commit as the work.
+- 2026-12-22 · A test command piped into `tail` reports tail's exit code, not pytest's, and can cut off the summary line. A run that hides its result proves nothing; write the log to a file and keep the exit code.
+- 2026-12-22 · A scheduled job that works from the terminal can fail under launchd: macOS blocks background jobs from ~/Desktop. Prove a scheduled job by running it through the scheduler (`launchctl kickstart`), not by hand.
+- 2026-12-22 · When a new test set scores badly on its first run, check the cases before the app: 20 of 23 first failures were mistakes in the simulated plants. Fix only what was wrong with the plant, never a case to fit the app's answer.
